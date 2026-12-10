@@ -4,10 +4,13 @@
   --notch-fillet: var(--radius-lg);
   --notch-radius: var(--radius-2xl);
   --notch-pad: var(--space-2);
-  --notch-bg: light-dark(var(--base-12), var(--base-0));
+  /* Inverse ink in light; in dark an inverse panel (near black) vanishes on the dark page, so it
+     becomes a surface one step above --bg-raised (base-5 on base-3) with a subtle stroke. */
+  --notch-bg: light-dark(var(--base-12), var(--base-5));
   --notch-fg: light-dark(var(--base-1), var(--base-12));
   --notch-muted: light-dark(var(--base-8), var(--base-10));
-  --notch-ring: light-dark(var(--base-1), var(--primary-10));
+  --notch-ring: light-dark(var(--base-1), var(--focus-ring));
+  --notch-stroke: light-dark(transparent, var(--border-subtle));
   position: absolute;
   z-index: var(--z-raised);
   color: var(--notch-fg);
@@ -39,8 +42,8 @@
 .m-notch[data-edge="bottom"] { bottom: 0; }
 
 .m-notch-shape { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
-.m-notch-shape path { fill: var(--notch-bg); }
-.m-notch[data-variant="surface"] .m-notch-shape path { stroke: var(--border-subtle); stroke-width: var(--border-width); }
+.m-notch-shape path { fill: var(--notch-bg); stroke: var(--notch-stroke); stroke-width: var(--border-width); }
+.m-notch[data-variant="surface"] { --notch-stroke: var(--border-subtle); }
 
 .m-notch-body {
   position: absolute;
