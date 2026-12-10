@@ -1,18 +1,18 @@
 import {
-  autoUpdate, flip, FloatingFocusManager, FloatingPortal, offset, shift, size as sizeMw,
-  useClick, useDismiss, useFloating, useInteractions, useListNavigation, useRole,
-  useTransitionStatus, useTypeahead, type Placement,
+  autoUpdate, flip, FloatingFocusManager, FloatingList, FloatingNode, FloatingPortal, FloatingTree, offset,
+  safePolygon, shift, size as sizeMw, useClick, useDismiss, useFloating, useFloatingNodeId,
+  useFloatingParentNodeId, useFloatingTree, useHover, useInteractions, useListItem, useListNavigation,
+  useMergeRefs, useRole, useTransitionStatus, useTypeahead, type Placement,
 } from '@floating-ui/react';
 import {
-  cloneElement, isValidElement, useLayoutEffect, useRef, useState,
-  type ReactElement, type Ref,
+  cloneElement, createContext, isValidElement, use, useEffect, useId, useRef, useState,
+  type HTMLProps, type ReactElement, type Ref,
 } from 'react';
-import type { IconSource } from '../../01-atoms/01.22-Icon/Icon';
 import { ms, px } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
-import { Icon } from '../../01-atoms/01.22-Icon/Icon';
+import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
 import { Kbd } from '../../01-atoms/01.19-Kbd/Kbd';
 import '../../../styles/overlay.css';
 import './Menu.css';
@@ -26,19 +26,34 @@ export interface MenuAction {
   shortcut?: string[];
   tone?: 'danger';
   disabled?: boolean;
+  /** Current location / active choice: highlight + a bar on the inline-start edge, aria-current. */
+  current?: boolean;
+  /** In a `selection` group: checked state (menuitemradio / menuitemcheckbox). */
+  checked?: boolean;
+  /** Submenu: → / Enter / Space open it, ← or Escape close it (U7: safe polygon on hover). */
+  items?: MenuEntry[];
   onSelect?: () => void;
 }
 export interface MenuSeparator {
   type: 'separator';
   id: string;
 }
-export type MenuEntry = MenuAction | MenuSeparator;
+export interface MenuGroup {
+  type: 'group';
+  id: string;
+  /** Visible group heading; also the group's name. */
+  label: string;
+  /** single → menuitemradio, multiple → menuitemcheckbox. */
+  selection?: 'single' | 'multiple';
+  items: MenuAction[];
+}
+export type MenuEntry = MenuAction | MenuSeparator | MenuGroup;
 
 export interface MenuProps extends Pick<DataApi, 'size' | 'density' | 'motion'> {
-  /** The menu button (a Button or IconButton). Gets aria-haspopup / aria-expanded. */
+  /** The menu button (a Button, IconButton, Avatar button…). Gets aria-haspopup / aria-expanded. */
   trigger: ReactElement<{ ref?: Ref<HTMLElement> }>;
   items: MenuEntry[];
-  /** Accessible name of the menu. Default: the trigger's name (aria-labelledby). */
+  /** Accessible name of the menu. Default: the trigger's name. */
   label?: string;
   placement?: Placement;
   open?: boolean;
@@ -46,12 +61,39 @@ export interface MenuProps extends Pick<DataApi, 'size' | 'density' | 'motion'> 
   className?: string;
 }
 
+interface Ctx {
+  activeIndex: number | null;
+  rtl: boolean;
+  getItemProps: (p?: HTMLProps<HTMLElement>) => Record<string, unknown>;
+}
+const MenuCtx = createContext<Ctx>({ activeIndex: null, rtl: false, getItemProps: () => ({}) });
+
 /**
  * Menu (D2, APG menu button). Enter / Space / ↓ open on the first item, ↑ on the last;
- * ↑ ↓ Home End move, letters jump (typeahead), Enter selects, Escape closes and returns focus
- * to the button, Tab closes. Grows from its trigger (M11), closes faster (M18).
+ * ↑ ↓ Home End move, letters jump (typeahead), Enter selects. Submenus: → opens (← in RTL),
+ * ← / Escape close and return to the parent item; hover uses a safe polygon (U7).
+ * Groups with headings, separators, a current item (bar + highlight, aria-current) and
+ * radio/checkbox groups. Grows from its trigger (M11), closes faster (M18).
  */
-export function Menu({ trigger, items, label, placement = 'bottom-start', open: openProp, onOpenChange, size, density, motion, className }: MenuProps) {
+export function Menu(props: MenuProps) {
+  const parentId = useFloatingParentNodeId();
+  if (parentId === null) {
+    return (
+      <FloatingTree>
+        <MenuPanel {...props} />
+      </FloatingTree>
+    );
+  }
+  return <MenuPanel {...props} />;
+}
+
+interface PanelProps extends Omit<MenuProps, 'trigger'> {
+  trigger?: MenuProps['trigger'];
+  /** Nested: the parent item that opens this submenu. */
+  parentItem?: MenuAction;
+}
+
+function MenuPanel({ trigger, parentItem, items, label, placement = 'bottom-start', open: openProp, onOpenChange, size, density, motion, className }: PanelProps) {
   const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
   const setOpen = (next: boolean) => {
@@ -59,16 +101,32 @@ export function Menu({ trigger, items, label, placement = 'bottom-start', open: 
     onOpenChange?.(next);
   };
   const [active, setActive] = useState<number | null>(null);
+  const [rootRtl, setRtl] = useState(false);
   const elements = useRef<Array<HTMLElement | null>>([]);
   const labels = useRef<Array<string | null>>([]);
+  const parent = use(MenuCtx);
+  const tree = useFloatingTree();
+  const nodeId = useFloatingNodeId();
+  const nested = parentItem != null;
+  // Direction is read from the root trigger when it opens and shared down the tree, so a
+  // submenu already knows which arrow opens it.
+  const rtl = nested ? parent.rtl : rootRtl;
+  const item = useListItem({ label: nested && !parentItem.disabled ? parentItem.label : null });
 
-  const { refs: { setReference, setFloating }, floatingStyles, context, placement: side } = useFloating({
+  const { refs: { setReference, setFloating }, elements: els, floatingStyles, context, placement: side } = useFloating({
+    nodeId,
     open,
-    onOpenChange: setOpen,
-    placement,
+    onOpenChange: (next) => {
+      if (next && !nested) {
+        const ref = els.domReference as Element | null;
+        setRtl(ref ? getComputedStyle(ref).direction === 'rtl' : false);
+      }
+      setOpen(next);
+    },
+    placement: nested ? (rtl ? 'left-start' : 'right-start') : placement,
     whileElementsMounted: autoUpdate,
     middleware: [
-      offset(() => px('--space-1')),
+      offset(nested ? { mainAxis: 0, alignmentAxis: -px('--space-1') - 1 } : () => px('--space-1')),
       flip({ padding: px('--space-2') }),
       shift({ padding: px('--space-2') }),
       sizeMw({
@@ -80,95 +138,155 @@ export function Menu({ trigger, items, label, placement = 'bottom-start', open: 
     ],
   });
 
-  const actions = items.map((it) => (it.type === 'separator' ? null : it));
-  useLayoutEffect(() => {
-    labels.current = actions.map((a) => (a && !a.disabled ? a.label : null));
-  });
-  const disabledIndices = actions.flatMap((a, i) => (!a || a.disabled ? [i] : []));
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([
-    useClick(context),
-    useDismiss(context),
+    useHover(context, { enabled: nested, delay: { open: 75 }, handleClose: safePolygon({ blockPointerEvents: true }) }),
+    useClick(context, { toggle: !nested, ignoreMouse: nested }),
     useRole(context, { role: 'menu' }),
-    useListNavigation(context, { listRef: elements, activeIndex: active, onNavigate: setActive, loop: true, disabledIndices }),
+    useDismiss(context, { bubbles: { escapeKey: false, outsidePress: true } }),
+    useListNavigation(context, { listRef: elements, activeIndex: active, nested, onNavigate: setActive, loop: true, rtl }),
     useTypeahead(context, { listRef: labels, activeIndex: active, onMatch: open ? setActive : undefined }),
   ]);
-  const { isMounted, status } = useTransitionStatus(context, {
-    duration: { open: ms('--dur-base'), close: ms('--dur-fast') },
-  });
+  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-base'), close: ms('--dur-fast') } });
 
-  if (!isValidElement(trigger)) return null;
-  const button = cloneElement(trigger, {
-    ref: mergeRefs(trigger.props.ref, setReference as Ref<HTMLElement>),
-    ...getReferenceProps(),
-  } as Record<string, unknown>);
+  // Selecting anywhere closes the whole tree; opening a submenu closes its siblings.
+  useEffect(() => {
+    if (!tree) return;
+    const onClick = () => setOpen(false);
+    const onSub = (e: { nodeId: string; parentId: string | null }) => {
+      if (e.nodeId !== nodeId && e.parentId === tree.nodesRef.current.find((n) => n.id === nodeId)?.parentId) setOpen(false);
+    };
+    tree.events.on('click', onClick);
+    tree.events.on('menuopen', onSub);
+    return () => {
+      tree.events.off('click', onClick);
+      tree.events.off('menuopen', onSub);
+    };
+  });
+  useEffect(() => {
+    if (open && tree) tree.events.emit('menuopen', { nodeId, parentId: tree.nodesRef.current.find((n) => n.id === nodeId)?.parentId ?? null });
+  }, [open, tree, nodeId]);
+
+  const itemRef = useMergeRefs([setReference, item.ref]);
+
+  let opener: ReactElement | null = null;
+  if (nested) {
+    const highlighted = parent.activeIndex === item.index;
+    opener = (
+      <button
+        type="button"
+        ref={itemRef}
+        role="menuitem"
+        tabIndex={highlighted ? 0 : -1}
+        aria-disabled={parentItem.disabled || undefined}
+        data-active={highlighted || undefined}
+        data-open={open || undefined}
+        className="m-menu-item"
+        {...getReferenceProps(parent.getItemProps())}
+      >
+        <ItemBody item={parentItem} submenu />
+      </button>
+    );
+  } else if (isValidElement(trigger)) {
+    opener = cloneElement(trigger, {
+      ref: mergeRefs(trigger.props.ref, setReference as Ref<HTMLElement>),
+      ...getReferenceProps(),
+    } as Record<string, unknown>);
+  }
 
   const [s, align] = side.split('-');
   return (
-    <>
-      {button}
-      {isMounted && (
-        <FloatingPortal>
-          <FloatingFocusManager context={context} modal={false} initialFocus={0}>
-            <div
-              ref={setFloating}
-              style={floatingStyles}
-              className={cx('m-overlay', 'm-menu', className)}
-              {...dataApi({ size, density, motion })}
-              data-status={status}
-              data-side={s}
-              data-align={align}
-              aria-label={label}
-              {...getFloatingProps()}
-            >
-                {items.map((it, i) =>
-                  it.type === 'separator' ? (
-                    <div key={it.id} role="separator" className="m-menu-separator" />
-                  ) : (
-                    <MenuItem
-                      key={it.id}
-                      item={it}
-                      active={active === i}
-                      register={(n) => {
-                        elements.current[i] = n;
-                      }}
-                      props={getItemProps({
-                        onClick() {
-                          if (it.disabled) return;
-                          it.onSelect?.();
-                          setOpen(false);
-                        },
-                      })}
-                    />
-                  ),
-                )}
-            </div>
-          </FloatingFocusManager>
-        </FloatingPortal>
-      )}
-    </>
+    <FloatingNode id={nodeId}>
+      {opener}
+      <MenuCtx value={{ activeIndex: active, rtl, getItemProps }}>
+        <FloatingList elementsRef={elements} labelsRef={labels}>
+          {isMounted && (
+            <FloatingPortal preserveTabOrder={!nested}>
+              <FloatingFocusManager context={context} modal={false} initialFocus={nested ? -1 : 0} returnFocus={!nested}>
+                <div
+                  ref={setFloating}
+                  style={floatingStyles}
+                  className={cx('m-overlay', 'm-menu', className)}
+                  {...dataApi({ size, density, motion })}
+                  data-status={status}
+                  data-side={s}
+                  data-align={align}
+                  data-nested={nested || undefined}
+                  aria-label={nested ? parentItem.label : label}
+                  {...getFloatingProps()}
+                >
+                  <Entries items={items} />
+                </div>
+              </FloatingFocusManager>
+            </FloatingPortal>
+          )}
+        </FloatingList>
+      </MenuCtx>
+    </FloatingNode>
   );
 }
 
-function MenuItem({ item, active, register, props }: { item: MenuAction; active: boolean; register: (n: HTMLButtonElement | null) => void; props: Record<string, unknown> }) {
+function Entries({ items, selection }: { items: MenuEntry[]; selection?: MenuGroup['selection'] }) {
+  return items.map((it) => {
+    if (it.type === 'separator') return <div key={it.id} role="separator" className="m-menu-separator" />;
+    if (it.type === 'group') return <Group key={it.id} group={it} />;
+    if (it.items?.length) return <MenuPanel key={it.id} parentItem={it} items={it.items} />;
+    return <Item key={it.id} item={it} selection={selection} />;
+  });
+}
+
+function Group({ group }: { group: MenuGroup }) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className="m-menu-group">
+      <div id={id} role="presentation" className="m-menu-group-label">{group.label}</div>
+      <Entries items={group.items} selection={group.selection} />
+    </div>
+  );
+}
+
+function Item({ item, selection }: { item: MenuAction; selection?: MenuGroup['selection'] }) {
+  const menu = use(MenuCtx);
+  const tree = useFloatingTree();
+  const { ref, index } = useListItem({ label: item.disabled ? null : item.label });
+  const highlighted = menu.activeIndex === index;
+  const role = selection === 'single' ? 'menuitemradio' : selection === 'multiple' ? 'menuitemcheckbox' : 'menuitem';
   return (
     <button
-      {...props}
-      ref={register}
+      ref={ref}
       type="button"
-      role="menuitem"
-      tabIndex={active ? 0 : -1}
+      role={role}
+      tabIndex={highlighted ? 0 : -1}
+      aria-checked={selection ? !!item.checked : undefined}
+      aria-current={item.current ? 'page' : undefined}
       aria-disabled={item.disabled || undefined}
       data-tone={item.tone}
-      data-active={active || undefined}
+      data-active={highlighted || undefined}
       className="m-menu-item"
+      {...menu.getItemProps({
+        onClick() {
+          if (item.disabled) return;
+          item.onSelect?.();
+          tree?.events.emit('click');
+        },
+      })}
     >
-      {item.icon ? <Icon name={item.icon} size="sm" className="m-menu-icon" /> : <span className="m-menu-icon" aria-hidden="true" />}
+      <ItemBody item={item} checkable={!!selection} />
+    </button>
+  );
+}
+
+function ItemBody({ item, submenu, checkable }: { item: MenuAction; submenu?: boolean; checkable?: boolean }) {
+  const lead = checkable ? (item.checked ? 'check' : undefined) : item.icon;
+  return (
+    <>
+      {lead ? <Icon name={lead} size="sm" className="m-menu-icon" /> : <span className="m-menu-icon" aria-hidden="true" />}
       <span className="m-menu-label">{item.label}</span>
       {item.shortcut && (
         <span className="m-menu-shortcut" aria-hidden="true">
           <Kbd keys={item.shortcut} size="sm" />
         </span>
       )}
-    </button>
+      {submenu && <Icon name="chevron-right" size="sm" className="m-menu-chevron" />}
+    </>
   );
 }

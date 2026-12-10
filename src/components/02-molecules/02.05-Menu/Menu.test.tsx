@@ -66,3 +66,78 @@ describe('Menu with the mouse', () => {
     expect(screen.getByRole('menuitem', { name: 'Editar' })).toHaveFocus();
   });
 });
+
+const account = (fns: Record<string, (v?: string) => void> = {}): MenuEntry[] => [
+  { id: 'profile', label: 'Perfil', icon: 'user', current: true },
+  { id: 'settings', label: 'Ajustes', icon: 'settings' },
+  {
+    id: 'theme', label: 'Tema', icon: 'moon', items: [
+      { type: 'group', id: 'g', label: 'Apariencia', selection: 'single', items: [
+        { id: 'light', label: 'Claro', checked: true, onSelect: () => fns.theme?.('light') },
+        { id: 'dark', label: 'Oscuro', onSelect: () => fns.theme?.('dark') },
+      ] },
+    ],
+  },
+  { type: 'separator', id: 's' },
+  { id: 'out', label: 'Cerrar sesión', icon: 'arrow-right' },
+];
+
+describe('Menu · submenus, groups, current', () => {
+  it('marks the current item, exposes the submenu trigger and passes axe with a submenu open', async () => {
+    const { baseElement } = render(<Menu trigger={<Button>Cuenta</Button>} items={account()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Cuenta' }));
+    expect(await screen.findByRole('menuitem', { name: 'Perfil' })).toHaveAttribute('aria-current', 'page');
+    const theme = screen.getByRole('menuitem', { name: 'Tema' });
+    expect(theme).toHaveAttribute('aria-haspopup', 'menu');
+    expect(theme).toHaveAttribute('aria-expanded', 'false');
+    theme.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    const sub = await screen.findByRole('menu', { name: 'Tema' });
+    expect(sub).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Apariencia' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitemradio', { name: 'Claro' })).toHaveAttribute('aria-checked', 'true');
+    expect(await axe(baseElement)).toHaveNoViolations();
+  });
+
+  it('keyboard: → opens the submenu on its first item, ← closes it back to the parent, Enter selects and closes all', async () => {
+    const theme = vi.fn();
+    render(<Menu trigger={<Button>Cuenta</Button>} items={account({ theme })} />);
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowDown}');
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Perfil' })).toHaveFocus());
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Tema' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => expect(screen.getByRole('menuitemradio', { name: 'Claro' })).toHaveFocus());
+    await userEvent.keyboard('{ArrowLeft}');
+    await waitFor(() => expect(screen.queryByRole('menu', { name: 'Tema' })).not.toBeInTheDocument());
+    expect(screen.getByRole('menuitem', { name: 'Tema' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => expect(screen.getByRole('menuitemradio', { name: 'Claro' })).toHaveFocus());
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(theme).toHaveBeenCalledWith('dark');
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Cuenta' })).toHaveFocus();
+  });
+
+  it('Escape in a submenu closes only the submenu', async () => {
+    render(<Menu trigger={<Button>Cuenta</Button>} items={account()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Cuenta' }));
+    const theme = await screen.findByRole('menuitem', { name: 'Tema' });
+    theme.focus();
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('menu', { name: 'Tema' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu', { name: 'Tema' })).not.toBeInTheDocument());
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+
+  it('mirrors → / ← in RTL', async () => {
+    render(<div dir="rtl"><Menu trigger={<Button>Cuenta</Button>} items={account()} /></div>);
+    await userEvent.click(screen.getByRole('button', { name: 'Cuenta' }));
+    const theme = await screen.findByRole('menuitem', { name: 'Tema' });
+    theme.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(await screen.findByRole('menu', { name: 'Tema' })).toBeInTheDocument();
+  });
+});

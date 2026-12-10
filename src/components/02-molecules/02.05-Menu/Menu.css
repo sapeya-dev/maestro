@@ -1,23 +1,27 @@
 /* Menu (D2) · menu button pattern, anchored with Floating UI, look + motion from overlay.css */
 .m-menu {
+  --menu-pad: var(--space-1);
+  --menu-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
   min-inline-size: var(--measure-menu);
-  padding: var(--space-1);
+  padding: var(--menu-pad);
+  border-radius: var(--menu-radius);
   overflow-y: auto;
   outline: none;
 }
 .m-menu-item {
-  --menu-pad: var(--space-2);
+  --item-pad: var(--space-2);
+  position: relative;
   display: grid;
   grid-template-columns: var(--icon-sm) 1fr auto;
   align-items: center;
   gap: var(--icon-gap);
   min-block-size: var(--control-md);
-  padding-inline: calc(var(--menu-pad) - var(--icon-side-trim)) var(--menu-pad);
+  padding-inline: calc(var(--item-pad) - var(--icon-side-trim)) var(--item-pad);
   border: 0;
-  /* Nested radius (E7): menu radius − padding. */
-  border-radius: max(0px, calc(var(--radius-lg) - var(--border-width) - var(--space-1)));
+  /* Nested radius (E7): menu radius − border − padding. */
+  border-radius: max(0px, calc(var(--menu-radius) - var(--border-width) - var(--menu-pad)));
   background: transparent;
   color: var(--text-primary);
   font-size: var(--text-sm);
@@ -27,15 +31,40 @@
   outline: none;
   transition: background-color var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out);
 }
+.m-menu-item:has(> .m-menu-chevron) { grid-template-columns: var(--icon-sm) 1fr auto auto; }
 .m-menu[data-density="compact"] .m-menu-item { min-block-size: var(--control-sm); }
 @media (pointer: coarse) { .m-menu-item { min-block-size: var(--hit-target); } }
-/* Active (keyboard or hover, Floating UI moves focus) = background + a ring for keyboard users. */
-.m-menu-item[data-active] { background: var(--bg-control-hover); }
+/* Highlight (keyboard or hover; Floating UI moves focus) + ring for keyboard users. */
+.m-menu-item:is([data-active], [data-open]) { background: var(--bg-control-hover); }
 .m-menu-item:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset-inset); }
+/* Current: soft ground + a bar on the menu's inline-start edge (shape, not colour alone). */
+.m-menu-item[aria-current] { background: var(--bg-control); color: var(--text-strong); font-weight: var(--weight-medium); }
+.m-menu-item[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-2);
+  inset-inline-start: calc(-1 * var(--menu-pad) - var(--border-width));
+  inline-size: var(--border-width-strong);
+  border-start-end-radius: var(--radius-full);
+  border-end-end-radius: var(--radius-full);
+  background: var(--primary-9);
+}
+.m-menu-item[aria-current][data-active] { background: var(--bg-control-hover); }
 .m-menu-item[data-tone="danger"] { color: var(--danger-11); }
 .m-menu-item[data-tone="danger"][data-active] { background: var(--danger-3); }
 .m-menu-item[aria-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
-.m-menu-icon { display: block; inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+.m-menu-icon { display: block; inline-size: var(--icon-sm); block-size: var(--icon-sm); color: var(--text-secondary); }
+.m-menu-item:is([data-active], [aria-current]) .m-menu-icon { color: currentColor; }
 .m-menu-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .m-menu-shortcut { margin-inline-start: var(--space-4); }
-.m-menu-separator { block-size: var(--border-width); margin: var(--space-1) calc(-1 * var(--space-1)); background: var(--border-subtle); }
+.m-menu-chevron { color: var(--text-secondary); }
+.m-menu-chevron:dir(rtl) { scale: -1 1; }
+.m-menu-separator { block-size: var(--border-width); margin: var(--space-1) calc(-1 * var(--menu-pad)); background: var(--border-subtle); }
+.m-menu-group { display: flex; flex-direction: column; }
+.m-menu-group-label {
+  padding: var(--space-2) var(--item-pad, var(--space-2)) var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-medium);
+}
