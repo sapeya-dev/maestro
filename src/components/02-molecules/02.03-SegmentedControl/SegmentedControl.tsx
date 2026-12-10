@@ -3,6 +3,7 @@ import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
+import { gooTrail } from '../../../motion/goo';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
 import './SegmentedControl.css';
 
@@ -41,7 +42,7 @@ export type SegmentedControlProps = SegmentedSingleProps | SegmentedMultipleProp
 /**
  * SegmentedControl (D2). The mode is explicit (`type`):
  * - single: a radiogroup. One tab stop, ← → Home End select (mirrored in RTL). A thumb slides
- *   under the choice with a CSS transition, so it retargets mid-move (M17). Selected = thumb +
+ *   under the choice with a CSS transition, so it retargets mid-move (M17); goo stretch (motion/goo). Selected = thumb +
  *   weight, never colour alone (E10).
  * - multiple: toggle buttons (aria-pressed), each in the tab order; a check grows in on select.
  */
@@ -52,17 +53,28 @@ export function SegmentedControl(props: SegmentedControlProps) {
 function Single({ label, options, value, defaultValue, onValueChange, disabled, block, tone, size, density, motion, className, ref, type = 'single', ...rest }: SegmentedSingleProps) {
   const [current, setCurrent] = useControllableState(value, defaultValue ?? options[0]?.value ?? '', onValueChange);
   const root = useRef<HTMLDivElement>(null);
+  const last = useRef<{ x: number; w: number } | null>(null);
 
   // The thumb's geometry is layout, written to the DOM directly (no re-render).
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
+    // Goo: on a change, a ghost of the thumb stays behind and shrinks; in the goo layer the thumb
+    // stretches out of it and snaps free (motion/goo). Shapes only: the labels sit above the layer.
+    const thumb = el.querySelector<HTMLElement>('.m-seg-thumb');
+    const layer = thumb?.parentElement;
+    const on = el.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
+    const prev = last.current;
+    if (thumb && layer && on && prev && (prev.x !== on.offsetLeft || prev.w !== on.offsetWidth)) {
+      gooTrail(layer, { blob: thumb, from: { x: prev.x, y: thumb.offsetTop, w: prev.w, h: thumb.offsetHeight } });
+    }
     const place = () => {
       const on = el.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
       el.toggleAttribute('data-empty', !on);
       if (!on) return;
       el.style.setProperty('--thumb-x', `${on.offsetLeft}px`);
       el.style.setProperty('--thumb-w', `${on.offsetWidth}px`);
+      last.current = { x: on.offsetLeft, w: on.offsetWidth };
     };
     place();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null;
@@ -103,7 +115,9 @@ function Single({ label, options, value, defaultValue, onValueChange, disabled, 
       data-block={block || undefined}
       onKeyDown={onKey}
     >
-      <span className="m-seg-thumb" aria-hidden="true" />
+      <span className="m-goo-layer m-seg-goo" aria-hidden="true">
+        <span className="m-seg-thumb" />
+      </span>
       {options.map((o) => {
         const checked = o.value === current;
         return (

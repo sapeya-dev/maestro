@@ -97,3 +97,10 @@ body {
 @media (prefers-contrast: more) {
   :root { --border-subtle: var(--base-8); --border-default: var(--base-9); --text-muted: var(--base-10); }
 }
+
+/* Goo layer (motion/goo.ts): shapes only, never text or icons. Filter only while data-goo="on". */
+.m-goo-layer { position: absolute; inset: 0; pointer-events: none; }
+.m-goo-layer[data-goo="on"] { filter: var(--goo-filter); }
+@media (prefers-reduced-motion: reduce) { .m-goo-layer[data-goo] { filter: none; } }
+:is([data-reduced-motion="true"], [data-motion="none"], [data-goo="off"]) .m-goo-layer[data-goo] { filter: none; }
+.m-goo-ghost { pointer-events: none; }

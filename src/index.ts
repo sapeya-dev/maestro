@@ -9,4 +9,6 @@ export { useControllableState } from './hooks/useControllableState';
 export { ensureMotion, sec, ms, isReduced } from './motion/register';
 export { useMotion } from './motion/useMotion';
 export { useFlipIndicator } from './motion/useFlipIndicator';
+export { joinFolder } from './motion/folderJoin';
+export { gooFilter, gooIntensity, gooOn, gooTrail, gooEnabled } from './motion/goo';
 export { notchPath, type Edge, type NotchGeometry } from './utils/notchPath';

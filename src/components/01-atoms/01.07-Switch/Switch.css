@@ -39,7 +39,23 @@
 }
 .m-switch[data-state="on"] { background: var(--tone-solid); }
 
+.m-switch-goo { --goo-blur: calc(var(--thumb) * .2); border-radius: inherit; }
+/* The blob mirrors the thumb (same box, same travel) inside the goo layer. */
+.m-switch-blob {
+  position: absolute;
+  inset-block-start: var(--track-pad);
+  inset-inline-start: var(--track-pad);
+  inline-size: var(--thumb);
+  block-size: var(--thumb);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  transition: translate var(--dur-base) var(--ease-spring);
+}
+.m-switch[data-state="on"] .m-switch-blob { translate: var(--travel) 0; }
+.m-switch:dir(rtl)[data-state="on"] .m-switch-blob { translate: calc(-1 * var(--travel)) 0; }
+.m-switch:active:not(:disabled) .m-switch-blob { scale: var(--squash-x) var(--squash-y); }
 .m-switch-thumb {
+  position: relative;
   display: grid;
   place-items: center;
   inline-size: var(--thumb);
