@@ -58,3 +58,4 @@ body { margin: 0; background: var(--bg-page); color: var(--text-primary); font-f
 .sc-app-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-inline-end: var(--space-6); }
 .sc-fill-pane { display: flex; block-size: 12rem; }
 .sc-gooey-stage { display: flex; align-items: flex-end; gap: var(--space-8, 4rem); padding-block-start: 12rem; padding-inline: var(--space-4); }
+.sc-gooey-search-slot { flex: none; inline-size: 18rem; }
