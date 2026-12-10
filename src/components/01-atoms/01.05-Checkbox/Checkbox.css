@@ -1,58 +1,67 @@
-/* ============================================================
-   Checkbox · al marcar, el degradado crece desde el centro y el tick entra con muelle
-   ============================================================ */
+/* Checkbox · own box, real input underneath, mark drawn and morphed by GSAP (E3, E5) */
+.m-check {
+  --box: var(--icon-md);
+  --box-radius: var(--radius-sm);
+  --check-gap: var(--space-3);
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--check-gap);
+  min-block-size: var(--hit-target);
+  padding-block: calc((var(--hit-target) - var(--lh-md)) / 2);
+  color: var(--text-primary);
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.m-check[data-size="sm"] { --box: var(--icon-sm); font-size: var(--text-sm); line-height: var(--lh-sm); padding-block: calc((var(--hit-target) - var(--lh-sm)) / 2); }
+.m-check[data-size="lg"] { --box: var(--icon-lg); --box-radius: var(--radius-md); }
+.m-check[data-density="compact"] { --check-gap: var(--space-2); }
+.m-check[data-density="spacious"] { --check-gap: var(--space-4); }
 
-.checkbox {
-  --box: 1.25em;
-  --box-radius: calc(0.32em * var(--radius-scale));
-  --tick-inset: 0.2em;
-
-  appearance: none;
+.m-check-box {
   position: relative;
   flex: none;
+  display: grid;
+  place-items: center;
   inline-size: var(--box);
   block-size: var(--box);
-  margin: calc((1lh - var(--box)) / 2) 0;
+  margin-block: calc((1lh - var(--box)) / 2);
+  border: var(--border-width-strong) solid var(--border-strong);
   border-radius: var(--box-radius);
-  corner-shape: var(--corner);
-  background-color: var(--color-surface);
-  background-image: none;
-  box-shadow: inset 0 0 0 var(--hairline) var(--color-border-strong);
-  cursor: pointer;
+  background: var(--bg-inset);
+  color: var(--tone-on);
   transition:
-    background-size var(--duration-base) var(--ease-spring),
-    box-shadow var(--duration-fast) var(--ease-out),
-    transform var(--duration-base) var(--ease-spring);
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    outline-color var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out);
+  outline: var(--focus-width) solid transparent;
+  outline-offset: var(--focus-offset);
 }
-
-.checkbox::before {
-  content: '';
-  position: absolute;
-  inset: var(--tick-inset);
-  background: var(--color-on-accent);
-  mask: var(--glyph-check) center / contain no-repeat;
-  scale: 0;
-  transition: scale var(--duration-base) var(--ease-spring);
-}
-
-.checkbox:checked,
-.checkbox:indeterminate {
-  background-size: 100% 100%;
-  box-shadow: none;
-}
-
-.checkbox:checked::before,
-.checkbox:indeterminate::before { scale: 1; }
-
-.checkbox:indeterminate::before { mask-image: var(--glyph-minus); }
-
+.m-check:not([data-tone]) .m-check-box { --tone-solid: var(--primary-9); --tone-solid-hover: var(--primary-10); --tone-on: var(--primary-contrast); }
 @media (hover: hover) {
-  .checkbox:hover:not(:checked, :indeterminate, :disabled) { box-shadow: none; }
+  .m-check:hover:not([data-disabled]) .m-check-box { border-color: var(--input-border-hover); }
+  .m-check:hover:not([data-disabled])[data-state="on"] .m-check-box,
+  .m-check:hover:not([data-disabled])[data-state="mixed"] .m-check-box { background: var(--tone-solid-hover); border-color: var(--tone-solid-hover); }
 }
+.m-check:active:not([data-disabled]) .m-check-box { scale: var(--press-scale); }
+.m-check[data-state="on"] .m-check-box,
+.m-check[data-state="mixed"] .m-check-box { background: var(--tone-solid); border-color: var(--tone-solid); }
+.m-check-box:has(.m-native:focus-visible) { outline-color: var(--tone-ring); }
+.m-check[data-invalid] .m-check-box { border-color: var(--input-border-error); }
+.m-check[data-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
-.checkbox:active:not(:disabled) { transform: scale(var(--press-scale)); }
-
-.checkbox:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
+.m-check-svg { inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
+.m-check-mark {
+  stroke: currentColor;
+  stroke-width: var(--mark-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-in);
 }
+.m-check:not([data-state="off"]) .m-check-mark { opacity: 1; transition: opacity var(--dur-instant) var(--ease-out); }
+.m-check-label { min-inline-size: 0; }
+@media (forced-colors: active) { .m-check-box { border-color: CanvasText; } .m-check-mark { stroke: CanvasText; } }

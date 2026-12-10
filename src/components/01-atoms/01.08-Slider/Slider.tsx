@@ -1,67 +1,149 @@
-import { useState } from 'react';
-import type { ComponentProps } from 'react';
-import type { CSSVars, Size } from '../../../styles/types';
+import { useId, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type Ref } from 'react';
+import { useControllableState } from '../../../hooks/useControllableState';
+import { dataApi, type CSSVars, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import './Slider.css';
 
-export interface SliderProps
-  extends Omit<ComponentProps<'input'>, 'type' | 'size' | 'value' | 'defaultValue' | 'onChange'> {
+export interface SliderProps extends Omit<ComponentProps<'div'>, 'ref' | 'defaultValue' | 'onChange'>, DataApi {
+  /** Visible label; also the slider's accessible name. */
+  label: string;
   value?: number;
   defaultValue?: number;
   onValueChange?: (value: number) => void;
+  /** Fires once when the user lets go (commit). */
+  onValueCommit?: (value: number) => void;
   min?: number;
   max?: number;
   step?: number;
-  /** Cómo se muestra el valor en la burbuja: (v) => `${v} %`. */
+  /** Bigger jump for PageUp / PageDown. Default 10 steps. */
+  pageStep?: number;
+  /** How the value is read: (v) => `${v} %`. */
   format?: (value: number) => string;
-  size?: Size;
-  showValue?: boolean;
+  disabled?: boolean;
+  name?: string;
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
- * Feedforward (§11): la burbuja enseña el valor en vivo mientras arrastras,
- * antes de soltar. Recuerda darle aria-label (o un <Label htmlFor>).
+ * Own slider (E5): role="slider" with keyboard steps (arrows, PageUp/Down, Home/End),
+ * direct manipulation 1:1 under the pointer (U4) and a live value (V11) that is also
+ * readable without dragging.
  */
 export function Slider({
-  value,
+  label,
+  value: valueProp,
   defaultValue,
   onValueChange,
+  onValueCommit,
   min = 0,
   max = 100,
   step = 1,
+  pageStep,
   format = String,
+  disabled = false,
+  name,
+  tone,
   size,
-  showValue = true,
+  density,
+  motion,
   className,
   style,
+  ref,
   ...rest
 }: SliderProps) {
-  const [inner, setInner] = useState(defaultValue ?? min);
-  const current = value ?? inner;
-  const progress = max === min ? 0 : (current - min) / (max - min);
-  const vars: CSSVars = { ...style, '--p': progress };
+  const labelId = useId();
+  const [value, setValue] = useControllableState(valueProp, defaultValue ?? min, onValueChange);
+  const [dragging, setDragging] = useState(false);
+  const track = useRef<HTMLDivElement>(null);
+  const clamp = (v: number) => Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
+  const pct = max === min ? 0 : ((value - min) / (max - min)) * 100;
+
+  const fromPointer = (clientX: number) => {
+    const el = track.current;
+    if (!el) return value;
+    const r = el.getBoundingClientRect();
+    const rtl = getComputedStyle(el).direction === 'rtl';
+    const ratio = r.width ? (clientX - r.left) / r.width : 0;
+    return clamp(min + (rtl ? 1 - ratio : ratio) * (max - min));
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    const big = pageStep ?? step * 10;
+    const keys: Record<string, number> = {
+      ArrowRight: rtl ? -step : step, ArrowUp: step, ArrowLeft: rtl ? step : -step, ArrowDown: -step,
+      PageUp: big, PageDown: -big,
+    };
+    let next: number | undefined;
+    if (e.key in keys) next = clamp(value + keys[e.key]);
+    else if (e.key === 'Home') next = min;
+    else if (e.key === 'End') next = max;
+    if (next === undefined) return;
+    e.preventDefault();
+    if (next !== value) setValue(next);
+    onValueCommit?.(next);
+  };
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (disabled || e.button !== 0) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setDragging(true);
+    const next = fromPointer(e.clientX);
+    if (next !== value) setValue(next);
+    (e.currentTarget.querySelector('[role="slider"]') as HTMLElement | null)?.focus();
+  };
+
+  const vars: CSSVars = { ...style, '--p': pct / 100 };
 
   return (
-    <span className={cx('slider', className)} data-size={size} style={vars}>
-      <input
-        {...rest}
-        type="range"
-        className="slider-input"
-        min={min}
-        max={max}
-        step={step}
-        value={current}
-        onChange={(event) => {
-          const next = event.currentTarget.valueAsNumber;
-          setInner(next);
-          onValueChange?.(next);
+    <div
+      {...rest}
+      ref={ref}
+      className={cx('m-slider', className)}
+      {...dataApi({ tone, size, density, motion })}
+      data-dragging={dragging || undefined}
+      data-disabled={disabled || undefined}
+      style={vars}
+    >
+      <div className="m-slider-head">
+        <span id={labelId} className="m-slider-label">{label}</span>
+        <output className="m-slider-value" aria-hidden="true">{format(value)}</output>
+      </div>
+      <div
+        ref={track}
+        className="m-slider-track"
+        onPointerDown={onPointerDown}
+        onPointerMove={(e) => {
+          if (!dragging) return;
+          const next = fromPointer(e.clientX);
+          if (next !== value) setValue(next);
         }}
-      />
-      {showValue && (
-        <output className="slider-value" aria-hidden="true">
-          {format(current)}
-        </output>
-      )}
-    </span>
+        onPointerUp={() => {
+          if (!dragging) return;
+          setDragging(false);
+          onValueCommit?.(value);
+        }}
+        onPointerCancel={() => setDragging(false)}
+      >
+        <span className="m-slider-fill" aria-hidden="true" />
+        <div
+          role="slider"
+          tabIndex={disabled ? -1 : 0}
+          className="m-slider-thumb"
+          aria-labelledby={labelId}
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuenow={value}
+          aria-valuetext={format(value)}
+          aria-disabled={disabled || undefined}
+          aria-orientation="horizontal"
+          onKeyDown={onKeyDown}
+        >
+          <span className="m-slider-bubble" aria-hidden="true">{format(value)}</span>
+        </div>
+      </div>
+      {name && <input type="hidden" name={name} value={value} />}
+    </div>
   );
 }

@@ -1,59 +1,66 @@
-/* ============================================================
-   Switch · la bolita se estira al pulsar (como iOS) y viaja con muelle.
-   Spatial model (§8): ON = derecha en LTR, izquierda en RTL (:dir).
-   ============================================================ */
+/* Switch · thumb slides with a spring, squashes on press (M1), glyph morphs (E3, E10) */
+.m-switch-wrap {
+  --track-w: var(--switch-w-md);
+  --track-h: var(--switch-h-md);
+  --track-pad: var(--switch-pad);
+  --thumb: calc(var(--track-h) - 2 * var(--track-pad));
+  --travel: calc(var(--track-w) - var(--thumb) - 2 * var(--track-pad));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--hit-target);
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+}
+.m-switch-wrap[data-size="sm"] { --track-w: var(--switch-w-sm); --track-h: var(--switch-h-sm); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-switch-wrap[data-size="lg"] { --track-w: var(--switch-w-lg); --track-h: var(--switch-h-lg); }
+.m-switch-wrap[data-density="compact"] { gap: var(--space-2); }
+.m-switch-wrap[data-density="spacious"] { gap: var(--space-4); }
+.m-switch-wrap:not([data-tone]) { --tone-solid: var(--primary-9); --tone-solid-hover: var(--primary-10); --tone-text: var(--primary-11); }
 
-.switch {
-  --thumb: 1.5em;
-  --inset: 0.125em;
-  --track-ratio: 1.85;
-  --stretch: 1.18;
-  --thumb-w: var(--thumb);
-  --track-w: calc(var(--thumb) * var(--track-ratio) + var(--inset) * 2);
-  --track-h: calc(var(--thumb) + var(--inset) * 2);
-  --travel: calc(var(--track-w) - var(--thumb-w) - var(--inset) * 2);
-
-  appearance: none;
+.m-switch {
   position: relative;
   flex: none;
   inline-size: var(--track-w);
   block-size: var(--track-h);
-  margin: calc((1lh - var(--track-h)) / 2) 0;
-  border-radius: 100vmax;
-  background-color: var(--color-fill-strong);
-  background-image: none;
+  padding: var(--track-pad);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--base-7);
   cursor: pointer;
-  transition: background-size var(--duration-base) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-base) var(--ease-out), outline-offset var(--dur-fast) var(--ease-out);
 }
-
-.switch:dir(rtl) { background-position: right center; }
-
-.switch::before {
-  content: '';
-  position: absolute;
-  inset-block: var(--inset);
-  inset-inline-start: var(--inset);
-  inline-size: var(--thumb-w);
-  border-radius: 100vmax;
-  background: var(--color-thumb);
-  box-shadow: none;
-  translate: 0 0;
-  transition:
-    translate var(--duration-base) var(--ease-spring),
-    inline-size var(--duration-fast) var(--ease-out);
-}
-
-.switch:checked { background-size: 100% 100%; }
-.switch:checked::before { translate: var(--travel) 0; }
-.switch:dir(rtl):checked::before { translate: calc(-1 * var(--travel)) 0; }
-
-.switch:active:not(:disabled) { --thumb-w: calc(var(--thumb) * var(--stretch)); }
-
+/* 44px hit area, decorative */
+.m-switch::after { content: ""; position: absolute; inset: calc((var(--track-h) - var(--hit-target)) / 2) 0; }
 @media (hover: hover) {
-  .switch:hover:not(:checked, :disabled) { background-color: var(--color-border-strong); }
+  .m-switch:hover:not(:disabled) { background: var(--base-8); }
+  .m-switch[data-state="on"]:hover:not(:disabled) { background: var(--tone-solid-hover); }
 }
+.m-switch[data-state="on"] { background: var(--tone-solid); }
 
-.switch:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
+.m-switch-thumb {
+  display: grid;
+  place-items: center;
+  inline-size: var(--thumb);
+  block-size: var(--thumb);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  color: var(--base-9);
+  transform-origin: center;
+  transition:
+    translate var(--dur-base) var(--ease-spring),
+    scale var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
+.m-switch[data-state="on"] .m-switch-thumb { translate: var(--travel) 0; color: var(--tone-text); }
+.m-switch:dir(rtl)[data-state="on"] .m-switch-thumb { translate: calc(-1 * var(--travel)) 0; }
+.m-switch:active:not(:disabled) .m-switch-thumb { scale: var(--squash-x) var(--squash-y); }
+
+.m-switch-thumb svg { inline-size: 60%; block-size: 60%; overflow: visible; }
+.m-switch-glyph { stroke: currentColor; stroke-width: var(--mark-stroke); stroke-linecap: round; stroke-linejoin: round; }
+
+.m-switch:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.m-switch-wrap[data-disabled] .m-switch-label { opacity: var(--opacity-disabled); }
+.m-switch-label { cursor: pointer; }
+@media (forced-colors: active) { .m-switch { border: var(--border-width) solid CanvasText; } }
