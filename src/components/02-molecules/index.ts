@@ -9,3 +9,8 @@ export {
 } from './02.04-Toast/store';
 export { Menu, type MenuProps, type MenuEntry, type MenuAction, type MenuSeparator } from './02.05-Menu/Menu';
 export { Popover, type PopoverProps } from './02.06-Popover/Popover';
+export { Card, type CardProps } from './02.07-Card/Card';
+export { Accordion, type AccordionProps, type AccordionItem } from './02.08-Accordion/Accordion';
+export { Pagination, type PaginationProps } from './02.09-Pagination/Pagination';
+export { pageSlots, type PageSlot } from './02.09-Pagination/pageSlots';
+export { SearchField, type SearchFieldProps } from './02.10-SearchField/SearchField';

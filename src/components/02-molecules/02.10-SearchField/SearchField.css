@@ -1,0 +1,62 @@
+/* SearchField (D2) · field with clear; collapsible button that morphs into it (Flip) */
+.m-search, .m-search-toggle { --search-h: var(--control-md); }
+:is(.m-search, .m-search-toggle)[data-size="sm"] { --search-h: var(--control-sm); }
+:is(.m-search, .m-search-toggle)[data-size="lg"] { --search-h: var(--control-lg); }
+.m-search-form { display: inline-block; }
+.m-search {
+  display: flex;
+  align-items: center;
+  gap: var(--icon-gap);
+  inline-size: var(--measure-search);
+  max-inline-size: 100%;
+  block-size: var(--search-h);
+  padding-inline: calc(var(--space-3) - var(--icon-side-trim)) var(--space-1);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-control);
+  color: var(--text-primary);
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.m-search:focus-within { border-color: var(--border-focus); outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.m-search-icon { flex: none; color: var(--text-secondary); }
+.m-search-input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-sm);
+  outline: none;
+}
+.m-search-input::placeholder { color: var(--text-muted); }
+.m-search-input::-webkit-search-cancel-button { display: none; }
+.m-search-clear, .m-search-toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+.m-search-clear {
+  block-size: calc(var(--search-h) - 2 * var(--space-1));
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) { .m-search-clear:hover { background: var(--bg-control-hover); color: var(--text-primary); } }
+.m-search-toggle {
+  block-size: var(--search-h);
+  border: var(--border-width) solid var(--border-default);
+  background: var(--bg-control);
+  color: var(--text-primary);
+  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) { .m-search-toggle:hover { background: var(--bg-control-hover); } }
+.m-search-toggle:active { scale: var(--press-scale); }
+/* 44px targets (B4.5) */
+:is(.m-search-clear, .m-search-toggle)::after { content: ""; position: absolute; inset: min(0px, calc((100% - var(--hit-target)) / 2)); }
