@@ -2,9 +2,10 @@
 .m-badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  --badge-pad: var(--space-2);
+  gap: var(--icon-gap);
   min-block-size: var(--control-xs);
-  padding-inline: var(--space-2);
+  padding-inline: var(--badge-pad);
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-full);
   background: var(--tone-soft);
@@ -16,13 +17,16 @@
   font-variant-numeric: tabular-nums;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.m-badge:has(.m-badge-icon):not([data-icon-only]) { padding-inline-start: calc(var(--space-2) - var(--icon-side-trim)); }
+/* B4.5: the icon side gets .125em less padding so icon + text look centred. Logical property,
+   so it follows the icon in RTL. Every size sets --badge-pad, so the trim holds at all sizes. */
+.m-badge:has(> .m-badge-icon):not([data-icon-only]) { padding-inline-start: calc(var(--badge-pad) - var(--icon-side-trim)); }
 .m-badge[data-icon-only] { aspect-ratio: 1; padding: 0; justify-content: center; }
 .m-badge[data-shape="rounded"] { border-radius: var(--radius-sm); }
 .m-badge[data-shape="square"] { border-radius: var(--radius-xs); }
-.m-badge[data-size="sm"] { min-block-size: var(--lh-xs); padding-inline: var(--space-1); font-size: var(--text-2xs); line-height: var(--lh-2xs); }
-.m-badge[data-size="lg"] { min-block-size: var(--control-sm); padding-inline: var(--space-3); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-badge[data-size="sm"] { --badge-pad: var(--space-1); min-block-size: var(--lh-xs); font-size: var(--text-2xs); line-height: var(--lh-2xs); }
+.m-badge[data-size="lg"] { --badge-pad: var(--space-3); min-block-size: var(--control-sm); font-size: var(--text-sm); line-height: var(--lh-sm); }
 .m-badge[data-variant="solid"] { background: var(--tone-solid); color: var(--tone-on); }
 .m-badge[data-variant="outline"] { background: transparent; border-color: var(--tone-border); }
-.m-badge-icon { --icon-size: 1lh; }
+/* Icon = one line box (16px at md, 20px at lg), block so no baseline gap pushes it off-centre. */
+.m-badge-icon { --icon-size: 1lh; display: block; flex: none; }
 @media (forced-colors: active) { .m-badge { border-color: CanvasText; } }

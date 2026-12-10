@@ -50,6 +50,7 @@
   --icon-lg: 1.5rem;  --icon-stroke-lg: 1.75;
   --icon-optical-shift: .0625em;     /* E8: optical nudge for off-balance glyphs */
   --icon-side-trim: .125em;          /* B4.5: less padding on the icon side */
+  --icon-gap: .5em;                  /* B4.5: icon ↔ text gap, scales with the text */
   --mark-stroke: 3;                  /* check / dash / x drawn inside small boxes */
 
   /* Component metrics */

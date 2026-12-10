@@ -255,6 +255,11 @@ function BadgesChips() {
         </Row>
       ))}
       <Row label="sizes">{sizes.map((s) => <Badge key={s} size={s} tone="accent">{s}</Badge>)}</Row>
+      <Row label="icon + text">
+        {sizes.map((s) => <Badge key={s} size={s} tone="success" icon="check">Pagada</Badge>)}
+        {sizes.map((s) => <Badge key={`o${s}`} size={s} variant="outline" tone="warning" icon="clock">Pendiente</Badge>)}
+        {sizes.map((s) => <Badge key={`i${s}`} size={s} variant="solid" tone="danger" icon="warning" label="Vencida" />)}
+      </Row>
       <Row label="chips">
         <Chip defaultSelected icon="star">Favoritos</Chip>
         <Chip>Pendientes</Chip>
