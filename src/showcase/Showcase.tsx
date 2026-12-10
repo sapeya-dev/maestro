@@ -151,6 +151,9 @@ function Fields() {
         <Input label="Tweet" maxLength={40} showCount defaultValue="Hola" />
         <Textarea label="Descripción" defaultValue="Crece con el contenido…" showCount maxLength={200} />
         <Textarea label="Notas con error" invalid aria-describedby="notes-msg" />
+        <Textarea label="Crece de 2 a 5 líneas" minRows={2} maxRows={5}
+          defaultValue={'Línea 1\nLínea 2\nLínea 3\nLínea 4\nLínea 5\nLínea 6: a partir de aquí hace scroll'} />
+        <div className="sc-fill-pane"><Textarea label="Rellena el panel (fill)" fill defaultValue="Ocupa el ancho y el alto del contenedor." /></div>
         <div className="sc-stack">
           <Label requirement="required" htmlFor="sc-native">Etiqueta obligatoria</Label>
           <input id="sc-native" className="sc-native" />

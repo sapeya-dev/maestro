@@ -54,10 +54,6 @@ body { margin: 0; background: var(--bg-page); color: var(--text-primary); font-f
 .sc-app { display: grid; grid-template-rows: auto 1fr; block-size: 100dvh; background: var(--folder-rail); }
 .sc-app-body { display: flex; min-block-size: 0; }
 .sc-app .m-sidebar { block-size: auto; }
-.sc-app-main { position: relative; flex: 1; min-inline-size: 0; overflow: auto; display: grid; align-content: start; gap: var(--space-5); padding: var(--space-6); border-start-start-radius: var(--radius-xl); }
-.sc-app-main:dir(rtl) { border-start-start-radius: var(--radius-xl); }
+.sc-app .sc-app-main { --folder-panel-radius: var(--radius-xl); position: relative; flex: 1; min-inline-size: 0; overflow: auto; display: grid; align-content: start; gap: var(--space-5); padding: var(--space-6); }
 .sc-app-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-inline-end: var(--space-6); }
-/* Topbar links start where the content starts, so the folder tab joins the content, not the rail. */
-.sc-app { --app-side: var(--measure-sidebar); }
-.sc-app:has(.m-sidebar[data-collapsed]) { --app-side: var(--measure-sidebar-rail); }
-.sc-app .m-topbar-nav { margin-inline-start: max(0px, calc(var(--app-side) - var(--hit-target) - 2 * var(--tb-pad) - var(--folder-fillet) - var(--space-2))); transition: margin-inline-start var(--dur-base) var(--ease-out); }
+.sc-fill-pane { display: flex; block-size: 12rem; }

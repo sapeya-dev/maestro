@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react';
+import { useRef, useState, type MouseEvent } from 'react';
 import { Button, Text } from '../components/01-atoms';
 import {
   AccountMenu, Card, Menu, NotchModes, NotchPanel, NotchSlider, Tab, TabList, TabPanel, Tabs, Toaster,
@@ -171,9 +171,10 @@ function SidebarSection({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme
 
 /** Full page: Topbar (folder) + Sidebar (folder) + content, with a NotchPanel making room in the content. */
 export function AppDemo({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => void }) {
-  const [top, setTop] = useState('invoices');
-  const [side, setSide] = useState('inbox');
+  const [top, setTop] = useState('overview');
+  const [side, setSide] = useState('home');
   const [mode, setMode] = useState('focus');
+  const main = useRef<HTMLElement>(null);
   return (
     <div className="sc-app">
       <Topbar
@@ -183,17 +184,20 @@ export function AppDemo({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme
         endItems={folderEnd}
         current={top}
         onNavigate={go(setTop)}
+        joinTo={main}
         actions={<>
           <Button size="sm" shape="pill" variant="soft" iconStart="plus">Crear</Button>
           <AccountMenu name="Nefer Labrada" items={accountItems(theme, setTheme)} />
         </>}
       />
       <div className="sc-app-body">
-        <Sidebar label="Secciones" variant="folder" sections={sideSections} current={side} onNavigate={go(setSide)}
+        <Sidebar label="Secciones" variant="folder" sections={sideSections} current={side} onNavigate={go(setSide)} joinTo={main}
           footer={<AccountMenu name="Nefer Labrada" detail="nefer@morse.es" showName placement="top-start" items={accountItems(theme, setTheme)} />} />
-        <main className="sc-app-main m-folder-content">
+        <main ref={main} className="sc-app-main m-folder-content">
           <div className="sc-app-head">
-            <Text variant="heading" as="h1">Facturas · {side}</Text>
+            <Text variant="heading" as="h1">
+              {folderItems.find((i) => i.id === top)?.label} · {sideSections.flatMap((x): { id: string; label: string }[] => x.items).find((i) => i.id === side)?.label}
+            </Text>
             <NotchPanel side="end" at="45%" label="Modo de trabajo" caption={modes.find((m) => m.value === mode)?.label}
               trigger={<Button size="sm" variant="outline" iconStart="moon">Modo</Button>}>
               <NotchModes label="Modo de trabajo" modes={modes} value={mode} onValueChange={setMode} />
