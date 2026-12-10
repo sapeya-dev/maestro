@@ -61,6 +61,9 @@
   --measure-tooltip: 18rem;
   --measure-toast: 22.25rem;         /* 356px, U19 (Sonner) */
   --measure-menu: 12rem;             /* menu min width */
+  --measure-topbar: 56rem;           /* floating pill topbar max width */
+  --measure-sidebar: 16rem;          /* expanded sidebar */
+  --measure-sidebar-rail: 4rem;      /* collapsed rail: 44px hit area + padding */
   --measure-popover: 20rem;
   --measure-dialog: 32rem;
   --measure-search: 16rem;

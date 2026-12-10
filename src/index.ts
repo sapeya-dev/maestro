@@ -8,4 +8,5 @@ export type { Size, Tone, Density, Motion, Shape, Status, DataApi } from './styl
 export { useControllableState } from './hooks/useControllableState';
 export { ensureMotion, sec, ms, isReduced } from './motion/register';
 export { useMotion } from './motion/useMotion';
+export { useFlipIndicator } from './motion/useFlipIndicator';
 export { notchPath, type Edge, type NotchGeometry } from './utils/notchPath';
