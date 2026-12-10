@@ -1,8 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { setMediaMatch } from '../test/setup';
-import { SegmentedControl } from '../components/02-molecules/02.03-SegmentedControl/SegmentedControl';
-import { Switch } from '../components/01-atoms/01.07-Switch/Switch';
 import { gooEnabled, gooFilter, gooIntensity, gooTrail } from './goo';
 import { REDUCE_QUERY } from './register';
 
@@ -56,19 +54,4 @@ describe('goo', () => {
     expect(layer.dataset.goo).toBeUndefined();
   });
 
-  it('keeps text and icons outside the goo layers (SegmentedControl, Switch)', () => {
-    const { container } = render(
-      <>
-        <SegmentedControl label="Vista" options={[{ value: 'a', label: 'Lista', icon: 'menu' }, { value: 'b', label: 'Tabla' }]} />
-        <Switch label="Wifi" />
-      </>,
-    );
-    const layers = container.querySelectorAll('.m-goo-layer');
-    expect(layers).toHaveLength(2);
-    for (const layer of layers) {
-      expect(layer.textContent).toBe('');
-      expect(layer.querySelector('svg, .m-seg-text, .m-switch-glyph')).toBeNull();
-      expect(layer.getAttribute('aria-hidden')).toBe('true');
-    }
-  });
 });

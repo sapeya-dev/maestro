@@ -5,7 +5,6 @@ import {
 } from 'react';
 import { isReduced, px, sec } from '../../../motion/register';
 import { useMotion } from '../../../motion/useMotion';
-import { gooEnabled, gooIntensity, gooOn } from '../../../motion/goo';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
@@ -39,8 +38,7 @@ export interface NotchPanelProps extends Pick<DataApi, 'density' | 'motion'> {
  * NotchPanel: the background makes room for options (iPhone side controls). A panel grows out of
  * an edge of its container, joined to it by concave fillets, then its content settles in.
  * Shape: one SVG path rebuilt from depth / length / fillet tokens (utils/notchPath) and driven by
- * GSAP, so the fillets grow with the panel; content lags 40ms (follow-through). Goo: a droplet
- * buds off the edge and the panel swells into it (motion/goo, shape only, off when reduced). Close is faster
+ * GSAP, so the fillets grow with the panel; content lags 40ms (follow-through). Close is faster
  * and ease-in (M18). Reduced motion: no growth, a short fade. A non-modal dialog: focus moves in,
  * Escape / outside click close it and focus returns to the trigger.
  */
@@ -84,9 +82,6 @@ export function NotchPanel({
       const b = body.current;
       const p = path.current;
       if (!el || !b || !p || !present) return;
-      // Interrupted growth: drop a leftover bud and the goo filter.
-      p.ownerSVGElement?.querySelectorAll('.m-notch-bud').forEach((n) => n.remove());
-      if (p.ownerSVGElement) delete (p.ownerSVGElement as unknown as HTMLElement).dataset.goo;
       const fillet = px('--notch-fillet', el);
       const radius = px('--notch-radius', el);
       const across = vertical ? b.offsetWidth : b.offsetHeight;
@@ -114,30 +109,8 @@ export function NotchPanel({
         gsap.set(el, { opacity: 1 });
         gsap.set(kids, { opacity: 0, [vertical ? 'x' : 'y']: shift });
         const tl = gsap.timeline();
-        // Goo (Dynamic Island): a droplet buds off the edge first and the panel swells into it;
-        // the shape svg is filtered only during the growth. Content (body) is outside the filter.
-        const svg = p.ownerSVGElement;
-        const lead = sec('--dur-instant', el);
-        if (svg && state.depth < 1 && gooEnabled(el)) {
-          const off = gooOn(svg as unknown as HTMLElement);
-          const bud = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          bud.setAttribute('class', 'm-notch-bud');
-          const r = Math.min(across, along) * 0.3 * (gooIntensity(el) === 1 ? 1 : 0.7);
-          const mid = along / 2 + fillet;
-          const at = (d: number) => {
-            const pos = { right: [across - d, mid], left: [d, mid], top: [mid, d], bottom: [mid, across - d] }[edge];
-            bud.setAttribute('cx', String(pos[0]));
-            bud.setAttribute('cy', String(pos[1]));
-          };
-          bud.setAttribute('r', String(r));
-          at(0);
-          svg.append(bud);
-          const b = { d: 0 };
-          tl.to(b, { d: across - r, duration: sec('--dur-base', el), ease: 'm-out', onUpdate: () => at(b.d) }, 0);
-          tl.call(() => { bud.remove(); off(); }, [], lead + sec('--dur-slow', el));
-        }
-        tl.to(state, { depth: across, duration: sec('--dur-slow', el), ease: 'm-hero', onUpdate: () => draw(state.depth) }, svg && gooEnabled(el) ? lead : 0);
-        tl.to(kids, { opacity: 1, x: 0, y: 0, duration: sec('--dur-base', el), ease: 'm-out', stagger: sec('--dur-stagger', el) }, sec('--dur-stagger', el) + (gooEnabled(el) ? lead : 0));
+        tl.to(state, { depth: across, duration: sec('--dur-slow', el), ease: 'm-hero', onUpdate: () => draw(state.depth) });
+        tl.to(kids, { opacity: 1, x: 0, y: 0, duration: sec('--dur-base', el), ease: 'm-out', stagger: sec('--dur-stagger', el) }, sec('--dur-stagger', el));
         return;
       }
       // Close: faster, ease-in, content first then the shape (M18).

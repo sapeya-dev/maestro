@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, Badge, Button, IconButton, Input, Select, Switch, Text, Textarea } from '../components/01-atoms';
+import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
   Accordion, Card, Field, Menu, Pagination, Popover, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
 } from '../components/02-molecules';
@@ -12,7 +12,6 @@ export function Molecules() {
       <FieldSection />
       <TabsSection />
       <SegmentedSection />
-      <GooSection />
       <ToastSection />
       <MenuSection />
       <DialogSection />
@@ -96,32 +95,6 @@ function SegmentedSection() {
           <SegmentedControl block label="Plan" tone="accent" defaultValue="pro" options={[{ value: 'free', label: 'Gratis' }, { value: 'pro', label: 'Pro' }, { value: 'team', label: 'Equipo' }]} />
         </div>
       </Row>
-    </Section>
-  );
-}
-
-function GooSection() {
-  const opts = [{ value: 'day', label: 'Día' }, { value: 'week', label: 'Semana' }, { value: 'month', label: 'Mes' }];
-  return (
-    <Section id="mol-goo" title="Goo · metaball (motion/goo)">
-      <Row label="subtle (por defecto)">
-        <SegmentedControl label="Periodo con goo" size="lg" defaultValue="day" options={opts} />
-        <Switch label="Goo" defaultChecked size="lg" />
-      </Row>
-      <Row label='motion="expressive"'>
-        <SegmentedControl label="Periodo expresivo" size="lg" motion="expressive" defaultValue="day" options={opts} />
-        <Switch label="Goo expresivo" defaultChecked size="lg" motion="expressive" />
-      </Row>
-      <Row label='data-goo="off"'>
-        <div data-goo="off" style={{ display: 'contents' }}>
-          <SegmentedControl label="Periodo sin goo" size="lg" defaultValue="day" options={opts} />
-          <Switch label="Sin goo" defaultChecked size="lg" />
-        </div>
-      </Row>
-      <Text variant="body-sm">
-        Filtro SVG (blur → umbral alfa → atop) solo durante la transición y solo sobre formas: textos e iconos quedan fuera, nítidos.
-        Desactivado con movimiento reducido o data-motion="none". También en NotchPanel (una gota brota del borde).
-      </Text>
     </Section>
   );
 }

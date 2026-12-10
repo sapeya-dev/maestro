@@ -7,7 +7,6 @@ import { useMotion } from '../../../motion/useMotion';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
-import { gooTrail } from '../../../motion/goo';
 import './Switch.css';
 
 export interface SwitchProps extends Omit<ComponentProps<'button'>, 'ref' | 'onChange' | 'value'>, DataApi {
@@ -56,12 +55,6 @@ export function Switch({
     ({ reduce, gsap }) => {
       const d = checked ? paths.check : paths.x;
       const glyph = root.current?.querySelector('.m-switch-glyph');
-      // Goo: a white blob tracks the thumb in a layer under it; on toggle a ghost stays at the old
-      // end and the thumb pulls a liquid neck out of it (motion/goo). The glyph stays crisp above.
-      const blob = root.current?.querySelector<HTMLElement>('.m-switch-blob');
-      if (blob && prev !== undefined && prev !== checked && !reduce) {
-        gooTrail(blob.parentElement!, { blob, from: { x: blob.offsetLeft + (prev ? travel(root.current!) : 0), y: blob.offsetTop, w: blob.offsetWidth, h: blob.offsetHeight } });
-      }
       if (!glyph) return;
       if (prev === undefined || reduce || prev === checked) {
         gsap.set(glyph, { morphSVG: d });
@@ -89,9 +82,6 @@ export function Switch({
           if (!e.defaultPrevented) setChecked(!checked);
         }}
       >
-        <span className="m-goo-layer m-switch-goo" aria-hidden="true">
-          <span className="m-switch-blob" />
-        </span>
         <span className="m-switch-thumb" aria-hidden="true">
           {icons && (
             <svg viewBox="0 0 24 24" fill="none" focusable="false">
@@ -108,12 +98,4 @@ export function Switch({
       {name && <input type="hidden" name={name} value={checked ? 'on' : ''} />}
     </span>
   );
-}
-
-/** Thumb travel in px, signed for the direction (RTL moves left). */
-function travel(el: HTMLElement) {
-  const t = el.querySelector<HTMLElement>('.m-switch-thumb');
-  if (!t) return 0;
-  const w = el.clientWidth - t.offsetWidth - 2 * (parseFloat(getComputedStyle(el).paddingInlineStart) || 0);
-  return getComputedStyle(el).direction === 'rtl' ? -w : w;
 }

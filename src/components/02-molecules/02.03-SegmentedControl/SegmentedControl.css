@@ -55,8 +55,6 @@
 .m-seg-item:is([aria-checked="true"], [aria-pressed="true"]) { color: var(--text-strong); }
 .m-seg-item:is([aria-checked="true"], [aria-pressed="true"]) .m-seg-text { font-weight: var(--weight-semibold); }
 
-/* Goo layer under the labels (shapes only); blur scaled to the segment height. */
-.m-seg-goo { z-index: 0; --goo-blur: calc(var(--seg-h) * .16); }
 /* Single: the thumb. CSS transition (not keyframes) so it retargets mid-move (M17). */
 .m-seg-thumb {
   position: absolute;
