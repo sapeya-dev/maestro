@@ -35,12 +35,18 @@ export interface SelectProps extends Omit<DataApi, 'tone'> {
   iconStart?: IconSource;
   /**
    * Filter field inside the listbox. `true`/`false` forces it; `'auto'` (default) turns it on
-   * from `searchThreshold` options. Ignored by the native picker on touch.
+   * from `searchThreshold` options. Ignored by the native picker.
    */
   searchable?: boolean | 'auto';
   searchThreshold?: number;
   searchLabel?: string;
   emptyText?: string;
+  /**
+   * Opt-in OS picker (E5: our own select is the standard everywhere, touch included).
+   * `true`: always the native <select>. `'touch'`: native only on coarse pointers.
+   * Same field surface, floating label and API either way.
+   */
+  native?: boolean | 'touch';
   className?: string;
   'aria-describedby'?: string;
   ref?: Ref<HTMLButtonElement>;
@@ -74,6 +80,7 @@ export function Select({
   searchThreshold = 8,
   searchLabel = 'Buscar…',
   emptyText = 'Sin resultados',
+  native = false,
   className,
   'aria-describedby': describedBy,
   ref,
@@ -259,8 +266,8 @@ export function Select({
 
   const activeId = open && active >= 0 ? `${id}-opt-${active}` : undefined;
 
-  // Touch / coarse pointer: the OS picker, same field surface and floating label (E1).
-  if (coarse) {
+  // Opt-in OS picker (native, or native on touch): same field surface and floating label (E1).
+  if (native === true || (native === 'touch' && coarse)) {
     return (
       <div
         className={cx('m-field', 'm-select', className)}

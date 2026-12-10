@@ -127,11 +127,23 @@ describe('Select · searchable', () => {
   });
 });
 
-describe('Select · native on touch', () => {
-  it('renders a native <select> with the same API on coarse pointers', async () => {
+describe('Select · native picker is opt-in', () => {
+  it('stays our own listbox on touch by default (E5)', () => {
     setCoarsePointer(true);
+    render(<Select label="País" options={options} />);
+    const combo = screen.getByRole('combobox', { name: 'País' });
+    expect(combo.tagName).toBe('BUTTON');
+    expect(combo).toHaveAttribute('aria-haspopup', 'listbox');
+  });
+
+  it('native="touch" renders the OS <select> on coarse pointers only', () => {
+    render(<Select label="País" options={options} native="touch" />);
+    expect(screen.getByRole('combobox', { name: 'País' }).tagName).toBe('BUTTON');
+  });
+
+  it('native renders a native <select> with the same API', async () => {
     const onValueChange = vi.fn();
-    const { container } = render(<Select label="País" options={options} name="pais" onValueChange={onValueChange} />);
+    const { container } = render(<Select label="País" options={options} name="pais" native onValueChange={onValueChange} />);
     const native = screen.getByRole('combobox', { name: 'País' }) as HTMLSelectElement;
     expect(native.tagName).toBe('SELECT');
     await userEvent.selectOptions(native, 'it');
@@ -139,5 +151,11 @@ describe('Select · native on touch', () => {
     expect(native).toHaveValue('it');
     expect(container.querySelector('.m-select')).toHaveAttribute('data-filled');
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('native="touch" on a coarse pointer gives the OS picker', () => {
+    setCoarsePointer(true);
+    render(<Select label="País" options={options} native="touch" />);
+    expect(screen.getByRole('combobox', { name: 'País' }).tagName).toBe('SELECT');
   });
 });

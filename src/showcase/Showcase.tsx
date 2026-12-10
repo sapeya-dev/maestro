@@ -180,7 +180,9 @@ function SelectSection() {
         <Select label="Desactivado" disabled options={countries} defaultValue="pt" />
         <Select label="Pill · sm" shape="pill" size="sm" options={countries} />
         <Select label="País (con buscador)" searchable options={longList} defaultValue="méxico" />
-        <Text variant="caption" tone="secondary" className="sc-note">En pantallas táctiles (pointer: coarse) el Select usa el selector nativo del sistema.</Text>
+        <Select label="Nativo del sistema (opt-in)" native options={countries} defaultValue="pt" />
+        <Select label="Nativo solo en táctil" native="touch" options={countries} />
+        <Text variant="caption" tone="secondary" className="sc-note">El Select propio es el estándar en todas partes, táctil incluido. El selector del sistema solo con la prop native (true o 'touch').</Text>
       </div>
     </Section>
   );
