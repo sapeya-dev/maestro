@@ -17,6 +17,15 @@ describe('Surface', () => {
     expect(s.querySelector('.m-surface-danger-title svg')).not.toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });
+  it('stripes are solid SVG pattern shapes, no gradient (E2)', () => {
+    const { container } = render(<><Surface danger="full">a</Surface><Surface danger="band">b</Surface></>);
+    const stripes = container.querySelectorAll('svg.m-surface-stripes');
+    expect(stripes).toHaveLength(2);
+    stripes.forEach((svg) => {
+      expect(svg).toHaveAttribute('aria-hidden', 'true');
+      expect(svg.querySelector('pattern')?.getAttribute('patternTransform')).toBe('rotate(45)');
+    });
+  });
   it('notch badge slot (E11)', () => {
     const { container } = render(<Surface notchBadge={<span>✓</span>}>Plan</Surface>);
     expect(container.querySelector('[data-notch] .m-surface-notch-badge')).toHaveTextContent('✓');

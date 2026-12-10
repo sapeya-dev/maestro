@@ -1,4 +1,4 @@
-import { createContext, useContext, type ComponentProps, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { dataApi, type CSSVars, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Icon } from '../01.22-Icon/Icon';
@@ -34,7 +34,7 @@ export function Surface({
   const parent = useContext(NestedRadius);
   const Tag = as as 'div';
   const radius = parent ?? 'var(--radius-2xl)';
-  const pad = danger === 'full' ? 'var(--space-2)' : padToken[padding];
+  const pad = danger === 'full' ? 'var(--stripe-frame)' : padToken[padding];
   const bw = variant === 'outline' || danger ? 'var(--border-width)' : 'var(--space-0)';
   const inner = `max(0px, calc(${radius} - ${bw} - ${pad}))`;
   const vars: CSSVars = { ...style, '--surface-radius': radius, '--surface-pad': pad, '--surface-bw': bw };
@@ -63,6 +63,7 @@ export function Surface({
       data-notch={notchBadge != null || undefined}
       style={vars}
     >
+      {danger && <DangerStripes />}
       {notchBadge != null && <span className="m-surface-notch-badge">{notchBadge}</span>}
       <NestedRadius.Provider value={inner}>{body}</NestedRadius.Provider>
     </Tag>
@@ -75,5 +76,57 @@ function DangerTitle({ children }: { children: ReactNode }) {
       <Icon name="warning" size="sm" />
       <span>{children}</span>
     </p>
+  );
+}
+
+/** Solid diagonal stripes (E2) as an SVG <pattern>; decorative, so aria-hidden. */
+
+const DEFAULT_TILE = 2 * 8 * Math.SQRT2;
+
+/** Solid diagonal stripes (E2) as an SVG <pattern>; decorative, so aria-hidden. */
+function DangerStripes() {
+  const id = `m-stripes-${useId().replace(/:/g, '')}`;
+  const svg = useRef<SVGSVGElement>(null);
+  const pattern = useRef<SVGPatternElement>(null);
+  // Default = 2 · .5rem · √2 at a 16px root, so SSR already paints stripes.
+  const [tile, setTile] = useState(DEFAULT_TILE);
+
+  // Percentages inside <pattern> resolve against the SVG viewport, not the tile, so the tile
+  // size and the stripe width are measured in px and written as attributes.
+  useLayoutEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const measure = () => {
+      const host = el.parentElement ?? el;
+      const cs = getComputedStyle(host);
+      const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const raw = cs.getPropertyValue('--stripe-width').trim();
+      const w = raw.endsWith('rem') ? parseFloat(raw) * root : parseFloat(raw) || root / 2;
+      const sqrt2 = parseFloat(cs.getPropertyValue('--sqrt-2')) || Math.SQRT2;
+      setTile(2 * w * sqrt2);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+
+  return (
+    <svg ref={svg} className="m-surface-stripes" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern
+          ref={pattern}
+          id={id}
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+          width={tile || undefined}
+          height={tile || undefined}
+        >
+          <rect className="m-surface-stripes-fill" width={tile} height={tile} />
+          <rect className="m-surface-stripes-line" width={tile / 2} height={tile} />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
   );
 }

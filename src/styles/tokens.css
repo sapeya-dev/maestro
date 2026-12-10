@@ -103,7 +103,15 @@
 
   /* Danger stripes (E2) */
   --stripe-width: .5rem;
-  --stripe-angle: 135deg;
+  --sqrt-2: 1.41421356;
+  /* Stripe / ground colours: 4 palette steps apart so the diagonal reads in light and dark.
+     Text never sits on them: full = solid panel, band = strip above the content. */
+  --stripe-line: light-dark(var(--danger-9), var(--danger-8));
+  --stripe-ground: var(--danger-1);
+  /* Stripe frame around the solid panel (variant 1): room for ~2 diagonal stripes. */
+  --stripe-frame: var(--stripe-band-height);
+  /* Band (variant 2): tall enough for ~2–3 diagonal stripes. */
+  --stripe-band-height: calc(3 * var(--stripe-width) * var(--sqrt-2));
 
   /* Density defaults: comfortable */
   --control: var(--control-md);

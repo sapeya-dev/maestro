@@ -16,24 +16,37 @@
 .m-surface[data-variant="inset"]   { background: var(--bg-inset); }
 .m-surface[data-tone]:not([data-danger]) { background: var(--tone-subtle); border-color: var(--tone-border); }
 
-/* E2 Variant 1 (default): stripes across the whole zone, content on a solid panel */
-.m-surface[data-danger="full"] {
-  border-color: var(--danger-7);
-  background: repeating-linear-gradient(var(--stripe-angle), var(--danger-4) 0 var(--stripe-width), var(--danger-2) var(--stripe-width) calc(2 * var(--stripe-width)));
+/* E2 Variant 1 (default): diagonal stripes across the whole zone, content on a solid panel.
+   E2 Variant 2: a stripe band on top (dense settings pages).
+   Stripes are SOLID SVG shapes (no gradient, no anti-aliased blend): <pattern> paints a
+   vertical stripe; patternTransform rotates it 45° (↘, CSS 135deg). The tile is the period
+   along the pattern's own axis (2 · stripe width), so along x/y it is 2√2 · stripe width.
+   RTL: the diagonal is NOT mirrored. Hazard stripes are a graphic convention that reads the
+   same in any direction, and mirroring would make the two locales look like different states. */
+.m-surface[data-danger="full"] { border-color: var(--danger-7); overflow: hidden; }
+.m-surface-stripes {
+  --stripe-a: var(--stripe-line);
+  --stripe-b: var(--stripe-ground);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  background: var(--stripe-b);
 }
+.m-surface-stripes-fill { fill: var(--stripe-b); }
+.m-surface-stripes-line { fill: var(--stripe-a); }
+.m-surface[data-danger="full"] > :not(.m-surface-stripes) { position: relative; z-index: 1; }
 .m-surface-panel {
   padding: var(--space-4);
   border-radius: max(0px, calc(var(--surface-radius) - var(--surface-bw) - var(--surface-pad)));
   background: var(--bg-surface);
 }
-/* E2 Variant 2: a stripe band on top (dense settings pages) */
-.m-surface[data-danger="band"] { overflow: hidden; border-color: var(--danger-7); padding-block-start: calc(var(--surface-pad) + var(--stripe-width)); }
-.m-surface[data-danger="band"]::before {
-  content: "";
-  position: absolute;
+.m-surface[data-danger="band"] { overflow: hidden; border-color: var(--danger-7); padding-block-start: calc(var(--surface-pad) + var(--stripe-band-height)); }
+.m-surface[data-danger="band"] .m-surface-stripes {
   inset: 0 0 auto;
-  block-size: var(--stripe-width);
-  background: repeating-linear-gradient(var(--stripe-angle), var(--danger-5) 0 var(--stripe-width), var(--danger-3) var(--stripe-width) calc(2 * var(--stripe-width)));
+  block-size: var(--stripe-band-height);
 }
 .m-surface-danger-title {
   display: flex;
