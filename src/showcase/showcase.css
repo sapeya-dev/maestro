@@ -21,3 +21,43 @@ body { margin: 0; background: var(--bg-page); color: var(--text-primary); font-f
 .sc-skel .m-skeleton-stack { flex: 1; }
 .sc-vert { block-size: var(--control-lg); }
 @media (max-width: 40rem) { .sc-row { grid-template-columns: 1fr; } }
+
+/* ── organisms ── */
+.sc-notch-row { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: center; }
+.sc-screen {
+  position: relative;
+  inline-size: 22rem;
+  block-size: 26rem;
+  border-radius: var(--radius-2xl);
+  background: var(--bg-surface);
+  border: var(--border-width) solid var(--border-subtle);
+  overflow: hidden;
+}
+.sc-screen-label { position: absolute; inset: var(--space-3) auto auto var(--space-4); }
+.sc-screen { display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-4); }
+/* Not positioned on purpose: the NotchPanel attaches to its nearest positioned ancestor (the screen). */
+.sc-screen-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
+.sc-notch-note { flex: 1; min-inline-size: 16rem; max-inline-size: 36rem; }
+.sc-frame { border-radius: var(--radius-xl); overflow: hidden; border: var(--border-width) solid var(--border-subtle); }
+.sc-frame-body { padding: var(--space-5); min-block-size: 6rem; }
+.sc-pill-stage { display: grid; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--bg-surface); }
+.sc-logo { display: grid; place-items: center; inline-size: var(--control-md); aspect-ratio: 1; font-weight: var(--weight-bold); }
+.sc-narrow { display: grid; gap: var(--space-2); inline-size: min(100%, 26rem); }
+.sc-narrow .m-topbar { border-radius: var(--radius-lg); overflow: hidden; }
+.sc-side-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); gap: var(--space-4); }
+.sc-side-frame { display: flex; block-size: 30rem; border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-xl); overflow: hidden; background: var(--bg-page); }
+.sc-side-frame[data-folder] { background: var(--folder-rail); }
+.sc-side-main { flex: 1; min-inline-size: 0; padding: var(--space-4); }
+.sc-side-frame[data-folder] .sc-side-main { border-start-start-radius: 0; }
+
+/* Full-page demo (?page=demo) */
+.sc-app { display: grid; grid-template-rows: auto 1fr; block-size: 100dvh; background: var(--folder-rail); }
+.sc-app-body { display: flex; min-block-size: 0; }
+.sc-app .m-sidebar { block-size: auto; }
+.sc-app-main { position: relative; flex: 1; min-inline-size: 0; overflow: auto; display: grid; align-content: start; gap: var(--space-5); padding: var(--space-6); border-start-start-radius: var(--radius-xl); }
+.sc-app-main:dir(rtl) { border-start-start-radius: var(--radius-xl); }
+.sc-app-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-inline-end: var(--space-6); }
+/* Topbar links start where the content starts, so the folder tab joins the content, not the rail. */
+.sc-app { --app-side: var(--measure-sidebar); }
+.sc-app:has(.m-sidebar[data-collapsed]) { --app-side: var(--measure-sidebar-rail); }
+.sc-app .m-topbar-nav { margin-inline-start: max(0px, calc(var(--app-side) - var(--hit-target) - 2 * var(--tb-pad) - var(--folder-fillet) - var(--space-2))); transition: margin-inline-start var(--dur-base) var(--ease-out); }

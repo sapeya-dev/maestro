@@ -5,6 +5,7 @@ import {
 } from '../components/01-atoms';
 import type { Density, Motion, Size, Status, Tone } from '../styles/types';
 import { Molecules } from './Molecules';
+import { AppDemo, Organisms } from './Organisms';
 import { Row, Section } from './parts';
 import './showcase.css';
 
@@ -36,10 +37,11 @@ export function Showcase() {
   const [motion, setMotion] = useState<Motion>((q.get('motion') as Motion) ?? 'subtle');
   useRootAttrs(theme, rtl, density, reduced, motion);
 
+  if (q.get('page') === 'demo') return <AppDemo theme={theme} setTheme={setTheme} />;
   return (
     <div className="sc">
       <header className="sc-bar">
-        <Text variant="heading" as="h1">Maestro · átomos y moléculas</Text>
+        <Text variant="heading" as="h1">Maestro · átomos, moléculas y organismos</Text>
         <div className="sc-controls">
           <Switch label="Oscuro" checked={theme === 'dark'} onCheckedChange={(v) => setTheme(v ? 'dark' : 'light')} size="sm" />
           <Switch label="RTL" checked={rtl} onCheckedChange={setRtl} size="sm" />
@@ -63,6 +65,7 @@ export function Showcase() {
         <Typography />
         <Surfaces />
         <Molecules />
+        <Organisms theme={theme} setTheme={setTheme} />
       </main>
     </div>
   );
