@@ -18,3 +18,4 @@ export { NotchPanel, type NotchPanelProps } from './02.11-NotchPanel/NotchPanel'
 export {
   NotchSlider, NotchModes, type NotchSliderProps, type NotchModesProps, type NotchMode,
 } from './02.11-NotchPanel/NotchControls';
+export { AccountMenu, type AccountMenuProps } from './02.12-AccountMenu/AccountMenu';
