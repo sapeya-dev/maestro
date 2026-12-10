@@ -46,6 +46,9 @@ export function Tooltip({ content, children, placement = 'top', describe = true,
   const { refs: { setReference, setFloating }, floatingStyles, placement: side } = useFloating({
     open,
     placement,
+    // fixed: escapes overflow clipping of scroll containers (sidebar rail, menus) while staying in
+    // the anchor's DOM, so aria-describedby and the hover/focus handlers keep working.
+    strategy: 'fixed',
     whileElementsMounted: autoUpdate,
     middleware: [offset(() => px('--space-2')), flip(), shift({ padding: px('--space-2') })],
   });
