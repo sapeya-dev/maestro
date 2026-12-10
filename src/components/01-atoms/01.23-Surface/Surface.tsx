@@ -79,26 +79,28 @@ function DangerTitle({ children }: { children: ReactNode }) {
   );
 }
 
-/** Solid diagonal stripes (E2) as an SVG <pattern>; decorative, so aria-hidden. */
-
+/** 2 · .5rem · √2 at a 16px root, so SSR already paints stripes before measuring. */
 const DEFAULT_TILE = 2 * 8 * Math.SQRT2;
 
-/** Solid diagonal stripes (E2) as an SVG <pattern>; decorative, so aria-hidden. */
+/**
+ * Solid diagonal stripes (E2) as an SVG <pattern>; decorative, so aria-hidden.
+ * Barber-pole drift: the SVG is one horizontal period wider than the zone and a CSS loop
+ * translates it by exactly that period, so the loop is seamless (see Surface.css).
+ * Paused off-screen (IntersectionObserver) so idle zones cost nothing (B8).
+ */
 function DangerStripes() {
   const id = `m-stripes-${useId().replace(/:/g, '')}`;
   const svg = useRef<SVGSVGElement>(null);
-  const pattern = useRef<SVGPatternElement>(null);
-  // Default = 2 · .5rem · √2 at a 16px root, so SSR already paints stripes.
   const [tile, setTile] = useState(DEFAULT_TILE);
+  const [visible, setVisible] = useState(true);
 
   // Percentages inside <pattern> resolve against the SVG viewport, not the tile, so the tile
-  // size and the stripe width are measured in px and written as attributes.
+  // size is measured in px from --stripe-width and written as attributes.
   useLayoutEffect(() => {
     const el = svg.current;
     if (!el) return;
     const measure = () => {
-      const host = el.parentElement ?? el;
-      const cs = getComputedStyle(host);
+      const cs = getComputedStyle(el.parentElement ?? el);
       const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const raw = cs.getPropertyValue('--stripe-width').trim();
       const w = raw.endsWith('rem') ? parseFloat(raw) * root : parseFloat(raw) || root / 2;
@@ -108,20 +110,21 @@ function DangerStripes() {
     measure();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     ro?.observe(el);
-    return () => ro?.disconnect();
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
+        : null;
+    io?.observe(el.parentElement ?? el);
+    return () => {
+      ro?.disconnect();
+      io?.disconnect();
+    };
   }, []);
 
   return (
-    <svg ref={svg} className="m-surface-stripes" aria-hidden="true" focusable="false">
+    <svg ref={svg} className="m-surface-stripes" aria-hidden="true" focusable="false" data-paused={visible ? undefined : ''}>
       <defs>
-        <pattern
-          ref={pattern}
-          id={id}
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-          width={tile || undefined}
-          height={tile || undefined}
-        >
+        <pattern id={id} patternUnits="userSpaceOnUse" patternTransform="rotate(45)" width={tile} height={tile}>
           <rect className="m-surface-stripes-fill" width={tile} height={tile} />
           <rect className="m-surface-stripes-line" width={tile / 2} height={tile} />
         </pattern>

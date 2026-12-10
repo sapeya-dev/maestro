@@ -18,23 +18,40 @@
 
 /* E2 Variant 1 (default): diagonal stripes across the whole zone, content on a solid panel.
    E2 Variant 2: a stripe band on top (dense settings pages).
-   Stripes are SOLID SVG shapes (no gradient, no anti-aliased blend): <pattern> paints a
-   vertical stripe; patternTransform rotates it 45° (↘, CSS 135deg). The tile is the period
-   along the pattern's own axis (2 · stripe width), so along x/y it is 2√2 · stripe width.
-   RTL: the diagonal is NOT mirrored. Hazard stripes are a graphic convention that reads the
-   same in any direction, and mirroring would make the two locales look like different states. */
-.m-surface[data-danger="full"] { border-color: var(--danger-7); overflow: hidden; }
+   Stripes are SOLID SVG shapes (no gradient): a <pattern> paints one stripe per tile and
+   patternTransform rotates it 45° (↘). Seen horizontally the pattern repeats every
+   --stripe-period (= 4 · stripe width, a whole number of px), which is what the drift uses.
+
+   Drift (barber pole): the SVG starts one period to the left and is one period wider; a CSS
+   loop translates it right by exactly one period, so the end frame equals the start frame.
+   Linear on purpose: an ambient loop that maps to time, like the spinner (E6 / M5 exception).
+   Stops under reduced motion (B6), with data-motion="none", off-screen, and while the
+   zone is hovered or holds focus, so it never competes with reading or acting (WCAG 2.2.2).
+
+   RTL: neither the diagonal nor the drift is mirrored (physical left/translate). Hazard stripes
+   are a graphic convention; mirroring would make the two locales look like different states. */
+.m-surface[data-danger] { border-color: var(--danger-7); overflow: hidden; }
 .m-surface-stripes {
   --stripe-a: var(--stripe-line);
   --stripe-b: var(--stripe-ground);
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--stripe-period));
   z-index: 0;
-  inline-size: 100%;
-  block-size: 100%;
+  width: calc(100% + var(--stripe-period));
+  height: 100%;
   pointer-events: none;
   background: var(--stripe-b);
+  animation: m-stripes-drift var(--dur-stripes) linear infinite;
 }
+@keyframes m-stripes-drift { from { translate: 0 0; } to { translate: var(--stripe-period) 0; } }
+.m-surface-stripes[data-paused],
+.m-surface[data-danger]:is(:hover, :focus-within) > .m-surface-stripes { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .m-surface-stripes { animation: none; } }
+[data-reduced-motion="true"] .m-surface-stripes,
+[data-motion="none"] .m-surface-stripes { animation: none; }
+
 .m-surface-stripes-fill { fill: var(--stripe-b); }
 .m-surface-stripes-line { fill: var(--stripe-a); }
 .m-surface[data-danger="full"] > :not(.m-surface-stripes) { position: relative; z-index: 1; }
@@ -43,10 +60,10 @@
   border-radius: max(0px, calc(var(--surface-radius) - var(--surface-bw) - var(--surface-pad)));
   background: var(--bg-surface);
 }
-.m-surface[data-danger="band"] { overflow: hidden; border-color: var(--danger-7); padding-block-start: calc(var(--surface-pad) + var(--stripe-band-height)); }
+.m-surface[data-danger="band"] { padding-block-start: calc(var(--surface-pad) + var(--stripe-band-height)); }
 .m-surface[data-danger="band"] .m-surface-stripes {
-  inset: 0 0 auto;
-  block-size: var(--stripe-band-height);
+  bottom: auto;
+  height: var(--stripe-band-height);
 }
 .m-surface-danger-title {
   display: flex;
