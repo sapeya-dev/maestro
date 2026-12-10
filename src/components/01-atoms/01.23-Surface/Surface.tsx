@@ -33,7 +33,9 @@ export function Surface({
 }: SurfaceProps) {
   const parent = useContext(NestedRadius);
   const Tag = as as 'div';
-  const radius = parent ?? 'var(--radius-2xl)';
+  // Danger full: the outer radius is derived so the panel keeps a real radius after the
+  // stripe frame (E7 still decides the inner one: outer − border − frame).
+  const radius = parent ?? (danger === 'full' ? 'var(--stripe-outer-radius)' : 'var(--radius-2xl)');
   const pad = danger === 'full' ? 'var(--stripe-frame)' : padToken[padding];
   const bw = variant === 'outline' || danger ? 'var(--border-width)' : 'var(--space-0)';
   const inner = `max(0px, calc(${radius} - ${bw} - ${pad}))`;

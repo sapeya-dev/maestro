@@ -109,8 +109,10 @@
      Text never sits on them: full = solid panel, band = strip above the content. */
   --stripe-line: light-dark(var(--danger-9), var(--danger-8));
   --stripe-ground: var(--danger-1);
-  /* Stripe frame around the solid panel (variant 1): room for ~2 diagonal stripes. */
-  --stripe-frame: var(--stripe-band-height);
+  /* Stripe frame around the solid panel (variant 1). */
+  --stripe-frame: var(--space-5);
+  /* Outer radius of the full variant: frame + a real inner radius, so E7 leaves the panel rounded. */
+  --stripe-outer-radius: calc(var(--stripe-frame) + var(--radius-lg));
   /* Horizontal repeat of 45° stripes: tile (2·w·√2) / sin 45° = 4 · stripe width. */
   --stripe-period: calc(4 * var(--stripe-width));
   /* Band (variant 2): tall enough for ~2–3 diagonal stripes. */
