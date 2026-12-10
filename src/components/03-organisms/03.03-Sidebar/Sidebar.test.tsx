@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
+import { setMediaMatch } from '../../../test/setup';
 import { Sidebar, type SidebarProps } from './Sidebar';
 
 const sections: SidebarProps['sections'] = [
@@ -70,5 +71,25 @@ describe('Sidebar', () => {
   it('footer slot and RTL', () => {
     render(<div dir="rtl"><Sidebar label="Secciones" sections={sections} footer={<p>pie</p>} storageKey={null} /></div>);
     expect(screen.getByText('pie')).toBeInTheDocument();
+  });
+
+  it('auto-collapses to the rail on narrow screens; expanding there is momentary (not stored)', async () => {
+    setMediaMatch('(max-width: 48rem)', true);
+    render(<Sidebar label="Secciones" sections={sections} current="home" storageKey="t.narrow" />);
+    const nav = screen.getByRole('navigation');
+    expect(nav).toHaveAttribute('data-collapsed');
+    await userEvent.click(screen.getByRole('button', { name: 'Expandir barra lateral' }));
+    expect(nav).not.toHaveAttribute('data-collapsed');
+    expect(localStorage.getItem('t.narrow')).toBeNull();
+  });
+
+  it('rail keeps the same tree: labels stay as names, rows carry their stagger order, icon column token', async () => {
+    const { container } = render(<Sidebar label="Secciones" sections={sections} current="home" storageKey={null} />);
+    const links = [...container.querySelectorAll<HTMLElement>('.m-sidebar-link')];
+    expect(links.map((l) => l.style.getPropertyValue('--i'))).toEqual(['0', '1', '3', '4']);
+    const home = screen.getByRole('link', { name: 'Inicio' });
+    await userEvent.click(screen.getByRole('button', { name: 'Contraer barra lateral' }));
+    expect(screen.getByRole('link', { name: 'Inicio' })).toBe(home);
+    expect(within(screen.getByRole('navigation')).getByRole('heading', { name: 'Proyectos' })).toBeInTheDocument();
   });
 });

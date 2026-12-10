@@ -17,13 +17,21 @@ export let coarsePointer = false;
 export const setCoarsePointer = (v: boolean) => {
   coarsePointer = v;
 };
+// Any other query (layout breakpoints): tests set it explicitly.
+const mediaOverrides = new Map<string, boolean>();
+export const setMediaMatch = (query: string, v: boolean) => {
+  mediaOverrides.set(query, v);
+};
 afterEach(() => {
   coarsePointer = false;
+  mediaOverrides.clear();
 });
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn((query: string) => ({
-    matches: query.includes('pointer: coarse')
+    matches: mediaOverrides.has(query)
+      ? mediaOverrides.get(query)
+      : query.includes('pointer: coarse')
       ? coarsePointer
       : query.includes('reduce') && !query.includes('no-preference') ? reducedMotion : query.includes('no-preference') ? !reducedMotion : false,
     media: query,
