@@ -1,46 +1,44 @@
-/* Spinner · anillo con cola en degradado cónico. Hereda currentColor (o --tone) */
-
-.spinner {
-  --spinner-size: 1.25em;
-  --spinner-thickness: 0.15em;
-  --spinner-feather: 0.04em;
-  --spinner-period: 0.8s;
-  --spinner-pulse-period: 1.6s;
-  --spinner-pulse-min: 0.35;
-
-  display: inline-block;
-  flex: none;
+/* Spinner · waits --delay-spinner (V13), spins in real time (linear allowed, E6),
+   and morphs into a check / x when its work ends (U11). */
+.m-spinner {
+  --spinner-size: var(--icon-md);
+  --spinner-stroke: var(--icon-stroke-md);
+  display: inline-grid;
+  place-items: center;
   inline-size: var(--spinner-size);
   block-size: var(--spinner-size);
-  vertical-align: calc((1cap - var(--spinner-size)) / 2);
+  color: var(--tone-text, currentColor);
+  animation: m-spinner-reveal var(--dur-fast) var(--ease-out) var(--delay-spinner) both;
 }
+.m-spinner:not([data-tone]) { color: currentColor; }
+.m-spinner[data-immediate] { animation-delay: 0ms; }
+.m-spinner[data-size="sm"] { --spinner-size: var(--icon-sm); --spinner-stroke: var(--icon-stroke-sm); }
+.m-spinner[data-size="lg"] { --spinner-size: var(--icon-lg); --spinner-stroke: var(--icon-stroke-lg); }
 
-.spinner[data-tone] { color: var(--tone); }
-
-/* Guidelines §13: aparece solo si la espera supera --delay-spinner */
-.spinner-deferred {
-  animation: spinner-reveal var(--duration-fast) var(--ease-out) var(--delay-spinner) both;
-}
-
-.spinner-ring {
-  display: block;
+.m-spinner svg {
   inline-size: 100%;
   block-size: 100%;
-  border-radius: 50%;
-  border: var(--spinner-thickness) solid currentColor;
-  mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - var(--spinner-thickness) - var(--spinner-feather)),
-    #000 calc(100% - var(--spinner-thickness))
-  );
-  animation: spinner-rotate var(--spinner-period) linear infinite;
+  stroke: currentColor;
+  stroke-width: var(--spinner-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
 }
+.m-spinner-track { opacity: .2; transition: opacity var(--dur-fast) var(--ease-out); }
+.m-spinner svg { animation: m-spinner-rotate var(--dur-spinner) linear infinite; }
+.m-spinner:not([data-status="idle"]) svg { animation-play-state: paused; }
+.m-spinner:not([data-status="idle"]) .m-spinner-track { opacity: 0; }
+.m-spinner[data-status="success"] { color: var(--success-11); }
+.m-spinner[data-status="error"] { color: var(--danger-11); }
 
-@keyframes spinner-reveal { from { opacity: 0; } }
-@keyframes spinner-rotate { to { transform: rotate(1turn); } }
-@keyframes spinner-pulse  { 50% { opacity: var(--spinner-pulse-min); } }
+@keyframes m-spinner-reveal { from { opacity: 0; } }
+@keyframes m-spinner-rotate { to { rotate: 1turn; } }
+@keyframes m-spinner-breathe { 50% { opacity: var(--opacity-muted); } }
 
-/* Movimiento reducido: en vez de girar, late (fundido) */
+/* Reduced motion (C3.6): no spinning, a gentle breathe instead */
 @media (prefers-reduced-motion: reduce) {
-  .spinner-ring { animation: spinner-pulse var(--spinner-pulse-period) ease-in-out infinite; }
+  .m-spinner svg { animation: m-spinner-breathe var(--dur-ambient) var(--ease-in-out) infinite; }
 }
+[data-reduced-motion="true"] .m-spinner svg,
+[data-motion="none"] .m-spinner svg,
+.m-spinner[data-motion="none"] svg { animation: m-spinner-breathe var(--dur-ambient) var(--ease-in-out) infinite; }
