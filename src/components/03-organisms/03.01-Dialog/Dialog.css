@@ -1,0 +1,62 @@
+/* Dialog (D3) · scrim (U10) + panel that grows from its trigger (M11), closes faster (M18) */
+.m-dialog-scrim {
+  z-index: var(--z-scrim);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--bg-scrim);
+  opacity: 1;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.m-dialog-scrim:is([data-status="initial"], [data-status="close"]) { opacity: 0; }
+.m-dialog-scrim[data-status="close"] { transition: opacity var(--dur-fast) var(--ease-in); }
+
+.m-dialog {
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  inline-size: min(var(--measure-dialog), 100%);
+  max-block-size: calc(100dvh - 2 * var(--space-4));
+  overflow: auto;
+  outline: none;
+  transform-origin: var(--dialog-origin, 50% 50%);
+  scale: 1;
+  opacity: 1;
+  transition: scale var(--dur-hero) var(--ease-hero), opacity var(--dur-base) var(--ease-out);
+}
+.m-dialog[data-size="sm"] { inline-size: min(calc(var(--measure-dialog) * .75), 100%); }
+.m-dialog[data-size="lg"] { inline-size: min(calc(var(--measure-dialog) * 1.5), 100%); }
+.m-dialog[data-status="initial"] { scale: .6; opacity: 0; }
+.m-dialog[data-status="close"] {
+  scale: .96;
+  opacity: 0;
+  transition: scale var(--dur-fast) var(--ease-in), opacity var(--dur-fast) var(--ease-in);
+}
+/* Reduced motion / motion none: fade only, no growth (B6). */
+@media (prefers-reduced-motion: reduce) { .m-dialog[data-status] { scale: 1; } }
+[data-reduced-motion="true"] .m-dialog[data-status],
+[data-motion="none"] .m-dialog[data-status] { scale: 1; }
+
+.m-dialog-head { display: flex; align-items: flex-start; gap: var(--space-3); padding-inline-end: var(--control-sm); }
+.m-dialog-title {
+  display: flex;
+  align-items: center;
+  gap: var(--icon-gap);
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+.m-dialog-title-icon { flex: none; color: var(--danger-11); }
+.m-dialog-close {
+  position: absolute;
+  inset-block-start: calc(var(--surface-pad) - var(--space-1));
+  inset-inline-end: calc(var(--surface-pad) - var(--space-2));
+}
+.m-dialog[data-danger="band"] .m-dialog-close { inset-block-start: calc(var(--surface-pad) + var(--stripe-band-height) - var(--space-1)); }
+.m-dialog-description { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-dialog-body { font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-dialog-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-block-start: var(--space-2); }

@@ -2,6 +2,7 @@ import './styles/index.css';
 
 export * from './components/01-atoms';
 export * from './components/02-molecules';
+export * from './components/03-organisms';
 export { icons, paths, type IconName } from './icons/registry';
 export type { Size, Tone, Density, Motion, Shape, Status, DataApi } from './styles/types';
 export { useControllableState } from './hooks/useControllableState';
