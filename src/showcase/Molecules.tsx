@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Card, Field, Menu, Pagination, Popover, GooeyActions, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+  Accordion, Card, Field, Menu, Pagination, Popover, GooeyActions, GooeyMorph, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -249,6 +249,10 @@ function GooeySection() {
           <GooeyActions label="Crear (expresivo)" actions={actions} direction="down" motion="expressive" />
         </div>
         <Text variant="body-sm">Última acción: {last}</Text>
+      </Row>
+      <Row label="GooeyMorph">
+        <GooeyMorph label="Vista" defaultValue="list" options={[{ value: 'list', label: 'Lista' }, { value: 'board', label: 'Tablero' }, { value: 'cal', label: 'Calendario' }]} />
+        <GooeyMorph label="Vista expresiva" motion="expressive" defaultValue="day" options={[{ value: 'day', label: 'Día' }, { value: 'week', label: 'Semana' }, { value: 'month', label: 'Mes' }]} />
       </Row>
       <Text variant="body-sm">
         Solo las formas (blobs) pasan por el filtro goo; iconos y textos están en una capa encima, nítidos. El filtro se activa únicamente

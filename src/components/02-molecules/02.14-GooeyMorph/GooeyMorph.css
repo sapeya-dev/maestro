@@ -1,0 +1,47 @@
+/* GooeyMorph (molecule) · morph-move: the liquid drop jumps to the chosen option while the old one
+   shrinks; the goo filter (only during the move) joins them with a neck. Labels never filtered. */
+.m-gooey-morph {
+  --gooey-fill: var(--primary-9);
+  --gooey-ink: var(--primary-contrast);
+  --gooey-h: var(--control-md);
+  --goo-blur: calc(var(--gooey-h) * .3);
+  position: relative;
+  display: inline-flex;
+  gap: var(--space-2);
+  isolation: isolate;
+}
+.m-gooey-morph[data-size="sm"] { --gooey-h: var(--control-sm); }
+.m-gooey-morph[data-size="lg"] { --gooey-h: var(--control-lg); }
+.m-gooey-morph[data-tone] { --gooey-fill: var(--tone-solid); --gooey-ink: var(--tone-contrast, var(--primary-contrast)); }
+.m-gooey-morph-layer { z-index: 0; overflow: visible; }
+.m-gooey-drop, .m-gooey-drop-ghost {
+  position: absolute;
+  inset-block-start: 0;
+  left: 0;
+  border-radius: var(--radius-full);
+  background: var(--gooey-fill);
+}
+.m-gooey-morph-item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--icon-gap);
+  min-block-size: max(var(--gooey-h), var(--hit-target));
+  min-inline-size: calc(var(--gooey-h) * 2);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.m-gooey-morph-item[aria-checked="true"] { color: var(--gooey-ink); font-weight: var(--weight-semibold); }
+.m-gooey-morph-item:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+@media (hover: hover) { .m-gooey-morph-item:hover:not([aria-checked="true"]):not(:disabled) { color: var(--text-primary); } }
+@media (forced-colors: active) { .m-gooey-drop { background: Highlight; } .m-gooey-morph-item[aria-checked="true"] { color: HighlightText; } }

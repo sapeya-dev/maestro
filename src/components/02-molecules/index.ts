@@ -20,3 +20,4 @@ export {
 } from './02.11-NotchPanel/NotchControls';
 export { AccountMenu, type AccountMenuProps } from './02.12-AccountMenu/AccountMenu';
 export { GooeyActions, type GooeyActionsProps, type GooeyAction } from './02.13-GooeyActions/GooeyActions';
+export { GooeyMorph, type GooeyMorphProps, type GooeyMorphOption } from './02.14-GooeyMorph/GooeyMorph';
