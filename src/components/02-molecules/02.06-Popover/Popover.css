@@ -1,0 +1,11 @@
+/* Popover (D2) · anchored, no scrim; look + motion from overlay.css */
+.m-popover {
+  inline-size: max-content;
+  max-inline-size: min(var(--measure-popover), calc(100vw - 2 * var(--space-2)));
+  padding: var(--space-2) var(--space-2) var(--space-4) var(--space-4);
+  outline: none;
+}
+.m-popover-head { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--control-sm); }
+.m-popover-title { flex: 1; margin: 0; font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--weight-semibold); color: var(--text-strong); }
+.m-popover-close { margin-inline-start: auto; }
+.m-popover-body { padding-inline-end: var(--space-2); font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--text-secondary); }

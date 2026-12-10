@@ -1,0 +1,41 @@
+/* Menu (D2) · menu button pattern, anchored with Floating UI, look + motion from overlay.css */
+.m-menu {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: var(--measure-menu);
+  padding: var(--space-1);
+  overflow-y: auto;
+  outline: none;
+}
+.m-menu-item {
+  --menu-pad: var(--space-2);
+  display: grid;
+  grid-template-columns: var(--icon-sm) 1fr auto;
+  align-items: center;
+  gap: var(--icon-gap);
+  min-block-size: var(--control-md);
+  padding-inline: calc(var(--menu-pad) - var(--icon-side-trim)) var(--menu-pad);
+  border: 0;
+  /* Nested radius (E7): menu radius − padding. */
+  border-radius: max(0px, calc(var(--radius-lg) - var(--border-width) - var(--space-1)));
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out);
+}
+.m-menu[data-density="compact"] .m-menu-item { min-block-size: var(--control-sm); }
+@media (pointer: coarse) { .m-menu-item { min-block-size: var(--hit-target); } }
+/* Active (keyboard or hover, Floating UI moves focus) = background + a ring for keyboard users. */
+.m-menu-item[data-active] { background: var(--bg-control-hover); }
+.m-menu-item:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset-inset); }
+.m-menu-item[data-tone="danger"] { color: var(--danger-11); }
+.m-menu-item[data-tone="danger"][data-active] { background: var(--danger-3); }
+.m-menu-item[aria-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.m-menu-icon { display: block; inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+.m-menu-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-menu-shortcut { margin-inline-start: var(--space-4); }
+.m-menu-separator { block-size: var(--border-width); margin: var(--space-1) calc(-1 * var(--space-1)); background: var(--border-subtle); }

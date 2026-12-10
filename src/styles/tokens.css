@@ -59,6 +59,11 @@
   --switch-w-lg: 3.25rem; --switch-h-lg: 2rem;
   --switch-pad: .1875rem;
   --measure-tooltip: 18rem;
+  --measure-toast: 22.25rem;         /* 356px, U19 (Sonner) */
+  --measure-menu: 12rem;             /* menu min width */
+  --measure-popover: 20rem;
+  --measure-dialog: 32rem;
+  --measure-search: 16rem;
   --measure-textarea: 20rem;
   --track-thin: .25rem;              /* slider / progress track */
   --track-thick: .5rem;
@@ -71,6 +76,8 @@
   /* z-index ladder */
   --z-base: 0; --z-raised: 1; --z-sticky: 100; --z-dropdown: 200; --z-scrim: 300; --z-modal: 400;
   --z-popover: 500; --z-toast: 600; --z-tooltip: 700;
+  /* Toast stack (U19): max 3 visible, each older one 14px up and 5% smaller, 14px gaps when open. */
+  --toast-offset: .875rem; --toast-scale-step: .05; --toast-gap: .875rem;
 
   /* Motion: the only durations and easings allowed */
   --dur-instant: 80ms;  --dur-fast: 140ms; --dur-base: 220ms;
@@ -78,6 +85,7 @@
   --dur-success-hold: 1400ms;        /* how long a success state stays before returning */
   --dur-spinner: 900ms;              /* one spinner turn (linear allowed: real time) */
   --dur-ambient: 1600ms;             /* skeleton / live pulse period */
+  --dur-toast: 4000ms;               /* U19: a toast stays ~4 s (paused on hover / focus) */
   --dur-stripes: 3200ms;             /* danger stripes: one period of slow drift (linear: ambient loop) */
   --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in:     cubic-bezier(0.7, 0, 0.84, 0);

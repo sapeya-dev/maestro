@@ -1,0 +1,78 @@
+/* Toaster (U19, B3.4) · bottom-end stack, newest in front */
+.m-toaster {
+  position: fixed;
+  z-index: var(--z-toast);
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  inline-size: min(var(--measure-toast), calc(100vw - 2 * var(--space-4)));
+  outline: none;
+}
+.m-toaster-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  block-size: calc(var(--toaster-front) + var(--toast-offset) * 2);
+  transition: block-size var(--dur-base) var(--ease-out);
+}
+.m-toaster[data-expanded] .m-toaster-list { block-size: var(--toaster-total); }
+
+.m-toast {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: calc(100 - var(--i));
+  /* Collapsed: older ones peek above, 14px up and 5% smaller per step, text hidden. */
+  translate: 0 calc(-1 * var(--toast-offset) * var(--i));
+  scale: calc(1 - var(--toast-scale-step) * var(--i));
+  transform-origin: 50% 0;
+  opacity: 1;
+  transition:
+    translate var(--dur-base) var(--ease-out),
+    scale var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    block-size var(--dur-base) var(--ease-out);
+}
+/* Enter from below the edge (M11: it comes from where toasts live). */
+@starting-style { .m-toast { translate: 0 100%; opacity: 0; } }
+.m-toast:not([data-front]) { block-size: var(--toaster-front); overflow: hidden; }
+.m-toast:not([data-front]) .m-toast-body > * { opacity: 0; transition: opacity var(--dur-fast) var(--ease-in); }
+.m-toast[data-hidden] { opacity: 0; pointer-events: none; }
+/* Expanded: real heights, 14px gaps, full size, every timer paused (Toaster). */
+.m-toaster[data-expanded] .m-toast { translate: 0 calc(-1 * var(--toast-y)); scale: 1; block-size: auto; }
+.m-toaster[data-expanded] .m-toast .m-toast-body > * { opacity: 1; transition-duration: var(--dur-base); transition-timing-function: var(--ease-out); }
+/* Exit (M18): faster than the entry, ease-in. */
+.m-toast[data-leaving] {
+  opacity: 0;
+  scale: calc(1 - var(--toast-scale-step) * (var(--i) + 1));
+  transition: opacity var(--dur-fast) var(--ease-in), scale var(--dur-fast) var(--ease-in), translate var(--dur-fast) var(--ease-in);
+}
+@media (prefers-reduced-motion: reduce) {
+  @starting-style { .m-toast { translate: 0 calc(-1 * var(--toast-offset) * var(--i)); } }
+}
+
+.m-toast-body {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  padding-inline-start: calc(var(--space-4) - var(--icon-side-trim));
+  padding-inline-end: var(--space-2);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+}
+.m-toast[data-tone]:not([data-tone="neutral"]) .m-toast-body { border-color: var(--tone-border); }
+.m-toast-icon { color: var(--tone-text); }
+/* Two lines: icon and close stay on the title line (B4.5 optical centring by line). */
+.m-toast-body:has(.m-toast-description) > :is(.m-toast-icon, .m-toast-close) { align-self: start; }
+.m-toast-body:has(.m-toast-description) > .m-toast-icon { margin-block-start: calc((var(--lh-sm) - var(--icon-sm)) / 2); }
+.m-toast[data-tone="neutral"] .m-toast-icon { color: var(--text-secondary); }
+.m-toast-text { min-inline-size: 0; }
+.m-toast-title { margin: 0; font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--weight-semibold); color: var(--text-strong); }
+.m-toast-description { margin: 0; font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--text-secondary); }
+.m-toast-action { align-self: center; }
+.m-toast-close { margin-block: calc(-1 * var(--space-1)); }
+@media (forced-colors: active) { .m-toast-body { border-color: CanvasText; } }

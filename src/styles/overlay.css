@@ -1,0 +1,29 @@
+/* Shared look and motion for anchored overlays (Menu, Popover): grows from its trigger (M11),
+   closes faster than it opens (M18). data-status comes from Floating UI's useTransitionStatus:
+   initial → open (enter, --dur-base ease-out) → close (exit, --dur-fast ease-in). */
+.m-overlay {
+  z-index: var(--z-popover);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  transform-origin: var(--overlay-origin, top center);
+  opacity: 1;
+  scale: 1;
+  transition: opacity var(--dur-base) var(--ease-out), scale var(--dur-base) var(--ease-out);
+}
+.m-overlay[data-status="initial"],
+.m-overlay[data-status="close"] { opacity: 0; scale: .96; }
+.m-overlay[data-status="close"] { transition: opacity var(--dur-fast) var(--ease-in), scale var(--dur-fast) var(--ease-in); }
+.m-overlay[data-side="top"]    { --overlay-origin: bottom center; }
+.m-overlay[data-side="bottom"] { --overlay-origin: top center; }
+.m-overlay[data-side="left"]   { --overlay-origin: right center; }
+.m-overlay[data-side="right"]  { --overlay-origin: left center; }
+.m-overlay[data-side="bottom"][data-align="start"] { --overlay-origin: top left; }
+.m-overlay[data-side="bottom"][data-align="end"]   { --overlay-origin: top right; }
+.m-overlay[data-side="top"][data-align="start"]    { --overlay-origin: bottom left; }
+.m-overlay[data-side="top"][data-align="end"]      { --overlay-origin: bottom right; }
+[data-motion="none"] .m-overlay, .m-overlay[data-motion="none"] { scale: 1; }
+@media (prefers-reduced-motion: reduce) { .m-overlay { scale: 1 !important; } }
+[data-reduced-motion="true"] .m-overlay { scale: 1 !important; }
+@media (forced-colors: active) { .m-overlay { border-color: CanvasText; } }

@@ -1,0 +1,74 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from '../../../test/axe';
+import { createToaster } from './store';
+import { Toaster } from './Toast';
+
+beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: false }));
+afterEach(() => vi.useRealTimers());
+
+describe('Toaster', () => {
+  it('announces through one polite region, names the landmark and passes axe', async () => {
+    const store = createToaster();
+    const { container } = render(<Toaster toaster={store} />);
+    act(() => void store.show({ title: 'Factura enviada', tone: 'success' }));
+    expect(screen.getByRole('region', { name: /Notificaciones/ })).toBeInTheDocument();
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('Factura enviada');
+    vi.useRealTimers();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('closes itself after --dur-toast, and the exit removes it', () => {
+    const store = createToaster();
+    render(<Toaster toaster={store} />);
+    act(() => void store.show({ title: 'Guardado', duration: 4000 }));
+    act(() => void vi.advanceTimersByTime(3900));
+    expect(screen.getByText('Guardado')).toBeInTheDocument();
+    act(() => void vi.advanceTimersByTime(200));
+    expect(store.getSnapshot()[0].leaving).toBe(true);
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(screen.queryByText('Guardado')).not.toBeInTheDocument();
+  });
+
+  it('pauses while hovered or focused and resumes with the remaining time', () => {
+    const store = createToaster();
+    render(<Toaster toaster={store} />);
+    act(() => void store.show({ title: 'Copiado', duration: 4000 }));
+    act(() => void vi.advanceTimersByTime(3000));
+    const region = screen.getByRole('region');
+    fireEvent.pointerEnter(region, { pointerType: 'mouse' });
+    act(() => void vi.advanceTimersByTime(10000));
+    expect(store.getSnapshot()[0].leaving).toBeUndefined();
+    fireEvent.pointerLeave(region);
+    act(() => void vi.advanceTimersByTime(900));
+    expect(store.getSnapshot()[0].leaving).toBeUndefined();
+    act(() => void vi.advanceTimersByTime(200));
+    expect(store.getSnapshot()[0].leaving).toBe(true);
+  });
+
+  it('Undo runs the action and closes; close button and Alt+T reach the toast by keyboard', () => {
+    const store = createToaster();
+    const undo = vi.fn();
+    render(<Toaster toaster={store} />);
+    act(() => void store.show({ title: 'Factura archivada', action: { label: 'Deshacer', onClick: undo } }));
+    fireEvent.keyDown(document, { key: 't', altKey: true });
+    expect(screen.getByRole('button', { name: 'Deshacer' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
+    expect(undo).toHaveBeenCalledOnce();
+    expect(store.getSnapshot()[0].leaving).toBe(true);
+  });
+
+  it('stacks: max 3 visible, newest in front, older hidden from AT', () => {
+    const store = createToaster();
+    const { container } = render(<Toaster toaster={store} />);
+    act(() => {
+      ['1', '2', '3', '4'].forEach((n) => store.show({ title: `Aviso ${n}`, duration: Infinity }));
+    });
+    const items = [...container.querySelectorAll('.m-toast')];
+    expect(items[0]).toHaveTextContent('Aviso 4');
+    expect(items[0]).toHaveAttribute('data-front');
+    expect(items[3]).toHaveAttribute('data-hidden');
+    expect(items[3]).toHaveAttribute('aria-hidden', 'true');
+    expect((items[2] as HTMLElement).style.getPropertyValue('--i')).toBe('2');
+  });
+});
