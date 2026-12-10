@@ -1,0 +1,132 @@
+/* ============================================================
+   Maestro · tokens.css (GUIDELINES B1)
+   No component hard-codes a number, color, duration or easing:
+   everything comes from here or from palette.css.
+   ============================================================ */
+
+:root {
+  /* Space (rem, 4px base) */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-1: .25rem; --space-2: .5rem;  --space-3: .75rem; --space-4: 1rem;
+  --space-5: 1.5rem; --space-6: 2rem;   --space-7: 3rem;   --space-8: 4rem;
+
+  /* Type: size / line-height */
+  --text-2xs: .6875rem; --lh-2xs: .875rem;
+  --text-xs: .75rem;   --lh-xs: 1rem;
+  --text-sm: .875rem;  --lh-sm: 1.25rem;
+  --text-md: 1rem;     --lh-md: 1.5rem;
+  --text-lg: 1.125rem; --lh-lg: 1.75rem;
+  --text-xl: 1.5rem;   --lh-xl: 2rem;
+  --text-2xl: 2rem;    --lh-2xl: 2.5rem;
+  --text-3xl: 2.75rem; --lh-3xl: 3.25rem;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
+  --tracking-tight: -.011em; --tracking-display: -.025em; --tracking-wide: .08em;
+
+  /* Radius */
+  --radius-0: 0;
+  --radius-xs: .25rem; --radius-sm: .375rem; --radius-md: .5rem;
+  --radius-lg: .75rem; --radius-xl: 1rem;    --radius-2xl: 1.5rem; --radius-full: 999px;
+
+  /* Borders and focus (B6: visible, 3:1, never removed; ring, not a shadow) */
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --focus-offset-inset: -2px;
+
+  /* Control sizes (hit area is always >= 44px, B7 / M12) */
+  --control-xs: 1.5rem; --control-sm: 2rem; --control-md: 2.5rem; --control-lg: 3rem; --control-xl: 3.5rem;
+  --hit-target: 2.75rem;
+  --field-height: 3.5rem;            /* floating-label field, B4.1 */
+  --field-height-sm: 3rem;
+  --field-height-lg: 4rem;
+
+  /* Icons (B4.5): 16, 20, 24 with one stroke per family */
+  --icon-sm: 1rem;    --icon-stroke-sm: 2.25;
+  --icon-md: 1.25rem; --icon-stroke-md: 2;
+  --icon-lg: 1.5rem;  --icon-stroke-lg: 1.75;
+  --icon-optical-shift: .0625em;     /* E8: optical nudge for off-balance glyphs */
+  --icon-side-trim: .125em;          /* B4.5: less padding on the icon side */
+  --mark-stroke: 3;                  /* check / dash / x drawn inside small boxes */
+
+  /* Component metrics */
+  --switch-w-sm: 2.25rem; --switch-h-sm: 1.375rem;
+  --switch-w-md: 2.75rem; --switch-h-md: 1.625rem;
+  --switch-w-lg: 3.25rem; --switch-h-lg: 2rem;
+  --switch-pad: .1875rem;
+  --measure-tooltip: 18rem;
+  --measure-textarea: 20rem;
+  --track-thin: .25rem;              /* slider / progress track */
+  --track-thick: .5rem;
+  --thumb-size: 1.25rem;             /* slider thumb */
+  --dot-size: .625rem;               /* status dot */
+  --avatar-sm: 2rem; --avatar-md: 2.5rem; --avatar-lg: 3.5rem;
+  --kbd-min: 1.5rem;
+  --measure-slider: 10rem;
+
+  /* z-index ladder */
+  --z-base: 0; --z-raised: 1; --z-sticky: 100; --z-dropdown: 200; --z-scrim: 300; --z-modal: 400;
+  --z-popover: 500; --z-toast: 600; --z-tooltip: 700;
+
+  /* Motion: the only durations and easings allowed */
+  --dur-instant: 80ms;  --dur-fast: 140ms; --dur-base: 220ms;
+  --dur-slow: 360ms;    --dur-hold: 700ms; --dur-stagger: 40ms; --dur-hero: 450ms;
+  --dur-success-hold: 1400ms;        /* how long a success state stays before returning */
+  --dur-spinner: 900ms;              /* one spinner turn (linear allowed: real time) */
+  --dur-ambient: 1600ms;             /* skeleton / live pulse period */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:     cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-hero:   cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: linear(0, 0.4 12%, 1.08 40%, 0.98 65%, 1);
+
+  /* Waits (V6, V13) */
+  --delay-tooltip: 600ms;
+  --delay-tooltip-skip: 300ms;
+  --delay-spinner: 300ms;
+  --dur-spinner-min: 500ms;
+
+  /* Microinteraction amounts (scaled by data-motion) */
+  --press-scale: .97;
+  --squash-x: 1.12;                  /* M1 squash and stretch, area kept */
+  --squash-y: .9;
+  --pop-scale: 1.15;                 /* M9 exaggerated feedback */
+  --shake-distance: .5rem;           /* error shake */
+  --lift: -1px;
+
+  /* Opacity */
+  --opacity-disabled: .45;
+  --opacity-muted: .7;
+
+  /* Danger stripes (E2) */
+  --stripe-width: .5rem;
+  --stripe-angle: 135deg;
+
+  /* Density defaults: comfortable */
+  --control: var(--control-md);
+  --pad-x: var(--space-3);
+  --pad-y: var(--space-2);
+  --gap: var(--space-2);
+  --field: var(--field-height);
+}
+
+/* Density: changes size AND padding, not only font size */
+[data-density="compact"]     { --control: var(--control-sm); --pad-x: var(--space-2); --pad-y: var(--space-1); --gap: var(--space-1); --field: var(--field-height-sm); }
+[data-density="comfortable"] { --control: var(--control-md); --pad-x: var(--space-3); --pad-y: var(--space-2); --gap: var(--space-2); --field: var(--field-height); }
+[data-density="spacious"]    { --control: var(--control-lg); --pad-x: var(--space-4); --pad-y: var(--space-3); --gap: var(--space-3); --field: var(--field-height-lg); }
+
+/* Motion level (B7): frequency of use decides intensity */
+[data-motion="none"]       { --press-scale: 1; --squash-x: 1; --squash-y: 1; --pop-scale: 1; --shake-distance: 0rem; --lift: 0px; }
+[data-motion="expressive"] { --press-scale: .94; --squash-x: 1.18; --squash-y: .86; --pop-scale: 1.25; }
+
+/* Reduced motion: movement becomes a quick fade or nothing (B1, B6, C3.6) */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-hero: 1ms; --dur-stagger: 0ms;
+          --press-scale: 1; --squash-x: 1; --squash-y: 1; --pop-scale: 1; --shake-distance: 0rem; --lift: 0px; }
+}
+/* Same switch, forced from the app (Showcase toggle, tests) */
+[data-reduced-motion="true"] { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-hero: 1ms; --dur-stagger: 0ms;
+  --press-scale: 1; --squash-x: 1; --squash-y: 1; --pop-scale: 1; --shake-distance: 0rem; --lift: 0px; }

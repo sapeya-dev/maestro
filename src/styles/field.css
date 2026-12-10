@@ -1,50 +1,121 @@
 /* ============================================================
-   Field surface · superficie compartida por Input, Textarea y Select
-   Relleno neutro (estilo iOS) → al enfocar sube a surface + anillo suave.
+   Field surface · shared by Input, Textarea and Select.
+   Revolut floating label (E1, B4.1): the label is the placeholder; on focus or with a
+   value it moves up and shrinks; on blur with no value it comes back.
    ============================================================ */
+.m-field {
+  --field-bg: var(--bg-control);
+  --field-bg-hover: var(--bg-control-hover);
+  --field-border: transparent;
+  --field-radius: var(--radius-lg);
+  --field-pad: var(--space-4);
+  --label-shift: -.65rem;
+  --label-scale: .75;
+  --flash: 0;
 
-.field-surface {
-  --field-ring: 0 0 0 var(--ring-width) var(--color-accent-soft);
-
-  inline-size: 100%;
-  padding: var(--control-py) var(--control-px);
-  border: none;
-  border-radius: var(--control-radius);
-  corner-shape: var(--corner);
-  background: var(--color-fill);
-  color: var(--color-text);
-  box-shadow: inset 0 0 0 var(--hairline) transparent;
-  line-height: var(--leading-control);
-  transition: var(--transition-control);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--field);
+  padding-inline: var(--field-pad);
+  border: var(--border-width) solid var(--field-border);
+  border-radius: var(--field-radius);
+  /* --flash (0..1) is the reduced-motion stand-in for the error shake */
+  background: color-mix(in oklab, var(--danger-4) calc(var(--flash) * 100%), var(--field-bg));
+  color: var(--text-primary);
+  outline: var(--focus-width) solid transparent;
+  outline-offset: calc(-1 * var(--border-width));
+  cursor: text;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    outline-color var(--dur-fast) var(--ease-out);
 }
-
-.field-surface::placeholder { color: var(--color-text-faint); }
+.m-field[data-size="sm"] { --field: var(--field-height-sm); --field-pad: var(--space-3); }
+.m-field[data-size="lg"] { --field: var(--field-height-lg); --field-pad: var(--space-5); }
+.m-field[data-shape="pill"] { --field-radius: var(--radius-full); --field-pad: var(--space-5); }
+.m-field[data-shape="square"] { --field-radius: var(--radius-sm); }
 
 @media (hover: hover) {
-  .field-surface:hover:not(:focus, :disabled) { background: var(--color-fill-hover); }
+  .m-field:hover:not([data-disabled], :focus-within) { --field-bg: var(--field-bg-hover); }
 }
+.m-field:focus-within {
+  --field-border: var(--input-border-focus);
+  --field-bg: var(--input-bg);
+  outline-color: var(--input-border-focus);
+}
+.m-field[data-invalid] { --field-border: var(--input-border-error); }
+.m-field[data-invalid]:focus-within { outline-color: var(--input-border-error); }
+.m-field[data-valid] { --field-border: var(--input-border-valid); }
+.m-field[data-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.m-field[data-readonly] { --field-bg: var(--bg-surface); }
 
-/* El anillo de foco lo pinta la propia superficie, no el outline global */
-.field-surface:focus,
-.field-surface:focus-visible {
+/* Stack: label sits over the control in the same cell */
+.m-field-stack { position: relative; flex: 1; min-inline-size: 0; display: grid; align-self: stretch; }
+
+.m-field-control {
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: calc(var(--field) * .42) 0 calc(var(--field) * .14);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: var(--text-md);
+  line-height: var(--lh-sm);
   outline: none;
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 var(--hairline) var(--color-accent), var(--field-ring);
+  caret-color: var(--input-border-focus);
 }
+.m-field-control::placeholder { color: transparent; }
+.m-field-control:disabled { cursor: not-allowed; }
 
-.field-surface[aria-invalid='true'] {
-  box-shadow: inset 0 0 0 var(--hairline) var(--color-danger);
+.m-field-label {
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: var(--text-md);
+  line-height: var(--lh-sm);
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    translate var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
+.m-field-label:dir(rtl) { transform-origin: right top; }
 
-.field-surface[aria-invalid='true']:focus {
-  box-shadow: inset 0 0 0 var(--hairline) var(--color-danger), 0 0 0 var(--ring-width) var(--color-danger-soft);
+/* Floated: focus, a value, or autofill */
+.m-field:focus-within .m-field-label,
+.m-field[data-filled] .m-field-label,
+.m-field-control:is(input, textarea):not(:placeholder-shown) + .m-field-label,
+.m-field-control:autofill + .m-field-label,
+.m-field-control:-webkit-autofill + .m-field-label {
+  translate: 0 var(--label-shift);
+  scale: var(--label-scale);
+  color: var(--text-secondary);
 }
+.m-field:focus-within .m-field-label { color: var(--text-link); }
+.m-field[data-invalid] .m-field-label { color: var(--danger-11); }
 
-.field-surface:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
+.m-field-icon { flex: none; color: var(--text-muted); transition: color var(--dur-fast) var(--ease-out); }
+.m-field:focus-within .m-field-icon { color: var(--text-secondary); }
+.m-field[data-valid] .m-field-status { color: var(--success-11); }
+.m-field[data-invalid] .m-field-status { color: var(--danger-11); }
 
-@media (pointer: coarse) {
-  .field-surface { min-block-size: var(--hit-target); }
+.m-field-count {
+  flex: none;
+  align-self: flex-end;
+  margin-block-end: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur-fast) var(--ease-out);
 }
+.m-field-count[data-over] { color: var(--danger-11); }
