@@ -89,6 +89,9 @@
     color var(--dur-fast) var(--ease-out);
 }
 .m-field-label:dir(rtl) { transform-origin: right top; }
+/* C4.7 required / optional in the floating label: "*" is a shape, not just a colour (E10). */
+.m-field-required { margin-inline-start: .125em; color: var(--danger-11); font-weight: var(--weight-semibold); }
+.m-field-optional { color: var(--text-muted); font-weight: var(--weight-regular); }
 
 /* Floated: focus, a value, or autofill */
 .m-field:focus-within .m-field-label,

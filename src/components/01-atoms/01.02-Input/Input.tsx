@@ -15,6 +15,9 @@ const inputModeByType: Partial<Record<string, InputMode>> = { email: 'email', te
 export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'ref' | 'placeholder'>, Omit<DataApi, 'tone'> {
   /** Floating label (E1). Required: a placeholder is never the only label. */
   label: string;
+  /** Shown as "(opcional)" in the label (C4.7: mark the rarer case; `required` shows "*"). */
+  optional?: boolean;
+  optionalText?: string;
   shape?: Shape;
   invalid?: boolean;
   /** Valid state: green border and a check (E10). */
@@ -28,7 +31,7 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'ref'
 }
 
 export function Input({
-  label,
+  label, required, optional = false, optionalText = 'opcional',
   shape,
   size,
   density,
@@ -97,6 +100,7 @@ export function Input({
           defaultValue={defaultValue}
           disabled={disabled}
           readOnly={readOnly}
+          required={required}
           aria-invalid={invalid || undefined}
           onChange={(e: ChangeEvent<HTMLInputElement>) => {
             setLength(e.target.value.length);
@@ -105,6 +109,10 @@ export function Input({
         />
         <label htmlFor={id} className="m-field-label">
           {label}
+          {/* Visible mark; the native `required` already tells assistive tech, so the star is
+              hidden from it (no double "obligatorio"). Shape + text, never colour alone. */}
+          {required && <span className="m-field-required" aria-hidden="true">*</span>}
+          {optional && !required && <span className="m-field-optional"> ({optionalText})</span>}
         </label>
       </div>
       {counting && (

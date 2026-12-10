@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
 import { Input } from '../../01-atoms/01.02-Input/Input';
 import { Select } from '../../01-atoms/01.04-Select/Select';
+import { Textarea } from '../../01-atoms/01.03-Textarea/Textarea';
 import { Field } from './Field';
 
 function Email() {
@@ -57,5 +58,22 @@ describe('Field', () => {
     expect(combo).toHaveFocus();
     expect(combo).toHaveAccessibleDescription('Elige un país');
     expect(combo).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('required: native required on the control and a visible star hidden from AT (name stays clean)', async () => {
+    const { container } = render(
+      <>
+        <Field required><Input label="NIF" /></Field>
+        <Field required><Textarea label="Dirección" /></Field>
+        <Field required><Select label="Provincia" options={[{ value: 'c', label: 'A Coruña' }]} /></Field>
+        <Field><Input label="Teléfono" optional /></Field>
+      </>,
+    );
+    expect(screen.getByRole('textbox', { name: 'NIF' })).toBeRequired();
+    expect(screen.getByRole('textbox', { name: 'Dirección' })).toBeRequired();
+    expect(screen.getByRole('combobox', { name: 'Provincia' })).toHaveAttribute('aria-required', 'true');
+    expect(container.querySelectorAll('.m-field-required[aria-hidden="true"]')).toHaveLength(3);
+    expect(screen.getByRole('textbox', { name: /Teléfono\s*\(opcional\)/ })).not.toBeRequired();
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

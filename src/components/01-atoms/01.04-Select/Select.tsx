@@ -297,7 +297,10 @@ export function Select({
               <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
             ))}
           </select>
-          <span id={labelId} className="m-field-label">{label}</span>
+          <span id={labelId} className="m-field-label">
+            {label}
+            {required && <span className="m-field-required" aria-hidden="true">*</span>}
+          </span>
         </div>
         <Icon name="chevron-down" className="m-field-icon m-select-chevron" />
       </div>
@@ -351,6 +354,7 @@ export function Select({
         </button>
         <span id={labelId} className="m-field-label">
           {label}
+          {required && <span className="m-field-required" aria-hidden="true">*</span>}
         </span>
       </div>
       <Icon name="chevron-down" className="m-field-icon m-select-chevron" />

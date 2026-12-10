@@ -44,7 +44,7 @@ function FieldSection() {
           <Select label="País" options={[{ value: 'es', label: 'España' }, { value: 'pt', label: 'Portugal' }, { value: 'fr', label: 'Francia' }]} />
         </Field>
         <Field hint="Máximo 140 caracteres">
-          <Textarea label="Nota para el cliente" maxLength={140} />
+          <Textarea label="Nota para el cliente" optional maxLength={140} />
         </Field>
       </div>
     </Section>

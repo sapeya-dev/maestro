@@ -9,6 +9,9 @@ import './Textarea.css';
 export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'ref' | 'placeholder'>, Omit<DataApi, 'tone'> {
   /** Floating label (E1). */
   label: string;
+  /** Shown as "(opcional)" in the label (C4.7: mark the rarer case; `required` shows "*"). */
+  optional?: boolean;
+  optionalText?: string;
   invalid?: boolean;
   valid?: boolean;
   /** Shows "n / max" when maxLength is set. */
@@ -22,7 +25,7 @@ export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'ref' | 
  * (CSS field-sizing, with a measured fallback where it is not supported).
  */
 export function Textarea({
-  label,
+  label, required, optional = false, optionalText = 'opcional',
   size,
   density,
   motion,
@@ -81,6 +84,7 @@ export function Textarea({
           defaultValue={defaultValue}
           disabled={disabled}
           readOnly={readOnly}
+          required={required}
           aria-invalid={invalid || undefined}
           onChange={(e) => {
             setLength(e.target.value.length);
@@ -90,6 +94,10 @@ export function Textarea({
         />
         <label htmlFor={id} className="m-field-label">
           {label}
+          {/* Visible mark; the native `required` already tells assistive tech, so the star is
+              hidden from it (no double "obligatorio"). Shape + text, never colour alone. */}
+          {required && <span className="m-field-required" aria-hidden="true">*</span>}
+          {optional && !required && <span className="m-field-optional"> ({optionalText})</span>}
         </label>
       </div>
       {showCount && maxLength !== undefined && (

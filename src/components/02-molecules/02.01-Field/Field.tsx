@@ -24,6 +24,7 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'ref' | 'childre
   error?: ReactNode;
   /** Positive confirmation (E10): green border and check on the control. */
   success?: ReactNode;
+  /** Passed to the control: native `required` + a visible "*" in its floating label (C4.7). */
   required?: boolean;
   disabled?: boolean;
   /** Keep the message line even when empty so nothing below jumps (D2, U13). Default on. */
