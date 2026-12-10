@@ -7,11 +7,15 @@
   --btn-bg-hover: var(--tone-solid-hover);
   --btn-bg-active: var(--tone-solid-hover);
   --btn-fg: var(--tone-on);
-  --btn-border: transparent;
+  --btn-border: var(--tone-solid-hover);
   --btn-radius: var(--radius-full);
   --btn-pad: calc(var(--pad-x) + var(--space-1));
   --btn-font: var(--text-sm);
   --btn-lh: var(--lh-sm);
+  /* Optical centring (E9, owner's formula): --btn-py is the adjustable breathing room; the label
+     box is trimmed to cap-height → baseline (text-box), so each side gets py + (1lh − 1cap)/2 and
+     cap-top→top edge = baseline→bottom edge. Default py keeps the height at --control. */
+  --btn-py: calc((var(--control) - 1lh) / 2 - var(--border-width));
   --hold: 0;
 
   position: relative;
@@ -21,7 +25,7 @@
   justify-content: center;
   gap: var(--space-2);
   min-block-size: var(--control);
-  padding-block: 0;
+  padding-block: calc(var(--btn-py) + (1lh - 1cap) / 2);
   padding-inline: var(--btn-pad);
   border: var(--border-width) solid var(--btn-border);
   border-radius: var(--btn-radius);
@@ -55,10 +59,11 @@
 .m-btn[data-shape="rounded"] { --btn-radius: var(--radius-lg); }
 .m-btn[data-shape="square"]  { --btn-radius: var(--radius-sm); }
 
-/* Variants */
-.m-btn[data-variant="soft"]    { --btn-bg: var(--tone-soft); --btn-bg-hover: var(--tone-soft-hover); --btn-bg-active: var(--tone-soft-active); --btn-fg: var(--tone-text); }
+/* Variants · every variant has a border of the same width (size never jumps between variants):
+   solid / soft a subtle same-tone edge, outline the tone border, ghost transparent. */
+.m-btn[data-variant="soft"]    { --btn-bg: var(--tone-soft); --btn-bg-hover: var(--tone-soft-hover); --btn-bg-active: var(--tone-soft-active); --btn-fg: var(--tone-text); --btn-border: var(--tone-soft-active); }
 .m-btn[data-variant="outline"] { --btn-bg: transparent; --btn-bg-hover: var(--tone-subtle); --btn-bg-active: var(--tone-soft); --btn-fg: var(--tone-text); --btn-border: var(--tone-border); }
-.m-btn[data-variant="ghost"]   { --btn-bg: transparent; --btn-bg-hover: var(--tone-soft); --btn-bg-active: var(--tone-soft-hover); --btn-fg: var(--tone-text); }
+.m-btn[data-variant="ghost"]   { --btn-bg: transparent; --btn-bg-hover: var(--tone-soft); --btn-bg-active: var(--tone-soft-hover); --btn-fg: var(--tone-text); --btn-border: transparent; }
 
 @media (hover: hover) {
   .m-btn:hover:not(:disabled, [data-busy]) { background-color: var(--btn-bg-hover); }
@@ -74,9 +79,20 @@
 
 /* B4.5 / E9: icon + text optically centred whichever side the icon is on */
 .m-btn-content { display: inline-flex; align-items: center; gap: var(--space-2); transition: opacity var(--dur-fast) var(--ease-out); }
+/* Label box = cap top → alphabetic baseline, so flex centring centres the capitals, not the line box. */
+.m-btn-label { text-box: trim-both cap alphabetic; }
+/* Icons centre on the cap height and do not grow the content box: their margin box is 1cap tall. */
+.m-btn-content > .m-btn-icon { margin-block: calc((1cap - var(--icon-size, 1em)) / 2); }
+.m-btn-content > span.m-btn-icon { --icon-size: 1em; display: inline-grid; place-items: center; }
+/* No text-box (older Firefox): plain line-box centring, the pre-2026 behaviour. */
+@supports not (text-box: trim-both cap alphabetic) {
+  .m-btn { padding-block: 0; }
+  .m-btn-content > .m-btn-icon { margin-block: 0; }
+}
 .m-btn[data-icon-start]:not([data-icon-only]) { padding-inline-start: calc(var(--btn-pad) - var(--icon-side-trim)); }
 .m-btn[data-icon-end]:not([data-icon-only])   { padding-inline-end: calc(var(--btn-pad) - var(--icon-side-trim)); }
 .m-btn[data-icon-only] { aspect-ratio: 1; padding: 0; }
+.m-btn[data-icon-only] .m-btn-content > .m-btn-icon { margin-block: 0; }
 .m-btn-icon { flex: none; }
 .m-btn-icon-end { transition: translate var(--dur-fast) var(--ease-out); }
 @media (hover: hover) {
