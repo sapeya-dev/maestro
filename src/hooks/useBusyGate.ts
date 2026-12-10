@@ -1,37 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
-import { cssTime } from './cssTime';
+import { ms } from '../motion/register';
 
 /**
- * Spinner delay (guidelines §13).
- * - Espera --delay-spinner (300 ms) antes de devolver true: las cargas rápidas no parpadean.
- * - Una vez true, lo mantiene al menos --duration-spinner-min (500 ms).
- * Mantén el contenido anterior en pantalla mientras tanto: no lo borres.
+ * Spinner delay (V13): waits --delay-spinner before showing, then keeps it
+ * at least --dur-spinner-min so fast work never flickers. `immediate` skips the wait.
  */
-export function useBusyGate(busy: boolean): boolean {
+export function useBusyGate(busy: boolean, immediate = false): boolean {
   const [visible, setVisible] = useState(false);
   const shownAt = useRef<number | null>(null);
 
   useEffect(() => {
-    const delay = cssTime('--delay-spinner', 300);
-    const minVisible = cssTime('--duration-spinner-min', 500);
     let timer: number | undefined;
-
-    if (busy) {
-      if (shownAt.current === null) {
-        timer = window.setTimeout(() => {
+    if (busy && shownAt.current === null) {
+      timer = window.setTimeout(
+        () => {
           shownAt.current = performance.now();
           setVisible(true);
-        }, delay);
-      }
-    } else if (shownAt.current !== null) {
-      const left = Math.max(0, minVisible - (performance.now() - shownAt.current));
+        },
+        immediate ? 0 : ms('--delay-spinner'),
+      );
+    } else if (!busy && shownAt.current !== null) {
+      const left = Math.max(0, ms('--dur-spinner-min') - (performance.now() - shownAt.current));
       timer = window.setTimeout(() => {
         shownAt.current = null;
         setVisible(false);
       }, left);
     }
     return () => window.clearTimeout(timer);
-  }, [busy]);
+  }, [busy, immediate]);
 
   return visible;
 }
