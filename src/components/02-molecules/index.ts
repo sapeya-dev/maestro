@@ -19,3 +19,4 @@ export {
   NotchSlider, NotchModes, type NotchSliderProps, type NotchModesProps, type NotchMode,
 } from './02.11-NotchPanel/NotchControls';
 export { AccountMenu, type AccountMenuProps } from './02.12-AccountMenu/AccountMenu';
+export { GooeyActions, type GooeyActionsProps, type GooeyAction } from './02.13-GooeyActions/GooeyActions';

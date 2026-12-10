@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Card, Field, Menu, Pagination, Popover, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+  Accordion, Card, Field, Menu, Pagination, Popover, GooeyActions, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -19,6 +19,7 @@ export function Molecules() {
       <AccordionSection />
       <PaginationSection />
       <SearchSection />
+      <GooeySection />
       <Toaster />
     </>
   );
@@ -228,6 +229,31 @@ function SearchSection() {
     <Section id="mol-search" title="SearchField (D2 · Flip)">
       <Row label="field"><SearchField label="Buscar facturas" defaultValue="alas" onSearch={(v) => toast(`Buscando «${v}»`)} /></Row>
       <Row label="collapsible"><SearchField label="Buscar clientes" collapsible /></Row>
+    </Section>
+  );
+}
+
+function GooeySection() {
+  const [last, setLast] = useState('—');
+  const actions = [
+    { id: 'file', label: 'Nuevo archivo', icon: 'plus' as const, onSelect: () => setLast('Nuevo archivo') },
+    { id: 'folder', label: 'Nueva carpeta', icon: 'folder' as const, onSelect: () => setLast('Nueva carpeta') },
+    { id: 'image', label: 'Añadir imagen', icon: 'star' as const, onSelect: () => setLast('Añadir imagen') },
+  ];
+  return (
+    <Section id="mol-gooey" title="Gooey · acciones, morph-move y botón → buscador">
+      <Row label="GooeyActions">
+        <div className="sc-gooey-stage">
+          <GooeyActions label="Crear" actions={actions} direction="up" />
+          <GooeyActions label="Crear (derecha)" actions={actions} direction="end" />
+          <GooeyActions label="Crear (expresivo)" actions={actions} direction="down" motion="expressive" />
+        </div>
+        <Text variant="body-sm">Última acción: {last}</Text>
+      </Row>
+      <Text variant="body-sm">
+        Solo las formas (blobs) pasan por el filtro goo; iconos y textos están en una capa encima, nítidos. El filtro se activa únicamente
+        durante el movimiento y se apaga con movimiento reducido o data-motion="none".
+      </Text>
     </Section>
   );
 }
