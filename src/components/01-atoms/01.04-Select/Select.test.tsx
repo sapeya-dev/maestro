@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
 import { Select } from './Select';
+import { setCoarsePointer } from '../../../test/setup';
 
 const options = [
   { value: 'es', label: 'España' },
@@ -69,5 +70,74 @@ describe('Select (own combobox, E5)', () => {
     screen.getByRole('combobox').focus();
     await userEvent.keyboard('{ArrowDown}');
     expect(screen.getByRole('option', { name: /Italia/ })).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+const many = [
+  'España', 'Portugal', 'Francia', 'Alemania', 'Italia', 'México', 'Argentina', 'Chile', 'Colombia', 'Perú',
+].map((label) => ({ value: label.slice(0, 2).toLowerCase(), label }));
+
+describe('Select · searchable', () => {
+  it('auto-enables from the threshold and filters, highlighting the match (accent-insensitive)', async () => {
+    const { container } = render(<Select label="País" options={many} />);
+    const trigger = screen.getByRole('combobox', { name: 'País' });
+    trigger.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    const search = screen.getByRole('combobox', { name: /Buscar/ });
+    expect(search).toHaveFocus();
+    await userEvent.type(search, 'esp');
+    const opts = screen.getAllByRole('option');
+    expect(opts).toHaveLength(1);
+    expect(opts[0]).toHaveTextContent('España');
+    expect(opts[0].querySelector('mark')).toHaveTextContent('Esp');
+    expect(search.getAttribute('aria-activedescendant')).toBe(opts[0].id);
+    expect(await axe(container.ownerDocument.body)).toHaveNoViolations();
+  });
+
+  it('keyboard in the filter: arrows move, Enter selects and returns focus to the trigger', async () => {
+    const onValueChange = vi.fn();
+    render(<Select label="País" options={many} searchable onValueChange={onValueChange} />);
+    const trigger = screen.getByRole('combobox', { name: 'País' });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(onValueChange).toHaveBeenCalledWith('po');
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('shows an empty state and Escape closes', async () => {
+    render(<Select label="País" options={many} searchable />);
+    const trigger = screen.getByRole('combobox', { name: 'País' });
+    trigger.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard('zzz');
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+    expect(screen.getAllByText('Sin resultados').some((n) => n.classList.contains('m-select-empty'))).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
+  });
+
+  it('searchable={false} keeps typeahead on the trigger', async () => {
+    render(<Select label="País" options={many} searchable={false} />);
+    screen.getByRole('combobox', { name: 'País' }).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.queryByRole('combobox', { name: /Buscar/ })).toBeNull();
+  });
+});
+
+describe('Select · native on touch', () => {
+  it('renders a native <select> with the same API on coarse pointers', async () => {
+    setCoarsePointer(true);
+    const onValueChange = vi.fn();
+    const { container } = render(<Select label="País" options={options} name="pais" onValueChange={onValueChange} />);
+    const native = screen.getByRole('combobox', { name: 'País' }) as HTMLSelectElement;
+    expect(native.tagName).toBe('SELECT');
+    await userEvent.selectOptions(native, 'it');
+    expect(onValueChange).toHaveBeenCalledWith('it');
+    expect(native).toHaveValue('it');
+    expect(container.querySelector('.m-select')).toHaveAttribute('data-filled');
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

@@ -1,11 +1,13 @@
 import { autoUpdate, flip, FloatingPortal, offset, size as sizeMw, useFloating } from '@floating-ui/react';
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
+import { useCoarsePointer } from '../../../hooks/useMediaQuery';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
 import { ms, px } from '../../../motion/register';
 import { dataApi, type DataApi, type Shape } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
+import { matchRanges } from '../../../utils/text';
 import { Icon, type IconSource } from '../01.22-Icon/Icon';
 import '../../../styles/field.css';
 import './Select.css';
@@ -31,6 +33,14 @@ export interface SelectProps extends Omit<DataApi, 'tone'> {
   disabled?: boolean;
   required?: boolean;
   iconStart?: IconSource;
+  /**
+   * Filter field inside the listbox. `true`/`false` forces it; `'auto'` (default) turns it on
+   * from `searchThreshold` options. Ignored by the native picker on touch.
+   */
+  searchable?: boolean | 'auto';
+  searchThreshold?: number;
+  searchLabel?: string;
+  emptyText?: string;
   className?: string;
   'aria-describedby'?: string;
   ref?: Ref<HTMLButtonElement>;
@@ -60,6 +70,10 @@ export function Select({
   disabled = false,
   required,
   iconStart,
+  searchable = 'auto',
+  searchThreshold = 8,
+  searchLabel = 'Buscar…',
+  emptyText = 'Sin resultados',
   className,
   'aria-describedby': describedBy,
   ref,
@@ -74,6 +88,10 @@ export function Select({
   const field = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const typed = useRef({ text: '', at: 0 });
+  const [query, setQuery] = useState('');
+  const search = useRef<HTMLInputElement>(null);
+  const coarse = useCoarsePointer();
+  const withSearch = searchable === 'auto' ? options.length >= searchThreshold : searchable;
   useFieldFeedback(field, invalid);
 
   const { refs: { setReference, setFloating }, elements, floatingStyles, placement } = useFloating({
@@ -92,26 +110,38 @@ export function Select({
     ],
   });
 
+  // Visible options: original indices, filtered by the search query.
+  const ranges = withSearch && query.trim() ? options.map((o) => matchRanges(o.label, query)) : null;
+  const items = options.map((_, i) => i).filter((i) => !ranges || ranges[i].length > 0);
+  const posOf = (orig: number) => items.indexOf(orig);
+
   const selectedIndex = options.findIndex((o) => o.value === value);
   const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
 
   const enabled = (i: number) => i >= 0 && i < options.length && !options[i].disabled;
+  /** Next enabled option `dir` steps away within the visible `items`. */
   const step = (from: number, dir: 1 | -1, count = 1) => {
-    let i = from;
+    let p = posOf(from);
     let moved = 0;
     let last = from;
-    while (moved < count) {
-      i += dir;
-      if (i < 0 || i >= options.length) break;
-      if (enabled(i)) {
-        last = i;
-        moved++;
+    for (;;) {
+      p += dir;
+      if (p < 0 || p >= items.length) break;
+      if (enabled(items[p])) {
+        last = items[p];
+        if (++moved >= count) break;
       }
     }
     return last;
   };
-  const first = () => step(-1, 1);
-  const lastIdx = () => step(options.length, -1);
+  const first = () => {
+    const hit = items.find((i) => enabled(i));
+    return hit ?? -1;
+  };
+  const lastIdx = () => {
+    const hit = [...items].reverse().find((i) => enabled(i));
+    return hit ?? -1;
+  };
 
   const openAt = (index: number) => {
     if (disabled) return;
@@ -120,6 +150,7 @@ export function Select({
   };
   const close = () => {
     setOpen(false);
+    setQuery('');
   };
   const choose = (i: number) => {
     if (!enabled(i)) return;
@@ -140,6 +171,20 @@ export function Select({
     return () => document.removeEventListener('pointerdown', onDown);
   }, [open, elements.floating]);
 
+  // Searchable: focus moves to the filter input (editable combobox), so typing filters.
+  useEffect(() => {
+    if (open && withSearch) search.current?.focus();
+  }, [open, withSearch]);
+
+  // When the filter changes, put the active option on the first visible enabled one.
+  const onQuery = (q: string) => {
+    setQuery(q);
+    // Reset the active option to the first match (render-time, no extra effect).
+    const rangesNext = options.map((o) => matchRanges(o.label, q));
+    const hit = options.findIndex((o, i) => (!q.trim() || rangesNext[i].length > 0) && !o.disabled);
+    setActive(hit);
+  };
+
   // Keep the active option in view.
   useEffect(() => {
     if (!open || active < 0) return;
@@ -158,6 +203,41 @@ export function Select({
     if (hit !== undefined) openAt(hit);
   };
 
+  /** Keys shared by the trigger and the search input while the list is open. */
+  const onOpenKey = (e: KeyboardEvent<HTMLElement>, editable: boolean) => {
+    const k = e.key;
+    switch (k) {
+      case 'ArrowDown': e.preventDefault(); setActive((a) => step(a, 1)); return true;
+      case 'ArrowUp':
+        e.preventDefault();
+        if (e.altKey) choose(active);
+        else setActive((a) => step(a, -1));
+        return true;
+      case 'Home': if (editable) return false; e.preventDefault(); setActive(first()); return true;
+      case 'End': if (editable) return false; e.preventDefault(); setActive(lastIdx()); return true;
+      case 'PageDown': e.preventDefault(); setActive((a) => step(a, 1, PAGE)); return true;
+      case 'PageUp': e.preventDefault(); setActive((a) => step(a, -1, PAGE)); return true;
+      case 'Enter':
+        e.preventDefault();
+        if (active >= 0) choose(active);
+        return true;
+      case ' ':
+        if (editable) return false;
+        e.preventDefault();
+        if (performance.now() - typed.current.at < ms('--dur-hold') && typed.current.text) { typeahead(' '); return true; }
+        if (active >= 0) choose(active);
+        return true;
+      case 'Escape': e.preventDefault(); close(); trigger.current?.focus(); return true;
+      case 'Tab':
+        // Tab from the search input: close, and let focus continue from the trigger.
+        if (editable) trigger.current?.focus();
+        close();
+        return true;
+      default:
+        return false;
+    }
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
     const k = e.key;
@@ -169,29 +249,55 @@ export function Select({
       else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); typeahead(k); }
       return;
     }
-    switch (k) {
-      case 'ArrowDown': e.preventDefault(); setActive((a) => step(a, 1)); break;
-      case 'ArrowUp':
-        e.preventDefault();
-        if (e.altKey) choose(active);
-        else setActive((a) => step(a, -1));
-        break;
-      case 'Home': e.preventDefault(); setActive(first()); break;
-      case 'End': e.preventDefault(); setActive(lastIdx()); break;
-      case 'PageDown': e.preventDefault(); setActive((a) => step(a, 1, PAGE)); break;
-      case 'PageUp': e.preventDefault(); setActive((a) => step(a, -1, PAGE)); break;
-      case 'Enter':
-      case ' ':
-        e.preventDefault();
-        if (k === ' ' && performance.now() - typed.current.at < ms('--dur-hold') && typed.current.text) { typeahead(' '); break; }
-        choose(active);
-        break;
-      case 'Escape': e.preventDefault(); close(); break;
-      case 'Tab': close(); break;
-      default:
-        if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) typeahead(k);
-    }
+    if (onOpenKey(e, false)) return;
+    if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) typeahead(k);
   };
+
+  const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    onOpenKey(e, true);
+  };
+
+  const activeId = open && active >= 0 ? `${id}-opt-${active}` : undefined;
+
+  // Touch / coarse pointer: the OS picker, same field surface and floating label (E1).
+  if (coarse) {
+    return (
+      <div
+        className={cx('m-field', 'm-select', className)}
+        {...dataApi({ size, density, motion }, shape)}
+        data-native=""
+        data-filled={selected ? true : undefined}
+        data-invalid={invalid || undefined}
+        data-disabled={disabled || undefined}
+      >
+        {iconStart && <Icon name={selected?.icon ?? iconStart} className="m-field-icon" />}
+        <div className="m-field-stack">
+          <select
+            ref={ref as unknown as Ref<HTMLSelectElement>}
+            id={id}
+            name={name}
+            className="m-field-control m-select-trigger m-select-native"
+            value={value ?? ''}
+            disabled={disabled}
+            required={required}
+            aria-labelledby={labelId}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
+            onChange={(e) => setValue(e.target.value)}
+          >
+            {!selected && <option value="" disabled hidden />}
+            {options.map((o) => (
+              <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
+            ))}
+          </select>
+          <span id={labelId} className="m-field-label">{label}</span>
+        </div>
+        <Icon name="chevron-down" className="m-field-icon m-select-chevron" />
+      </div>
+    );
+  }
+
+  const searchOpen = open && withSearch;
 
   return (
     <div
@@ -223,7 +329,7 @@ export function Select({
           aria-expanded={open}
           aria-controls={listId}
           aria-labelledby={labelId}
-          aria-activedescendant={open && active >= 0 ? `${id}-opt-${active}` : undefined}
+          aria-activedescendant={searchOpen ? undefined : activeId}
           aria-invalid={invalid || undefined}
           aria-required={required || undefined}
           aria-describedby={describedBy}
@@ -243,38 +349,89 @@ export function Select({
       <Icon name="chevron-down" className="m-field-icon m-select-chevron" />
       {name && <input type="hidden" name={name} value={value ?? ''} />}
       <FloatingPortal>
-        <ul
+        <div
           ref={setFloating}
-          id={listId}
-          role="listbox"
-          aria-labelledby={labelId}
-          tabIndex={-1}
           className="m-select-list"
           style={floatingStyles}
           {...dataApi({ size, density, motion })}
           data-open={open || undefined}
+          data-search={withSearch || undefined}
           data-side={placement.split('-')[0]}
         >
-          {options.map((o, i) => (
-            <li
-              key={o.value}
-              id={`${id}-opt-${i}`}
-              role="option"
-              aria-selected={o.value === value}
-              aria-disabled={o.disabled || undefined}
-              data-active={i === active || undefined}
-              className="m-select-option"
-              onPointerMove={() => enabled(i) && active !== i && setActive(i)}
-              onPointerDown={(e) => e.preventDefault()}
-              onClick={() => choose(i)}
-            >
-              {o.icon && <Icon name={o.icon} size="sm" className="m-select-option-icon" />}
-              <span className="m-select-option-label">{o.label}</span>
-              <Icon name="check" size="sm" className="m-select-check" />
-            </li>
-          ))}
-        </ul>
+          {withSearch && (
+            <div className="m-select-search">
+              <Icon name="search" size="sm" className="m-select-search-icon" />
+              <input
+                ref={search}
+                type="text"
+                role="combobox"
+                className="m-select-search-input"
+                placeholder={searchLabel}
+                aria-label={`${searchLabel.replace(/…$/, '')}: ${label}`}
+                aria-autocomplete="list"
+                aria-expanded={open}
+                aria-controls={listId}
+                aria-activedescendant={searchOpen ? activeId : undefined}
+                autoComplete="off"
+                spellCheck={false}
+                value={query}
+                onChange={(e) => onQuery(e.target.value)}
+                onKeyDown={onSearchKey}
+                onBlur={(e) => {
+                  // Leaving the popup (e.g. Shift+Tab) closes it.
+                  const next = e.relatedTarget as Node | null;
+                  if (next && !elements.floating?.contains(next) && !field.current?.contains(next)) close();
+                }}
+              />
+              <span className="m-sr-only" role="status">
+                {open ? (items.length ? `${items.length} resultados` : emptyText) : ''}
+              </span>
+            </div>
+          )}
+          <ul id={listId} role="listbox" aria-labelledby={labelId} tabIndex={-1} className="m-select-options">
+            {items.map((i) => {
+              const o = options[i];
+              return (
+                <li
+                  key={o.value}
+                  id={`${id}-opt-${i}`}
+                  role="option"
+                  aria-selected={o.value === value}
+                  aria-disabled={o.disabled || undefined}
+                  data-active={i === active || undefined}
+                  className="m-select-option"
+                  onPointerMove={() => enabled(i) && active !== i && setActive(i)}
+                  onPointerDown={(e) => e.preventDefault()}
+                  onClick={() => choose(i)}
+                >
+                  {o.icon && <Icon name={o.icon} size="sm" className="m-select-option-icon" />}
+                  <span className="m-select-option-label">
+                    <Highlight text={o.label} ranges={ranges?.[i] ?? []} />
+                  </span>
+                  <Icon name="check" size="sm" className="m-select-check" />
+                </li>
+              );
+            })}
+            {items.length === 0 && (
+              <li role="presentation" aria-hidden="true" className="m-select-empty">{emptyText}</li>
+            )}
+          </ul>
+        </div>
       </FloatingPortal>
     </div>
   );
+}
+
+/** Bolds the matched part of an option (accent-insensitive). */
+function Highlight({ text, ranges }: { text: string; ranges: [number, number][] }) {
+  if (!ranges.length) return <>{text}</>;
+  const out: ReactNode[] = [];
+  let at = 0;
+  for (const [a, b] of ranges) {
+    if (a > at) out.push(text.slice(at, a));
+    out.push(<mark key={a} className="m-select-mark">{text.slice(a, b)}</mark>);
+    at = b;
+  }
+  if (at < text.length) out.push(text.slice(at));
+  return <>{out}</>;
 }

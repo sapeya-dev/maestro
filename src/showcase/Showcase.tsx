@@ -175,7 +175,12 @@ function Fields() {
 const countries = [
   { value: 'es', label: 'España' }, { value: 'pt', label: 'Portugal' }, { value: 'fr', label: 'Francia' },
   { value: 'de', label: 'Alemania', disabled: true }, { value: 'it', label: 'Italia' }, { value: 'mx', label: 'México' },
-];
+]
+const longList = [
+  'Alemania', 'Argentina', 'Bolivia', 'Brasil', 'Canadá', 'Chile', 'Colombia', 'Costa Rica', 'Cuba', 'Ecuador',
+  'España', 'Estados Unidos', 'Francia', 'Guatemala', 'Honduras', 'Italia', 'México', 'Panamá', 'Paraguay', 'Perú',
+  'Portugal', 'República Dominicana', 'Uruguay', 'Venezuela',
+].map((label) => ({ value: label.toLowerCase().replace(/\s+/g, '-'), label }));
 function SelectSection() {
   return (
     <Section id="select" title="Select">
@@ -186,6 +191,8 @@ function SelectSection() {
         <Select label="Con error" invalid options={countries} />
         <Select label="Desactivado" disabled options={countries} defaultValue="pt" />
         <Select label="Pill · sm" shape="pill" size="sm" options={countries} />
+        <Select label="País (con buscador)" searchable options={longList} defaultValue="méxico" />
+        <Text variant="caption" tone="secondary" className="sc-note">En pantallas táctiles (pointer: coarse) el Select usa el selector nativo del sistema.</Text>
       </div>
     </Section>
   );

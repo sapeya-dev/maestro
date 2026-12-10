@@ -12,10 +12,20 @@ export let reducedMotion = false;
 export const setReducedMotion = (v: boolean) => {
   reducedMotion = v;
 };
+// Touch devices: `(pointer: coarse)`.
+export let coarsePointer = false;
+export const setCoarsePointer = (v: boolean) => {
+  coarsePointer = v;
+};
+afterEach(() => {
+  coarsePointer = false;
+});
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn((query: string) => ({
-    matches: query.includes('reduce') && !query.includes('no-preference') ? reducedMotion : query.includes('no-preference') ? !reducedMotion : false,
+    matches: query.includes('pointer: coarse')
+      ? coarsePointer
+      : query.includes('reduce') && !query.includes('no-preference') ? reducedMotion : query.includes('no-preference') ? !reducedMotion : false,
     media: query,
     onchange: null,
     addListener: vi.fn(),
