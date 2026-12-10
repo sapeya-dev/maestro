@@ -1,75 +1,74 @@
-import type { ComponentProps } from 'react';
-import type { CSSVars, Size, Tone } from '../../../styles/types';
+import { useState, type ComponentProps, type Ref } from 'react';
+import { dataApi, type CSSVars, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { Icon } from '../01.22-Icon/Icon';
 import './Progress.css';
 
-export interface ProgressProps extends Omit<ComponentProps<'div'>, 'children'> {
+export interface ProgressProps extends Omit<ComponentProps<'div'>, 'ref'>, DataApi {
+  /** Visible label and accessible name. */
   label: string;
-  /** Sin value → barra indeterminada. */
+  /** Without value: indeterminate. */
   value?: number;
   max?: number;
-  /** percent: "60 %" · steps: "3 de 5 · faltan 2". */
-  unit?: 'percent' | 'steps';
-  showValue?: boolean;
-  tone?: Tone;
-  size?: Size;
+  /** U18: progress never goes backwards unless you reset it (pass a new key). */
+  monotonic?: boolean;
+  /** percent: "60 %" · steps: "3 de 5". */
+  format?: 'percent' | 'steps';
+  /** Past ~10 s, give an estimate (U18). */
+  estimate?: string;
+  hideLabel?: boolean;
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
- * Goal gradient (§7): cuenta como hechos los pasos que la persona ya dio
- * (cuenta creada, email verificado) para que la barra no empiece vacía,
- * y muestra qué falta con unit="steps".
+ * Progress bar (D1). The fill is a scaleX on transform (B8), linear-free easing for steps,
+ * a check when complete (M19 peak-end, E10). Indeterminate slides; reduced motion breathes.
  */
 export function Progress({
-  label,
-  value,
-  max = 100,
-  unit = 'percent',
-  showValue = true,
-  tone = 'accent',
-  size,
-  className,
-  style,
-  ...rest
+  label, value, max = 100, monotonic = true, format = 'percent', estimate, hideLabel = false,
+  tone, size, density, motion, className, style, ref, ...rest
 }: ProgressProps) {
+  const [highest, setHighest] = useState(0);
   const determinate = value !== undefined;
-  const clamped = determinate ? Math.min(Math.max(value, 0), max) : 0;
-  const ratio = max > 0 ? clamped / max : 0;
-
-  let text: string | undefined;
-  if (determinate) {
-    if (clamped >= max) text = 'Completado';
-    else if (unit === 'steps') text = `${clamped} de ${max} · faltan ${max - clamped}`;
-    else text = `${Math.round(ratio * 100)} %`;
+  let shown = determinate ? Math.min(max, Math.max(0, value)) : 0;
+  if (determinate && monotonic) {
+    shown = Math.max(shown, highest);
+    if (shown !== highest) setHighest(shown);
   }
-
+  const ratio = max ? shown / max : 0;
+  const complete = determinate && shown >= max;
+  const text = !determinate ? undefined : format === 'steps' ? `${shown} de ${max}` : `${Math.round(ratio * 100)} %`;
   const vars: CSSVars = { ...style, '--p': ratio };
 
   return (
     <div
       {...rest}
-      className={cx('progress', className)}
-      data-tone={tone}
-      data-size={size}
-      data-indeterminate={determinate ? undefined : true}
-      data-complete={determinate && clamped >= max ? true : undefined}
+      ref={ref}
+      className={cx('m-progress', className)}
+      {...dataApi({ tone: complete ? 'success' : tone, size, density, motion })}
+      data-indeterminate={!determinate || undefined}
+      data-complete={complete || undefined}
       style={vars}
     >
-      <div className="progress-header">
-        <span className="progress-label">{label}</span>
-        {showValue && text && <span className="progress-value">{text}</span>}
+      <div className={cx('m-progress-head', hideLabel && 'm-sr-only')}>
+        <span className="m-progress-label">{label}</span>
+        <span className="m-progress-value" aria-hidden="true">
+          {complete && <Icon name="check" size="sm" />}
+          {text}
+        </span>
       </div>
       <div
-        className="progress-track"
+        className="m-progress-track"
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={max}
-        aria-valuenow={determinate ? clamped : undefined}
-        aria-valuetext={text}
+        aria-valuenow={determinate ? shown : undefined}
+        aria-valuetext={determinate ? text : undefined}
       >
-        <div className="progress-fill" />
+        <span className="m-progress-fill" />
       </div>
+      {estimate && <span className="m-progress-estimate">{estimate}</span>}
     </div>
   );
 }

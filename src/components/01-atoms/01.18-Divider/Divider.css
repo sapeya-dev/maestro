@@ -1,40 +1,11 @@
-.divider {
-  --divider-bg: var(--color-border);
-  --divider-space: var(--space-4);
-  --divider-gap: 0.75em;
-  --divider-label-scale: 0.875;
-}
-
-.divider-fade { --divider-bg: var(--border-default); }
-
-.divider-horizontal {
-  block-size: var(--hairline);
-  margin-block: var(--divider-space);
-  background: var(--divider-bg);
-}
-
-.divider-vertical {
-  inline-size: var(--hairline);
-  align-self: stretch;
-  min-block-size: 1em;
-  margin-inline: var(--divider-space);
-  background: var(--color-border);
-}
-
-.divider-labelled {
-  display: flex;
-  align-items: center;
-  gap: var(--divider-gap);
-  block-size: auto;
-  background: none;
-  color: var(--color-text-faint);
-  font-size: calc(1em * var(--divider-label-scale));
-}
-
-.divider-labelled::before,
-.divider-labelled::after {
-  content: '';
-  flex: 1;
-  block-size: var(--hairline);
-  background: var(--divider-bg);
-}
+/* Divider · lines are ::before / ::after (decorative, E0) */
+.m-divider { display: flex; align-items: center; gap: var(--space-3); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--lh-xs); }
+.m-divider[data-orientation="horizontal"] { inline-size: 100%; margin-block: var(--space-2); }
+.m-divider[data-orientation="vertical"] { flex-direction: column; align-self: stretch; block-size: auto; min-block-size: var(--control-xs); margin-inline: var(--space-2); }
+.m-divider::before, .m-divider::after { content: ""; flex: 1; background: var(--border-subtle); }
+.m-divider[data-orientation="horizontal"]::before, .m-divider[data-orientation="horizontal"]::after { block-size: var(--border-width); }
+.m-divider[data-orientation="vertical"]::before, .m-divider[data-orientation="vertical"]::after { inline-size: var(--border-width); }
+.m-divider:not([data-labelled]) { gap: 0; }
+.m-divider:not([data-labelled])::after { display: none; }
+.m-divider-label { flex: none; font-weight: var(--weight-medium); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+@media (forced-colors: active) { .m-divider::before, .m-divider::after { background: CanvasText; } }

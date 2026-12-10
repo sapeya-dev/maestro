@@ -1,26 +1,29 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode, Ref } from 'react';
 import { cx } from '../../../utils/cx';
 import './Divider.css';
 
-export interface DividerProps extends ComponentProps<'div'> {
+export interface DividerProps extends Omit<ComponentProps<'div'>, 'ref'> {
   orientation?: 'horizontal' | 'vertical';
-  /** Extremos que se desvanecen, para separar secciones sin cortar la página. */
-  fade?: boolean;
+  /** Optional centred label ("o", "Hoy"). */
+  label?: ReactNode;
+  /** Purely visual (inside a list that already groups): hidden from assistive tech. */
+  decorative?: boolean;
+  ref?: Ref<HTMLDivElement>;
 }
 
-/**
- * Úsalo con medida: si el espacio ya separa los grupos (§17), el divisor sobra.
- * Con children es un separador con texto ("o continúa con").
- */
-export function Divider({ orientation = 'horizontal', fade = false, className, children, ...rest }: DividerProps) {
+/** Divider (D1): --border-subtle. Prefer spacing when grouping is already clear (V17). */
+export function Divider({ orientation = 'horizontal', label, decorative = false, className, ref, ...rest }: DividerProps) {
   return (
     <div
-      role="separator"
-      aria-orientation={orientation}
       {...rest}
-      className={cx('divider', `divider-${orientation}`, fade && 'divider-fade', Boolean(children) && 'divider-labelled', className)}
+      ref={ref}
+      className={cx('m-divider', className)}
+      data-orientation={orientation}
+      data-labelled={label != null || undefined}
+      role={decorative ? 'none' : 'separator'}
+      aria-orientation={decorative ? undefined : orientation}
     >
-      {children}
+      {label != null && <span className="m-divider-label">{label}</span>}
     </div>
   );
 }

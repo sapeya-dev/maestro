@@ -1,36 +1,42 @@
-import type { ComponentProps, ElementType } from 'react';
+import type { ComponentProps, ElementType, Ref } from 'react';
 import type { Tone } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import './Text.css';
 
-export type TextVariant = 'display' | 'title' | 'heading' | 'body' | 'caption' | 'overline';
+export type TextVariant = 'display' | 'title' | 'heading' | 'body' | 'body-sm' | 'caption' | 'overline' | 'label' | 'code';
 
 const defaultTag: Record<TextVariant, ElementType> = {
-  display: 'h1',
-  title: 'h2',
-  heading: 'h3',
-  body: 'p',
-  caption: 'span',
-  overline: 'span',
+  display: 'h1', title: 'h2', heading: 'h3', body: 'p', 'body-sm': 'p', caption: 'span', overline: 'span', label: 'span', code: 'code',
 };
 
-export interface TextProps extends ComponentProps<'p'> {
+export interface TextProps extends Omit<ComponentProps<'p'>, 'ref'> {
   variant?: TextVariant;
-  /** Cambia la etiqueta sin cambiar el aspecto (la jerarquía HTML y la visual son cosas distintas). */
+  /** Change the tag without changing the look: HTML and visual hierarchy are separate. */
   as?: ElementType;
-  muted?: boolean;
-  tone?: Tone;
-  /** Texto en degradado de acento. Solo para un titular por pantalla. */
-  gradient?: boolean;
+  tone?: Tone | 'muted' | 'secondary';
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold';
+  /** Numbers that change: tabular figures so they do not jiggle (U6). */
+  tabular?: boolean;
+  truncate?: boolean;
+  align?: 'start' | 'center' | 'end';
+  ref?: Ref<HTMLElement>;
 }
 
-export function Text({ variant = 'body', as, muted = false, tone, gradient = false, className, ...rest }: TextProps) {
-  const Tag: ElementType = as ?? defaultTag[variant];
+/** Typography on the token scale (C7). */
+export function Text({ variant = 'body', as, tone, weight, tabular, truncate, align, className, ref, ...rest }: TextProps) {
+  const Tag = (as ?? defaultTag[variant]) as 'p';
   return (
     <Tag
       {...rest}
-      className={cx('text', `text-${variant}`, muted && 'text-muted', gradient && 'text-gradient', className)}
-      data-tone={tone}
+      ref={ref as Ref<HTMLParagraphElement>}
+      className={cx('m-text', className)}
+      data-variant={variant}
+      data-tone={tone === 'muted' || tone === 'secondary' ? undefined : tone}
+      data-ink={tone === 'muted' || tone === 'secondary' ? tone : undefined}
+      data-weight={weight}
+      data-tabular={tabular || undefined}
+      data-truncate={truncate || undefined}
+      data-align={align}
     />
   );
 }

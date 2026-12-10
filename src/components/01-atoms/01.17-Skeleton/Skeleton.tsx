@@ -1,26 +1,27 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, Ref } from 'react';
 import { cx } from '../../../utils/cx';
 import './Skeleton.css';
 
-export interface SkeletonProps extends Omit<ComponentProps<'span'>, 'children'> {
-  shape?: 'text' | 'block' | 'circle';
-  /** Solo shape="text": líneas; la última es más corta. */
+export interface SkeletonProps extends Omit<ComponentProps<'span'>, 'ref'> {
+  shape?: 'text' | 'rect' | 'circle';
+  /** shape="text": number of lines; the last one is shorter (U8: matches the layout). */
   lines?: number;
+  ref?: Ref<HTMLSpanElement>;
 }
 
 /**
- * Marcador de contenido que carga. Como el spinner (§13), no aparece hasta pasar
- * --delay-spinner: si el dato llega antes, jamás se ve. Pon aria-busy en el contenedor.
+ * Skeleton (U8, V13): appears only after --delay-spinner, so fast data never flashes it.
+ * Decorative: put aria-busy on the container that is loading.
  */
-export function Skeleton({ shape = 'text', lines = 1, className, ...rest }: SkeletonProps) {
+export function Skeleton({ shape = 'text', lines = 1, className, ref, ...rest }: SkeletonProps) {
   if (shape === 'text' && lines > 1) {
     return (
-      <span {...rest} className={cx('skeleton-stack', className)} aria-hidden="true">
-        {Array.from({ length: lines }, (_, index) => (
-          <span key={index} className="skeleton skeleton-text" />
+      <span {...rest} ref={ref} className={cx('m-skeleton-stack', className)} aria-hidden="true">
+        {Array.from({ length: lines }, (_, i) => (
+          <span key={i} className="m-skeleton" data-shape="text" data-last={i === lines - 1 || undefined} />
         ))}
       </span>
     );
   }
-  return <span {...rest} className={cx('skeleton', `skeleton-${shape}`, className)} aria-hidden="true" />;
+  return <span {...rest} ref={ref} className={cx('m-skeleton', className)} data-shape={shape} aria-hidden="true" />;
 }

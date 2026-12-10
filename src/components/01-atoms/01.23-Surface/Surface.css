@@ -1,51 +1,83 @@
-.surface {
-  --surface-pad: var(--space-5);
-  --surface-radius: calc(var(--space-5) * var(--radius-scale));
-  --surface-bg: var(--color-surface);
-  --surface-shadow: var(--shadow-hairline);
-
+/* ============================================================
+   Surface · common region (V14), nested radius (E7), danger zone (E2),
+   notched border for a stacked badge (E11 / B4.6).
+   ============================================================ */
+.m-surface {
+  position: relative;
   padding: var(--surface-pad);
+  border: var(--surface-bw) solid var(--border-subtle);
   border-radius: var(--surface-radius);
-  corner-shape: var(--corner);
-  background: var(--surface-bg);
-  box-shadow: none;
-  color: var(--color-text);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
+.m-surface[data-variant="raised"]  { background: var(--bg-raised); }
+.m-surface[data-variant="outline"] { background: transparent; }
+.m-surface[data-variant="inset"]   { background: var(--bg-inset); }
+.m-surface[data-tone]:not([data-danger]) { background: var(--tone-subtle); border-color: var(--tone-border); }
 
-/* Elevación: sin sombras por ahora */
-.surface[data-elevation='1'],
-.surface[data-elevation='2'],
-.surface[data-elevation='3'],
-.surface[data-elevation='0'] { --surface-shadow: none; }
-
-/* ---------- Variantes ---------- */
-.surface-glass {
-  --surface-bg: var(--color-glass);
-  backdrop-filter: none;
+/* E2 Variant 1 (default): stripes across the whole zone, content on a solid panel */
+.m-surface[data-danger="full"] {
+  border-color: var(--danger-7);
+  background: repeating-linear-gradient(var(--stripe-angle), var(--danger-4) 0 var(--stripe-width), var(--danger-2) var(--stripe-width) calc(2 * var(--stripe-width)));
 }
-
-.surface-outline { --surface-bg: transparent; }
-
-/* Borde sólido (sin degradado) */
-.surface-aurora {
-  --aurora-border: var(--space-1);
-  border: calc(var(--hairline) * 2) solid var(--border-default);
-  background: var(--color-surface);
+.m-surface-panel {
+  padding: var(--space-4);
+  border-radius: max(0px, calc(var(--surface-radius) - var(--surface-bw) - var(--surface-pad)));
+  background: var(--bg-surface);
 }
-
-/* ---------- Anti-"cajas dentro de cajas" ---------- */
-.surface .surface {
-  --surface-bg: var(--color-surface-sunken);
-  --surface-shadow: none;
-  --surface-radius: calc(var(--space-4) * var(--radius-scale));
-  background: var(--surface-bg);
-  border: none;
-  backdrop-filter: none;
+/* E2 Variant 2: a stripe band on top (dense settings pages) */
+.m-surface[data-danger="band"] { overflow: hidden; border-color: var(--danger-7); padding-block-start: calc(var(--surface-pad) + var(--stripe-width)); }
+.m-surface[data-danger="band"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: var(--stripe-width);
+  background: repeating-linear-gradient(var(--stripe-angle), var(--danger-5) 0 var(--stripe-width), var(--danger-3) var(--stripe-width) calc(2 * var(--stripe-width)));
 }
+.m-surface-danger-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  color: var(--danger-11);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-semibold);
+}
+@media (forced-colors: active) { .m-surface[data-danger] { border: var(--border-width) solid CanvasText; } }
 
-.surface .surface .surface {
-  --surface-pad: 0;
-  --surface-bg: transparent;
-  background: transparent;
-  box-shadow: none;
+/* E11: notch for a badge stacked on the top-start corner. All from one measure (--check). */
+.m-surface[data-notch] {
+  --check: var(--icon-lg);                         /* badge diameter */
+  --gap: var(--space-1);                           /* badge to border */
+  --r: calc(var(--check) / 2 + var(--gap));        /* notch radius */
+  --c: calc(var(--r) * 1.41421356);                /* a rounded diamond corner's arc centre sits at (c, c) */
+  border: var(--border-width) solid var(--border-default);
+  border-shape: polygon(round var(--r),
+    0 var(--c), var(--c) calc(var(--c) * 2),
+    calc(var(--c) * 2) var(--c), var(--c) 0,
+    100% 0, 100% 100%, 0 100%);
+  padding-inline-start: calc(var(--c) * 2);
+}
+.m-surface-notch-badge {
+  position: absolute;
+  inset-block-start: calc(var(--c) - var(--check) / 2);
+  inset-inline-start: calc(var(--c) - var(--check) / 2);
+  display: grid;
+  place-items: center;
+  inline-size: var(--check);
+  aspect-ratio: 1;
+}
+/* Fallback (Firefox, Safari): cut a circle with a mask, keep a simple border */
+@supports not (border-shape: circle(50%)) {
+  .m-surface[data-notch] {
+    border-radius: var(--surface-radius);
+    mask: radial-gradient(circle at var(--c) var(--c), transparent var(--r), var(--black) calc(var(--r) + var(--space-px)));
+  }
+  .m-surface[data-notch]:dir(rtl) {
+    mask: radial-gradient(circle at calc(100% - var(--c)) var(--c), transparent var(--r), var(--black) calc(var(--r) + var(--space-px)));
+  }
+  /* The badge is inside the masked box: lift it out of the cut-out */
+  .m-surface-notch-badge { z-index: var(--z-raised); }
 }

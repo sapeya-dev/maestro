@@ -1,33 +1,18 @@
-.skeleton,
-.skeleton-stack {
-  --shimmer-period: 1.6s;
-  --skeleton-line: 0.9em;
-  --skeleton-block: 8em;
-  --skeleton-last-line: 60%;
-  --skeleton-line-gap: 0.55em;
-}
-
-.skeleton {
+/* Skeleton · ambient pulse (no gradient shimmer: gradients are off), stops with reduced motion */
+.m-skeleton {
   display: block;
+  border-radius: var(--radius-sm);
   background: var(--bg-skeleton);
   animation:
-    skeleton-reveal var(--duration-base) var(--ease-out) var(--delay-spinner) both;
+    m-skeleton-reveal var(--dur-base) var(--ease-out) var(--delay-spinner) both,
+    m-skeleton-pulse var(--dur-ambient) var(--ease-in-out) var(--delay-spinner) infinite;
 }
-
-.skeleton-text   { block-size: var(--skeleton-line); border-radius: calc(0.35em * var(--radius-scale)); }
-.skeleton-block  { block-size: var(--skeleton-block); border-radius: calc(0.9em * var(--radius-scale)); corner-shape: var(--corner); }
-.skeleton-circle { inline-size: 2.5em; block-size: 2.5em; border-radius: 50%; }
-
-.skeleton-stack {
-  display: grid;
-  gap: var(--skeleton-line-gap);
-}
-
-.skeleton-stack > .skeleton:last-child { inline-size: var(--skeleton-last-line); }
-
-@keyframes skeleton-reveal  { from { opacity: 0; } }
-
-/* Movimiento reducido: bloque quieto, solo el fundido de entrada */
-@media (prefers-reduced-motion: reduce) {
-  .skeleton { animation: skeleton-reveal var(--duration-base) var(--ease-out) var(--delay-spinner) both; }
-}
+.m-skeleton[data-shape="text"] { block-size: 1lh; margin-block: 0; inline-size: 100%; scale: 1 .7; }
+.m-skeleton[data-shape="text"][data-last] { inline-size: 60%; }
+.m-skeleton[data-shape="rect"] { inline-size: 100%; block-size: 100%; min-block-size: var(--control-lg); border-radius: var(--radius-lg); }
+.m-skeleton[data-shape="circle"] { inline-size: var(--avatar-md); aspect-ratio: 1; border-radius: var(--radius-full); }
+.m-skeleton-stack { display: grid; gap: var(--space-1); }
+@keyframes m-skeleton-reveal { from { opacity: 0; } }
+@keyframes m-skeleton-pulse { 50% { background: var(--bg-skeleton-shine); } }
+@media (prefers-reduced-motion: reduce) { .m-skeleton { animation: m-skeleton-reveal var(--dur-base) var(--ease-out) var(--delay-spinner) both; } }
+[data-reduced-motion="true"] .m-skeleton { animation: m-skeleton-reveal var(--dur-base) var(--ease-out) var(--delay-spinner) both; }

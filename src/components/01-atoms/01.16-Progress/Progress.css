@@ -1,71 +1,51 @@
-.progress {
-  --track-h: 0.5em;
-  --header-gap: 0.4em;
-  --sheen-period: 2.2s;
-  --indeterminate-period: 1.4s;
-  --indeterminate-size: 40%;
-
-  display: block;
-  inline-size: 100%;
+/* Progress · scaleX fill (B8). Real-time values may run linear (E6 exception). */
+.m-progress {
+  --p: 0;
+  --track: var(--track-thin);
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
+.m-progress:not([data-tone]) { --tone-solid: var(--primary-9); }
+.m-progress[data-size="lg"] { --track: var(--track-thick); }
+.m-progress-head { display: flex; justify-content: space-between; gap: var(--space-2); }
+.m-progress-label { color: var(--text-secondary); font-weight: var(--weight-medium); }
+.m-progress-value { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-strong); font-variant-numeric: tabular-nums; font-weight: var(--weight-semibold); }
+.m-progress[data-complete] .m-progress-value { color: var(--success-11); }
+.m-progress[data-complete] .m-progress-value .m-icon { animation: m-progress-pop var(--dur-base) var(--ease-spring) both; }
+.m-progress-estimate { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--lh-xs); }
 
-.progress-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--header-gap);
-  margin-block-end: var(--header-gap);
-  line-height: var(--leading-snug);
-}
-
-.progress-label { font-weight: var(--weight-medium); }
-
-.progress-value {
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.progress-track {
+.m-progress-track {
   position: relative;
+  block-size: var(--track);
   overflow: hidden;
-  block-size: var(--track-h);
-  border-radius: 100vmax;
-  background: var(--color-fill-strong);
+  border-radius: var(--radius-full);
+  background: var(--base-5);
 }
-
-.progress-fill {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: calc(var(--p) * 100%);
-  border-radius: inherit;
-  background: var(--tone-solid);
-  box-shadow: none;
-  transition: inline-size var(--duration-slow) var(--ease-out);
-}
-
-/* Destello que recorre la barra mientras no está completa: "está viva" */
-.progress:not([data-complete], [data-indeterminate]) .progress-fill::after {
-  content: '';
+.m-progress-fill {
   position: absolute;
   inset: 0;
-  background: none;
-  animation: none;
+  border-radius: inherit;
+  background: var(--tone-solid);
+  transform: scaleX(var(--p));
+  transform-origin: left center;
+  transition: transform var(--dur-slow) var(--ease-out), background-color var(--dur-base) var(--ease-out);
 }
-
-.progress[data-indeterminate] .progress-fill {
-  inline-size: var(--indeterminate-size);
-  animation: progress-slide var(--indeterminate-period) var(--ease-out) infinite;
+.m-progress-fill:dir(rtl) { transform-origin: right center; }
+.m-progress[data-indeterminate] .m-progress-fill {
+  inline-size: 40%;
+  transform: none;
+  animation: m-progress-slide var(--dur-ambient) var(--ease-in-out) infinite;
 }
-
-@keyframes progress-sheen { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@keyframes progress-slide { from { translate: -100% 0; } to { translate: 250% 0; } }
-@keyframes progress-breathe { 50% { opacity: 0.45; } }
+.m-progress[data-indeterminate] .m-progress-fill:dir(rtl) { animation-direction: reverse; }
+@keyframes m-progress-slide { from { translate: -100% 0; } to { translate: 250% 0; } }
+@keyframes m-progress-breathe { 50% { opacity: .45; } }
+@keyframes m-progress-pop { from { scale: 0; opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .progress:not([data-complete], [data-indeterminate]) .progress-fill::after { animation: none; }
-  .progress[data-indeterminate] .progress-fill {
-    inline-size: 100%;
-    animation: progress-breathe var(--indeterminate-period) ease-in-out infinite;
-  }
+  .m-progress[data-indeterminate] .m-progress-fill { inline-size: 100%; animation: m-progress-breathe var(--dur-ambient) var(--ease-in-out) infinite; }
 }
+[data-reduced-motion="true"] .m-progress[data-indeterminate] .m-progress-fill,
+.m-progress[data-motion="none"][data-indeterminate] .m-progress-fill { inline-size: 100%; animation: m-progress-breathe var(--dur-ambient) var(--ease-in-out) infinite; }
+@media (forced-colors: active) { .m-progress-track { border: var(--border-width) solid CanvasText; } .m-progress-fill { background: Highlight; } }

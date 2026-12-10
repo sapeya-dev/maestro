@@ -1,24 +1,19 @@
-/* Kbd · tecla con relieve: degradado sutil y "canto" inferior */
-
-.kbd {
-  --kbd-scale: 0.85;
-  --kbd-py: 0.15em;
-  --kbd-px: 0.5em;
-  --kbd-depth: 0.12em;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: calc(1lh + var(--kbd-px) * 0.4);
-  padding: var(--kbd-py) var(--kbd-px);
-  border-radius: calc(0.4em * var(--radius-scale));
-  corner-shape: var(--corner);
-  background: var(--color-surface-raised);
-  color: var(--color-text-muted);
-  box-shadow: none;
+/* Kbd · keycaps; the bottom edge is a thicker border, not a shadow */
+.m-kbd { display: inline-flex; gap: var(--space-1); font: inherit; vertical-align: baseline; }
+.m-kbd-key {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--kbd-min);
+  block-size: var(--kbd-min);
+  padding-inline: var(--space-1);
+  border: var(--border-width) solid var(--border-default);
+  border-block-end-width: var(--border-width-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: calc(1em * var(--kbd-scale));
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
   font-weight: var(--weight-medium);
-  line-height: var(--leading-control);
-  vertical-align: baseline;
 }
+.m-kbd[data-size="sm"] .m-kbd-key { min-inline-size: var(--lh-xs); block-size: var(--lh-xs); font-size: var(--text-2xs); }
