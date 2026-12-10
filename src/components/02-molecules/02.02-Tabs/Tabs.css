@@ -102,6 +102,7 @@
 }
 .m-tabs[data-variant="folder"] .m-tabpanel {
   padding: var(--space-4);
-  background: var(--folder-bg);
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  /* Top corners sit under the rail (radius 0, shared with the tab via folderJoin); bottom rounded. */
+  border-bottom-left-radius: var(--radius-xl);
+  border-bottom-right-radius: var(--radius-xl);
 }

@@ -1,4 +1,5 @@
-import { useRef, useState, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import { joinFolder } from '../../../motion/folderJoin';
 import { useFlipIndicator } from '../../../motion/useFlipIndicator';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -38,6 +39,12 @@ export interface TopbarProps extends Pick<DataApi, 'density' | 'motion'> {
   cta?: { label: string; href: string; icon?: IconSource };
   /** Account area at the far end ("+ Crear", AccountMenu). */
   actions?: ReactNode;
+  /**
+   * Folder: the content panel the current tab joins (below the bar). The links start at the panel's
+   * start edge and the tab's fillets share the panel's corners (folderJoin), all from live geometry,
+   * so it composes with a sidebar beside the panel, in LTR and RTL.
+   */
+  joinTo?: RefObject<HTMLElement | null>;
   /** Label of the menu button shown when the bar is too narrow for the links. */
   menuLabel?: string;
   className?: string;
@@ -51,14 +58,38 @@ export interface TopbarProps extends Pick<DataApi, 'density' | 'motion'> {
  * every link visible (C5.8). Motion: Flip for the folder tab, CSS for the pill hover indicator.
  */
 export function Topbar({
-  variant = 'folder', label, brand, items, current, onNavigate, endItems = [], cta, actions, menuLabel = 'Navegación',
+  variant = 'folder', label, brand, items, current, onNavigate, endItems = [], cta, actions, joinTo, menuLabel = 'Navegación',
   density, motion, className, ref,
 }: TopbarProps) {
   const list = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const hover = useRef<HTMLSpanElement>(null);
   const [hovered, setHovered] = useState<string | null>(null);
-  useFlipIndicator(list, bar, '[aria-current="page"]', current);
+  const join = (animate: boolean) => variant === 'folder' && joinTo && joinFolder(bar.current, joinTo.current, animate);
+  const replace = useFlipIndicator(list, bar, '[aria-current="page"]', current, 'x', join);
+
+  // Align the first link with the panel's start edge, and follow the panel while it moves
+  // (e.g. a sidebar collapsing beside it): measured, never a fixed offset.
+  // Passive effect: the panel is usually a later sibling, its ref is attached after our layout effects.
+  useEffect(() => {
+    const track = list.current;
+    const panel = joinTo?.current;
+    const nav = track?.parentElement;
+    if (variant !== 'folder' || !track || !panel || !nav || typeof ResizeObserver === 'undefined') return;
+    const align = () => {
+      const rtl = getComputedStyle(nav).direction === 'rtl';
+      const n = nav.getBoundingClientRect();
+      const p = panel.getBoundingClientRect();
+      track.style.marginInlineStart = `${Math.max(0, rtl ? n.right - p.right : p.left - n.left)}px`;
+      replace();
+    };
+    align();
+    const ro = new ResizeObserver(align);
+    ro.observe(panel);
+    ro.observe(nav);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and layout only
+  }, [variant, joinTo]);
 
   // Pill hover indicator: geometry written to the DOM, CSS transitions move it (B3: CSS first).
   const point = (el: HTMLElement | null, id: string | null) => {

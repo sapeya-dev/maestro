@@ -1,5 +1,7 @@
-import { useId, useRef, useState, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { useId, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { useFlipIndicator } from '../../../motion/useFlipIndicator';
+import { joinFolder } from '../../../motion/folderJoin';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
@@ -50,6 +52,13 @@ export interface SidebarProps extends Pick<DataApi, 'density' | 'motion'> {
   onCollapsedChange?: (collapsed: boolean) => void;
   /** localStorage key that remembers the collapsed state (D3). Default "maestro.sidebar". null = do not remember. */
   storageKey?: string | null;
+  /**
+   * Media query under which the sidebar becomes the rail on its own (not remembered). The toggle
+   * still expands it there for the moment. Default "(max-width: 48rem)"; null = never.
+   */
+  collapseQuery?: string | null;
+  /** Folder: the content panel the current item joins (beside the bar); corners shared via folderJoin. */
+  joinTo?: RefObject<HTMLElement | null>;
   className?: string;
   ref?: Ref<HTMLElement>;
 }
@@ -69,30 +78,52 @@ const read = (key: string | null | undefined, fallback: boolean) => {
 export function Sidebar({
   label, sections, current, onNavigate, variant = 'bar', header, footer, collapsible = true,
   collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, storageKey = 'maestro.sidebar',
-  density, motion, className, ref,
+  collapseQuery = '(max-width: 48rem)', joinTo, density, motion, className, ref,
 }: SidebarProps) {
   const id = useId();
   const [inner, setInner] = useState(() => read(storageKey, defaultCollapsed));
-  const collapsed = collapsedProp ?? inner;
+  const narrow = useMediaQuery(collapseQuery ?? 'not all');
+  // On narrow screens the rail is forced; opening it there is momentary (never stored).
+  const [narrowOpen, setNarrowOpen] = useState<{ q: boolean; open: boolean }>({ q: narrow, open: false });
+  if (narrowOpen.q !== narrow) setNarrowOpen({ q: narrow, open: false });
+  const collapsed = narrow ? !narrowOpen.open : (collapsedProp ?? inner);
   const setCollapsed = (next: boolean) => {
+    if (narrow) {
+      setNarrowOpen({ q: narrow, open: !next });
+      onCollapsedChange?.(next);
+      return;
+    }
     if (collapsedProp === undefined) setInner(next);
     if (storageKey && typeof localStorage !== 'undefined') localStorage.setItem(storageKey, next ? 'collapsed' : 'expanded');
     onCollapsedChange?.(next);
   };
+  let order = 0; // reading order of rows: drives the top-to-bottom stagger when expanding
 
   const body = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const [openSections, setOpenSections] = useState(() => new Set(sections.filter((s) => s.defaultOpen !== false).map((s) => s.id)));
   // Re-place when the current item, the rail or a folded section changes what is visible.
-  useFlipIndicator(body, bar, '[aria-current="page"]', `${current}|${collapsed}|${[...openSections].join()}`, 'y');
+  const join = (animate: boolean) => variant === 'folder' && joinTo && joinFolder(bar.current, joinTo.current, animate);
+  const replace = useFlipIndicator(body, bar, '[aria-current="page"]', `${current}|${[...openSections].join()}`, 'y', join);
+  // Passive effect: the panel is usually a later sibling, its ref is attached after our layout effects.
+  useEffect(() => {
+    const panel = joinTo?.current;
+    if (!panel || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => replace());
+    ro.observe(panel);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and layout only
+  }, [joinTo]);
 
   const link = (it: SidebarItem) => {
+    const i = order++;
     const a = (
       <a
         href={it.disabled ? undefined : it.href}
         aria-current={it.id === current ? 'page' : undefined}
         aria-disabled={it.disabled || undefined}
         className="m-sidebar-link m-focus"
+        style={{ '--i': i } as CSSProperties}
         onClick={(e) => {
           if (it.disabled) return e.preventDefault();
           onNavigate?.(it.id, e);
@@ -105,9 +136,9 @@ export function Sidebar({
     );
     return (
       <li key={it.id}>
-        {collapsed && !it.disabled ? (
-          <Tooltip content={it.label} placement="right" describe={false}>{a}</Tooltip>
-        ) : a}
+        {/* Always wrapped (same element tree in both states, so the label transitions run);
+            the tooltip only speaks in the rail, where the label is clipped. */}
+        <Tooltip content={it.label} placement="right" describe={false} open={collapsed && !it.disabled ? undefined : false}>{a}</Tooltip>
       </li>
     );
   };
@@ -139,7 +170,7 @@ export function Sidebar({
       </div>
       <div ref={body} id={`${id}-body`} className="m-sidebar-body">
         {sections.map((s) =>
-          s.label && s.collapsible && !collapsed ? (
+          s.label && s.collapsible ? (
             <Accordion
               key={s.id}
               className="m-sidebar-section"
@@ -154,11 +185,12 @@ export function Sidebar({
                   return next;
                 })
               }
+              style={{ '--i': order++ } as CSSProperties}
               items={[{ id: s.id, title: s.label, content: list(s) }]}
             />
           ) : (
-            <section key={s.id} className="m-sidebar-section" aria-labelledby={s.label && !collapsed ? `${id}-${s.id}` : undefined}>
-              {s.label && !collapsed && <h2 id={`${id}-${s.id}`} className="m-sidebar-heading">{s.label}</h2>}
+            <section key={s.id} className="m-sidebar-section" aria-labelledby={s.label ? `${id}-${s.id}` : undefined}>
+              {s.label && <h2 id={`${id}-${s.id}`} className="m-sidebar-heading" style={{ '--i': order++ } as CSSProperties}>{s.label}</h2>}
               {list(s)}
             </section>
           ),

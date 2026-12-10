@@ -17,40 +17,35 @@
 .m-folder-shape::after {
   content: "";
   position: absolute;
-  inline-size: var(--folder-fillet);
-  block-size: var(--folder-fillet);
+  --f: var(--folder-fillet);
+  inline-size: var(--f);
+  block-size: var(--f);
+  background: radial-gradient(circle at var(--at), transparent calc(var(--f) - .5px), var(--folder-bg) var(--f));
 }
+/* Fillet sizes are physical vars so folderJoin() can shrink one side when the tab nears a panel
+   corner (they share the corner budget); default = the token. */
 /* Horizontal: content below. Fillets at the base, outside both sides. */
-.m-folder-shape:not([data-orient="vertical"])::before {
-  bottom: 0; right: 100%;
-  background: radial-gradient(circle at 0 0, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
-}
-.m-folder-shape:not([data-orient="vertical"])::after {
-  bottom: 0; left: 100%;
-  background: radial-gradient(circle at 100% 0, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
-}
+.m-folder-shape:not([data-orient="vertical"])::before { --f: var(--fillet-l, var(--folder-fillet)); --at: 0 0; bottom: 0; right: 100%; }
+.m-folder-shape:not([data-orient="vertical"])::after  { --f: var(--fillet-r, var(--folder-fillet)); --at: 100% 0; bottom: 0; left: 100%; }
 /* Vertical: content at the inline end (a sidebar). Fillets above and below, on the joined side. */
 .m-folder-shape[data-orient="vertical"] { border-radius: var(--folder-radius) 0 0 var(--folder-radius); }
-.m-folder-shape[data-orient="vertical"]::before {
-  right: 0; bottom: 100%;
-  background: radial-gradient(circle at 0 0, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
-}
-.m-folder-shape[data-orient="vertical"]::after {
-  right: 0; top: 100%;
-  background: radial-gradient(circle at 0 100%, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
-}
+.m-folder-shape[data-orient="vertical"]::before { --f: var(--fillet-t, var(--folder-fillet)); --at: 0 0; right: 0; bottom: 100%; }
+.m-folder-shape[data-orient="vertical"]::after  { --f: var(--fillet-b, var(--folder-fillet)); --at: 0 100%; right: 0; top: 100%; }
 .m-folder-shape[data-orient="vertical"]:dir(rtl) { border-radius: 0 var(--folder-radius) var(--folder-radius) 0; }
-.m-folder-shape[data-orient="vertical"]:dir(rtl)::before {
-  right: auto; left: 0;
-  background: radial-gradient(circle at 100% 0, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
-}
-.m-folder-shape[data-orient="vertical"]:dir(rtl)::after {
-  right: auto; left: 0;
-  background: radial-gradient(circle at 100% 100%, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
-}
+.m-folder-shape[data-orient="vertical"]:dir(rtl)::before { --at: 100% 0; right: auto; left: 0; }
+.m-folder-shape[data-orient="vertical"]:dir(rtl)::after  { --at: 100% 100%; right: auto; left: 0; }
 .m-folder-shape[data-hidden] { display: none; }
-/* The area the active tab joins. */
-.m-folder-content { background: var(--folder-bg); }
+/* The area the active tab joins. Its corners take the radius budget left by folderJoin()
+   (min of the horizontal and vertical joins); --folder-panel-radius = 0 unless the layout sets it. */
+.m-folder-content {
+  --folder-panel-radius: 0px;
+  --_r: var(--folder-panel-radius);
+  background: var(--folder-bg);
+  border-top-left-radius: min(var(--join-tl-x, var(--_r)), var(--join-tl-y, var(--_r)), var(--_r));
+  border-top-right-radius: min(var(--join-tr-x, var(--_r)), var(--join-tr-y, var(--_r)), var(--_r));
+  border-bottom-left-radius: min(var(--join-bl-x, var(--_r)), var(--join-bl-y, var(--_r)), var(--_r));
+  border-bottom-right-radius: min(var(--join-br-x, var(--_r)), var(--join-br-y, var(--_r)), var(--_r));
+}
 @media (forced-colors: active) {
   .m-folder-shape { background: Highlight; }
   .m-folder-shape::before, .m-folder-shape::after { display: none; }

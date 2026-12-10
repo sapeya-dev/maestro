@@ -15,6 +15,8 @@ export function useFlipIndicator(
   selector: string,
   key: unknown,
   axis: 'x' | 'y' = 'x',
+  /** After each placement (layout is final, before Flip animates): e.g. joinFolder. */
+  onPlace?: (animate: boolean) => void,
 ) {
   const placed = useRef(false);
   const place = () => {
@@ -41,10 +43,12 @@ export function useFlipIndicator(
       if (!placed.current || reduce || isReduced(el) || el.hasAttribute('data-hidden')) {
         placed.current = true;
         place();
+        onPlace?.(false);
         return;
       }
       const state = Flip.getState(el);
       place();
+      onPlace?.(true);
       Flip.from(state, { duration: sec('--dur-base', el), ease: 'm-out' });
     },
     [key],
@@ -53,11 +57,17 @@ export function useFlipIndicator(
   useLayoutEffect(() => {
     const l = list.current;
     if (!l || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => place());
+    const ro = new ResizeObserver(() => {
+      place();
+      onPlace?.(false);
+    });
     ro.observe(l);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- place reads refs only
   }, []);
 
-  return place;
+  return () => {
+    place();
+    onPlace?.(false);
+  };
 }

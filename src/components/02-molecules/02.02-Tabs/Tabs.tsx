@@ -5,6 +5,7 @@ import {
 import { useControllableState } from '../../../hooks/useControllableState';
 import { Flip, isReduced, sec } from '../../../motion/register';
 import { useMotion } from '../../../motion/useMotion';
+import { joinFolder } from '../../../motion/folderJoin';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
@@ -65,7 +66,12 @@ export interface TabListProps extends Omit<ComponentProps<'div'>, 'ref'> {
 }
 
 export function TabList({ label, className, children, onKeyDown, ref, ...rest }: TabListProps) {
-  const { value, select, activation, variant } = useTabs();
+  const { value, select, activation, variant, base } = useTabs();
+  // Folder: the tab shares its corner budget with the active panel (geometry-driven, see folderJoin).
+  const join = (animate: boolean) => {
+    if (variant !== 'folder') return;
+    joinFolder(bar.current, document.getElementById(`${base}-panel-${safe(value)}`), animate);
+  };
   const list = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const placed = useRef(false);
@@ -90,10 +96,12 @@ export function TabList({ label, className, children, onKeyDown, ref, ...rest }:
       if (!placed.current || reduce || isReduced(el)) {
         placed.current = true;
         place();
+        join(false);
         return;
       }
       const state = Flip.getState(el);
       place();
+      join(true);
       Flip.from(state, { duration: sec('--dur-base', el), ease: 'm-out' });
     },
     [value],
@@ -177,7 +185,7 @@ export interface TabPanelProps extends Omit<ComponentProps<'div'>, 'ref'> {
 }
 
 export function TabPanel({ value, keepMounted = true, className, children, ref, ...rest }: TabPanelProps) {
-  const { value: current, base } = useTabs();
+  const { value: current, base, variant } = useTabs();
   const selected = current === value;
   if (!selected && !keepMounted) return null;
   return (
@@ -189,7 +197,7 @@ export function TabPanel({ value, keepMounted = true, className, children, ref, 
       aria-labelledby={`${base}-tab-${safe(value)}`}
       tabIndex={0}
       hidden={!selected}
-      className={cx('m-tabpanel', 'm-focus', className)}
+      className={cx('m-tabpanel', 'm-focus', variant === 'folder' && 'm-folder-content', className)}
     >
       {children}
     </div>
