@@ -26,7 +26,9 @@
 
 .m-sidebar-head { display: flex; align-items: center; gap: var(--space-2); min-block-size: calc(var(--sb-item) + 2 * var(--sb-pad)); padding: var(--sb-pad); }
 .m-sidebar-header { flex: 1; min-inline-size: 0; overflow: hidden; }
-/* The toggle lives in the icon column (first), so it never moves either. */
+/* The toggle's flex item is its Tooltip anchor span (the button sits inside it): put the wrapper
+   first, so the toggle shares the icon column with the item icons and the avatar in both states. */
+.m-sidebar-head > .m-tooltip-anchor { order: -1; flex: none; }
 .m-sidebar-head { overflow: hidden; }
 .m-sidebar-toggle { order: -1; flex: none; inline-size: var(--sb-cell); margin-inline: 0; }
 .m-sidebar-header { white-space: nowrap; transition: opacity var(--dur-base) var(--ease-out) var(--dur-fast); }
@@ -36,14 +38,14 @@
 .m-sidebar[data-collapsed]:dir(rtl) .m-sidebar-toggle .m-icon { scale: 1; }
 
 .m-sidebar-body { position: relative; flex: 1; min-block-size: 0; overflow: hidden auto; padding: 0 var(--sb-pad) var(--sb-pad); scrollbar-width: thin; }
-.m-sidebar-section { display: grid; gap: var(--space-1); }
+.m-sidebar-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
 .m-sidebar-section + .m-sidebar-section { margin-block-start: var(--space-3); }
 .m-sidebar-heading { margin: 0; padding: var(--space-1) var(--space-3); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--lh-xs); font-weight: var(--weight-semibold); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .m-sidebar .m-accordion { border: 0; }
 .m-sidebar .m-accordion-summary { min-block-size: var(--sb-item); padding-inline: var(--space-3) var(--space-2); }
 .m-sidebar .m-accordion-heading { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--lh-xs); letter-spacing: .04em; text-transform: uppercase; }
 .m-sidebar .m-accordion-content { padding: 0; }
-.m-sidebar-list { position: static; display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.m-sidebar-list { position: static; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 
 .m-sidebar-link {
   position: relative;
@@ -127,7 +129,9 @@
 @media (forced-colors: active) {
   .m-sidebar-link[aria-current="page"] { outline: 2px solid Highlight; }
 }
-/* Rail tooltips wrap the link in an anchor span: let it take the full row so the icon centres. */
-.m-sidebar-list > li > .m-tooltip-anchor { display: grid; }
+/* Rail tooltips wrap the link in an anchor span: let it take the full row so the icon centres.
+   minmax(0, 1fr) (not auto): the nowrap label must not widen the row past the rail, or the tooltip
+   anchors to an invisible box wider than the rail and lands far from it. */
+.m-sidebar-list > li > .m-tooltip-anchor { display: grid; grid-template-columns: minmax(0, 1fr); }
 
 .m-sidebar[data-collapsed] .m-sidebar-body { scrollbar-width: none; }

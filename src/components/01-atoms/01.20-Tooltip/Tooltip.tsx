@@ -1,4 +1,4 @@
-import { autoUpdate, flip, offset, shift, useFloating, type Placement } from '@floating-ui/react';
+import { autoUpdate, flip, FloatingPortal, offset, shift, useFloating, type Middleware, type Placement } from '@floating-ui/react';
 import {
   cloneElement, isValidElement, useCallback, useEffect, useId, useRef, useState,
   type ReactElement, type ReactNode, type Ref,
@@ -30,6 +30,24 @@ let lastClosedAt = -Infinity;
  * focus, closes on Escape, grows from its anchor (M11) and closes faster than it opens (M18).
  * Never the only home for information: touch has no hover.
  */
+/**
+ * left/right placements are logical: in RTL the tooltip goes to the other physical side, so a rail
+ * tooltip always opens toward the content. Checked at position time (the dir attribute can be set
+ * after mount), before flip() so collisions still win.
+ */
+const rtlSide: Middleware = {
+  name: 'rtlSide',
+  fn({ placement, elements, initialPlacement }) {
+    const ref = elements.reference;
+    // Only remap the requested placement: after the reset, placement differs from initialPlacement,
+    // so it never flips back and forth (flip() afterwards still resolves collisions).
+    if (placement !== initialPlacement) return {};
+    if (!(ref instanceof Element) || getComputedStyle(ref).direction !== 'rtl') return {};
+    const next = placement.replace(/^(left|right)/, (s) => (s === 'left' ? 'right' : 'left')) as Placement;
+    return next !== placement ? { reset: { placement: next } } : {};
+  },
+};
+
 export function Tooltip({ content, children, placement = 'top', describe = true, open: openProp, onOpenChange, motion, density, className }: TooltipProps) {
   const id = useId();
   const [inner, setInner] = useState(false);
@@ -43,15 +61,24 @@ export function Tooltip({ content, children, placement = 'top', describe = true,
     [openProp, onOpenChange],
   );
 
-  const { refs: { setReference, setFloating }, floatingStyles, placement: side } = useFloating({
+  const { refs: { setReference, setFloating }, floatingStyles, placement: side, update } = useFloating({
     open,
     placement,
     // fixed: escapes overflow clipping of scroll containers (sidebar rail, menus) while staying in
     // the anchor's DOM, so aria-describedby and the hover/focus handlers keep working.
     strategy: 'fixed',
     whileElementsMounted: autoUpdate,
-    middleware: [offset(() => px('--space-2')), flip(), shift({ padding: px('--space-2') })],
+    middleware: [rtlSide, offset(() => px('--space-2')), flip(), shift({ padding: px('--space-2') })],
   });
+
+  // The anchor can move or resize with CSS transitions (a collapsing sidebar) that Floating UI's
+  // observers do not see: recompute when they end.
+  useEffect(() => {
+    if (!open) return;
+    const onEnd = () => update();
+    document.addEventListener('transitionend', onEnd);
+    return () => document.removeEventListener('transitionend', onEnd);
+  }, [open, update]);
 
   const show = (immediate: boolean) => {
     window.clearTimeout(timer.current);
@@ -88,6 +115,9 @@ export function Tooltip({ content, children, placement = 'top', describe = true,
       onBlur={hide}
     >
       {trigger}
+      {/* Portal: inside a clipping container (sidebar rail) Floating UI's collision boundary is
+          that container, so flip() would send a side tooltip to the opposite side (RTL rail). */}
+      <FloatingPortal>
       <span
         ref={setFloating}
         role="tooltip"
@@ -100,6 +130,7 @@ export function Tooltip({ content, children, placement = 'top', describe = true,
       >
         <span className="m-tooltip-body">{content}</span>
       </span>
+      </FloatingPortal>
     </span>
   );
 }
