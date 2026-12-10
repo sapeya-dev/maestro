@@ -18,4 +18,17 @@ describe('Textarea', () => {
     expect(screen.getByText('4/20')).toBeInTheDocument();
     expect(area).toHaveAttribute('aria-invalid', 'true');
   });
+
+  it('is never resized by hand; grows between minRows and maxRows, or fills its container', () => {
+    const { container, rerender } = render(<Textarea label="Nota" minRows={2} maxRows={6} />);
+    const area = screen.getByLabelText('Nota');
+    expect(getComputedStyle(area).resize).toBe('none');
+    expect(area).toHaveAttribute('rows', '2');
+    const wrap = container.querySelector('.m-textarea') as HTMLElement;
+    expect(wrap.style.getPropertyValue('--ta-min-rows')).toBe('2');
+    expect(wrap.style.getPropertyValue('--ta-max-rows')).toBe('6');
+    expect(wrap).not.toHaveAttribute('data-fill');
+    rerender(<Textarea label="Nota" fill />);
+    expect(container.querySelector('.m-textarea')).toHaveAttribute('data-fill');
+  });
 });

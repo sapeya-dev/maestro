@@ -1,11 +1,17 @@
-/* Textarea · floating label pinned to the top line; grows with content (no jump) */
-.m-textarea { align-items: stretch; }
+/* Textarea · never resized by hand: width = container, height = content (min → max rows) or the
+   container's (data-fill). Floating label pinned to the top line. */
+.m-textarea { align-items: stretch; inline-size: 100%; }
 .m-textarea .m-field-control {
-  resize: vertical;
+  --ta-line: var(--lh-md);
+  resize: none;
   field-sizing: content;
-  min-block-size: calc(var(--field) * 1.6);
-  max-block-size: var(--measure-textarea);
+  min-block-size: calc(var(--ta-min-rows, 3) * var(--ta-line) + var(--field) * .6);
+  max-block-size: calc(var(--ta-max-rows, 8) * var(--ta-line) + var(--field) * .6);
+  overflow-y: auto;
   padding-block-start: calc(var(--field) * .46);
-  line-height: var(--lh-md);
+  line-height: var(--ta-line);
 }
 .m-textarea .m-field-label { align-self: start; margin-block-start: calc((var(--field) - var(--lh-sm)) / 2); }
+/* fill: take the height the container gives (flex / grid cell), scroll inside. */
+.m-textarea[data-fill] { block-size: 100%; }
+.m-textarea[data-fill] .m-field-control { field-sizing: fixed; block-size: 100%; max-block-size: none; }

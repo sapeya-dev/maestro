@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ComponentProps, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type Ref } from 'react';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -6,7 +6,7 @@ import { mergeRefs } from '../../../utils/mergeRefs';
 import '../../../styles/field.css';
 import './Textarea.css';
 
-export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'ref' | 'placeholder'>, Omit<DataApi, 'tone'> {
+export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'ref' | 'placeholder' | 'rows' | 'cols'>, Omit<DataApi, 'tone'> {
   /** Floating label (E1). */
   label: string;
   /** Shown as "(opcional)" in the label (C4.7: mark the rarer case; `required` shows "*"). */
@@ -16,13 +16,22 @@ export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'ref' | 
   valid?: boolean;
   /** Shows "n / max" when maxLength is set. */
   showCount?: boolean;
+  /** Auto-grow range in text lines (D1: grows with content, no jump). Default 3 → 8, then it scrolls. */
+  minRows?: number;
+  maxRows?: number;
+  /**
+   * Fill the height the container gives it (editor panes, split views) instead of growing with
+   * the content. The container must give it a height (flex/grid cell).
+   */
+  fill?: boolean;
   wrapperClassName?: string;
   ref?: Ref<HTMLTextAreaElement>;
 }
 
 /**
- * Multi-line field with the same floating label. Grows with its content without jumping
- * (CSS field-sizing, with a measured fallback where it is not supported).
+ * Multi-line field with the same floating label. Never resized by hand (no handle): its width is
+ * the container's, its height either grows with the content between minRows and maxRows
+ * (CSS field-sizing: content, with a measured JS fallback) or, with `fill`, takes the container's.
  */
 export function Textarea({
   label, required, optional = false, optionalText = 'opcional',
@@ -32,7 +41,9 @@ export function Textarea({
   invalid = false,
   valid = false,
   showCount = true,
-  rows = 3,
+  minRows = 3,
+  maxRows = 8,
+  fill = false,
   id: idProp,
   maxLength,
   value,
@@ -53,13 +64,14 @@ export function Textarea({
   const shownLength = value !== undefined ? String(value).length : length;
   useFieldFeedback(field, invalid);
 
+  // Fallback for browsers without field-sizing: measure, clamped by the CSS min/max (rows).
   const grow = () => {
     const el = area.current;
-    if (!el || typeof CSS === 'undefined' || CSS.supports?.('field-sizing', 'content')) return;
+    if (!el || fill || typeof CSS === 'undefined' || CSS.supports?.('field-sizing', 'content')) return;
     el.style.blockSize = 'auto';
     el.style.blockSize = `${el.scrollHeight}px`;
   };
-  useEffect(grow, [value]);
+  useEffect(grow, [value, fill]);
 
   return (
     <div
@@ -70,13 +82,15 @@ export function Textarea({
       data-valid={(valid && !invalid) || undefined}
       data-disabled={disabled || undefined}
       data-readonly={readOnly || undefined}
+      data-fill={fill || undefined}
+      style={{ '--ta-min-rows': minRows, '--ta-max-rows': maxRows } as CSSProperties}
     >
       <div className="m-field-stack">
         <textarea
           {...rest}
           ref={mergeRefs(ref, area)}
           id={id}
-          rows={rows}
+          rows={minRows}
           className={cx('m-field-control', className)}
           placeholder=" "
           maxLength={maxLength}
