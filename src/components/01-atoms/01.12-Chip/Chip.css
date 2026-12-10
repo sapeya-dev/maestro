@@ -1,0 +1,63 @@
+.chip {
+  --chip-py: 0.35em;
+  --chip-px: 0.8em;
+  --chip-gap: 0.4em;
+  --chip-scale: 0.9375;
+  --chip-icon: 1.1em;
+  --chip-bg: var(--color-fill);
+  --chip-fg: var(--color-text);
+  --chip-shadow: none;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--chip-gap);
+  padding: var(--chip-py) var(--chip-px);
+  border: none;
+  border-radius: 100vmax;
+  background: var(--chip-bg);
+  color: var(--chip-fg);
+  box-shadow: var(--chip-shadow);
+  font-size: calc(1em * var(--chip-scale));
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-control);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: var(--transition-control);
+}
+
+.chip-icon { --icon-size: var(--chip-icon); }
+
+.chip-remove {
+  display: inline-grid;
+  place-items: center;
+  margin-inline-end: calc(-0.35 * var(--chip-px));
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+.chip-remove .icon { --icon-size: var(--chip-icon); }
+
+@media (hover: hover) {
+  .chip-remove:hover { background: var(--color-fill-strong); opacity: 1; }
+}
+
+/* Chip-filtro */
+.chip-toggle { cursor: pointer; }
+
+@media (hover: hover) {
+  .chip-toggle:hover:not([aria-pressed='true']) { --chip-bg: var(--color-fill-hover); }
+}
+
+.chip-toggle:active { transform: scale(var(--press-scale)); }
+
+.chip-toggle[aria-pressed='true'] {
+  --chip-bg: var(--gradient-sheen), var(--tone-solid);
+  --chip-fg: var(--tone-on);
+  --chip-shadow: var(--shadow-inset-highlight);
+}

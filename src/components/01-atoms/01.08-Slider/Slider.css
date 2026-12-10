@@ -1,0 +1,104 @@
+/* ============================================================
+   Slider · --p (0–1) lo escribe el componente; todo lo demás es CSS.
+   --x = centro de la bolita; el degradado de relleno llega hasta ahí.
+   ============================================================ */
+
+.slider {
+  --thumb: 1.5em;
+  --track-h: 0.375em;
+  --thumb-grow: 1.12;
+  --bubble-gap: 0.5em;
+  --bubble-py: 0.25em;
+  --bubble-px: 0.6em;
+  --bubble-font: 0.8125em;
+  --x: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--p));
+
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  line-height: var(--leading-control);
+}
+
+.slider-input {
+  --rail: var(--color-accent) left center / var(--x) 100% no-repeat, var(--color-fill-strong);
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: var(--thumb);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slider-input:focus-visible { outline-offset: var(--ring-offset); }
+
+.slider-input::-webkit-slider-runnable-track {
+  block-size: var(--track-h);
+  border-radius: 100vmax;
+  background: var(--rail);
+}
+
+.slider-input::-moz-range-track {
+  block-size: var(--track-h);
+  border-radius: 100vmax;
+  background: var(--rail);
+}
+
+.slider-input::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: var(--thumb);
+  block-size: var(--thumb);
+  margin-block-start: calc((var(--track-h) - var(--thumb)) / 2);
+  border: none;
+  border-radius: 50%;
+  background: var(--color-thumb);
+  box-shadow: none;
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.slider-input::-moz-range-thumb {
+  inline-size: var(--thumb);
+  block-size: var(--thumb);
+  border: none;
+  border-radius: 50%;
+  background: var(--color-thumb);
+  box-shadow: none;
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.slider-input:active::-webkit-slider-thumb { transform: scale(var(--thumb-grow)); }
+.slider-input:active::-moz-range-thumb     { transform: scale(var(--thumb-grow)); }
+
+.slider-input:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* Burbuja de valor en vivo */
+.slider-value {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-end: calc(100% + var(--bubble-gap));
+  padding: var(--bubble-py) var(--bubble-px);
+  border-radius: calc(0.5em * var(--radius-scale));
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+  box-shadow: none;
+  font-size: var(--bubble-font);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% var(--bubble-gap);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out), translate var(--duration-base) var(--ease-spring);
+}
+
+.slider:is(:hover, :focus-within) .slider-value {
+  translate: -50% 0;
+  opacity: 1;
+}
+
+.slider:dir(rtl) .slider-value { translate: 50% var(--bubble-gap); }
+.slider:dir(rtl):is(:hover, :focus-within) .slider-value { translate: 50% 0; }

@@ -1,0 +1,23 @@
+/* ============================================================
+   Choice · envoltorio compartido por Checkbox, Radio y Switch
+   Toda la fila es clicable (objetivo táctil grande) y la etiqueta
+   queda pegada a su control (proximidad, guidelines §17).
+   ============================================================ */
+
+.choice {
+  --choice-gap: 0.625em;
+
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--choice-gap);
+  line-height: var(--leading-control);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.choice-label { min-inline-size: 0; }
+
+.choice:has(:disabled) {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}

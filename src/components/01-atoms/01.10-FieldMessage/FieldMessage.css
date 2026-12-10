@@ -1,0 +1,32 @@
+/* El icono (signifier §16) acompaña al color: nunca depende solo de él */
+
+.field-message {
+  --message-scale: 0.875;
+  --message-gap: 0.4em;
+  --message-icon: 1.1em;
+  --message-glyph: var(--glyph-info);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--message-gap);
+  margin: 0;
+  margin-block-start: var(--message-gap);
+  color: var(--color-text-muted);
+  font-size: calc(1em * var(--message-scale));
+  line-height: var(--leading-snug);
+}
+
+.field-message::before {
+  content: '';
+  flex: none;
+  inline-size: var(--message-icon);
+  block-size: var(--message-icon);
+  margin-block: calc((1lh - var(--message-icon)) / 2);
+  background: currentColor;
+  mask: var(--message-glyph) center / contain no-repeat;
+}
+
+.field-message[data-tone='danger']  { --message-glyph: var(--glyph-warning); color: var(--tone); }
+.field-message[data-tone='warning'] { --message-glyph: var(--glyph-warning); color: var(--tone); }
+.field-message[data-tone='success'] { --message-glyph: var(--glyph-check);   color: var(--tone); }
+.field-message[data-tone='accent']  { color: var(--tone); }

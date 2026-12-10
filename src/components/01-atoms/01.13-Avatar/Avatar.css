@@ -1,0 +1,42 @@
+.avatar {
+  --avatar-size: 2.5em;
+  --avatar-ring: 0.14em;
+  --avatar-ring-gap: 0.12em;
+  --avatar-initials-scale: 0.4;
+
+  display: inline-grid;
+  flex: none;
+  inline-size: var(--avatar-size);
+  block-size: var(--avatar-size);
+  padding: 0;
+  border-radius: 50%;
+  vertical-align: middle;
+  transition: var(--transition-control);
+}
+
+.avatar-face {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-initials {
+  background: var(--color-accent-soft);
+  color: var(--color-on-accent);
+  font-size: calc(var(--avatar-size) * var(--avatar-initials-scale));
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Anillo en degradado: el degradado va de fondo y la cara lleva un hueco del color de la página */
+.avatar[data-ring] {
+  padding: var(--avatar-ring);
+  background: var(--color-accent);
+}
+
+.avatar[data-ring] .avatar-face { border: var(--avatar-ring-gap) solid var(--color-bg); }

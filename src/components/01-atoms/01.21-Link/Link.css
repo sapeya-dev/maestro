@@ -1,0 +1,33 @@
+.link {
+  --link-underline: 0.08em;
+  --link-offset: 0.2em;
+  --link-underline-mix: 35%;
+  --link-icon: 0.85em;
+  --link-icon-gap: 0.25em;
+
+  color: var(--color-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--link-underline);
+  text-underline-offset: var(--link-offset);
+  text-decoration-color: color-mix(in oklab, currentColor var(--link-underline-mix), transparent);
+  border-radius: calc(0.2em * var(--radius-scale));
+  transition: var(--transition-control), text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .link:hover { text-decoration-color: currentColor; }
+}
+
+.link:active { filter: var(--filter-press); }
+
+.link-subtle { color: inherit; }
+
+.link-external::after {
+  content: '';
+  display: inline-block;
+  inline-size: var(--link-icon);
+  block-size: var(--link-icon);
+  margin-inline-start: var(--link-icon-gap);
+  background: currentColor;
+  mask: var(--glyph-external) center / contain no-repeat;
+}

@@ -1,0 +1,67 @@
+/* Tooltip · cristal oscuro invertido, nace con un pequeño muelle desde su ancla */
+
+.tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltip {
+  --tooltip-gap: 0.5em;
+  --tooltip-py: 0.4em;
+  --tooltip-px: 0.7em;
+  --tooltip-max: 20em;
+  --tooltip-font: 0.875em;
+  --tooltip-radius: calc(0.5em * var(--radius-scale));
+  --tooltip-shift: 0.25em;
+  --tooltip-from: 0.92;
+
+  position: absolute;
+  z-index: var(--z-tooltip);
+  inset-inline-start: 50%;
+  inline-size: max-content;
+  max-inline-size: var(--tooltip-max);
+  padding: var(--tooltip-py) var(--tooltip-px);
+  border-radius: var(--tooltip-radius);
+  corner-shape: var(--corner);
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+  box-shadow: none;
+  backdrop-filter: none;
+  font-size: var(--tooltip-font);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  text-align: center;
+  pointer-events: none;
+
+  opacity: 0;
+  visibility: hidden;
+  translate: -50% var(--tooltip-offset);
+  scale: var(--tooltip-from);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    translate var(--duration-base) var(--ease-spring),
+    scale var(--duration-base) var(--ease-spring),
+    visibility 0s linear var(--duration-fast);
+}
+
+.tooltip[data-placement='top']    { --tooltip-offset: var(--tooltip-shift); inset-block-end: calc(100% + var(--tooltip-gap)); transform-origin: 50% 100%; }
+.tooltip[data-placement='bottom'] { --tooltip-offset: calc(-1 * var(--tooltip-shift)); inset-block-start: calc(100% + var(--tooltip-gap)); transform-origin: 50% 0; }
+
+.tooltip[data-open] {
+  opacity: 1;
+  visibility: visible;
+  translate: -50% 0;
+  scale: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+/* Puente invisible: el cursor puede cruzar el hueco hasta el tooltip sin cerrarlo */
+.tooltip::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--tooltip-gap);
+}
+.tooltip[data-placement='top']::before    { inset-block-start: 100%; }
+.tooltip[data-placement='bottom']::before { inset-block-end: 100%; }

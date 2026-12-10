@@ -1,0 +1,40 @@
+.divider {
+  --divider-bg: var(--color-border);
+  --divider-space: var(--space-4);
+  --divider-gap: 0.75em;
+  --divider-label-scale: 0.875;
+}
+
+.divider-fade { --divider-bg: var(--border-default); }
+
+.divider-horizontal {
+  block-size: var(--hairline);
+  margin-block: var(--divider-space);
+  background: var(--divider-bg);
+}
+
+.divider-vertical {
+  inline-size: var(--hairline);
+  align-self: stretch;
+  min-block-size: 1em;
+  margin-inline: var(--divider-space);
+  background: var(--color-border);
+}
+
+.divider-labelled {
+  display: flex;
+  align-items: center;
+  gap: var(--divider-gap);
+  block-size: auto;
+  background: none;
+  color: var(--color-text-faint);
+  font-size: calc(1em * var(--divider-label-scale));
+}
+
+.divider-labelled::before,
+.divider-labelled::after {
+  content: '';
+  flex: 1;
+  block-size: var(--hairline);
+  background: var(--divider-bg);
+}

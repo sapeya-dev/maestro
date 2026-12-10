@@ -1,0 +1,132 @@
+/* ============================================================
+   Button
+   Estructura: .btn (base) + una clase de propósito (.btn-primary…)
+   - La base decide CÓMO se pinta; las variantes solo cambian variables --btn-*.
+     Así nunca se pisan entre sí y no hay guerras de especificidad.
+   - El tamaño no vive aquí: lo manda el font-size (data-size="sm|md|lg").
+   - Estados por atributo (:disabled, aria-busy), no por clase.
+   ============================================================ */
+
+.btn {
+  --py: var(--control-py);
+  --px: calc(var(--py) + (1lh - 1cap) / 2);
+  --gap: calc(var(--px) / 2);               /* dentro del grupo ≤ la mitad del padding (§17) */
+  --icon-size: var(--control-icon);
+  --btn-bg: var(--color-fill);
+  --btn-fg: var(--color-text);
+  --btn-shadow: none;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  padding: var(--py) var(--px);
+  border: none;
+  border-radius: calc(var(--py) * var(--radius-scale));
+  corner-shape: var(--corner);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: var(--btn-shadow);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-control);
+  line-height: var(--leading-control);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: var(--transition-control);
+}
+
+/* Iconos: ::before (inicio) y ::after (final) como máscara de currentColor */
+.btn::before,
+.btn::after { content: none; }
+
+.btn-icon-start::before,
+.btn-icon-end::after {
+  content: '';
+  flex: none;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  background: currentColor;
+}
+
+.btn-icon-start::before { mask: var(--icon-start) center / contain no-repeat; }
+.btn-icon-end::after    { mask: var(--icon-end) center / contain no-repeat; }
+
+/* Si hay spinner, ocupa el sitio del icono de inicio */
+.btn[data-spinning]::before { content: none; }
+
+.btn-block {
+  display: flex;
+  inline-size: 100%;
+}
+
+/* ---------- Estados ---------- */
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--btn-bg-hover, var(--btn-bg));
+    filter: var(--btn-hover-filter, none);
+  }
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+  filter: var(--btn-press-filter, none);
+}
+
+.btn:disabled {
+  opacity: var(--opacity-disabled);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn[aria-busy='true'] { cursor: progress; }
+
+@media (pointer: coarse) {
+  .btn { min-block-size: var(--hit-target); }
+}
+
+/* ---------- Variantes visuales (solo variables) ---------- */
+.btn-primary {
+  --btn-bg: var(--color-accent);
+  --btn-fg: var(--color-on-accent);
+  --btn-shadow: none;
+  --btn-hover-filter: none;
+  --btn-press-filter: none;
+}
+
+.btn-secondary {
+  --btn-bg: var(--color-surface-raised);
+  --btn-bg-hover: var(--bg-control-hover);
+  --btn-fg: var(--color-text);
+  --btn-shadow: none;
+}
+
+.btn-tinted {
+  --btn-bg: var(--color-accent-soft);
+  --btn-bg-hover: var(--color-accent-soft-hover);
+  --btn-fg: var(--color-accent);
+}
+
+.btn-plain {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--color-fill);
+  --btn-fg: var(--color-accent);
+}
+
+.btn-destructive {
+  --btn-bg: var(--color-danger);
+  --btn-fg: var(--color-on-danger);
+  --btn-shadow: none;
+  --btn-hover-filter: none;
+  --btn-press-filter: none;
+}
+
+.btn-glass {
+  --btn-bg: var(--color-glass);
+  --btn-bg-hover: var(--bg-control-hover);
+  --btn-fg: var(--color-text);
+  --btn-shadow: none;
+  backdrop-filter: none;
+}

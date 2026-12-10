@@ -1,0 +1,24 @@
+/* Kbd · tecla con relieve: degradado sutil y "canto" inferior */
+
+.kbd {
+  --kbd-scale: 0.85;
+  --kbd-py: 0.15em;
+  --kbd-px: 0.5em;
+  --kbd-depth: 0.12em;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: calc(1lh + var(--kbd-px) * 0.4);
+  padding: var(--kbd-py) var(--kbd-px);
+  border-radius: calc(0.4em * var(--radius-scale));
+  corner-shape: var(--corner);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  box-shadow: none;
+  font-family: var(--font-sans);
+  font-size: calc(1em * var(--kbd-scale));
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-control);
+  vertical-align: baseline;
+}

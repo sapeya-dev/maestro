@@ -1,0 +1,59 @@
+/* ============================================================
+   Switch · la bolita se estira al pulsar (como iOS) y viaja con muelle.
+   Spatial model (§8): ON = derecha en LTR, izquierda en RTL (:dir).
+   ============================================================ */
+
+.switch {
+  --thumb: 1.5em;
+  --inset: 0.125em;
+  --track-ratio: 1.85;
+  --stretch: 1.18;
+  --thumb-w: var(--thumb);
+  --track-w: calc(var(--thumb) * var(--track-ratio) + var(--inset) * 2);
+  --track-h: calc(var(--thumb) + var(--inset) * 2);
+  --travel: calc(var(--track-w) - var(--thumb-w) - var(--inset) * 2);
+
+  appearance: none;
+  position: relative;
+  flex: none;
+  inline-size: var(--track-w);
+  block-size: var(--track-h);
+  margin: calc((1lh - var(--track-h)) / 2) 0;
+  border-radius: 100vmax;
+  background-color: var(--color-fill-strong);
+  background-image: none;
+  cursor: pointer;
+  transition: background-size var(--duration-base) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.switch:dir(rtl) { background-position: right center; }
+
+.switch::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--inset);
+  inset-inline-start: var(--inset);
+  inline-size: var(--thumb-w);
+  border-radius: 100vmax;
+  background: var(--color-thumb);
+  box-shadow: none;
+  translate: 0 0;
+  transition:
+    translate var(--duration-base) var(--ease-spring),
+    inline-size var(--duration-fast) var(--ease-out);
+}
+
+.switch:checked { background-size: 100% 100%; }
+.switch:checked::before { translate: var(--travel) 0; }
+.switch:dir(rtl):checked::before { translate: calc(-1 * var(--travel)) 0; }
+
+.switch:active:not(:disabled) { --thumb-w: calc(var(--thumb) * var(--stretch)); }
+
+@media (hover: hover) {
+  .switch:hover:not(:checked, :disabled) { background-color: var(--color-border-strong); }
+}
+
+.switch:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}

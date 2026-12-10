@@ -1,0 +1,10 @@
+/* IconButton · mismo botón, cuadrado. El padding es --py en los cuatro lados. */
+
+.btn.btn-icon-only {
+  padding: var(--py);
+  aspect-ratio: 1;
+}
+
+@media (pointer: coarse) {
+  .btn.btn-icon-only { min-inline-size: var(--hit-target); }
+}

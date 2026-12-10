@@ -1,0 +1,21 @@
+.badge {
+  --badge-scale: 0.8125;
+  --badge-py: 0.2em;
+  --badge-px: 0.65em;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: calc(1lh + var(--badge-py) * 2);
+  padding: var(--badge-py) var(--badge-px);
+  border-radius: 100vmax;
+  font-size: calc(1em * var(--badge-scale));
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-control);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.badge-soft  { background: var(--tone-soft); color: var(--tone); }
+.badge-solid { background: var(--tone-solid); color: var(--tone-on); box-shadow: none; }

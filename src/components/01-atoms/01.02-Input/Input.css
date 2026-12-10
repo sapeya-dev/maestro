@@ -1,0 +1,31 @@
+/* Input · la superficie viene de styles/field.css; aquí solo los iconos incrustados */
+
+.input-wrap {
+  --input-icon-gap: calc(var(--control-px) / 2);
+
+  position: relative;
+  display: flex;
+  line-height: var(--leading-control);
+}
+
+.input-icon {
+  position: absolute;
+  inset-block: 0;
+  margin-block: auto;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.input-icon-start { inset-inline-start: var(--control-px); }
+.input-icon-end   { inset-inline-end: var(--control-px); }
+
+.input-with-start { padding-inline-start: calc(var(--control-px) + var(--control-icon) + var(--input-icon-gap)); }
+.input-with-end   { padding-inline-end: calc(var(--control-px) + var(--control-icon) + var(--input-icon-gap)); }
+
+.input:focus ~ .input-icon-end,
+.input:focus-visible ~ .input-icon-end { color: var(--color-accent); }
+
+.input[type='number'] { appearance: textfield; }
+.input::-webkit-inner-spin-button,
+.input::-webkit-outer-spin-button,
+.input::-webkit-search-cancel-button { appearance: none; }

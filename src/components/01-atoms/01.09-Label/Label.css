@@ -1,0 +1,26 @@
+.label {
+  --label-gap: 0.375em;
+  --label-mark-gap: 0.2em;
+  --label-note-scale: 0.875;
+
+  display: block;
+  margin-block-end: var(--label-gap);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+}
+
+.label-mark {
+  margin-inline-start: var(--label-mark-gap);
+  color: var(--color-danger);
+}
+
+.label-note {
+  margin-inline-start: var(--label-mark-gap);
+  color: var(--color-text-faint);
+  font-size: calc(1em * var(--label-note-scale));
+  font-weight: var(--weight-regular);
+}
+
+.label-note::before { content: '('; }
+.label-note::after  { content: ')'; }

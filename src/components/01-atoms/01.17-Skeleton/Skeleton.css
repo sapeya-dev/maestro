@@ -1,0 +1,33 @@
+.skeleton,
+.skeleton-stack {
+  --shimmer-period: 1.6s;
+  --skeleton-line: 0.9em;
+  --skeleton-block: 8em;
+  --skeleton-last-line: 60%;
+  --skeleton-line-gap: 0.55em;
+}
+
+.skeleton {
+  display: block;
+  background: var(--bg-skeleton);
+  animation:
+    skeleton-reveal var(--duration-base) var(--ease-out) var(--delay-spinner) both;
+}
+
+.skeleton-text   { block-size: var(--skeleton-line); border-radius: calc(0.35em * var(--radius-scale)); }
+.skeleton-block  { block-size: var(--skeleton-block); border-radius: calc(0.9em * var(--radius-scale)); corner-shape: var(--corner); }
+.skeleton-circle { inline-size: 2.5em; block-size: 2.5em; border-radius: 50%; }
+
+.skeleton-stack {
+  display: grid;
+  gap: var(--skeleton-line-gap);
+}
+
+.skeleton-stack > .skeleton:last-child { inline-size: var(--skeleton-last-line); }
+
+@keyframes skeleton-reveal  { from { opacity: 0; } }
+
+/* Movimiento reducido: bloque quieto, solo el fundido de entrada */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: skeleton-reveal var(--duration-base) var(--ease-out) var(--delay-spinner) both; }
+}

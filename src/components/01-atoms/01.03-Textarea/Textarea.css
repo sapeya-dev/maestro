@@ -1,0 +1,10 @@
+.textarea {
+  --textarea-rows: 3;
+  --textarea-max-rows: 12;
+
+  display: block;
+  min-block-size: calc(var(--textarea-rows) * 1lh + var(--control-py) * 2);
+  max-block-size: calc(var(--textarea-max-rows) * 1lh + var(--control-py) * 2);
+  resize: vertical;
+  field-sizing: content;
+}

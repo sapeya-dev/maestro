@@ -1,0 +1,38 @@
+.status-dot {
+  --dot: 0.55em;
+  --dot-gap: 0.5em;
+  --pulse-period: 1.8s;
+  --pulse-size: 2.6;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dot-gap);
+  line-height: var(--leading-control);
+}
+
+.status-dot-mark {
+  position: relative;
+  flex: none;
+  inline-size: var(--dot);
+  block-size: var(--dot);
+  border-radius: 50%;
+  background: var(--tone-solid);
+}
+
+.status-dot[data-pulse] .status-dot-mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--tone);
+  animation: status-dot-pulse var(--pulse-period) var(--ease-out) infinite;
+}
+
+@keyframes status-dot-pulse {
+  from { opacity: 0.5; scale: 1; }
+  to   { opacity: 0;   scale: var(--pulse-size); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot[data-pulse] .status-dot-mark::after { animation: none; }
+}

@@ -1,0 +1,30 @@
+.select-wrap {
+  position: relative;
+  display: flex;
+  line-height: var(--leading-control);
+}
+
+.select {
+  --select-chevron-room: calc(var(--control-px) * 1.5 + var(--control-icon));
+
+  appearance: none;
+  padding-inline-end: var(--select-chevron-room);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.select-wrap::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--control-px);
+  inline-size: var(--control-icon);
+  block-size: var(--control-icon);
+  margin-block: auto;
+  background: var(--color-text-muted);
+  mask: var(--glyph-chevron-down) center / contain no-repeat;
+  pointer-events: none;
+  transition: var(--transition-control);
+}
+
+.select-wrap:has(.select:focus)::after { background: var(--color-accent); }

@@ -1,0 +1,71 @@
+.progress {
+  --track-h: 0.5em;
+  --header-gap: 0.4em;
+  --sheen-period: 2.2s;
+  --indeterminate-period: 1.4s;
+  --indeterminate-size: 40%;
+
+  display: block;
+  inline-size: 100%;
+}
+
+.progress-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--header-gap);
+  margin-block-end: var(--header-gap);
+  line-height: var(--leading-snug);
+}
+
+.progress-label { font-weight: var(--weight-medium); }
+
+.progress-value {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  position: relative;
+  overflow: hidden;
+  block-size: var(--track-h);
+  border-radius: 100vmax;
+  background: var(--color-fill-strong);
+}
+
+.progress-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--p) * 100%);
+  border-radius: inherit;
+  background: var(--tone-solid);
+  box-shadow: none;
+  transition: inline-size var(--duration-slow) var(--ease-out);
+}
+
+/* Destello que recorre la barra mientras no está completa: "está viva" */
+.progress:not([data-complete], [data-indeterminate]) .progress-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: none;
+  animation: none;
+}
+
+.progress[data-indeterminate] .progress-fill {
+  inline-size: var(--indeterminate-size);
+  animation: progress-slide var(--indeterminate-period) var(--ease-out) infinite;
+}
+
+@keyframes progress-sheen { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes progress-slide { from { translate: -100% 0; } to { translate: 250% 0; } }
+@keyframes progress-breathe { 50% { opacity: 0.45; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .progress:not([data-complete], [data-indeterminate]) .progress-fill::after { animation: none; }
+  .progress[data-indeterminate] .progress-fill {
+    inline-size: 100%;
+    animation: progress-breathe var(--indeterminate-period) ease-in-out infinite;
+  }
+}

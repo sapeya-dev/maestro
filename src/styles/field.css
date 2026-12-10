@@ -1,0 +1,50 @@
+/* ============================================================
+   Field surface · superficie compartida por Input, Textarea y Select
+   Relleno neutro (estilo iOS) → al enfocar sube a surface + anillo suave.
+   ============================================================ */
+
+.field-surface {
+  --field-ring: 0 0 0 var(--ring-width) var(--color-accent-soft);
+
+  inline-size: 100%;
+  padding: var(--control-py) var(--control-px);
+  border: none;
+  border-radius: var(--control-radius);
+  corner-shape: var(--corner);
+  background: var(--color-fill);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 var(--hairline) transparent;
+  line-height: var(--leading-control);
+  transition: var(--transition-control);
+}
+
+.field-surface::placeholder { color: var(--color-text-faint); }
+
+@media (hover: hover) {
+  .field-surface:hover:not(:focus, :disabled) { background: var(--color-fill-hover); }
+}
+
+/* El anillo de foco lo pinta la propia superficie, no el outline global */
+.field-surface:focus,
+.field-surface:focus-visible {
+  outline: none;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-accent), var(--field-ring);
+}
+
+.field-surface[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-danger);
+}
+
+.field-surface[aria-invalid='true']:focus {
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-danger), 0 0 0 var(--ring-width) var(--color-danger-soft);
+}
+
+.field-surface:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .field-surface { min-block-size: var(--hit-target); }
+}
