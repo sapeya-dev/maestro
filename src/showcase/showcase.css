@@ -1,0 +1,23 @@
+/* Showcase-only layout (dev app, not shipped in the library) */
+body { margin: 0; background: var(--bg-page); color: var(--text-primary); font-family: var(--font-sans); }
+.sc-bar {
+  position: sticky; inset-block-start: 0; z-index: var(--z-dropdown);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-block-end: var(--border-width) solid var(--border-subtle);
+  background: var(--bg-page);
+}
+.sc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.sc-controls .m-select { inline-size: 13rem; }
+.sc-main { display: grid; gap: var(--space-6); max-inline-size: 76rem; margin-inline: auto; padding: var(--space-5); }
+.sc-section { display: grid; gap: var(--space-3); padding-block-end: var(--space-5); border-block-end: var(--border-width) solid var(--border-subtle); }
+.sc-row { display: grid; grid-template-columns: 9rem 1fr; align-items: center; gap: var(--space-3); }
+.sc-row-label { font-family: var(--font-mono); }
+.sc-row-items, .sc-inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--space-2)); }
+.sc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--space-4); align-items: start; }
+.sc-stack { display: grid; gap: var(--space-2); }
+.sc-native { block-size: var(--control); border: var(--border-width) solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: inherit; padding-inline: var(--space-2); }
+.sc-skel { display: flex; gap: var(--space-3); align-items: center; }
+.sc-skel .m-skeleton-stack { flex: 1; }
+.sc-vert { block-size: var(--control-lg); }
+@media (max-width: 40rem) { .sc-row { grid-template-columns: 1fr; } }
