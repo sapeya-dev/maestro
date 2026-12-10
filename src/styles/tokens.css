@@ -84,6 +84,7 @@
 
   /* Motion: the only durations and easings allowed */
   --dur-instant: 80ms;  --dur-fast: 140ms; --dur-base: 220ms;
+  --dur-reveal: 280ms; /* dropdown reveal: one notch slower than base, still under slow */
   --dur-slow: 360ms;    --dur-hold: 700ms; --dur-stagger: 40ms; --dur-hero: 450ms;
   --dur-success-hold: 1400ms;        /* how long a success state stays before returning */
   --dur-spinner: 900ms;              /* one spinner turn (linear allowed: real time) */
@@ -155,3 +156,7 @@
 /* Same switch, forced from the app (Showcase toggle, tests) */
 [data-reduced-motion="true"] { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-hero: 1ms; --dur-stagger: 0ms;
   --press-scale: 1; --squash-x: 1; --squash-y: 1; --pop-scale: 1; --shake-distance: 0rem; --lift: 0px; }
+
+/* Goo (motion/goo.ts): blur of the metaball filter; per component it scales with the blob.
+   Registered so calc() resolves to px in getComputedStyle (read by gooOn). */
+@property --goo-blur { syntax: "<length>"; inherits: true; initial-value: 6px; }

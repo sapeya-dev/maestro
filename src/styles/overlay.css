@@ -2,28 +2,44 @@
    closes faster than it opens (M18). data-status comes from Floating UI's useTransitionStatus:
    initial → open (enter, --dur-base ease-out) → close (exit, --dur-fast ease-in). */
 .m-overlay {
+  --overlay-radius: var(--radius-lg);
+  --overlay-from: inset(0 0 100% 0 round var(--overlay-radius));
   z-index: var(--z-popover);
   border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--overlay-radius);
   background: var(--bg-raised);
   color: var(--text-primary);
+  /* Dropdown reveal: unrolls from the top edge, centred on it (top center, never a corner),
+     clip-path for the edge. No `scale`: Floating UI positions with an inline transform, and the
+     individual `scale` property is applied outside it, so it would drag the whole menu (4 % of its
+     page offset). Opens one step slower (--dur-reveal),
+     rolls back up faster and ease-in (M18). */
   transform-origin: var(--overlay-origin, top center);
   opacity: 1;
-  scale: 1;
-  transition: opacity var(--dur-base) var(--ease-out), scale var(--dur-base) var(--ease-out);
 }
-.m-overlay[data-status="initial"],
-.m-overlay[data-status="close"] { opacity: 0; scale: .96; }
-.m-overlay[data-status="close"] { transition: opacity var(--dur-fast) var(--ease-in), scale var(--dur-fast) var(--ease-in); }
-.m-overlay[data-side="top"]    { --overlay-origin: bottom center; }
-.m-overlay[data-side="bottom"] { --overlay-origin: top center; }
-.m-overlay[data-side="left"]   { --overlay-origin: right center; }
-.m-overlay[data-side="right"]  { --overlay-origin: left center; }
-.m-overlay[data-side="bottom"][data-align="start"] { --overlay-origin: top left; }
-.m-overlay[data-side="bottom"][data-align="end"]   { --overlay-origin: top right; }
-.m-overlay[data-side="top"][data-align="start"]    { --overlay-origin: bottom left; }
-.m-overlay[data-side="top"][data-align="end"]      { --overlay-origin: bottom right; }
-[data-motion="none"] .m-overlay, .m-overlay[data-motion="none"] { scale: 1; }
-@media (prefers-reduced-motion: reduce) { .m-overlay { scale: 1 !important; } }
-[data-reduced-motion="true"] .m-overlay { scale: 1 !important; }
+/* Keyframes, not transitions: the overlay mounts inside a portal already in its final state, so a
+   transition has no "from" to run; an animation always plays from its first keyframe. */
+.m-overlay[data-status="initial"] { opacity: 0; clip-path: var(--overlay-from); }
+.m-overlay[data-status="open"] { animation: m-overlay-in var(--dur-reveal) var(--ease-out) both; }
+.m-overlay[data-status="close"] { animation: m-overlay-out calc(var(--dur-fast) + var(--dur-instant)) var(--ease-in) both; }
+@keyframes m-overlay-in {
+  from { opacity: 0; clip-path: var(--overlay-from); }
+  60% { opacity: 1; }
+  to { opacity: 1; clip-path: inset(0 0 0 0 round var(--overlay-radius)); }
+}
+@keyframes m-overlay-out {
+  from { opacity: 1; clip-path: inset(0 0 0 0 round var(--overlay-radius)); }
+  40% { opacity: 1; }
+  to { opacity: 0; clip-path: var(--overlay-from); }
+}
+/* Flipped above its trigger: unrolls upwards from the bottom edge instead. */
+.m-overlay[data-side="top"] { --overlay-origin: bottom center; --overlay-from: inset(100% 0 0 0 round var(--overlay-radius)); }
+/* Reduced motion / motion none: a plain fade, no clip, no scale. */
+@keyframes m-overlay-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-overlay-fade-out { from { opacity: 1; } to { opacity: 0; } }
+[data-motion="none"] .m-overlay, .m-overlay[data-motion="none"] { clip-path: none; }
+@media (prefers-reduced-motion: reduce) { .m-overlay { clip-path: none !important; } .m-overlay[data-status="open"] { animation-name: m-overlay-fade-in; } .m-overlay[data-status="close"] { animation-name: m-overlay-fade-out; } }
+[data-reduced-motion="true"] .m-overlay, [data-motion="none"] .m-overlay, .m-overlay[data-motion="none"] { clip-path: none !important; }
+[data-reduced-motion="true"] .m-overlay[data-status="open"], [data-motion="none"] .m-overlay[data-status="open"], .m-overlay[data-motion="none"][data-status="open"] { animation-name: m-overlay-fade-in; }
+[data-reduced-motion="true"] .m-overlay[data-status="close"], [data-motion="none"] .m-overlay[data-status="close"], .m-overlay[data-motion="none"][data-status="close"] { animation-name: m-overlay-fade-out; }
 @media (forced-colors: active) { .m-overlay { border-color: CanvasText; } }

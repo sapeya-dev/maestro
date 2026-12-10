@@ -21,30 +21,31 @@
   color: var(--text-primary);
   font-size: var(--text-md);
   outline: none;
+  /* Same dropdown reveal as .m-overlay: unrolls from the top edge, centred (top center), one step
+     slower to open (--dur-reveal), rolls back up faster with ease-in (M18). */
+  --list-from: inset(0 0 100% 0 round var(--radius-lg));
   opacity: 0;
-  scale: .96;
-  translate: 0 calc(-1 * var(--space-1));
+  clip-path: var(--list-from);
   visibility: hidden;
   transform-origin: top center;
   transition:
-    opacity var(--dur-fast) var(--ease-in),
-    scale var(--dur-fast) var(--ease-in),
-    translate var(--dur-fast) var(--ease-in),
-    visibility 0s var(--dur-fast);
+    clip-path var(--dur-fast) var(--ease-in),
+    opacity var(--dur-fast) var(--ease-in) var(--dur-instant),
+    visibility 0s calc(var(--dur-fast) + var(--dur-instant));
 }
-.m-select-list[data-side="top"] { transform-origin: bottom center; translate: 0 var(--space-1); }
+.m-select-list[data-side="top"] { transform-origin: bottom center; --list-from: inset(100% 0 0 0 round var(--radius-lg)); }
 .m-select-list[data-open] {
   opacity: 1;
-  scale: 1;
-  translate: 0 0;
+  clip-path: inset(0 0 0 0 round var(--radius-lg));
   visibility: visible;
   transition:
+    clip-path var(--dur-reveal) var(--ease-out),
     opacity var(--dur-base) var(--ease-out),
-    scale var(--dur-base) var(--ease-out),
-    translate var(--dur-base) var(--ease-out),
     visibility 0s 0s;
 }
-.m-select-list[data-motion="none"] { scale: 1; translate: 0 0; }
+.m-select-list[data-motion="none"] { clip-path: none; }
+@media (prefers-reduced-motion: reduce) { .m-select-list { clip-path: none !important; } }
+[data-reduced-motion="true"] .m-select-list { clip-path: none !important; }
 
 /* Nested radius (E7): option radius = list radius - border - padding */
 .m-select-option {

@@ -146,7 +146,7 @@ function MenuPanel({ trigger, parentItem, items, label, placement = 'bottom-star
     useListNavigation(context, { listRef: elements, activeIndex: active, nested, onNavigate: setActive, loop: true, rtl }),
     useTypeahead(context, { listRef: labels, activeIndex: active, onMatch: open ? setActive : undefined }),
   ]);
-  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-base'), close: ms('--dur-fast') } });
+  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-reveal'), close: ms('--dur-fast') + ms('--dur-instant') } });
 
   // Selecting anywhere closes the whole tree; opening a submenu closes its siblings.
   useEffect(() => {

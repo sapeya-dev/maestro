@@ -2,6 +2,7 @@
 .m-menu {
   --menu-pad: var(--space-1);
   --menu-radius: var(--radius-xl);
+  --overlay-radius: var(--menu-radius);
   display: flex;
   flex-direction: column;
   min-inline-size: var(--measure-menu);
