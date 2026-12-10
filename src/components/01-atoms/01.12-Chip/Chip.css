@@ -1,63 +1,79 @@
-.chip {
-  --chip-py: 0.35em;
-  --chip-px: 0.8em;
-  --chip-gap: 0.4em;
-  --chip-scale: 0.9375;
-  --chip-icon: 1.1em;
-  --chip-bg: var(--color-fill);
-  --chip-fg: var(--color-text);
-  --chip-shadow: none;
-
+/* Chip · filter toggle (check springs in, width grows smoothly) or removable tag */
+.m-chip {
+  --chip-h: var(--control-sm);
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--chip-gap);
-  padding: var(--chip-py) var(--chip-px);
-  border: none;
-  border-radius: 100vmax;
-  background: var(--chip-bg);
-  color: var(--chip-fg);
-  box-shadow: var(--chip-shadow);
-  font-size: calc(1em * var(--chip-scale));
+  gap: var(--space-1);
+  min-block-size: var(--chip-h);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
   font-weight: var(--weight-medium);
-  line-height: var(--leading-control);
   white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-  transition: var(--transition-control);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out);
 }
+.m-chip[data-size="sm"] { --chip-h: var(--control-xs); padding-inline: var(--space-2); font-size: var(--text-xs); line-height: var(--lh-xs); }
+.m-chip[data-size="lg"] { --chip-h: var(--control-md); padding-inline: var(--space-4); font-size: var(--text-md); line-height: var(--lh-md); }
+.m-chip[data-kind="toggle"] { cursor: pointer; }
+.m-chip[data-kind="toggle"]::after { content: ""; position: absolute; inset: min(0px, calc((var(--chip-h) - var(--hit-target)) / 2)) 0; }
+@media (hover: hover) { .m-chip[data-kind="toggle"]:hover:not(:disabled) { background: var(--bg-control-hover); } }
+.m-chip[data-kind="toggle"]:active:not(:disabled) { scale: var(--press-scale); }
+.m-chip[data-selected] { border-color: var(--tone-border); background: var(--tone-soft); color: var(--tone-text); }
+.m-chip:not([data-tone])[data-selected] { border-color: var(--primary-7); background: var(--primary-3); color: var(--primary-11); }
+@media (hover: hover) { .m-chip[data-selected]:hover:not(:disabled) { background: var(--tone-soft-hover); } }
+.m-chip:disabled, .m-chip[data-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
-.chip-icon { --icon-size: var(--chip-icon); }
-
-.chip-remove {
+/* The check takes no space when hidden and grows in (interpolate-size where supported) */
+.m-chip-check {
   display: inline-grid;
   place-items: center;
-  margin-inline-end: calc(-0.35 * var(--chip-px));
+  inline-size: 0;
+  margin-inline-end: calc(-1 * var(--space-1));
+  overflow: hidden;
+  opacity: 0;
+  scale: .4;
+  transition:
+    inline-size var(--dur-fast) var(--ease-in),
+    margin var(--dur-fast) var(--ease-in),
+    opacity var(--dur-fast) var(--ease-in),
+    scale var(--dur-fast) var(--ease-in);
+}
+.m-chip[data-selected] .m-chip-check {
+  inline-size: var(--icon-sm);
+  margin-inline-end: 0;
+  opacity: 1;
+  scale: 1;
+  transition:
+    inline-size var(--dur-base) var(--ease-out),
+    margin var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    scale var(--dur-base) var(--ease-spring);
+}
+
+.m-chip[data-kind="tag"] { padding-inline-end: var(--space-1); background: var(--tone-soft); border-color: transparent; color: var(--tone-text); }
+.m-chip-remove {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--chip-h) - var(--space-2));
+  aspect-ratio: 1;
   padding: 0;
-  border: none;
-  border-radius: 50%;
+  border: 0;
+  border-radius: var(--radius-full);
   background: transparent;
   color: inherit;
-  opacity: 0.6;
   cursor: pointer;
-  transition: var(--transition-control);
+  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 }
-
-.chip-remove .icon { --icon-size: var(--chip-icon); }
-
-@media (hover: hover) {
-  .chip-remove:hover { background: var(--color-fill-strong); opacity: 1; }
-}
-
-/* Chip-filtro */
-.chip-toggle { cursor: pointer; }
-
-@media (hover: hover) {
-  .chip-toggle:hover:not([aria-pressed='true']) { --chip-bg: var(--color-fill-hover); }
-}
-
-.chip-toggle:active { transform: scale(var(--press-scale)); }
-
-.chip-toggle[aria-pressed='true'] {
-  --chip-bg: var(--gradient-sheen), var(--tone-solid);
-  --chip-fg: var(--tone-on);
-  --chip-shadow: var(--shadow-inset-highlight);
-}
+.m-chip-remove::after { content: ""; position: absolute; inset: calc((var(--chip-h) - var(--space-2) - var(--hit-target)) / 2); }
+@media (hover: hover) { .m-chip-remove:hover { background: var(--tone-soft-hover); } }
+.m-chip-remove:active { scale: var(--press-scale); }

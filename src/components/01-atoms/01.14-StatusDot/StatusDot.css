@@ -1,38 +1,42 @@
-.status-dot {
-  --dot: 0.55em;
-  --dot-gap: 0.5em;
-  --pulse-period: 1.8s;
-  --pulse-size: 2.6;
-
+/* StatusDot · icon-in-dot + label (E10), optional live pulse (ambient, stops with reduced motion) */
+.m-status {
+  --dot: var(--icon-sm);
   display: inline-flex;
   align-items: center;
-  gap: var(--dot-gap);
-  line-height: var(--leading-control);
+  gap: var(--space-2);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
-
-.status-dot-mark {
+.m-status[data-size="sm"] { --dot: var(--dot-size); font-size: var(--text-xs); line-height: var(--lh-xs); gap: var(--space-1); }
+.m-status[data-size="lg"] { --dot: var(--icon-md); font-size: var(--text-md); line-height: var(--lh-md); }
+.m-status-dot {
   position: relative;
+  display: grid;
+  place-items: center;
   flex: none;
   inline-size: var(--dot);
   block-size: var(--dot);
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: var(--tone-solid);
+  color: var(--tone-on);
+  transition: background-color var(--dur-base) var(--ease-out);
 }
+.m-status[data-tone="neutral"] .m-status-dot { background: var(--base-9); color: var(--base-1); }
+.m-status-dot .m-icon { --icon-size: 72%; --icon-stroke: var(--mark-stroke); }
+.m-status[data-size="sm"] .m-status-dot .m-icon { display: none; }
+.m-status[data-size="sm"] .m-status-label { font-weight: var(--weight-medium); }
 
-.status-dot[data-pulse] .status-dot-mark::after {
-  content: '';
+.m-status[data-pulse] .m-status-dot::after {
+  content: "";
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: var(--tone);
-  animation: status-dot-pulse var(--pulse-period) var(--ease-out) infinite;
+  border-radius: inherit;
+  background: var(--tone-solid);
+  animation: m-status-pulse var(--dur-ambient) var(--ease-out) infinite;
 }
-
-@keyframes status-dot-pulse {
-  from { opacity: 0.5; scale: 1; }
-  to   { opacity: 0;   scale: var(--pulse-size); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .status-dot[data-pulse] .status-dot-mark::after { animation: none; }
-}
+@keyframes m-status-pulse { from { opacity: .5; scale: 1; } to { opacity: 0; scale: 2.2; } }
+@media (prefers-reduced-motion: reduce) { .m-status[data-pulse] .m-status-dot::after { animation: none; opacity: 0; } }
+[data-reduced-motion="true"] .m-status[data-pulse] .m-status-dot::after,
+.m-status[data-motion="none"][data-pulse] .m-status-dot::after { animation: none; opacity: 0; }
+@media (forced-colors: active) { .m-status-dot { border: var(--border-width) solid CanvasText; } }

@@ -1,22 +1,35 @@
-import type { ComponentProps } from 'react';
-import type { Size, Tone } from '../../../styles/types';
+import type { ComponentProps, Ref } from 'react';
+import { dataApi, type DataApi, type Shape } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { Icon, type IconSource } from '../01.22-Icon/Icon';
 import './Badge.css';
 
-export interface BadgeProps extends ComponentProps<'span'> {
-  tone?: Tone;
-  /** soft = fondo tintado · solid = degradado lleno (úsalo para lo que debe verse primero). */
-  emphasis?: 'soft' | 'solid';
-  size?: Size;
+export interface BadgeProps extends Omit<ComponentProps<'span'>, 'ref'>, Omit<DataApi, 'motion'> {
+  /** Icon first, text second (E10, C10): the icon carries the state, not the colour. */
+  icon?: IconSource;
+  variant?: 'soft' | 'solid' | 'outline';
+  shape?: Shape;
+  /** Icon-only badge: the label becomes its accessible name. */
+  label?: string;
+  ref?: Ref<HTMLSpanElement>;
 }
 
-export function Badge({ tone = 'neutral', emphasis = 'soft', size, className, ...rest }: BadgeProps) {
+export function Badge({ icon, variant = 'soft', shape = 'pill', label, tone, size, density, className, children, ref, ...rest }: BadgeProps) {
+  const iconOnly = children == null && icon != null;
   return (
     <span
       {...rest}
-      className={cx('badge', `badge-${emphasis}`, className)}
-      data-tone={tone}
-      data-size={size}
-    />
+      ref={ref}
+      className={cx('m-badge', className)}
+      {...dataApi({ tone, size, density }, shape)}
+      data-variant={variant}
+      data-icon-only={iconOnly || undefined}
+      role={iconOnly ? 'img' : rest.role}
+      aria-label={iconOnly ? label : rest['aria-label']}
+      title={iconOnly ? label : rest.title}
+    >
+      {icon && <Icon name={icon} size="sm" className="m-badge-icon" />}
+      {children != null && <span className="m-badge-text">{children}</span>}
+    </span>
   );
 }

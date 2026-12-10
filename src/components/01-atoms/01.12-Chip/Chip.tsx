@@ -1,60 +1,87 @@
-import type { ReactNode } from 'react';
-import type { Glyph } from '../../../styles/glyphs';
-import type { Size, Tone } from '../../../styles/types';
+import type { ComponentProps, ReactNode, Ref } from 'react';
+import { useControllableState } from '../../../hooks/useControllableState';
+import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
-import { Icon } from '../01.22-Icon/Icon';
+import { Icon, type IconSource } from '../01.22-Icon/Icon';
 import './Chip.css';
 
-interface ChipBase {
+interface ChipBase extends Omit<DataApi, 'tone'> {
   children: ReactNode;
-  iconStart?: Glyph;
-  size?: Size;
-  tone?: Tone;
+  icon?: IconSource;
+  tone?: DataApi['tone'];
   className?: string;
+  disabled?: boolean;
 }
 
-export interface ChipToggleProps extends ChipBase {
-  /** Con onToggle el chip es un botón-filtro: muestra las opciones, no las escondas (§15). */
-  selected: boolean;
-  onToggle: () => void;
+export interface ChipToggleProps extends ChipBase, Omit<ComponentProps<'button'>, 'children' | 'ref' | 'onToggle'> {
+  /** Filter chip: aria-pressed; a check springs in when selected (E10). */
+  selected?: boolean;
+  defaultSelected?: boolean;
+  onSelectedChange?: (selected: boolean) => void;
+  onRemove?: never;
+  ref?: Ref<HTMLButtonElement>;
 }
 
-export interface ChipTagProps extends ChipBase {
-  /** Con onRemove el chip es una etiqueta con una "x" para quitarla. */
-  onRemove?: () => void;
+export interface ChipTagProps extends ChipBase, Omit<ComponentProps<'span'>, 'children' | 'ref'> {
+  /** Tag chip with a labelled remove button. */
+  onRemove: () => void;
   removeLabel?: string;
+  selected?: never;
+  ref?: Ref<HTMLSpanElement>;
 }
 
-export function Chip(props: ChipToggleProps | ChipTagProps) {
-  const { children, iconStart, size, tone = 'accent', className } = props;
-  const icon = iconStart && <Icon name={iconStart} className="chip-icon" />;
+export type ChipProps = ChipToggleProps | ChipTagProps;
 
-  if ('onToggle' in props) {
+/** Chip (D1): a filter toggle or a removable tag. Icon first, text second; never colour alone. */
+export function Chip(props: ChipProps) {
+  if ('onRemove' in props && props.onRemove) {
+    const { children, icon, tone, size, density, motion, className, disabled, onRemove, removeLabel, ref, ...rest } = props;
     return (
-      <button
-        type="button"
-        className={cx('chip', 'chip-toggle', className)}
-        data-size={size}
-        data-tone={tone}
-        aria-pressed={props.selected}
-        onClick={props.onToggle}
-      >
-        {icon}
-        {children}
-      </button>
+      <span {...rest} ref={ref} className={cx('m-chip', className)} {...dataApi({ tone, size, density, motion })} data-kind="tag" data-disabled={disabled || undefined}>
+        {icon && <Icon name={icon} size="sm" className="m-chip-icon" />}
+        <span className="m-chip-text">{children}</span>
+        <button
+          type="button"
+          className="m-chip-remove m-focus"
+          aria-label={removeLabel ?? `Quitar ${typeof children === 'string' ? children : ''}`.trim()}
+          disabled={disabled}
+          onClick={onRemove}
+        >
+          <Icon name="x" size="sm" />
+        </button>
+      </span>
     );
   }
+  const { children, icon, tone, size, density, motion, className, disabled, selected: sel, defaultSelected = false, onSelectedChange, onClick, ref, ...rest } =
+    props as ChipToggleProps;
+  return <ChipToggle {...{ children, icon, tone, size, density, motion, className, disabled, sel, defaultSelected, onSelectedChange, onClick, ref, rest }} />;
+}
 
-  const { onRemove, removeLabel = 'Quitar' } = props;
+function ChipToggle({
+  children, icon, tone, size, density, motion, className, disabled, sel, defaultSelected, onSelectedChange, onClick, ref, rest,
+}: Omit<ChipToggleProps, 'selected'> & { sel?: boolean; rest: Omit<ComponentProps<'button'>, 'ref'> }) {
+  const [selected, setSelected] = useControllableState(sel, defaultSelected ?? false, onSelectedChange);
   return (
-    <span className={cx('chip', className)} data-size={size} data-tone={tone}>
-      {icon}
-      {children}
-      {onRemove && (
-        <button type="button" className="chip-remove" aria-label={removeLabel} onClick={onRemove}>
-          <Icon name="close" />
-        </button>
-      )}
-    </span>
+    <button
+      {...rest}
+      ref={ref}
+      type="button"
+      className={cx('m-chip', 'm-focus', className)}
+      {...dataApi({ tone, size, density, motion })}
+      data-kind="toggle"
+      data-selected={selected || undefined}
+      aria-pressed={selected}
+      disabled={disabled}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) setSelected(!selected);
+      }}
+    >
+      <span className="m-chip-check" aria-hidden="true">
+        <Icon name="check" size="sm" />
+      </span>
+      {icon && <Icon name={icon} size="sm" className="m-chip-icon" />}
+      <span className="m-chip-text">{children}</span>
+    </button>
   );
 }

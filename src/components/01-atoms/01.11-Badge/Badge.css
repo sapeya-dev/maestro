@@ -1,21 +1,28 @@
-.badge {
-  --badge-scale: 0.8125;
-  --badge-py: 0.2em;
-  --badge-px: 0.65em;
-
+/* Badge · static status label; never colour alone (E10) */
+.m-badge {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-inline-size: calc(1lh + var(--badge-py) * 2);
-  padding: var(--badge-py) var(--badge-px);
-  border-radius: 100vmax;
-  font-size: calc(1em * var(--badge-scale));
+  gap: var(--space-1);
+  min-block-size: var(--control-xs);
+  padding-inline: var(--space-2);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--tone-soft);
+  color: var(--tone-text);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-  line-height: var(--leading-control);
   white-space: nowrap;
-  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-
-.badge-soft  { background: var(--tone-soft); color: var(--tone); }
-.badge-solid { background: var(--tone-solid); color: var(--tone-on); box-shadow: none; }
+.m-badge:has(.m-badge-icon):not([data-icon-only]) { padding-inline-start: calc(var(--space-2) - var(--icon-side-trim)); }
+.m-badge[data-icon-only] { aspect-ratio: 1; padding: 0; justify-content: center; }
+.m-badge[data-shape="rounded"] { border-radius: var(--radius-sm); }
+.m-badge[data-shape="square"] { border-radius: var(--radius-xs); }
+.m-badge[data-size="sm"] { min-block-size: var(--lh-xs); padding-inline: var(--space-1); font-size: var(--text-2xs); line-height: var(--lh-2xs); }
+.m-badge[data-size="lg"] { min-block-size: var(--control-sm); padding-inline: var(--space-3); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-badge[data-variant="solid"] { background: var(--tone-solid); color: var(--tone-on); }
+.m-badge[data-variant="outline"] { background: transparent; border-color: var(--tone-border); }
+.m-badge-icon { --icon-size: 1lh; }
+@media (forced-colors: active) { .m-badge { border-color: CanvasText; } }
