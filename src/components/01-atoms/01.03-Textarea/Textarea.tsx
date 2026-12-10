@@ -1,22 +1,102 @@
-import type { ComponentProps } from 'react';
-import type { Size } from '../../../styles/types';
+import { useEffect, useId, useRef, useState, type ComponentProps, type Ref } from 'react';
+import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
 import '../../../styles/field.css';
 import './Textarea.css';
 
-export interface TextareaProps extends ComponentProps<'textarea'> {
-  size?: Size;
+export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'ref' | 'placeholder'>, Omit<DataApi, 'tone'> {
+  /** Floating label (E1). */
+  label: string;
   invalid?: boolean;
+  valid?: boolean;
+  /** Shows "n / max" when maxLength is set. */
+  showCount?: boolean;
+  wrapperClassName?: string;
+  ref?: Ref<HTMLTextAreaElement>;
 }
 
-/** Crece con el contenido (field-sizing) y nunca desborda: el usuario no pelea con el scroll interno. */
-export function Textarea({ size, invalid, className, ...rest }: TextareaProps) {
+/**
+ * Multi-line field with the same floating label. Grows with its content without jumping
+ * (CSS field-sizing, with a measured fallback where it is not supported).
+ */
+export function Textarea({
+  label,
+  size,
+  density,
+  motion,
+  invalid = false,
+  valid = false,
+  showCount = true,
+  rows = 3,
+  id: idProp,
+  maxLength,
+  value,
+  defaultValue,
+  onChange,
+  disabled,
+  readOnly,
+  className,
+  wrapperClassName,
+  ref,
+  ...rest
+}: TextareaProps) {
+  const autoId = useId();
+  const id = idProp ?? autoId;
+  const field = useRef<HTMLDivElement>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
+  const [length, setLength] = useState(() => String(value ?? defaultValue ?? '').length);
+  const shownLength = value !== undefined ? String(value).length : length;
+  useFieldFeedback(field, invalid);
+
+  const grow = () => {
+    const el = area.current;
+    if (!el || typeof CSS === 'undefined' || CSS.supports?.('field-sizing', 'content')) return;
+    el.style.blockSize = 'auto';
+    el.style.blockSize = `${el.scrollHeight}px`;
+  };
+  useEffect(grow, [value]);
+
   return (
-    <textarea
-      {...rest}
-      data-size={size}
-      aria-invalid={invalid || undefined}
-      className={cx('field-surface', 'textarea', className)}
-    />
+    <div
+      ref={field}
+      className={cx('m-field', 'm-textarea', wrapperClassName)}
+      {...dataApi({ size, density, motion })}
+      data-invalid={invalid || undefined}
+      data-valid={(valid && !invalid) || undefined}
+      data-disabled={disabled || undefined}
+      data-readonly={readOnly || undefined}
+    >
+      <div className="m-field-stack">
+        <textarea
+          {...rest}
+          ref={mergeRefs(ref, area)}
+          id={id}
+          rows={rows}
+          className={cx('m-field-control', className)}
+          placeholder=" "
+          maxLength={maxLength}
+          value={value}
+          defaultValue={defaultValue}
+          disabled={disabled}
+          readOnly={readOnly}
+          aria-invalid={invalid || undefined}
+          onChange={(e) => {
+            setLength(e.target.value.length);
+            grow();
+            onChange?.(e);
+          }}
+        />
+        <label htmlFor={id} className="m-field-label">
+          {label}
+        </label>
+      </div>
+      {showCount && maxLength !== undefined && (
+        <span className="m-field-count" data-over={shownLength >= maxLength || undefined} aria-hidden="true">
+          {shownLength}/{maxLength}
+        </span>
+      )}
+    </div>
   );
 }

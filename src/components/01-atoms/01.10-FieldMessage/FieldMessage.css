@@ -1,32 +1,19 @@
-/* El icono (signifier §16) acompaña al color: nunca depende solo de él */
-
-.field-message {
-  --message-scale: 0.875;
-  --message-gap: 0.4em;
-  --message-icon: 1.1em;
-  --message-glyph: var(--glyph-info);
-
+/* FieldMessage · reserved space (U13), icon + text (E10) */
+.m-field-message {
   display: flex;
   align-items: flex-start;
-  gap: var(--message-gap);
-  margin: 0;
-  margin-block-start: var(--message-gap);
-  color: var(--color-text-muted);
-  font-size: calc(1em * var(--message-scale));
-  line-height: var(--leading-snug);
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  padding-inline: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  transition: color var(--dur-fast) var(--ease-out), opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out);
 }
-
-.field-message::before {
-  content: '';
-  flex: none;
-  inline-size: var(--message-icon);
-  block-size: var(--message-icon);
-  margin-block: calc((1lh - var(--message-icon)) / 2);
-  background: currentColor;
-  mask: var(--message-glyph) center / contain no-repeat;
-}
-
-.field-message[data-tone='danger']  { --message-glyph: var(--glyph-warning); color: var(--tone); }
-.field-message[data-tone='warning'] { --message-glyph: var(--glyph-warning); color: var(--tone); }
-.field-message[data-tone='success'] { --message-glyph: var(--glyph-check);   color: var(--tone); }
-.field-message[data-tone='accent']  { color: var(--tone); }
+.m-field-message[data-reserve] { min-block-size: var(--lh-xs); }
+.m-field-message[data-tone="danger"],
+.m-field-message[data-tone="success"],
+.m-field-message[data-tone="warning"],
+.m-field-message[data-tone="info"] { color: var(--tone-text); }
+.m-field-message[data-empty] { opacity: 0; translate: 0 calc(-1 * var(--space-1)); }
+.m-field-message-icon { --icon-size: var(--lh-xs); margin-block-start: 0; }

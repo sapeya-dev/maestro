@@ -1,26 +1,17 @@
-.label {
-  --label-gap: 0.375em;
-  --label-mark-gap: 0.2em;
-  --label-note-scale: 0.875;
-
-  display: block;
-  margin-block-end: var(--label-gap);
-  color: var(--color-text);
+/* Label · sits close to its control (V17 proximity) */
+.m-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  color: var(--text-strong);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
   font-weight: var(--weight-medium);
-  line-height: var(--leading-snug);
+  transition: color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
-
-.label-mark {
-  margin-inline-start: var(--label-mark-gap);
-  color: var(--color-danger);
-}
-
-.label-note {
-  margin-inline-start: var(--label-mark-gap);
-  color: var(--color-text-faint);
-  font-size: calc(1em * var(--label-note-scale));
-  font-weight: var(--weight-regular);
-}
-
-.label-note::before { content: '('; }
-.label-note::after  { content: ')'; }
+.m-label[data-size="sm"] { font-size: var(--text-xs); line-height: var(--lh-xs); }
+.m-label[data-size="lg"] { font-size: var(--text-md); line-height: var(--lh-md); }
+.m-label[data-tone] { color: var(--tone-text); }
+.m-label-mark { color: var(--danger-11); }
+.m-label-note { color: var(--text-muted); font-weight: var(--weight-regular); }
+.m-label[data-disabled] { opacity: var(--opacity-disabled); }

@@ -1,29 +1,29 @@
-import type { ComponentProps } from 'react';
-import type { Size } from '../../../styles/types';
+import type { ComponentProps, Ref } from 'react';
+import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import './Label.css';
 
-export interface LabelProps extends ComponentProps<'label'> {
-  /** required añade un asterisco visual; optional añade "(opcional)". Marca solo UNO de los dos. */
+export interface LabelProps extends Omit<ComponentProps<'label'>, 'ref'>, Pick<DataApi, 'size' | 'tone'> {
+  /** C4.7: pick ONE convention for the product. required shows a mark, optional shows a note. */
   requirement?: 'required' | 'optional';
   optionalText?: string;
-  size?: Size;
+  requiredText?: string;
+  disabled?: boolean;
+  ref?: Ref<HTMLLabelElement>;
 }
 
-/**
- * Proximidad (§17): la etiqueta pega con SU campo (--label-gap pequeño) y se separa
- * del campo anterior con el espacio del grupo (lo decide el contenedor, no el atom).
- */
-export function Label({ requirement, optionalText = 'opcional', size, className, children, ...rest }: LabelProps) {
+/** Stand-alone label for controls that are not floating-label fields (sliders, groups, custom widgets). */
+export function Label({ requirement, optionalText = 'opcional', requiredText = 'obligatorio', disabled, size, tone, className, children, ref, ...rest }: LabelProps) {
   return (
-    <label {...rest} className={cx('label', className)} data-size={size}>
+    <label {...rest} ref={ref} className={cx('m-label', className)} {...dataApi({ size, tone })} data-disabled={disabled || undefined}>
       {children}
       {requirement === 'required' && (
-        <span className="label-mark" aria-hidden="true">
-          *
-        </span>
+        <>
+          <span className="m-label-mark" aria-hidden="true">*</span>
+          <span className="m-sr-only">({requiredText})</span>
+        </>
       )}
-      {requirement === 'optional' && <span className="label-note">{optionalText}</span>}
+      {requirement === 'optional' && <span className="m-label-note">({optionalText})</span>}
     </label>
   );
 }

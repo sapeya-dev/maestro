@@ -1,10 +1,11 @@
-.textarea {
-  --textarea-rows: 3;
-  --textarea-max-rows: 12;
-
-  display: block;
-  min-block-size: calc(var(--textarea-rows) * 1lh + var(--control-py) * 2);
-  max-block-size: calc(var(--textarea-max-rows) * 1lh + var(--control-py) * 2);
+/* Textarea · floating label pinned to the top line; grows with content (no jump) */
+.m-textarea { align-items: stretch; }
+.m-textarea .m-field-control {
   resize: vertical;
   field-sizing: content;
+  min-block-size: calc(var(--field) * 1.6);
+  max-block-size: var(--measure-textarea);
+  padding-block-start: calc(var(--field) * .46);
+  line-height: var(--lh-md);
 }
+.m-textarea .m-field-label { align-self: start; margin-block-start: calc((var(--field) - var(--lh-sm)) / 2); }

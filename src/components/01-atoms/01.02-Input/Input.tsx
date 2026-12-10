@@ -1,74 +1,119 @@
-import type { ComponentProps, FocusEvent } from 'react';
-import type { Glyph } from '../../../styles/glyphs';
-import type { Size } from '../../../styles/types';
+import { useId, useRef, useState, type ChangeEvent, type ComponentProps, type Ref } from 'react';
+import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { dataApi, type DataApi, type Shape } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
-import { setNativeValue } from '../../../utils/setNativeValue';
-import { Icon } from '../01.22-Icon/Icon';
+import { mergeRefs } from '../../../utils/mergeRefs';
+import { Icon, type IconSource } from '../01.22-Icon/Icon';
 import '../../../styles/field.css';
 import './Input.css';
 
 type InputMode = ComponentProps<'input'>['inputMode'];
 
-/** Poka-yoke (§5): el tipo elige el teclado correcto en móvil. */
-const inputModeByType: Record<string, InputMode> = {
-  email: 'email',
-  tel: 'tel',
-  url: 'url',
-  number: 'decimal',
-  search: 'search',
-};
+/** C4.2: the type picks the right mobile keyboard and autocomplete hint. */
+const inputModeByType: Partial<Record<string, InputMode>> = { email: 'email', tel: 'tel', url: 'url', number: 'decimal', search: 'search' };
 
-export interface InputProps extends Omit<ComponentProps<'input'>, 'size'> {
-  size?: Size;
+export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'ref' | 'placeholder'>, Omit<DataApi, 'tone'> {
+  /** Floating label (E1). Required: a placeholder is never the only label. */
+  label: string;
+  shape?: Shape;
   invalid?: boolean;
-  iconStart?: Glyph;
-  iconEnd?: Glyph;
-  /**
-   * Postel (§18): acepta cualquier formato al escribir y, al salir del campo,
-   * lo devuelve en uno solo. Ver utils/normalize.ts (phone, email, collapseSpaces…).
-   */
-  normalize?: (raw: string) => string;
+  /** Valid state: green border and a check (E10). */
+  valid?: boolean;
+  iconStart?: IconSource;
+  iconEnd?: IconSource;
+  /** Shows "n / max" when maxLength is set (D1: only when a limit exists). */
+  showCount?: boolean;
   wrapperClassName?: string;
+  ref?: Ref<HTMLInputElement>;
 }
 
 export function Input({
+  label,
+  shape,
   size,
-  invalid,
+  density,
+  motion,
+  invalid = false,
+  valid = false,
   iconStart,
   iconEnd,
-  normalize,
+  showCount = true,
   type = 'text',
   inputMode,
-  onBlur,
+  id: idProp,
+  maxLength,
+  value,
+  defaultValue,
+  onChange,
+  disabled,
+  readOnly,
   className,
   wrapperClassName,
+  ref,
   ...rest
 }: InputProps) {
-  const strict = type === 'email' || type === 'url';
+  const autoId = useId();
+  const id = idProp ?? autoId;
+  const field = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [length, setLength] = useState(() => String(value ?? defaultValue ?? '').length);
+  const shownLength = value !== undefined ? String(value).length : length;
+  useFieldFeedback(field, invalid);
 
-  const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
-    if (normalize) {
-      const el = event.currentTarget;
-      const next = normalize(el.value);
-      if (next !== el.value) setNativeValue(el, next);
-    }
-    onBlur?.(event);
-  };
+  const strict = type === 'email' || type === 'url';
+  const counting = showCount && maxLength !== undefined;
+  const statusIcon = invalid ? 'warning' : valid ? 'check' : undefined;
 
   return (
-    <span className={cx('input-wrap', wrapperClassName)} data-size={size}>
-      {iconStart && <Icon name={iconStart} className="input-icon input-icon-start" />}
-      <input
-        autoCapitalize={strict ? 'none' : undefined}
-        spellCheck={strict ? false : undefined}
-        {...rest}
-        type={type}
-        inputMode={inputMode ?? inputModeByType[type]}
-        aria-invalid={invalid || undefined}
-        className={cx('field-surface', 'input', iconStart && 'input-with-start', iconEnd && 'input-with-end', className)}
-        onBlur={handleBlur}
-      />
-      {iconEnd && <Icon name={iconEnd} className="input-icon input-icon-end" />}
-    </span>
+    <div
+      ref={field}
+      className={cx('m-field', 'm-input', wrapperClassName)}
+      {...dataApi({ size, density, motion }, shape)}
+      data-invalid={invalid || undefined}
+      data-valid={(valid && !invalid) || undefined}
+      data-disabled={disabled || undefined}
+      data-readonly={readOnly || undefined}
+      onPointerDown={(e) => {
+        if (e.target === field.current) {
+          e.preventDefault();
+          input.current?.focus();
+        }
+      }}
+    >
+      {iconStart && <Icon name={iconStart} className="m-field-icon" />}
+      <div className="m-field-stack">
+        <input
+          {...rest}
+          ref={mergeRefs(ref, input)}
+          id={id}
+          type={type}
+          className={cx('m-field-control', className)}
+          placeholder=" "
+          inputMode={inputMode ?? inputModeByType[type]}
+          autoCapitalize={strict ? 'none' : rest.autoCapitalize}
+          spellCheck={strict ? false : rest.spellCheck}
+          maxLength={maxLength}
+          value={value}
+          defaultValue={defaultValue}
+          disabled={disabled}
+          readOnly={readOnly}
+          aria-invalid={invalid || undefined}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => {
+            setLength(e.target.value.length);
+            onChange?.(e);
+          }}
+        />
+        <label htmlFor={id} className="m-field-label">
+          {label}
+        </label>
+      </div>
+      {counting && (
+        <span className="m-field-count" data-over={shownLength >= (maxLength ?? 0) || undefined} aria-hidden="true">
+          {shownLength}/{maxLength}
+        </span>
+      )}
+      {statusIcon && <Icon name={statusIcon} size="sm" className="m-field-icon m-field-status" />}
+      {iconEnd && <Icon name={iconEnd} className="m-field-icon" />}
+    </div>
   );
 }
