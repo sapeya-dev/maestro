@@ -78,3 +78,30 @@ describe('Tabs', () => {
     expect(bar.style.getPropertyValue('--tab-w')).toMatch(/px$/);
   });
 });
+
+describe('Tabs · variant="folder"', () => {
+  it('draws the selected tab as a folder shape that follows the selection, same APG keyboard, axe', async () => {
+    const { container, baseElement } = render(
+      <Tabs defaultValue="a" variant="folder">
+        <TabList label="Vistas">
+          <Tab value="a" icon="compass">Explorar</Tab>
+          <Tab value="b">Proyectos</Tab>
+          <Tab value="c" disabled>Archivo</Tab>
+        </TabList>
+        <TabPanel value="a">A</TabPanel>
+        <TabPanel value="b">B</TabPanel>
+        <TabPanel value="c">C</TabPanel>
+      </Tabs>,
+    );
+    expect(container.querySelector('.m-tabs')).toHaveAttribute('data-variant', 'folder');
+    const shape = container.querySelector('.m-tabs-indicator');
+    expect(shape).toHaveClass('m-folder-shape');
+    expect(shape).toHaveAttribute('aria-hidden', 'true');
+    screen.getByRole('tab', { name: 'Explorar' }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Proyectos' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('B');
+    expect(shape).not.toHaveAttribute('data-hidden');
+    expect(await axe(baseElement)).toHaveNoViolations();
+  });
+});

@@ -1,0 +1,57 @@
+/* Folder connection (Tabs folder, Topbar folder, Sidebar folder): the active item is a raised tab
+   in the colour of the content area, joined to it by concave inverse-radius fillets. The fillets
+   are children of the shape (pseudo-elements), so when Flip moves the shape they move with it. */
+:root {
+  --folder-rail: light-dark(var(--base-4), var(--base-1));
+  --folder-bg: var(--bg-raised);
+  --folder-radius: var(--radius-lg);
+  --folder-fillet: var(--radius-md);
+}
+.m-folder-shape {
+  position: absolute;
+  background: var(--folder-bg);
+  border-radius: var(--folder-radius) var(--folder-radius) 0 0;
+  pointer-events: none;
+}
+.m-folder-shape::before,
+.m-folder-shape::after {
+  content: "";
+  position: absolute;
+  inline-size: var(--folder-fillet);
+  block-size: var(--folder-fillet);
+}
+/* Horizontal: content below. Fillets at the base, outside both sides. */
+.m-folder-shape:not([data-orient="vertical"])::before {
+  bottom: 0; right: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
+}
+.m-folder-shape:not([data-orient="vertical"])::after {
+  bottom: 0; left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
+}
+/* Vertical: content at the inline end (a sidebar). Fillets above and below, on the joined side. */
+.m-folder-shape[data-orient="vertical"] { border-radius: var(--folder-radius) 0 0 var(--folder-radius); }
+.m-folder-shape[data-orient="vertical"]::before {
+  right: 0; bottom: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
+}
+.m-folder-shape[data-orient="vertical"]::after {
+  right: 0; top: 100%;
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
+}
+.m-folder-shape[data-orient="vertical"]:dir(rtl) { border-radius: 0 var(--folder-radius) var(--folder-radius) 0; }
+.m-folder-shape[data-orient="vertical"]:dir(rtl)::before {
+  right: auto; left: 0;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
+}
+.m-folder-shape[data-orient="vertical"]:dir(rtl)::after {
+  right: auto; left: 0;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--folder-fillet) - .5px), var(--folder-bg) var(--folder-fillet));
+}
+.m-folder-shape[data-hidden] { display: none; }
+/* The area the active tab joins. */
+.m-folder-content { background: var(--folder-bg); }
+@media (forced-colors: active) {
+  .m-folder-shape { background: Highlight; }
+  .m-folder-shape::before, .m-folder-shape::after { display: none; }
+}

@@ -9,6 +9,7 @@ import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
+import '../../../styles/folder.css';
 import './Tabs.css';
 
 interface TabsCtx {
@@ -16,6 +17,7 @@ interface TabsCtx {
   select: (v: string) => void;
   base: string;
   activation: 'auto' | 'manual';
+  variant: 'line' | 'folder';
 }
 const Ctx = createContext<TabsCtx | null>(null);
 const useTabs = () => {
@@ -31,6 +33,11 @@ export interface TabsProps extends Omit<ComponentProps<'div'>, 'ref' | 'defaultV
   onValueChange?: (value: string) => void;
   /** auto (default): arrows select. manual: arrows move focus, Enter/Space select (use when panels are slow). */
   activation?: 'auto' | 'manual';
+  /**
+   * line (default): underline indicator. folder: the selected tab is a raised folder tab joined to
+   * its panel by concave fillets; Flip slides it (fillets included) between tabs.
+   */
+  variant?: 'line' | 'folder';
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -39,12 +46,12 @@ export interface TabsProps extends Omit<ComponentProps<'div'>, 'ref' | 'defaultV
  * (V8: switching tabs does not move through space). The indicator slides between tabs with
  * GSAP Flip (B3: Flip is a GSAP job), interruptible, and jumps under reduced motion.
  */
-export function Tabs({ value, defaultValue, onValueChange, activation = 'auto', tone, size, density, motion, className, children, ref, ...rest }: TabsProps) {
+export function Tabs({ value, defaultValue, onValueChange, activation = 'auto', variant = 'line', tone, size, density, motion, className, children, ref, ...rest }: TabsProps) {
   const base = useId();
   const [current, select] = useControllableState(value, defaultValue, onValueChange);
   return (
-    <Ctx value={{ value: current, select, base, activation }}>
-      <div {...rest} ref={ref} className={cx('m-tabs', className)} {...dataApi({ tone, size, density, motion })}>
+    <Ctx value={{ value: current, select, base, activation, variant }}>
+      <div {...rest} ref={ref} className={cx('m-tabs', className)} data-variant={variant} {...dataApi({ tone, size, density, motion })}>
         {children}
       </div>
     </Ctx>
@@ -58,7 +65,7 @@ export interface TabListProps extends Omit<ComponentProps<'div'>, 'ref'> {
 }
 
 export function TabList({ label, className, children, onKeyDown, ref, ...rest }: TabListProps) {
-  const { value, select, activation } = useTabs();
+  const { value, select, activation, variant } = useTabs();
   const list = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const placed = useRef(false);
@@ -122,7 +129,7 @@ export function TabList({ label, className, children, onKeyDown, ref, ...rest }:
   return (
     <div {...rest} ref={mergeRefs(ref, list)} role="tablist" aria-label={label} className={cx('m-tablist', className)} onKeyDown={onKey}>
       {children}
-      <span ref={bar} className="m-tabs-indicator" aria-hidden="true" />
+      <span ref={bar} className={cx('m-tabs-indicator', variant === 'folder' && 'm-folder-shape')} aria-hidden="true" />
     </div>
   );
 }
