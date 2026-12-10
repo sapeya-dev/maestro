@@ -14,3 +14,7 @@ export { Accordion, type AccordionProps, type AccordionItem } from './02.08-Acco
 export { Pagination, type PaginationProps } from './02.09-Pagination/Pagination';
 export { pageSlots, type PageSlot } from './02.09-Pagination/pageSlots';
 export { SearchField, type SearchFieldProps } from './02.10-SearchField/SearchField';
+export { NotchPanel, type NotchPanelProps } from './02.11-NotchPanel/NotchPanel';
+export {
+  NotchSlider, NotchModes, type NotchSliderProps, type NotchModesProps, type NotchMode,
+} from './02.11-NotchPanel/NotchControls';

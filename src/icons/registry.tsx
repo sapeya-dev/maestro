@@ -2,6 +2,8 @@ import {
   ArrowRight, Ban, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
   CircleX, Clock, Copy, Eye, EyeOff, ExternalLink, Heart, Info, Lock, Mail, Minus, Moon, Play, Plus, Search,
   Send, Settings, Star, Sun, Trash2, TriangleAlert, User, X, type LucideIcon, type LucideProps,
+  Bed, BellOff, Briefcase, ChartColumn, CircleHelp, Compass, Folder, House, Inbox, Keyboard, LogOut,
+  Menu as MenuGlyph, Monitor, Palette, PanelLeft, Sparkles, Users, Volume1, Volume2, VolumeX,
 } from 'lucide-react';
 
 /** Lucide has no tilde: same grid, stroke and caps so it sits with the rest (E10: "~" = pending). */
@@ -19,6 +21,10 @@ export const icons = {
   eye: Eye, 'eye-off': EyeOff, external: ExternalLink, heart: Heart, info: Info, lock: Lock, mail: Mail,
   minus: Minus, moon: Moon, play: Play, plus: Plus, search: Search, send: Send, settings: Settings, star: Star,
   sun: Sun, tilde: Tilde, trash: Trash2, warning: TriangleAlert, user: User, x: X,
+  bed: Bed, 'bell-off': BellOff, briefcase: Briefcase, chart: ChartColumn, help: CircleHelp, compass: Compass,
+  folder: Folder, home: House, inbox: Inbox, keyboard: Keyboard, 'log-out': LogOut, menu: MenuGlyph,
+  monitor: Monitor, palette: Palette, 'panel-left': PanelLeft, sparkles: Sparkles, users: Users,
+  'volume-low': Volume1, volume: Volume2, 'volume-x': VolumeX,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

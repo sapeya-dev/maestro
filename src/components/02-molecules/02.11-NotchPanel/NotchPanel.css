@@ -1,0 +1,144 @@
+/* NotchPanel · a panel that grows out of an edge with concave fillets (iPhone side controls).
+   The host must be positioned (position: relative) and is where the room is made. */
+.m-notch {
+  --notch-fillet: var(--radius-lg);
+  --notch-radius: var(--radius-2xl);
+  --notch-pad: var(--space-2);
+  --notch-bg: light-dark(var(--base-12), var(--base-0));
+  --notch-fg: light-dark(var(--base-1), var(--base-12));
+  --notch-muted: light-dark(var(--base-8), var(--base-10));
+  --notch-ring: light-dark(var(--base-1), var(--primary-10));
+  position: absolute;
+  z-index: var(--z-raised);
+  color: var(--notch-fg);
+}
+.m-notch[data-variant="surface"] {
+  --notch-bg: var(--bg-raised);
+  --notch-fg: var(--text-primary);
+  --notch-muted: var(--text-secondary);
+  --notch-ring: var(--focus-ring);
+}
+.m-notch[data-density="compact"] { --notch-pad: var(--space-1); }
+.m-notch[data-density="spacious"] { --notch-pad: var(--space-3); }
+.m-notch:is([data-edge="left"], [data-edge="right"]) {
+  inset-block-start: var(--notch-at);
+  inline-size: var(--notch-across, 0px);
+  block-size: var(--notch-along, 0px);
+  translate: 0 -50%;
+}
+.m-notch:is([data-edge="top"], [data-edge="bottom"]) {
+  left: var(--notch-at);
+  inline-size: var(--notch-along, 0px);
+  block-size: var(--notch-across, 0px);
+  translate: -50% 0;
+}
+/* Physical edges: the edge was already resolved from start/end with the container's direction. */
+.m-notch[data-edge="right"]  { right: 0; }
+.m-notch[data-edge="left"]   { left: 0; }
+.m-notch[data-edge="top"]    { top: 0; }
+.m-notch[data-edge="bottom"] { bottom: 0; }
+
+.m-notch-shape { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
+.m-notch-shape path { fill: var(--notch-bg); }
+.m-notch[data-variant="surface"] .m-notch-shape path { stroke: var(--border-subtle); stroke-width: var(--border-width); }
+
+.m-notch-body {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--notch-pad);
+  inline-size: max-content;
+}
+.m-notch:is([data-edge="left"], [data-edge="right"]) .m-notch-body { flex-direction: column; top: var(--notch-fillet); }
+.m-notch:is([data-edge="top"], [data-edge="bottom"]) .m-notch-body { flex-direction: row; left: var(--notch-fillet); }
+.m-notch[data-edge="right"] .m-notch-body  { right: 0; }
+.m-notch[data-edge="left"] .m-notch-body   { left: 0; }
+.m-notch[data-edge="top"] .m-notch-body    { top: 0; }
+.m-notch[data-edge="bottom"] .m-notch-body { bottom: 0; }
+.m-notch :focus-visible { outline-color: var(--notch-ring); }
+
+/* Caption floats beside the panel, on the side away from the edge. */
+.m-notch-caption {
+  position: absolute;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.m-notch[data-state="closing"] .m-notch-caption { opacity: 0; transition: opacity var(--dur-instant) var(--ease-in); }
+@starting-style { .m-notch-caption { opacity: 0; } }
+.m-notch[data-edge="right"] .m-notch-caption  { right: calc(100% + var(--space-2)); top: 50%; translate: 0 -50%; }
+.m-notch[data-edge="left"] .m-notch-caption   { left: calc(100% + var(--space-2)); top: 50%; translate: 0 -50%; }
+.m-notch[data-edge="top"] .m-notch-caption    { top: calc(100% + var(--space-2)); left: 50%; translate: -50% 0; }
+.m-notch[data-edge="bottom"] .m-notch-caption { bottom: calc(100% + var(--space-2)); left: 50%; translate: -50% 0; }
+@media (forced-colors: active) { .m-notch-shape path { fill: Canvas; stroke: CanvasText; stroke-width: 1px; } }
+
+/* ── NotchSlider: vertical (or horizontal on top/bottom edges) level, filled from the base ── */
+.m-notch-slider {
+  --level: 50%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  inline-size: var(--control-lg);
+  block-size: calc(var(--control-xl) * 3);
+  padding-block-end: var(--space-2);
+  border-radius: calc(var(--notch-radius) - var(--notch-pad));
+  background: color-mix(in oklab, var(--notch-fg) 18%, transparent);
+  overflow: hidden;
+  touch-action: none;
+  cursor: ns-resize;
+  outline: none;
+}
+.m-notch-slider[data-orientation="horizontal"] {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  inline-size: calc(var(--control-xl) * 3);
+  block-size: var(--control-lg);
+  padding-block-end: 0;
+  padding-inline-start: var(--space-2);
+  cursor: ew-resize;
+}
+.m-notch-slider::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  block-size: var(--level);
+  background: var(--notch-fg);
+  transition: block-size var(--dur-fast) var(--ease-out);
+}
+.m-notch-slider[data-orientation="horizontal"]::before { inset: 0 auto 0 0; inline-size: var(--level); block-size: auto; transition-property: inline-size; }
+.m-notch-slider[data-dragging]::before { transition: none; }
+.m-notch-slider:focus-visible { outline: var(--focus-width) solid var(--notch-ring); outline-offset: var(--focus-offset); }
+/* Icon sits on the fill: mix-blend keeps it readable on both halves. */
+.m-notch-slider-icon { position: relative; color: var(--notch-fg); mix-blend-mode: difference; }
+
+/* ── NotchModes: vertical radio list of icon buttons ── */
+.m-notch-modes { display: flex; flex-direction: column; gap: var(--space-1); }
+.m-notch:is([data-edge="top"], [data-edge="bottom"]) .m-notch-modes { flex-direction: row; }
+.m-notch-mode {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-lg);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--notch-muted);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) { .m-notch-mode:hover:not([aria-checked="true"]) { color: var(--notch-fg); background: color-mix(in oklab, var(--notch-fg) 12%, transparent); } }
+.m-notch-mode:active { scale: var(--press-scale); }
+/* Selected = filled disc + full ink (shape, not colour alone). */
+.m-notch-mode[aria-checked="true"] { background: var(--notch-fg); color: var(--notch-bg); }
+.m-notch-mode[data-tone="danger"][aria-checked="true"] { background: var(--danger-9); color: var(--danger-contrast); }
+.m-notch-mode:focus-visible { outline: var(--focus-width) solid var(--notch-ring); outline-offset: var(--focus-offset); }
