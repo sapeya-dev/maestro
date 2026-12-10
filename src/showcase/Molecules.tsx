@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
-import { Field, Menu, Popover, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast } from '../components/02-molecules';
+import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
+import {
+  Accordion, Card, Field, Menu, Pagination, Popover, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+} from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
 
@@ -13,6 +15,10 @@ export function Molecules() {
       <ToastSection />
       <MenuSection />
       <DialogSection />
+      <CardSection />
+      <AccordionSection />
+      <PaginationSection />
+      <SearchSection />
       <Toaster />
     </>
   );
@@ -168,6 +174,60 @@ function DialogSection() {
           )}
         />
       </Row>
+    </Section>
+  );
+}
+
+function CardSection() {
+  return (
+    <Section id="mol-card" title="Card (D2)">
+      <div className="sc-grid">
+        <Card
+          href="#mol-card"
+          eyebrow="Proyecto · Industria"
+          title="Alas del Norte"
+          description="12 facturas este trimestre, 3 pendientes de cobro."
+          footer={<><Badge tone="warning" icon="clock">3 pendientes</Badge><Avatar size="sm" name="Ana Pérez" /></>}
+          actions={<IconButton icon="star" label="Marcar como favorito" variant="ghost" size="sm" />}
+        />
+        <Card eyebrow="Resumen" title="Cobrado en diciembre" description="18.420 € · +12 % frente a noviembre." footer={<Badge tone="success" icon="check">Al día</Badge>} />
+        <Card tone="info" title="Novedad" description="Ya puedes exportar a Facturae 3.2.2." />
+      </div>
+    </Section>
+  );
+}
+
+function AccordionSection() {
+  return (
+    <Section id="mol-accordion" title="Accordion (D2 · interpolate-size)">
+      <Accordion
+        type="single"
+        defaultOpen={['a']}
+        items={[
+          { id: 'a', title: '¿Cómo emito una factura?', content: 'Desde Proyectos → Facturas → Nueva. El número se asigna al emitirla.' },
+          { id: 'b', title: '¿Puedo anular una factura emitida?', content: 'Sí, con una factura rectificativa. La original se conserva.' },
+          { id: 'c', title: '¿Qué pasa con las facturas a la UE?', content: 'Si el cliente tiene NIF-IVA, se aplica inversión del sujeto pasivo.' },
+          { id: 'd', title: 'Integración bancaria (próximamente)', content: '—', disabled: true },
+        ]}
+      />
+    </Section>
+  );
+}
+
+function PaginationSection() {
+  return (
+    <Section id="mol-pagination" title="Pagination (D2)">
+      <Row label="20 páginas"><Pagination count={20} defaultPage={7} /></Row>
+      <Row label="5 · sm"><Pagination count={5} size="sm" /></Row>
+    </Section>
+  );
+}
+
+function SearchSection() {
+  return (
+    <Section id="mol-search" title="SearchField (D2 · Flip)">
+      <Row label="field"><SearchField label="Buscar facturas" defaultValue="alas" onSearch={(v) => toast(`Buscando «${v}»`)} /></Row>
+      <Row label="collapsible"><SearchField label="Buscar clientes" collapsible /></Row>
     </Section>
   );
 }
