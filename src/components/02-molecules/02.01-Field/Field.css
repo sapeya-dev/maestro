@@ -1,0 +1,7 @@
+/* Field (D2) · control + reserved message line. Layout only: the atoms own their look. */
+.m-mol-field {
+  display: grid;
+  gap: 0;
+  min-inline-size: 0;
+}
+.m-mol-field[data-disabled] .m-field-message { opacity: var(--opacity-disabled); }

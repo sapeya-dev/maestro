@@ -8,9 +8,13 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { CustomEase } from 'gsap/CustomEase';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { Flip } from 'gsap/Flip';
 import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 
 let ready = false;
+
+/** Flip (shared-element moves: Tabs indicator, SearchField). Call ensureMotion() first. */
+export { Flip };
 
 declare global {
   interface Window {
@@ -22,7 +26,7 @@ declare global {
 export function ensureMotion(): typeof gsap {
   if (ready || typeof window === 'undefined') return gsap;
   ready = true;
-  gsap.registerPlugin(useGSAP, CustomEase, DrawSVGPlugin, MorphSVGPlugin);
+  gsap.registerPlugin(useGSAP, CustomEase, DrawSVGPlugin, MorphSVGPlugin, Flip);
   CustomEase.create('m-out', '0.16,1,0.3,1');
   CustomEase.create('m-in', '0.7,0,0.84,0');
   CustomEase.create('m-in-out', '0.65,0,0.35,1');

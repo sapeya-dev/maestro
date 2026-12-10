@@ -1,0 +1,190 @@
+import {
+  createContext, use, useId, useLayoutEffect, useRef,
+  type ComponentProps, type KeyboardEvent, type ReactNode, type Ref,
+} from 'react';
+import { useControllableState } from '../../../hooks/useControllableState';
+import { Flip, isReduced, sec } from '../../../motion/register';
+import { useMotion } from '../../../motion/useMotion';
+import { dataApi, type DataApi } from '../../../styles/types';
+import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
+import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
+import './Tabs.css';
+
+interface TabsCtx {
+  value: string;
+  select: (v: string) => void;
+  base: string;
+  activation: 'auto' | 'manual';
+}
+const Ctx = createContext<TabsCtx | null>(null);
+const useTabs = () => {
+  const c = use(Ctx);
+  if (!c) throw new Error('Tab, TabList and TabPanel must be inside <Tabs>.');
+  return c;
+};
+const safe = (v: string) => v.replace(/[^\w-]/g, '_');
+
+export interface TabsProps extends Omit<ComponentProps<'div'>, 'ref' | 'defaultValue' | 'onChange'>, DataApi {
+  value?: string;
+  defaultValue: string;
+  onValueChange?: (value: string) => void;
+  /** auto (default): arrows select. manual: arrows move focus, Enter/Space select (use when panels are slow). */
+  activation?: 'auto' | 'manual';
+  ref?: Ref<HTMLDivElement>;
+}
+
+/**
+ * Tabs (D2, APG tabs): one tab stop, ← → Home End (mirrored in RTL), panels fade, never slide
+ * (V8: switching tabs does not move through space). The indicator slides between tabs with
+ * GSAP Flip (B3: Flip is a GSAP job), interruptible, and jumps under reduced motion.
+ */
+export function Tabs({ value, defaultValue, onValueChange, activation = 'auto', tone, size, density, motion, className, children, ref, ...rest }: TabsProps) {
+  const base = useId();
+  const [current, select] = useControllableState(value, defaultValue, onValueChange);
+  return (
+    <Ctx value={{ value: current, select, base, activation }}>
+      <div {...rest} ref={ref} className={cx('m-tabs', className)} {...dataApi({ tone, size, density, motion })}>
+        {children}
+      </div>
+    </Ctx>
+  );
+}
+
+export interface TabListProps extends Omit<ComponentProps<'div'>, 'ref'> {
+  /** Accessible name of the tab list. */
+  label: string;
+  ref?: Ref<HTMLDivElement>;
+}
+
+export function TabList({ label, className, children, onKeyDown, ref, ...rest }: TabListProps) {
+  const { value, select, activation } = useTabs();
+  const list = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
+  const placed = useRef(false);
+
+  // Writes the indicator geometry straight to the DOM (no React state: it is pure layout).
+  const place = () => {
+    const l = list.current;
+    const el = bar.current;
+    if (!l || !el) return;
+    const tab = l.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    el.toggleAttribute('data-hidden', !tab);
+    if (!tab) return;
+    el.style.setProperty('--tab-x', `${tab.offsetLeft}px`);
+    el.style.setProperty('--tab-w', `${tab.offsetWidth}px`);
+  };
+
+  useMotion(
+    list,
+    ({ reduce }) => {
+      const el = bar.current;
+      if (!el) return;
+      if (!placed.current || reduce || isReduced(el)) {
+        placed.current = true;
+        place();
+        return;
+      }
+      const state = Flip.getState(el);
+      place();
+      Flip.from(state, { duration: sec('--dur-base', el), ease: 'm-out' });
+    },
+    [value],
+  );
+
+  useLayoutEffect(() => {
+    const l = list.current;
+    if (!l || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => place());
+    ro.observe(l);
+    return () => ro.disconnect();
+  }, []);
+
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e);
+    const l = list.current;
+    if (e.defaultPrevented || !l) return;
+    const tabs = [...l.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)')];
+    const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0) return;
+    const rtl = getComputedStyle(l).direction === 'rtl';
+    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
+    let next = -1;
+    if (step) next = (at + step + tabs.length) % tabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabs.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    tabs[next].focus();
+    if (activation === 'auto') select(tabs[next].dataset.value!);
+  };
+
+  return (
+    <div {...rest} ref={mergeRefs(ref, list)} role="tablist" aria-label={label} className={cx('m-tablist', className)} onKeyDown={onKey}>
+      {children}
+      <span ref={bar} className="m-tabs-indicator" aria-hidden="true" />
+    </div>
+  );
+}
+
+export interface TabProps extends Omit<ComponentProps<'button'>, 'ref' | 'value'> {
+  value: string;
+  icon?: IconSource;
+  /** Trailing count or badge (e.g. <Badge size="sm">3</Badge>). */
+  end?: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
+}
+
+export function Tab({ value, icon, end, className, children, onClick, ref, ...rest }: TabProps) {
+  const { value: current, select, base } = useTabs();
+  const selected = current === value;
+  return (
+    <button
+      {...rest}
+      ref={ref}
+      type="button"
+      role="tab"
+      id={`${base}-tab-${safe(value)}`}
+      aria-controls={`${base}-panel-${safe(value)}`}
+      aria-selected={selected}
+      tabIndex={selected ? 0 : -1}
+      data-value={value}
+      className={cx('m-tab', 'm-focus', className)}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) select(value);
+      }}
+    >
+      {icon && <Icon name={icon} size="sm" className="m-tab-icon" />}
+      <span className="m-tab-text" data-text={typeof children === 'string' ? children : undefined}>{children}</span>
+      {end}
+    </button>
+  );
+}
+
+export interface TabPanelProps extends Omit<ComponentProps<'div'>, 'ref'> {
+  value: string;
+  /** Keep the panel mounted while hidden (keeps form state). Default true. */
+  keepMounted?: boolean;
+  ref?: Ref<HTMLDivElement>;
+}
+
+export function TabPanel({ value, keepMounted = true, className, children, ref, ...rest }: TabPanelProps) {
+  const { value: current, base } = useTabs();
+  const selected = current === value;
+  if (!selected && !keepMounted) return null;
+  return (
+    <div
+      {...rest}
+      ref={ref}
+      role="tabpanel"
+      id={`${base}-panel-${safe(value)}`}
+      aria-labelledby={`${base}-tab-${safe(value)}`}
+      tabIndex={0}
+      hidden={!selected}
+      className={cx('m-tabpanel', 'm-focus', className)}
+    >
+      {children}
+    </div>
+  );
+}

@@ -33,7 +33,7 @@ export function FieldMessage({ id, tone = 'neutral', reserve = true, className, 
       data-tone={tone}
       data-reserve={reserve || undefined}
       data-empty={empty || undefined}
-      aria-live={tone === 'danger' ? 'polite' : undefined}
+      aria-live={rest['aria-live'] ?? (tone === 'danger' ? 'polite' : undefined)}
     >
       {!empty && <Icon name={iconFor[tone]} size="sm" className="m-field-message-icon" />}
       <span>{children}</span>

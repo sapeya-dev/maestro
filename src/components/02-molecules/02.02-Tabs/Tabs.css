@@ -1,0 +1,75 @@
+/* Tabs (D2) · underline indicator moved by Flip, panels fade (never slide, V8) */
+.m-tablist {
+  position: relative;
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* Baseline drawn inside the scroll box, so neither it nor the indicator gets clipped. */
+.m-tablist::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--border-width);
+  background: var(--border-subtle);
+}
+.m-tab {
+  --tab-h: var(--control-md);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--icon-gap);
+  min-block-size: max(var(--tab-h), var(--hit-target));
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.m-tab:has(> .m-tab-icon) { padding-inline-start: calc(var(--space-3) - var(--icon-side-trim)); }
+.m-tab:focus-visible { outline-offset: var(--focus-offset-inset); }
+@media (hover: hover) { .m-tab:hover:not(:disabled) { color: var(--text-primary); background: var(--bg-control); } }
+/* Selected = indicator + weight + colour (never colour alone, E10). The bold text reserves its
+   width with a hidden copy so the label does not jump when it turns bold. */
+.m-tab[aria-selected="true"] { color: var(--text-strong); }
+.m-tab-text { display: inline-grid; }
+.m-tab-text::after { content: attr(data-text); block-size: 0; visibility: hidden; overflow: hidden; font-weight: var(--weight-semibold); }
+.m-tab[aria-selected="true"] .m-tab-text { font-weight: var(--weight-semibold); }
+.m-tab:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.m-tab-icon { display: block; flex: none; }
+.m-tabs[data-size="sm"] .m-tab { --tab-h: var(--control-sm); padding-inline: var(--space-2); font-size: var(--text-xs); line-height: var(--lh-xs); }
+.m-tabs[data-size="lg"] .m-tab { --tab-h: var(--control-lg); padding-inline: var(--space-4); font-size: var(--text-md); line-height: var(--lh-md); }
+
+/* Physical left/width: offsetLeft is physical too, so RTL needs no special case.
+   `left`, not the CSS `translate` property: GSAP folds `translate` into its transform and
+   leaves `translate: none` inline, which would pin the bar after the first Flip. */
+.m-tabs-indicator {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 0;
+  left: var(--tab-x, 0px);
+  inline-size: var(--tab-w, 0px);
+  block-size: var(--border-width-strong);
+  border-radius: var(--radius-full);
+  background: var(--tone-solid);
+  pointer-events: none;
+}
+.m-tabs:not([data-tone]) .m-tabs-indicator { background: var(--primary-9); }
+.m-tabs-indicator[data-hidden] { display: none; }
+
+.m-tabpanel { padding-block: var(--space-4); border-radius: var(--radius-md); }
+.m-tabpanel:not([hidden]) { animation: m-tab-fade var(--dur-base) var(--ease-out); }
+@keyframes m-tab-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .m-tabpanel:not([hidden]) { animation: none; } }
+[data-reduced-motion="true"] .m-tabpanel:not([hidden]),
+[data-motion="none"] .m-tabpanel:not([hidden]) { animation: none; }
+@media (forced-colors: active) { .m-tabs-indicator { background: Highlight; } }
