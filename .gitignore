@@ -25,3 +25,10 @@ dist-ssr
 
 .env
 .guidelines/
+# build output
+showcase-dist
+
+# local tooling (graphify skill, venv and graph output)
+.claude/
+graphify-out/
+.graphifyignore
