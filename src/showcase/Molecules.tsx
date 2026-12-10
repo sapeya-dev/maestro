@@ -1,0 +1,173 @@
+import { useState } from 'react';
+import { Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
+import { Field, Menu, Popover, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast } from '../components/02-molecules';
+import { Dialog } from '../components/03-organisms';
+import { Row, Section } from './parts';
+
+export function Molecules() {
+  return (
+    <>
+      <FieldSection />
+      <TabsSection />
+      <SegmentedSection />
+      <ToastSection />
+      <MenuSection />
+      <DialogSection />
+      <Toaster />
+    </>
+  );
+}
+
+function FieldSection() {
+  const [email, setEmail] = useState('ana@');
+  const [touched, setTouched] = useState(true);
+  const error = touched && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Falta el dominio: escribe un correo como ana@empresa.es' : undefined;
+  return (
+    <Section id="mol-field" title="Field (D2)">
+      <div className="sc-grid">
+        <Field hint="Como aparece en el DNI">
+          <Input label="Nombre completo" />
+        </Field>
+        <Field hint="Te enviaremos la factura aquí" error={error} required>
+          <Input label="Correo" type="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setTouched(true)} />
+        </Field>
+        <Field success="IBAN verificado">
+          <Input label="IBAN" defaultValue="ES91 2100 0418 4502 0005 1332" />
+        </Field>
+        <Field hint="Lo usamos para calcular el IVA">
+          <Select label="País" options={[{ value: 'es', label: 'España' }, { value: 'pt', label: 'Portugal' }, { value: 'fr', label: 'Francia' }]} />
+        </Field>
+        <Field hint="Máximo 140 caracteres">
+          <Textarea label="Nota para el cliente" maxLength={140} />
+        </Field>
+      </div>
+    </Section>
+  );
+}
+
+function TabsSection() {
+  return (
+    <Section id="mol-tabs" title="Tabs (D2 · Flip)">
+      <Tabs defaultValue="summary">
+        <TabList label="Proyecto">
+          <Tab value="summary" icon="info">Resumen</Tab>
+          <Tab value="invoices" end={<Badge size="sm" tone="accent">12</Badge>}>Facturas</Tab>
+          <Tab value="people" icon="user">Equipo</Tab>
+          <Tab value="archive" disabled>Archivo</Tab>
+          <Tab value="settings" icon="settings">Ajustes del proyecto</Tab>
+        </TabList>
+        <TabPanel value="summary"><Text variant="body-sm">Resumen del proyecto: 3 facturas pendientes.</Text></TabPanel>
+        <TabPanel value="invoices"><Text variant="body-sm">12 facturas emitidas este trimestre.</Text></TabPanel>
+        <TabPanel value="people"><Text variant="body-sm">Ana, Luis y Marta.</Text></TabPanel>
+        <TabPanel value="archive"><Text variant="body-sm">Archivo.</Text></TabPanel>
+        <TabPanel value="settings"><Text variant="body-sm">Ajustes.</Text></TabPanel>
+      </Tabs>
+      <Tabs defaultValue="a" size="sm" tone="success">
+        <TabList label="Estado">
+          <Tab value="a">Pagadas</Tab>
+          <Tab value="b">Pendientes</Tab>
+          <Tab value="c">Vencidas</Tab>
+        </TabList>
+      </Tabs>
+    </Section>
+  );
+}
+
+function SegmentedSection() {
+  return (
+    <Section id="mol-segmented" title="SegmentedControl (D2)">
+      <Row label="single">
+        <SegmentedControl label="Periodo" defaultValue="week" options={[{ value: 'day', label: 'Día' }, { value: 'week', label: 'Semana' }, { value: 'month', label: 'Mes' }, { value: 'year', label: 'Año' }]} />
+        <SegmentedControl label="Vista" size="sm" options={[{ value: 'grid', label: 'Cuadrícula', icon: 'star', iconOnly: true }, { value: 'list', label: 'Lista', icon: 'user', iconOnly: true }, { value: 'cal', label: 'Calendario', icon: 'clock', iconOnly: true }]} />
+        <SegmentedControl label="Tema" size="lg" motion="expressive" defaultValue="light" options={[{ value: 'light', label: 'Claro', icon: 'sun' }, { value: 'dark', label: 'Oscuro', icon: 'moon' }]} />
+      </Row>
+      <Row label="multiple">
+        <SegmentedControl type="multiple" label="Días laborables" defaultValue={['l', 'x']} options={['L', 'M', 'X', 'J', 'V'].map((d) => ({ value: d.toLowerCase(), label: d }))} />
+      </Row>
+      <Row label="block">
+        <div style={{ inlineSize: '100%', maxInlineSize: '28rem' }}>
+          <SegmentedControl block label="Plan" tone="accent" defaultValue="pro" options={[{ value: 'free', label: 'Gratis' }, { value: 'pro', label: 'Pro' }, { value: 'team', label: 'Equipo' }]} />
+        </div>
+      </Row>
+    </Section>
+  );
+}
+
+function ToastSection() {
+  return (
+    <Section id="mol-toast" title="Toast · Toaster (U19)">
+      <Row label="trigger">
+        <Button variant="soft" onClick={() => toast('Borrador guardado')}>Neutral</Button>
+        <Button variant="soft" tone="success" onClick={() => toast.success('Factura enviada', { description: 'Ana recibirá un correo con el PDF.' })}>Éxito</Button>
+        <Button variant="soft" tone="warning" onClick={() => toast('Factura archivada', { action: { label: 'Deshacer', onClick: () => toast.info('Factura restaurada') } })}>Con deshacer</Button>
+        <Button variant="soft" tone="danger" onClick={() => toast.error('No se pudo sincronizar', { description: 'Lo reintentaremos en 1 minuto.' })}>Error</Button>
+        <Button variant="ghost" onClick={() => toast.dismiss()}>Cerrar todas</Button>
+      </Row>
+    </Section>
+  );
+}
+
+function MenuSection() {
+  return (
+    <Section id="mol-menu" title="Menu · Popover (D2)">
+      <Row label="menu">
+        <Menu
+          trigger={<Button variant="outline" iconEnd="chevron-down">Acciones</Button>}
+          items={[
+            { id: 'edit', label: 'Editar', icon: 'settings', shortcut: ['mod', 'E'], onSelect: () => toast('Editar') },
+            { id: 'dup', label: 'Duplicar', icon: 'copy', shortcut: ['mod', 'D'], onSelect: () => toast('Duplicada') },
+            { id: 'send', label: 'Enviar por correo', icon: 'mail', onSelect: () => toast('Enviada') },
+            { id: 'lock', label: 'Bloquear', icon: 'lock', disabled: true },
+            { type: 'separator', id: 's' },
+            { id: 'del', label: 'Eliminar', icon: 'trash', tone: 'danger', onSelect: () => toast.error('Eliminada') },
+          ]}
+        />
+        <Menu
+          placement="bottom-end"
+          trigger={<IconButton icon="settings" label="Más opciones" variant="ghost" />}
+          items={[{ id: 'a', label: 'Exportar CSV', icon: 'external' }, { id: 'b', label: 'Imprimir', icon: 'copy' }]}
+        />
+      </Row>
+      <Row label="popover">
+        <Popover trigger={<Button variant="soft" iconStart="info">Detalles del IVA</Button>} title="IVA 21 %">
+          Tipo general en España. Las facturas a clientes de la UE con NIF-IVA van con inversión del sujeto pasivo.
+        </Popover>
+      </Row>
+    </Section>
+  );
+}
+
+function DialogSection() {
+  return (
+    <Section id="mol-dialog" title="Dialog (D3)">
+      <Row label="dialog">
+        <Dialog
+          trigger={<Button variant="outline">Renombrar proyecto</Button>}
+          title="Renombrar proyecto"
+          description="El nombre aparece en todas las facturas nuevas."
+          dismissible={false}
+          footer={(close) => (
+            <>
+              <Button variant="ghost" onClick={close}>Cancelar</Button>
+              <Button onClick={() => { close(); toast.success('Proyecto renombrado'); }}>Guardar nombre</Button>
+            </>
+          )}
+        >
+          <Field hint="Entre 3 y 40 caracteres"><Input label="Nombre" defaultValue="Alas del Norte" /></Field>
+        </Dialog>
+        <Dialog
+          tone="danger"
+          trigger={<Button tone="danger" variant="soft" iconStart="trash">Eliminar proyecto</Button>}
+          title="¿Eliminar el proyecto?"
+          description="Se borrarán 42 facturas y su historial. No se puede deshacer."
+          footer={(close) => (
+            <>
+              <Button variant="ghost" onClick={close}>Cancelar</Button>
+              <Button tone="danger" importantAction iconStart="trash" onConfirm={() => { close(); toast.error('Proyecto eliminado'); }}>Mantén para eliminar</Button>
+            </>
+          )}
+        />
+      </Row>
+    </Section>
+  );
+}

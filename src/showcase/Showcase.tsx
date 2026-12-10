@@ -1,9 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Avatar, Badge, Button, Checkbox, Chip, Divider, FieldMessage, Icon, IconButton, Input, Kbd, Label, Link,
   Progress, Radio, RadioGroup, Select, Skeleton, Slider, Spinner, StatusDot, Surface, Switch, Text, Textarea, Tooltip,
 } from '../components/01-atoms';
 import type { Density, Motion, Size, Status, Tone } from '../styles/types';
+import { Molecules } from './Molecules';
+import { Row, Section } from './parts';
 import './showcase.css';
 
 const tones: Tone[] = ['neutral', 'accent', 'success', 'warning', 'danger', 'info'];
@@ -37,7 +39,7 @@ export function Showcase() {
   return (
     <div className="sc">
       <header className="sc-bar">
-        <Text variant="heading" as="h1">Maestro · átomos</Text>
+        <Text variant="heading" as="h1">Maestro · átomos y moléculas</Text>
         <div className="sc-controls">
           <Switch label="Oscuro" checked={theme === 'dark'} onCheckedChange={(v) => setTheme(v ? 'dark' : 'light')} size="sm" />
           <Switch label="RTL" checked={rtl} onCheckedChange={setRtl} size="sm" />
@@ -60,25 +62,11 @@ export function Showcase() {
         <Feedback />
         <Typography />
         <Surfaces />
+        <Molecules />
       </main>
     </div>
   );
 }
-
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section className="sc-section" id={id} aria-labelledby={`${id}-h`}>
-      <Text variant="overline" as="h2" id={`${id}-h`}>{title}</Text>
-      {children}
-    </section>
-  );
-}
-const Row = ({ label, children }: { label?: string; children: ReactNode }) => (
-  <div className="sc-row">
-    {label && <Text variant="caption" className="sc-row-label">{label}</Text>}
-    <div className="sc-row-items">{children}</div>
-  </div>
-);
 
 function Buttons() {
   const [loading, setLoading] = useState(false);
