@@ -103,11 +103,11 @@ export function gooTrail(layer: HTMLElement, { from, blob, duration }: TrailOpti
   layer.append(ghost);
   const off = gooOn(layer);
   const full = gooIntensity(layer) === 1;
-  const d = duration ?? sec('--dur-base', layer) * (full ? 1.25 : 1);
+  const d = duration ?? sec('--dur-expand-fluid', layer) * (full ? 1.25 : 1);
   gsap.to(ghost, {
     scale: full ? 0.15 : 0.5,
     duration: d,
-    ease: 'm-in',
+    ease: 'm-fluid',
     onComplete: () => {
       ghost.remove();
       if (!layer.querySelector('.m-goo-ghost')) off();

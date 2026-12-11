@@ -71,7 +71,7 @@ export function GooeyMorph({ label, options, value, defaultValue, onValueChange,
       }
       const from = dropRect(before);
       const off = gooEnabled(goo) ? gooOn(goo) : null;
-      const d = sec('--dur-slow', el);
+      const d = sec('--dur-expand-fluid', el);
       // While the drop travels, the ResizeObserver must not snap it to the target.
       moving.current = true;
       // Old drop: stays, shrinks and fades (the tail).
@@ -80,7 +80,7 @@ export function GooeyMorph({ label, options, value, defaultValue, onValueChange,
         ghost.classList.add('m-gooey-drop-ghost');
         goo.append(ghost);
         gsap.set(ghost, { x: from.x, y: from.y, width: from.w, height: from.h });
-        gsap.to(ghost, { scale: 0.2, opacity: 0, duration: d * 0.8, ease: 'm-in', onComplete: () => ghost.remove() });
+        gsap.to(ghost, { scale: 0.2, opacity: 0, duration: d * 0.8, ease: 'm-fluid', onComplete: () => ghost.remove() });
       }
       // New drop: leaves the old place stretched along the travel axis (anticipation), then moves
       // to the target and settles; the goo joins it to the shrinking ghost with a neck.
@@ -90,9 +90,9 @@ export function GooeyMorph({ label, options, value, defaultValue, onValueChange,
       });
       const start = from ?? to;
       tl.set(drop, { x: start.x, y: start.y, width: start.w, height: start.h, opacity: 1, scale: 1 });
-      tl.to(drop, { [horiz ? 'scaleX' : 'scaleY']: 1.25, [horiz ? 'scaleY' : 'scaleX']: 0.85, duration: d * 0.25, ease: 'm-out' }, 0);
-      tl.to(drop, { x: to.x, y: to.y, width: to.w, height: to.h, duration: d * 0.6, ease: 'm-in-out' }, d * 0.15);
-      tl.to(drop, { scaleX: 1, scaleY: 1, duration: d * 0.35, ease: 'm-hero' }, d * 0.65);
+      tl.to(drop, { [horiz ? 'scaleX' : 'scaleY']: 1.25, [horiz ? 'scaleY' : 'scaleX']: 0.85, duration: d * 0.25, ease: 'm-fluid' }, 0);
+      tl.to(drop, { x: to.x, y: to.y, width: to.w, height: to.h, duration: d * 0.6, ease: 'm-fluid' }, d * 0.15);
+      tl.to(drop, { scaleX: 1, scaleY: 1, duration: d * 0.35, ease: 'm-fluid' }, d * 0.65);
     },
     [current],
   );

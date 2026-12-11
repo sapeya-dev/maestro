@@ -83,7 +83,7 @@ export function GooeySearch({
         gsap.set(field, { opacity: expanded ? 1 : 0 });
         return;
       }
-      const d = sec('--dur-slow', el);
+      const d = sec('--dur-expand-fluid', el);
       // Gap at which the neck is certainly broken for the blur in use (≈ 1.9 σ, plus a margin).
       const sigma = (parseFloat(getComputedStyle(goo).getPropertyValue('--goo-blur')) || 12) * gooIntensity(goo);
       const snap = Math.min(1.9 * sigma + 6, total - size - 4 * gap);
@@ -92,23 +92,23 @@ export function GooeySearch({
       const drop = size * 0.9; // diameter of the detached droplet
       if (expanded) {
         // 1 · Bud: a bulge swells out of the button's side, the neck behind it is still thick.
-        tl.fromTo(bud, { '--bud-l': 0, '--bud-r': size, '--bud-sq': 0 }, { '--bud-r': size * 1.55, '--bud-sq': size * 0.08, duration: d * 0.28, ease: 'm-out' }, 0);
+        tl.fromTo(bud, { '--bud-l': 0, '--bud-r': size, '--bud-sq': 0 }, { '--bud-r': size * 1.55, '--bud-sq': size * 0.08, duration: d * 0.28, ease: 'm-fluid' }, 0);
         // 2 · Neck: the droplet pulls away from the button; the neck stretches, thins and snaps.
-        tl.to(bud, { '--bud-l': size + snap, '--bud-r': size + snap + drop, '--bud-sq': size * 0.05, duration: d * 0.34, ease: 'm-in-out' }, d * 0.22);
+        tl.to(bud, { '--bud-l': size + snap, '--bud-r': size + snap + drop, '--bud-sq': size * 0.05, duration: d * 0.34, ease: 'm-fluid' }, d * 0.22);
         // The filter goes off the moment the neck is broken: what follows is a plain shape.
         tl.call(() => { off?.(); }, [], d * 0.56);
         // 3 · Swell: the droplet grows into the input pill and settles at its gap from the button.
-        tl.to(bud, { '--bud-l': rest, '--bud-r': total, '--bud-sq': 0, duration: d * 0.5, ease: 'm-hero' }, d * 0.5);
-        tl.to(field, { opacity: 1, duration: sec('--dur-base', el), ease: 'm-out' }, d * 0.75);
+        tl.to(bud, { '--bud-l': rest, '--bud-r': total, '--bud-sq': 0, duration: d * 0.5, ease: 'm-fluid' }, d * 0.5);
+        tl.to(field, { opacity: 1, duration: sec('--dur-expand-content', el), ease: 'm-out' }, d * 0.75);
       } else {
-        const c = sec('--dur-base', el) * 1.5;
-        tl.to(field, { opacity: 0, duration: sec('--dur-instant', el), ease: 'm-in' }, 0);
+        const c = sec('--dur-collapse-fluid', el);
+        tl.to(field, { opacity: 0, duration: sec('--dur-collapse-content', el), ease: 'm-collapse-content' }, 0);
         // The goo comes back on only for the absorb (the pill first shrinks to a droplet, unfiltered).
-        tl.to(bud, { '--bud-l': size + snap, '--bud-r': size + snap + drop, '--bud-sq': size * 0.05, duration: c * 0.4, ease: 'm-in' }, 0);
+        tl.to(bud, { '--bud-l': size + snap, '--bud-r': size + snap + drop, '--bud-sq': size * 0.05, duration: c * 0.4, ease: 'm-fluid' }, 0);
         tl.call(() => { if (gooEnabled(goo)) off = gooOn(goo); }, [], c * 0.4);
         // The droplet is drawn back: the neck re-forms and the blob melts into the button.
-        tl.to(bud, { '--bud-l': size * 0.1, '--bud-r': size * 1.15, '--bud-sq': size * 0.06, duration: c * 0.4, ease: 'm-in' }, c * 0.4);
-        tl.to(bud, { '--bud-l': 0, '--bud-r': size, '--bud-sq': 0, duration: c * 0.25, ease: 'm-out' }, c * 0.75);
+        tl.to(bud, { '--bud-l': size * 0.1, '--bud-r': size * 1.15, '--bud-sq': size * 0.06, duration: c * 0.4, ease: 'm-fluid' }, c * 0.4);
+        tl.to(bud, { '--bud-l': 0, '--bud-r': size, '--bud-sq': 0, duration: c * 0.25, ease: 'm-fluid' }, c * 0.75);
       }
     },
     [expanded],

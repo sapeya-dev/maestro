@@ -86,12 +86,12 @@ export function GooeyActions({
       const tl = gsap.timeline({ onComplete: () => off?.() });
       const stag = sec('--dur-stagger', el);
       if (open) {
-        tl.to(blobs, { ...{ [axis]: (i: number) => sign * (d + gap) * (i + 1) }, scale: 1, opacity: 1, duration: sec('--dur-slow', el), ease: 'm-hero', stagger: stag }, 0);
-        tl.to(ctrls, { ...{ [axis]: (i: number) => sign * (d + gap) * (i + 1) }, opacity: 1, duration: sec('--dur-slow', el), ease: 'm-hero', stagger: stag }, 0);
+        tl.to(blobs, { ...{ [axis]: (i: number) => sign * (d + gap) * (i + 1) }, scale: 1, opacity: 1, duration: sec('--dur-expand-fluid', el), ease: 'm-fluid', stagger: stag }, 0);
+        tl.to(ctrls, { ...{ [axis]: (i: number) => sign * (d + gap) * (i + 1) }, opacity: 1, duration: sec('--dur-expand-fluid', el), ease: 'm-fluid', stagger: stag }, 0);
       } else {
         // Close: faster, ease-in (M18); last action returns first.
-        tl.to(blobs, { [axis]: 0, scale: 0.4, opacity: 0, duration: sec('--dur-base', el), ease: 'm-in', stagger: { each: stag, from: 'end' } }, 0);
-        tl.to(ctrls, { [axis]: 0, opacity: 0, duration: sec('--dur-fast', el), ease: 'm-in', stagger: { each: stag, from: 'end' } }, 0);
+        tl.to(blobs, { [axis]: 0, scale: 0.4, opacity: 0, duration: sec('--dur-collapse-fluid', el), ease: 'm-fluid', stagger: { each: stag, from: 'end' } }, 0);
+        tl.to(ctrls, { [axis]: 0, opacity: 0, duration: sec('--dur-collapse-fluid', el), ease: 'm-fluid', stagger: { each: stag, from: 'end' } }, 0);
       }
     },
     [open, direction, actions.length],

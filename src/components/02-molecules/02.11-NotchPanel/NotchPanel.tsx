@@ -101,7 +101,7 @@ export function NotchPanel({
       if (open) {
         if (reduce || isReduced(el)) {
           draw(across);
-          gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: sec('--dur-base', el), ease: 'm-out' });
+          gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: sec('--dur-expand-content', el), ease: 'm-out' });
           gsap.set(kids, { opacity: 1, x: 0, y: 0 });
           return;
         }
@@ -109,19 +109,19 @@ export function NotchPanel({
         gsap.set(el, { opacity: 1 });
         gsap.set(kids, { opacity: 0, [vertical ? 'x' : 'y']: shift });
         const tl = gsap.timeline();
-        tl.to(state, { depth: across, duration: sec('--dur-slow', el), ease: 'm-hero', onUpdate: () => draw(state.depth) });
-        tl.to(kids, { opacity: 1, x: 0, y: 0, duration: sec('--dur-base', el), ease: 'm-out', stagger: sec('--dur-stagger', el) }, sec('--dur-stagger', el));
+        tl.to(state, { depth: across, duration: sec('--dur-expand-fluid', el), ease: 'm-fluid', onUpdate: () => draw(state.depth) });
+        tl.to(kids, { opacity: 1, x: 0, y: 0, duration: sec('--dur-expand-content', el), ease: 'm-out', stagger: sec('--dur-expand-stagger', el) }, sec('--dur-expand-stagger', el));
         return;
       }
       // Close: faster, ease-in, content first then the shape (M18).
       const done = () => setPresent(false);
       if (reduce || isReduced(el)) {
-        gsap.to(el, { opacity: 0, duration: sec('--dur-fast', el), ease: 'm-in', onComplete: done });
+        gsap.to(el, { opacity: 0, duration: sec('--dur-collapse-content', el), ease: 'm-collapse-content', onComplete: done });
         return;
       }
       const tl = gsap.timeline({ onComplete: done });
-      tl.to(kids, { opacity: 0, duration: sec('--dur-instant', el), ease: 'm-in' });
-      tl.to(state, { depth: 0, duration: sec('--dur-fast', el), ease: 'm-in', onUpdate: () => draw(state.depth) }, '<');
+      tl.to(kids, { opacity: 0, duration: sec('--dur-collapse-content', el), ease: 'm-collapse-content' });
+      tl.to(state, { depth: 0, duration: sec('--dur-collapse-fluid', el), ease: 'm-fluid', onUpdate: () => draw(state.depth) }, '<');
     },
     [open, present, edge],
   );
