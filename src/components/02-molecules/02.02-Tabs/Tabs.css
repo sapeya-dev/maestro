@@ -1,4 +1,5 @@
 /* Tabs (D2) · underline indicator moved by Flip, panels fade (never slide, V8) */
+.m-tabs { position: relative; --sm-inset: var(--radius-md); }
 .m-tablist {
   position: relative;
   display: flex;

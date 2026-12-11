@@ -1,3 +1,4 @@
+import { ScrollMeter } from '../../01-atoms/01.26-ScrollMeter/ScrollMeter';
 import {
   createContext, use, useId, useLayoutEffect, useRef,
   type ComponentProps, type KeyboardEvent, type ReactNode, type Ref,
@@ -135,10 +136,14 @@ export function TabList({ label, className, children, onKeyDown, ref, ...rest }:
   };
 
   return (
-    <div {...rest} ref={mergeRefs(ref, list)} role="tablist" aria-label={label} className={cx('m-tablist', className)} onKeyDown={onKey}>
-      {children}
-      <span ref={bar} className={cx('m-tabs-indicator', variant === 'folder' && 'm-folder-shape')} aria-hidden="true" />
-    </div>
+    <>
+      <div {...rest} ref={mergeRefs(ref, list)} role="tablist" aria-label={label} className={cx('m-tablist', className)} onKeyDown={onKey}>
+        {children}
+        <span ref={bar} className={cx('m-tabs-indicator', variant === 'folder' && 'm-folder-shape')} aria-hidden="true" />
+      </div>
+      {/* A sibling (a tablist only holds tabs): follows the list's horizontal scroll. */}
+      <ScrollMeter target={list} axis="x" />
+    </>
   );
 }
 
