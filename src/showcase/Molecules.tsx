@@ -15,6 +15,7 @@ export function Molecules() {
       <ToastSection />
       <MenuSection />
       <DialogSection />
+      <ScrollMeterSection />
       <CardSection />
       <AccordionSection />
       <PaginationSection />
@@ -262,6 +263,47 @@ function GooeySection() {
         Solo las formas (blobs) pasan por el filtro goo; iconos y textos están en una capa encima, nítidos. El filtro se activa únicamente
         durante el movimiento y se apaga con movimiento reducido o data-motion="none".
       </Text>
+    </Section>
+  );
+}
+
+const manyItems = Array.from({ length: 24 }, (_, i) => ({ id: `m${i}`, label: `Cliente ${String(i + 1).padStart(2, '0')}`, icon: 'user' as const }));
+const manyTabs = ['Resumen', 'Facturas', 'Presupuestos', 'Clientes', 'Proveedores', 'Informes', 'Impuestos', 'Bancos', 'Ajustes', 'Archivo'];
+
+function ScrollMeterSection() {
+  return (
+    <Section id="mol-scroll-meter" title="ScrollMeter · el scroll es una barra fina arriba">
+      <Text variant="body-sm" tone="secondary">
+        Sin barras nativas: cada contenedor con scroll muestra una barra fina en su borde superior que se llena de izquierda a derecha
+        (de derecha a izquierda en RTL) con el progreso. Se oculta si no hay desbordamiento. CSS scroll-driven (<code>animation-timeline</code>)
+        con respaldo rAF; solo <code>transform: scaleX</code>.
+      </Text>
+      <Row label="textarea">
+        <div className="sc-scroll-meter-slot">
+          <Textarea label="Crece de 2 a 5 líneas" minRows={2} maxRows={5} id="sm-textarea"
+            defaultValue={'Línea 1\nLínea 2\nLínea 3\nLínea 4\nLínea 5\nLínea 6\nLínea 7\nLínea 8\nLínea 9\nLínea 10'} />
+        </div>
+      </Row>
+      <Row label="menu · dialog">
+        <Menu trigger={<Button variant="outline" iconEnd="chevron-down" data-sm="menu">Muchos clientes</Button>} items={manyItems} />
+        <Dialog
+          trigger={<Button variant="outline" data-sm="dialog">Condiciones largas</Button>}
+          title="Condiciones del servicio"
+          description="Desplázate: la barra superior marca cuánto llevas leído."
+          footer={(close) => <Button onClick={close}>Entendido</Button>}
+        >
+          {Array.from({ length: 26 }, (_, i) => (
+            <Text key={i} variant="body-sm">{i + 1}. Cláusula de ejemplo: las facturas se emiten dentro de los cinco días hábiles siguientes a la prestación del servicio.</Text>
+          ))}
+        </Dialog>
+      </Row>
+      <Row label="tabs (scroll horizontal)">
+        <div className="sc-scroll-meter-tabs">
+          <Tabs defaultValue="Resumen">
+            <TabList label="Secciones">{manyTabs.map((t) => <Tab key={t} value={t}>{t}</Tab>)}</TabList>
+          </Tabs>
+        </div>
+      </Row>
     </Section>
   );
 }

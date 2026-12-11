@@ -59,3 +59,6 @@ body { margin: 0; background: var(--bg-page); color: var(--text-primary); font-f
 .sc-fill-pane { display: flex; block-size: 12rem; }
 .sc-gooey-stage { display: flex; align-items: flex-end; gap: var(--space-8, 4rem); padding-block-start: 12rem; padding-inline: var(--space-4); }
 .sc-gooey-search-slot { flex: none; inline-size: 20rem; }
+
+.sc-scroll-meter-slot { inline-size: min(100%, 24rem); }
+.sc-scroll-meter-tabs { inline-size: min(100%, 22rem); }
