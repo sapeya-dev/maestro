@@ -13,7 +13,7 @@
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 }
-.m-account:active { scale: var(--press-scale); }
+.m-account:active { scale: var(--press-scale) 1; }
 /* Avatar-only: a halo on the 44px circle (hover / open), never on the avatar's square box. */
 @media (hover: hover) { .m-account:not([data-show-name]):hover { background: var(--bg-control); } }
 .m-account:not([data-show-name])[aria-expanded="true"] { background: var(--bg-control-active); }

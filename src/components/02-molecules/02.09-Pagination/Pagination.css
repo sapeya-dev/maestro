@@ -23,7 +23,7 @@
 .m-pagination-item::after { content: ""; position: absolute; inset: min(0px, calc((var(--page-size) - var(--hit-target)) / 2)); }
 .m-pagination-step { padding: 0; aspect-ratio: 1; }
 @media (hover: hover) { .m-pagination-item:hover:not(:disabled):not([aria-current]) { background: var(--bg-control); } }
-.m-pagination-item:active:not(:disabled) { scale: var(--press-scale); }
+.m-pagination-item:active:not(:disabled) { scale: var(--press-scale) 1; }
 .m-pagination-item[aria-current="page"] { border-color: var(--primary-7); background: var(--primary-3); color: var(--primary-11); font-weight: var(--weight-semibold); }
 .m-pagination-item:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 .m-pagination-gap { min-inline-size: var(--page-size); text-align: center; color: var(--text-secondary); }

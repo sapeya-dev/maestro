@@ -46,7 +46,7 @@
   color: var(--text-strong);
   transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 }
-.m-topbar-brand:active { scale: var(--press-scale); }
+.m-topbar-brand:active { scale: var(--press-scale) 1; }
 .m-topbar-end { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; flex: none; }
 .m-topbar-current { position: absolute; left: var(--ind-x, 0px); inline-size: var(--ind-w, 0px); }
 .m-topbar-current[data-hidden] { display: none; }
@@ -125,7 +125,7 @@
 }
 .m-topbar-cta:has(> .m-icon) { padding-inline-start: calc(var(--space-4) - var(--icon-side-trim)); }
 @media (hover: hover) { .m-topbar-cta:hover { opacity: .9; } }
-.m-topbar-cta:active { scale: var(--press-scale); }
+.m-topbar-cta:active { scale: var(--press-scale) 1; }
 
 /* ── narrow: links fold into the menu button (only when they cannot fit; C5.8 on desktop) ── */
 @container topbar (max-width: 44rem) {

@@ -68,7 +68,7 @@
 @media (hover: hover) {
   .m-btn:hover:not(:disabled, [data-busy]) { background-color: var(--btn-bg-hover); }
 }
-.m-btn:active:not(:disabled, [data-busy]) { background-color: var(--btn-bg-active); scale: var(--press-scale); }
+.m-btn:active:not(:disabled, [data-busy]) { background-color: var(--btn-bg-active); scale: var(--press-scale) 1; }
 .m-btn[data-selected] { --btn-bg: var(--tone-soft-active); --btn-fg: var(--tone-text); --btn-border: var(--tone-border); }
 
 .m-btn:focus-visible { outline: var(--focus-width) solid var(--tone-ring); outline-offset: var(--focus-offset); }
