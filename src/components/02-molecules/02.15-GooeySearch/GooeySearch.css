@@ -1,12 +1,16 @@
-/* GooeySearch (molecule) · a round search button stretches into a pill field: a base blob at the
-   button end + a head blob that travels to the far end; the goo filter (only while moving) draws
-   the liquid neck. The input and icons are in the controls layer, never filtered. */
+/* GooeySearch (molecule) · the round search button stays put; the input buds out of its inline-end
+   side as a liquid blob (goo neck that stretches, thins and snaps), then swells into a pill next to
+   it. Goo layer = shapes only, filtered while moving; controls layer = button, input, icons, crisp. */
+@property --bud-l { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --bud-r { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --bud-sq { syntax: '<number>'; inherits: false; initial-value: 0; }
 .m-gooey-search {
   --gooey-size: var(--control-lg);
+  --gooey-gap: var(--space-2);
   --gooey-fill: var(--bg-control);
   --gooey-ink: var(--text-primary);
-  --goo-blur: calc(var(--gooey-size) * .22);
-  --gs-bleed: calc(var(--goo-blur) * 3);
+  /* A big blur on purpose: the neck must be visible. Scaled by the motion level in motion/goo. */
+  --goo-blur: calc(var(--gooey-size) * .5);
   position: relative;
   display: inline-block;
   inline-size: var(--gooey-size);
@@ -15,25 +19,37 @@
 }
 .m-gooey-search[data-size="sm"] { --gooey-size: var(--control-md); }
 .m-gooey-search[data-size="lg"] { --gooey-size: var(--control-xl); }
-.m-gooey-search-layer { overflow: visible; }
-.m-gooey-search-bridge {
+
+/* Both layers span button + gap + pill, starting at the button; the root keeps the button's size so
+   neighbours never move. */
+.m-gooey-search-layer, .m-gooey-search-controls {
   position: absolute;
   inset-block: 0;
-  inset-inline: 0;
-  border-radius: var(--radius-full);
-  background: var(--gooey-fill);
+  inset-inline-start: 0;
+  inline-size: calc(var(--gooey-size) + var(--gooey-gap) + var(--gs-field, 14rem));
+  overflow: visible;
 }
-.m-gooey-search-base, .m-gooey-search-head {
+.m-gooey-search-base {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
   inline-size: var(--gooey-size);
-  block-size: var(--gooey-size);
   border-radius: var(--radius-full);
   background: var(--gooey-fill);
 }
-.m-gooey-search-layer, .m-gooey-search-controls { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 100%; }
-.m-gooey-search-controls { display: flex; align-items: center; }
+/* The capsule: full-width pill revealed by its two edges (numbers in px from the inline-start edge)
+   and squeezed vertically while the neck is thin. clip-path animates, never width. */
+.m-gooey-search-bud {
+  position: absolute;
+  inset: 0;
+  background: var(--gooey-fill);
+  clip-path: inset(calc(var(--bud-sq) * 1px) calc(100% - var(--bud-r) * 1px) calc(var(--bud-sq) * 1px) calc(var(--bud-l) * 1px) round var(--radius-full));
+}
+.m-gooey-search-bud:dir(rtl), [dir="rtl"] .m-gooey-search-bud {
+  clip-path: inset(calc(var(--bud-sq) * 1px) calc(var(--bud-l) * 1px) calc(var(--bud-sq) * 1px) calc(100% - var(--bud-r) * 1px) round var(--radius-full));
+}
+
+.m-gooey-search-controls { display: flex; align-items: center; gap: var(--gooey-gap); }
 .m-gooey-search-button, .m-gooey-search-close {
   flex: none;
   display: grid;
@@ -47,9 +63,17 @@
   color: var(--gooey-ink);
   cursor: pointer;
 }
-.m-gooey-search-close { inline-size: calc(var(--gooey-size) * .8); block-size: calc(var(--gooey-size) * .8); color: var(--text-secondary); }
-.m-gooey-search-field { flex: 1; min-inline-size: 0; display: flex; align-items: center; block-size: 100%; }
-/* The input starts after the search button (which stays at the button end). */
+.m-gooey-search-close { inline-size: calc(var(--gooey-size) * .8); block-size: calc(var(--gooey-size) * .8); margin-inline-end: calc(var(--gooey-size) * .1); color: var(--text-secondary); }
+.m-gooey-search-field {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  block-size: 100%;
+  padding-inline-start: var(--space-4);
+  border-radius: var(--radius-full);
+  opacity: 0;
+}
 .m-gooey-search:not([data-expanded]) .m-gooey-search-field { pointer-events: none; }
 .m-gooey-search-input {
   flex: 1;
@@ -65,44 +89,12 @@
 }
 .m-gooey-search-input::-webkit-search-cancel-button { display: none; }
 .m-gooey-search-input::placeholder { color: var(--text-muted); }
-.m-gooey-search-button:focus-visible, .m-gooey-search-close:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset-inset); border-radius: var(--radius-full); }
-/* Input focus: the ring follows the whole pill (drawn on the controls layer, which is clipped to
-   the visible pill by the same mask), never a ring around the bare input. */
+.m-gooey-search-button:focus-visible, .m-gooey-search-close:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset-inset); }
+.m-gooey-search-button:focus-visible { outline-offset: var(--focus-offset); }
+/* The ring follows the whole pill (not a ring around the bare input). */
 .m-gooey-search-input:focus-visible { outline: none; }
-/* Pseudo-element (not outline): outlines are painted outside clip-path, the pseudo is clipped by
-   the same mask, so the ring always hugs the visible pill. */
-.m-gooey-search-controls::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: var(--focus-width) solid var(--focus-ring);
-  border-radius: var(--radius-full);
-  opacity: 0;
-  pointer-events: none;
-}
-.m-gooey-search[data-settled] .m-gooey-search-controls:has(.m-gooey-search-input:focus-visible)::after { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .m-gooey-search .m-gooey-search-controls:has(.m-gooey-search-input:focus-visible)::after { opacity: 1; } }
-:is([data-reduced-motion="true"], [data-motion="none"]) .m-gooey-search .m-gooey-search-controls:has(.m-gooey-search-input:focus-visible)::after,
-.m-gooey-search:is([data-reduced-motion="true"], [data-motion="none"]) .m-gooey-search-controls:has(.m-gooey-search-input:focus-visible)::after { opacity: 1; }
-.m-gooey-search-field { padding-inline-start: 0; }
-.m-gooey-search-input { padding-inline-start: var(--space-1); }
-/* Clip-path masks (no layout animation): GSAP animates a registered <number> and the mask is
-   derived from it, so only the visible portion of the full-width layers changes. */
-@property --gooey-open { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --gooey-head { syntax: '<number>'; inherits: false; initial-value: 0; }
-.m-gooey-search-layer, .m-gooey-search-controls {
-  --gooey-open: 0;
-  clip-path: inset(calc(var(--gs-bleed) * -1) calc((1 - var(--gooey-open)) * (100% - var(--gooey-size)) - var(--gs-bleed)) calc(var(--gs-bleed) * -1) calc(var(--gs-bleed) * -1) round 0 var(--radius-full) var(--radius-full) 0);
-}
-:dir(rtl) .m-gooey-search-layer, :dir(rtl) .m-gooey-search-controls,
-[dir="rtl"] .m-gooey-search-layer, [dir="rtl"] .m-gooey-search-controls {
-  clip-path: inset(calc(var(--gs-bleed) * -1) calc(var(--gs-bleed) * -1) calc(var(--gs-bleed) * -1) calc((1 - var(--gooey-open)) * (100% - var(--gooey-size)) - var(--gs-bleed)) round var(--radius-full) 0 0 var(--radius-full));
-}
-.m-gooey-search-layer .m-gooey-search-bridge {
-  --gooey-head: 0;
-  clip-path: inset(0 calc((1 - var(--gooey-head)) * (100% - var(--gooey-size))) 0 0 round var(--radius-full));
-}
-:dir(rtl) .m-gooey-search-bridge, [dir="rtl"] .m-gooey-search-bridge { clip-path: inset(0 0 0 calc((1 - var(--gooey-head)) * (100% - var(--gooey-size))) round var(--radius-full)); }
+.m-gooey-search-field:has(.m-gooey-search-input:focus-visible) { outline: var(--focus-width) solid var(--focus-ring); outline-offset: calc(var(--focus-width) * -1); }
 @media (forced-colors: active) {
-  .m-gooey-search-base, .m-gooey-search-head, .m-gooey-search-bridge { border: 1px solid ButtonText; }
+  .m-gooey-search-base, .m-gooey-search-bud { background: ButtonFace; }
+  .m-gooey-search-field { border: 1px solid ButtonText; }
 }

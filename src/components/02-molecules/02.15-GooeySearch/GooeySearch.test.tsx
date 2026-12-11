@@ -37,4 +37,41 @@ describe('GooeySearch', () => {
     expect(layer.getAttribute('data-goo')).toBeNull();
     expect(layer.querySelector('svg, button, input')).toBeNull();
   });
+
+  it('the button stays in place: it toggles (open → close) and is never replaced by the input', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<GooeySearch label="Buscar" />);
+    const btn = screen.getByRole('button', { name: 'Buscar' });
+    await user.click(btn);
+    expect(screen.getByRole('button', { name: 'Buscar' })).toBe(btn);
+    expect(btn).toHaveAttribute('aria-controls', container.querySelector('.m-gooey-search-field')!.id);
+    await user.click(btn);
+    expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(btn).toHaveFocus());
+  });
+
+  it('closes on blur when empty, stays open when it has text', async () => {
+    const user = userEvent.setup();
+    render(<><GooeySearch label="Buscar" /><button type="button">fuera</button></>);
+    const btn = screen.getByRole('button', { name: 'Buscar' });
+    await user.click(btn);
+    await user.click(screen.getByRole('button', { name: 'fuera' }));
+    expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await user.click(btn);
+    await user.type(screen.getByRole('searchbox'), 'iva');
+    await user.click(screen.getByRole('button', { name: 'fuera' }));
+    expect(btn).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('shapes live in the aria-hidden goo layer, the input and icons stay in the crisp controls layer; no layout animation', () => {
+    const { container } = render(<GooeySearch label="Buscar" defaultExpanded />);
+    const layer = container.querySelector('.m-gooey-search-layer')!;
+    expect(layer).toHaveAttribute('aria-hidden', 'true');
+    expect([...layer.children].map((c) => c.className)).toEqual(['m-gooey-search-base', 'm-gooey-search-bud']);
+    expect(layer.textContent).toBe('');
+    expect(container.querySelector('.m-gooey-search-controls')!.querySelector('input, svg')).not.toBeNull();
+    const css = (import.meta.glob('./GooeySearch.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)['./GooeySearch.css'];
+    expect(css).toMatch(/clip-path: inset\(/);
+    expect(css).not.toMatch(/gradient|box-shadow/);
+  });
 });

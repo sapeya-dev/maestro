@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, type FormEvent, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useId, useRef, type CSSProperties, type FormEvent, type KeyboardEvent, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { isReduced, sec } from '../../../motion/register';
-import { gooEnabled, gooOn } from '../../../motion/goo';
+import { gooEnabled, gooIntensity, gooOn } from '../../../motion/goo';
 import { useMotion } from '../../../motion/useMotion';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -10,7 +10,7 @@ import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import './GooeySearch.css';
 
 export interface GooeySearchProps extends Pick<DataApi, 'tone' | 'size' | 'density' | 'motion'> {
-  /** Accessible name of the search (also the placeholder and the collapsed button's name). */
+  /** Accessible name of the search (also the placeholder and the button's name). */
   label: string;
   value?: string;
   defaultValue?: string;
@@ -20,25 +20,30 @@ export interface GooeySearchProps extends Pick<DataApi, 'tone' | 'size' | 'densi
   expanded?: boolean;
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  /** Expanded width (CSS length). */
-  expandedWidth?: string;
+  /** Width of the input pill (CSS length). The button keeps its place; the pill sits beside it. */
+  fieldWidth?: string;
   closeLabel?: string;
   ref?: Ref<HTMLDivElement>;
   className?: string;
 }
 
 /**
- * GooeySearch (molecule): a round search button that stretches into a text field and melts back.
- * Shape layer (filtered only while it changes): a blob pinned at the button end and a "head" blob
- * that travels to the far end; between them the goo filter draws the liquid neck, so the circle
- * stretches into a pill. Controls layer (never filtered): the search / close button and the input.
- * Reduced motion / data-motion="none": the field appears at full width, no goo.
- * A11y: collapsed button has aria-expanded=false and aria-controls; opening focuses the input;
- * Escape (or the close button, or blur when empty) collapses and returns focus to the button.
+ * GooeySearch (molecule): the round search button never moves or changes; the input buds out of its
+ * inline-end side as a liquid blob. A neck stretches between them, thins and snaps, then the blob
+ * swells into the pill input beside the button, a small gap away. Closing absorbs it back.
+ *
+ * Layers: goo layer (aria-hidden, filtered ONLY during the move): the button's blob + one capsule
+ * whose two edges (--bud-l, --bud-r, registered numbers) and squeeze (--bud-sq) are tweened and
+ * revealed with clip-path (no layout animation). Controls layer (never filtered): button, input,
+ * close button, so text and icons stay crisp. The filter goes off right after the snap and the
+ * capsule settles to its final gap unfiltered.
+ * Reduced motion / data-motion="none": the pill appears, no goo.
+ * A11y: the button has aria-expanded + aria-controls and toggles; opening focuses the input; Esc,
+ * the close button or blur-when-empty collapse it and return focus to the button.
  */
 export function GooeySearch({
   label, value, defaultValue = '', onValueChange, onSearch, expanded: expandedProp, defaultExpanded = false, onExpandedChange,
-  expandedWidth = '18rem', closeLabel = 'Cerrar búsqueda', tone, size, density, motion, ref, className,
+  fieldWidth = '14rem', closeLabel = 'Cerrar búsqueda', tone, size, density, motion, ref, className,
 }: GooeySearchProps) {
   const [expanded, setExpanded] = useControllableState(expandedProp, defaultExpanded, onExpandedChange);
   const [text, setText] = useControllableState(value, defaultValue, onValueChange);
@@ -47,7 +52,7 @@ export function GooeySearch({
   const layer = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const wasExpanded = useRef(expanded);
+  const placed = useRef(false);
 
   useMotion(
     root,
@@ -55,49 +60,55 @@ export function GooeySearch({
       const el = root.current;
       const goo = layer.current;
       if (!el || !goo) return;
-      const controls = el.querySelector<HTMLElement>('.m-gooey-search-controls');
-      const head = goo.querySelector<HTMLElement>('.m-gooey-search-head');
-      const bridge = goo.querySelector<HTMLElement>('.m-gooey-search-bridge');
+      const bud = goo.querySelector<HTMLElement>('.m-gooey-search-bud');
       const field = el.querySelector<HTMLElement>('.m-gooey-search-field');
-      if (!head || !field || !controls || !bridge) return;
+      if (!bud || !field) return;
       const quiet = reduce || isReduced(el);
-      const first = wasExpanded.current === expanded && !el.dataset.placed;
-      el.dataset.placed = '1';
-      wasExpanded.current = expanded;
-      const rtl = getComputedStyle(el).direction === 'rtl';
-      // The root keeps its collapsed size; the expanded width is animated on the absolutely
-      // positioned layers, so neighbours never move (no layout shift).
-      // No layout animation: the layers are laid out once at full expanded width (absolute, so
-      // neighbours never move) and a clip-path mask driven by registered numbers (--gooey-open,
-      // --gooey-head) reveals them. Only transform (the head's travel), opacity and the mask change.
-      const target = parseFloat(expandedWidth) * (expandedWidth.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
-      gsap.set([goo, controls], { width: target });
-      gsap.set(bridge, { width: target });
-      gsap.killTweensOf([head, field, goo, controls, bridge]);
-      const travel = () => Math.max(0, target - head.offsetWidth) * (rtl ? -1 : 1);
+      const first = !placed.current;
+      placed.current = true;
+      // All measures in px along the inline axis, from the inline-start edge of the layer.
+      const size = el.offsetWidth; // the button (the root keeps its size)
+      const total = goo.offsetWidth;
+      // Where the pill settles = where the (laid out, still transparent) field is: a rect, so rem tokens
+      // and RTL need no parsing.
+      const rr = el.getBoundingClientRect();
+      const fr = field.getBoundingClientRect();
+      const rest = Math.max(size, getComputedStyle(el).direction === 'rtl' ? rr.right - fr.right : fr.left - rr.left);
+      const gap = rest - size;
+      gsap.killTweensOf([bud, field]);
+      const set = (l: number, r: number, sq: number) => gsap.set(bud, { '--bud-l': l, '--bud-r': r, '--bud-sq': sq });
       if (first || quiet) {
-        gsap.set([goo, controls], { '--gooey-open': expanded ? 1 : 0 });
-        gsap.set(bridge, { '--gooey-head': expanded ? 1 : 0 });
-        gsap.set(head, { x: expanded ? travel() : 0 });
+        if (expanded) set(rest, total, 0);
+        else set(0, size, 0);
         gsap.set(field, { opacity: expanded ? 1 : 0 });
-        if (expanded) el.dataset.settled = '1';
         return;
       }
-      const off = gooEnabled(goo) ? gooOn(goo) : null;
-      // The pill focus ring appears only once the stretch has settled (mid-stretch the reveal mask
-      // would cut it with a straight edge).
-      delete el.dataset.settled;
-      const tl = gsap.timeline({ onComplete: () => { off?.(); if (expanded) el.dataset.settled = '1'; } });
+      const d = sec('--dur-slow', el);
+      // Gap at which the neck is certainly broken for the blur in use (≈ 1.9 σ, plus a margin).
+      const sigma = (parseFloat(getComputedStyle(goo).getPropertyValue('--goo-blur')) || 12) * gooIntensity(goo);
+      const snap = Math.min(1.9 * sigma + 6, total - size - 4 * gap);
+      let off: (() => void) | null = expanded && gooEnabled(goo) ? gooOn(goo) : null;
+      const tl = gsap.timeline({ onComplete: () => off?.() });
+      const drop = size * 0.9; // diameter of the detached droplet
       if (expanded) {
-        tl.to([goo, controls], { '--gooey-open': 1, duration: sec('--dur-slow', el), ease: 'm-hero' }, 0);
-        tl.to(head, { x: () => travel(), duration: sec('--dur-slow', el), ease: 'm-hero' }, 0);
-        tl.to(bridge, { '--gooey-head': 1, duration: sec('--dur-slow', el), ease: 'm-hero' }, 0);
-        tl.to(field, { opacity: 1, duration: sec('--dur-base', el), ease: 'm-out' }, sec('--dur-fast', el));
+        // 1 · Bud: a bulge swells out of the button's side, the neck behind it is still thick.
+        tl.fromTo(bud, { '--bud-l': 0, '--bud-r': size, '--bud-sq': 0 }, { '--bud-r': size * 1.55, '--bud-sq': size * 0.08, duration: d * 0.28, ease: 'm-out' }, 0);
+        // 2 · Neck: the droplet pulls away from the button; the neck stretches, thins and snaps.
+        tl.to(bud, { '--bud-l': size + snap, '--bud-r': size + snap + drop, '--bud-sq': size * 0.05, duration: d * 0.34, ease: 'm-in-out' }, d * 0.22);
+        // The filter goes off the moment the neck is broken: what follows is a plain shape.
+        tl.call(() => { off?.(); }, [], d * 0.56);
+        // 3 · Swell: the droplet grows into the input pill and settles at its gap from the button.
+        tl.to(bud, { '--bud-l': rest, '--bud-r': total, '--bud-sq': 0, duration: d * 0.5, ease: 'm-hero' }, d * 0.5);
+        tl.to(field, { opacity: 1, duration: sec('--dur-base', el), ease: 'm-out' }, d * 0.75);
       } else {
+        const c = sec('--dur-base', el) * 1.5;
         tl.to(field, { opacity: 0, duration: sec('--dur-instant', el), ease: 'm-in' }, 0);
-        tl.to(head, { x: 0, duration: sec('--dur-base', el), ease: 'm-in' }, 0);
-        tl.to(bridge, { '--gooey-head': 0, duration: sec('--dur-base', el), ease: 'm-in' }, 0);
-        tl.to([goo, controls], { '--gooey-open': 0, duration: sec('--dur-base', el), ease: 'm-in' }, 0);
+        // The goo comes back on only for the absorb (the pill first shrinks to a droplet, unfiltered).
+        tl.to(bud, { '--bud-l': size + snap, '--bud-r': size + snap + drop, '--bud-sq': size * 0.05, duration: c * 0.4, ease: 'm-in' }, 0);
+        tl.call(() => { if (gooEnabled(goo)) off = gooOn(goo); }, [], c * 0.4);
+        // The droplet is drawn back: the neck re-forms and the blob melts into the button.
+        tl.to(bud, { '--bud-l': size * 0.1, '--bud-r': size * 1.15, '--bud-sq': size * 0.06, duration: c * 0.4, ease: 'm-in' }, c * 0.4);
+        tl.to(bud, { '--bud-l': 0, '--bud-r': size, '--bud-sq': 0, duration: c * 0.25, ease: 'm-out' }, c * 0.75);
       }
     },
     [expanded],
@@ -130,25 +141,28 @@ export function GooeySearch({
       className={cx('m-gooey', 'm-gooey-search', className)}
       data-expanded={expanded || undefined}
       {...dataApi({ tone, size, density, motion })}
+      style={{ '--gs-field': fieldWidth } as CSSProperties}
       onKeyDown={onKey}
       onBlur={(e) => {
         if (expanded && !e.currentTarget.contains(e.relatedTarget as Node) && text === '') setExpanded(false);
       }}
     >
       <div ref={layer} className="m-goo-layer m-gooey-search-layer" aria-hidden="true">
-        <span className="m-gooey-search-bridge" />
         <span className="m-gooey-search-base" />
-        <span className="m-gooey-search-head" />
+        <span className="m-gooey-search-bud" />
       </div>
       <form role="search" className="m-gooey-search-controls" onSubmit={submit}>
         <button
           ref={button}
-          type={expanded ? 'submit' : 'button'}
+          type="button"
           className="m-gooey-search-button m-focus"
           aria-label={label}
           aria-expanded={expanded}
           aria-controls={id}
-          onClick={() => { if (!expanded) setExpanded(true); }}
+          // While open the input holds focus: keep it there on press so the blur-when-empty rule
+          // cannot close the field before this click toggles it (Safari gives a clicked button no focus).
+          onMouseDown={(e) => { if (expanded) e.preventDefault(); }}
+          onClick={() => (expanded ? collapse(true) : setExpanded(true))}
         >
           <Icon name="search" />
         </button>
