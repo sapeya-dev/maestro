@@ -1,6 +1,6 @@
 /* Textarea · never resized by hand: width = container, height = content (min → max rows) or the
    container's (data-fill). Floating label pinned to the top line. */
-.m-textarea { align-items: stretch; inline-size: 100%; }
+.m-textarea { align-items: stretch; inline-size: 100%; --sm-inset: var(--field-radius); }
 .m-textarea .m-field-control {
   --ta-line: var(--lh-md);
   resize: none;

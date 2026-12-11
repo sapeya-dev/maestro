@@ -3,6 +3,7 @@ import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
+import { ScrollMeter } from '../01.26-ScrollMeter/ScrollMeter';
 import '../../../styles/field.css';
 import './Textarea.css';
 
@@ -114,6 +115,8 @@ export function Textarea({
           {optional && !required && <span className="m-field-optional"> ({optionalText})</span>}
         </label>
       </div>
+      {/* Replaces the native scrollbar (hidden): a thin bar on the field's top edge. */}
+      <ScrollMeter target={area} />
       {showCount && maxLength !== undefined && (
         <span className="m-field-count" data-over={shownLength >= maxLength || undefined} aria-hidden="true">
           {shownLength}/{maxLength}
