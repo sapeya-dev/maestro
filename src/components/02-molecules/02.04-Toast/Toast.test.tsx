@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
 import { createToaster } from './store';
 import { Toaster } from './Toast';
+import toastCss from './Toast.css?raw';
 
 beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: false }));
 afterEach(() => vi.useRealTimers());
@@ -70,5 +71,33 @@ describe('Toaster', () => {
     expect(items[3]).toHaveAttribute('data-hidden');
     expect(items[3]).toHaveAttribute('aria-hidden', 'true');
     expect((items[2] as HTMLElement).style.getPropertyValue('--i')).toBe('2');
+  });
+});
+
+// #94: jsdom has no hit testing, so the pointer contract is checked on the stylesheet.
+describe('Toaster pointer contract (#94)', () => {
+  const rules = [...toastCss.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
+  const pe = (sel: string) => rules.filter((r) => r.sel === sel).map((r) => /pointer-events\s*:\s*([\w-]+)/.exec(r.body)?.[1]).filter(Boolean).at(-1);
+
+  it('the region and the list never take the pointer, so an empty toaster does not block what is under it', () => {
+    expect(pe('.m-toaster')).toBe('none');
+    expect(pe('.m-toaster-list')).toBeUndefined(); // inherits none from the region
+  });
+
+  it('visible toasts take the pointer; hidden and leaving ones do not', () => {
+    expect(pe('.m-toast')).toBe('auto');
+    expect(pe('.m-toast[data-hidden]')).toBe('none');
+    expect(pe('.m-toast[data-leaving]')).toBe('none');
+  });
+
+  it('the open stack keeps the pointer in its gaps so it does not collapse while crossing them', () => {
+    expect(pe('.m-toaster[data-expanded] .m-toaster-list')).toBe('auto');
+  });
+
+  it('an empty toaster renders the region (hotkey target) with no toasts in it', () => {
+    const store = createToaster();
+    const { container } = render(<Toaster toaster={store} />);
+    expect(container.querySelector('.m-toaster')).toBeInTheDocument();
+    expect(container.querySelectorAll('.m-toast')).toHaveLength(0);
   });
 });

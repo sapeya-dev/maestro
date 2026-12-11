@@ -6,6 +6,9 @@
   inset-inline-end: var(--space-4);
   inline-size: min(var(--measure-toast), calc(100vw - 2 * var(--space-4)));
   outline: none;
+  /* The region keeps a box even when empty (and a strip above the collapsed stack): it must never
+     swallow clicks meant for what lies under it. Only the toasts themselves take the pointer. */
+  pointer-events: none;
 }
 .m-toaster-list {
   position: relative;
@@ -16,6 +19,8 @@
   transition: block-size var(--dur-expand) var(--ease-expand);
 }
 .m-toaster[data-expanded] .m-toaster-list { block-size: var(--toaster-total); }
+/* Open stack: the gaps between toasts keep the pointer, so moving across them does not collapse it. */
+.m-toaster[data-expanded] .m-toaster-list { pointer-events: auto; }
 
 .m-toast {
   position: absolute;
@@ -27,6 +32,7 @@
   scale: calc(1 - var(--toast-scale-step) * var(--i));
   transform-origin: 50% 0;
   opacity: 1;
+  pointer-events: auto;
   transition:
     translate var(--dur-expand) var(--ease-expand),
     scale var(--dur-expand) var(--ease-expand),
@@ -44,6 +50,7 @@
 /* Exit (M18): faster than the entry, ease-in. */
 .m-toast[data-leaving] {
   opacity: 0;
+  pointer-events: none;
   scale: calc(1 - var(--toast-scale-step) * (var(--i) + 1));
   transition: opacity var(--dur-collapse) var(--ease-collapse), scale var(--dur-collapse) var(--ease-collapse), translate var(--dur-collapse) var(--ease-collapse);
 }
