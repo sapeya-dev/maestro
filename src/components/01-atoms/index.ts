@@ -23,3 +23,4 @@ export { Icon, type IconProps, type IconSource } from './01.22-Icon/Icon';
 export { Surface, type SurfaceProps } from './01.23-Surface/Surface';
 export { Text, type TextProps, type TextVariant } from './01.24-Text/Text';
 export { IconButton, type IconButtonProps } from './01.25-IconButton/IconButton';
+export { ScrollMeter, type ScrollMeterProps } from './01.26-ScrollMeter/ScrollMeter';

@@ -7,6 +7,7 @@ export { icons, paths, type IconName } from './icons/registry';
 export type { Size, Tone, Density, Motion, Shape, Status, DataApi } from './styles/types';
 export { useControllableState } from './hooks/useControllableState';
 export { ensureMotion, sec, ms, isReduced } from './motion/register';
+export { attachScrollMeter, supportsScrollTimeline } from './motion/scrollMeter';
 export { useMotion } from './motion/useMotion';
 export { useFlipIndicator } from './motion/useFlipIndicator';
 export { joinFolder } from './motion/folderJoin';

@@ -162,6 +162,15 @@
    Registered so calc() resolves to px in getComputedStyle (read by gooOn). */
 @property --goo-blur { syntax: "<length>"; inherits: true; initial-value: 6px; }
 
+/* Scroll meter (atom ScrollMeter): thin bar on the top edge replacing native scrollbars. */
+:root {
+  --scroll-meter-h: .1875rem;
+  --scroll-meter-offset: .125rem;
+  --scroll-meter-rest: .55;
+  --scroll-meter-track: var(--border-subtle);
+  --scroll-meter-fill: var(--primary-10);
+}
+
 /* E7 · nested radius = max(outer − padding − border, --radius-min). `--border-w` is the REAL border
    width of the element that owns the outer radius: 0 by default, set only where a border is drawn.
    Registered as <length> and not inherited, so a borderless child never inherits its parent's 1px
