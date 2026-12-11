@@ -19,12 +19,18 @@
   inline-size: min(var(--measure-dialog), 100%);
   max-block-size: calc(100dvh - 2 * var(--space-4));
   overflow: auto;
+  --sm-pt: var(--surface-pad);
+  --sm-gap: var(--space-3);
+  --sm-inset: var(--surface-radius);
+  --sm-mask: var(--bg-raised);
   outline: none;
   transform-origin: var(--dialog-origin, 50% 50%);
   scale: 1;
   opacity: 1;
   transition: scale var(--dur-hero) var(--ease-hero), opacity var(--dur-base) var(--ease-out);
 }
+/* the danger band is drawn in that top padding: no opaque strip over it */
+.m-dialog[data-danger="band"] { --sm-mask: transparent; --sm-pt: calc(var(--surface-pad) + var(--stripe-band-height)); }
 .m-dialog[data-size="sm"] { inline-size: min(calc(var(--measure-dialog) * .75), 100%); }
 .m-dialog[data-size="lg"] { inline-size: min(calc(var(--measure-dialog) * 1.5), 100%); }
 .m-dialog[data-status="initial"] { scale: .6; opacity: 0; }

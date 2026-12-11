@@ -1,3 +1,4 @@
+import { ScrollMeter } from '../../01-atoms/01.26-ScrollMeter/ScrollMeter';
 import {
   FloatingFocusManager, FloatingOverlay, FloatingPortal,
   useDismiss, useFloating, useInteractions, useRole, useTransitionStatus,
@@ -106,6 +107,7 @@ export function Dialog({
                 aria-describedby={description != null ? descId : undefined}
                 {...getFloatingProps()}
               >
+                <ScrollMeter />
                 <header className="m-dialog-head">
                   <h2 id={titleId} className="m-dialog-title">
                     {tone === 'danger' && <Icon name="warning" size="md" className="m-dialog-title-icon" />}
