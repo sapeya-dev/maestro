@@ -1,5 +1,5 @@
 /* ============================================================
-   Maestro · tokens.css (GUIDELINES B1)
+   Maestro - tokens.css (GUIDELINES B1)
    No component hard-codes a number, color, duration or easing:
    everything comes from here or from palette.css.
    ============================================================ */
@@ -85,7 +85,7 @@
 
   /* Motion: the only durations and easings allowed */
   --dur-instant: 80ms;  --dur-fast: 140ms; --dur-base: 220ms;
-  --dur-reveal: 280ms; /* dropdown reveal: one notch slower than base, still under slow */
+  --dur-reveal: 280ms; /* legacy alias; the reveal now runs on --dur-expand (see below) */
   --dur-slow: 360ms;    --dur-hold: 700ms; --dur-stagger: 40ms; --dur-hero: 450ms;
   --dur-success-hold: 1400ms;        /* how long a success state stays before returning */
   --dur-spinner: 900ms;              /* one spinner turn (linear allowed: real time) */
@@ -97,6 +97,34 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-hero:   cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: linear(0, 0.4 12%, 1.08 40%, 0.98 65%, 1);
+
+  /* Expand / collapse (t230u). The Sidebar collapse/expand is the reference.
+     Timing table (normal motion; reduced motion collapses every duration to 1ms):
+       token                    value     used by
+       --dur-expand             360ms     Sidebar width, Menu/Popover/Select reveal, Accordion, SearchField Flip,
+                                          Dialog, Toast enter/stack, Tabs folder morph          (= --dur-slow)
+       --dur-collapse           360ms     the same components closing: same pace as open, like the Sidebar
+       --ease-expand/collapse   ease-in-out  cubic-bezier(0.65, 0, 0.35, 1), both ways (GSAP: 'm-expand')
+       --dur-expand-content     220ms     content fading in while its container expands (ease-out, delayed 140ms,
+                                          staggered 40ms, top to bottom) - Sidebar labels
+       --dur-collapse-content   140ms     content fading out when collapsing (ease-in)
+       --dur-expand-fluid       432ms     GooeyActions, GooeyMorph, GooeySearch, NotchPanel, goo trail (1.2x)
+       --dur-collapse-fluid     432ms     the same, closing
+       --ease-fluid             cubic-bezier(0.45, 0, 0.25, 1)  soft in-out, no overshoot (GSAP: 'm-fluid')
+     Hover, press, focus and colour transitions keep --dur-fast and are not expand/collapse. */
+  --dur-expand: var(--dur-slow);             /* 360ms: open / expand / reveal */
+  --dur-collapse: var(--dur-slow);           /* 360ms: close / collapse, same pace as open (Sidebar) */
+  --ease-expand: var(--ease-in-out);         /* cubic-bezier(0.65, 0, 0.35, 1), both ways */
+  --ease-collapse: var(--ease-in-out);
+  --dur-expand-content: var(--dur-base);     /* 220ms: content fading in while its container expands */
+  --dur-collapse-content: var(--dur-fast);   /* 140ms: content fading out before/while it collapses */
+  --ease-expand-content: var(--ease-out);
+  --ease-collapse-content: var(--ease-in);
+  --dur-expand-delay: var(--dur-fast);       /* 140ms: content waits for the container to start */
+  --dur-expand-stagger: var(--dur-stagger);  /* 40ms: between items, top to bottom */
+  --dur-expand-fluid: 432ms;                 /* 1.2 x 360ms: gooey + notch */
+  --dur-collapse-fluid: 432ms;
+  --ease-fluid: cubic-bezier(0.45, 0, 0.25, 1); /* soft in-out: gentle start, gentle settle */
 
   /* Waits (V6, V13) */
   --delay-tooltip: 600ms;
@@ -127,7 +155,7 @@
   --stripe-frame: var(--space-5);
   /* Outer radius of the full variant: frame + a real inner radius, so E7 leaves the panel rounded. */
   --stripe-outer-radius: calc(var(--stripe-frame) + var(--radius-lg));
-  /* Horizontal repeat of 45° stripes: tile (2·w·√2) / sin 45° = 4 · stripe width. */
+  /* Horizontal repeat of 45° stripes: tile (2-w-√2) / sin 45° = 4 - stripe width. */
   --stripe-period: calc(4 * var(--stripe-width));
   /* Band (variant 2): tall enough for ~2–3 diagonal stripes. */
   --stripe-band-height: calc(3 * var(--stripe-width) * var(--sqrt-2));
@@ -151,11 +179,11 @@
 
 /* Reduced motion: movement becomes a quick fade or nothing (B1, B6, C3.6) */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-hero: 1ms; --dur-stagger: 0ms;
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-hero: 1ms; --dur-stagger: 0ms; --dur-expand-fluid: 1ms; --dur-collapse-fluid: 1ms;
           --press-scale: 1; --squash-x: 1; --squash-y: 1; --pop-scale: 1; --shake-distance: 0rem; --lift: 0px; }
 }
 /* Same switch, forced from the app (Showcase toggle, tests) */
-[data-reduced-motion="true"] { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-hero: 1ms; --dur-stagger: 0ms;
+[data-reduced-motion="true"] { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-hero: 1ms; --dur-stagger: 0ms; --dur-expand-fluid: 1ms; --dur-collapse-fluid: 1ms;
   --press-scale: 1; --squash-x: 1; --squash-y: 1; --pop-scale: 1; --shake-distance: 0rem; --lift: 0px; }
 
 /* Goo (motion/goo.ts): blur of the metaball filter; per component it scales with the blob.
@@ -171,7 +199,7 @@
   --scroll-meter-fill: var(--primary-10);
 }
 
-/* E7 · nested radius = max(outer − padding − border, --radius-min). `--border-w` is the REAL border
+/* E7 - nested radius = max(outer − padding − border, --radius-min). `--border-w` is the REAL border
    width of the element that owns the outer radius: 0 by default, set only where a border is drawn.
    Registered as <length> and not inherited, so a borderless child never inherits its parent's 1px
    and the calc() can never be invalid (a unitless 0 inside a length calc() makes the whole

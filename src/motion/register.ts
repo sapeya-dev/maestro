@@ -31,6 +31,10 @@ export function ensureMotion(): typeof gsap {
   CustomEase.create('m-in', '0.7,0,0.84,0');
   CustomEase.create('m-in-out', '0.65,0,0.35,1');
   CustomEase.create('m-hero', '0.32,0.72,0,1');
+  // Expand / collapse (t230u): = --ease-expand / --ease-collapse (Sidebar) and --ease-fluid (gooey, notch).
+  CustomEase.create('m-expand', '0.65,0,0.35,1');
+  CustomEase.create('m-fluid', '0.45,0,0.25,1');
+  CustomEase.create('m-collapse-content', '0.7,0,0.84,0');
   gsap.defaults({ overwrite: 'auto', ease: 'm-out' });
   if (import.meta.env?.MODE !== 'production') {
     window.__motionDone = () => {
