@@ -28,8 +28,8 @@
   min-block-size: calc(var(--seg-h) - 2 * var(--seg-inset));
   padding-inline: var(--seg-pad);
   border: 0;
-  /* Nested radius (E7): inner = outer − inset. */
-  border-radius: max(0px, calc(var(--seg-radius) - var(--seg-inset)));
+  /* Nested radius (E7): inner = max(outer − inset, --radius-min); the track has no border. */
+  border-radius: max(calc(var(--seg-radius) - var(--seg-inset)), var(--radius-min));
   background: transparent;
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -64,7 +64,7 @@
   inline-size: var(--thumb-w, 0px);
   translate: var(--thumb-x, 0px) 0;
   border: var(--border-width) solid var(--border-subtle);
-  border-radius: max(0px, calc(var(--seg-radius) - var(--seg-inset)));
+  border-radius: max(calc(var(--seg-radius) - var(--seg-inset)), var(--radius-min));
   background: var(--bg-raised);
   transition:
     translate var(--dur-base) var(--ease-out),

@@ -92,7 +92,7 @@
   inline-size: var(--control-lg);
   block-size: calc(var(--control-xl) * 3);
   padding-block-end: var(--space-2);
-  border-radius: calc(var(--notch-radius) - var(--notch-pad));
+  border-radius: max(calc(var(--notch-radius) - var(--notch-pad)), var(--radius-min)); /* E7 */
   background: color-mix(in oklab, var(--notch-fg) 18%, transparent);
   overflow: hidden;
   touch-action: none;

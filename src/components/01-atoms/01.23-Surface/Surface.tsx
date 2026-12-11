@@ -1,13 +1,13 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { dataApi, type CSSVars, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { nestedRadius } from '../../../utils/nestedRadius';
 import { Icon } from '../01.22-Icon/Icon';
 import './Surface.css';
 
 type Pad = 'none' | 'sm' | 'md' | 'lg';
-const padToken: Record<Pad, string> = { none: 'var(--space-0)', sm: 'var(--space-2)', md: 'var(--space-4)', lg: 'var(--space-5)' };
+const padToken: Record<Pad, string> = { none: '0px', sm: 'var(--space-2)', md: 'var(--space-4)', lg: 'var(--space-5)' };
 
-/** The radius a child surface must use: outer − border − padding (E7), as a CSS expression. */
 const NestedRadius = createContext<string | null>(null);
 
 export interface SurfaceProps extends Omit<ComponentProps<'div'>, 'ref'>, Pick<DataApi, 'density' | 'tone'> {
@@ -37,9 +37,9 @@ export function Surface({
   // stripe frame (E7 still decides the inner one: outer − border − frame).
   const radius = parent ?? (danger === 'full' ? 'var(--stripe-outer-radius)' : 'var(--radius-2xl)');
   const pad = danger === 'full' ? 'var(--stripe-frame)' : padToken[padding];
-  const bw = variant === 'outline' || danger ? 'var(--border-width)' : 'var(--space-0)';
-  const inner = `max(0px, calc(${radius} - ${bw} - ${pad}))`;
-  const vars: CSSVars = { ...style, '--surface-radius': radius, '--surface-pad': pad, '--surface-bw': bw };
+  const bw = variant === 'outline' || danger ? 'var(--border-width)' : '0px';
+  const inner = nestedRadius(radius, pad, bw);
+  const vars: CSSVars = { ...style, '--surface-radius': radius, '--surface-pad': pad, '--surface-bw': bw, '--border-w': bw };
 
   const body =
     danger === 'full' ? (

@@ -47,14 +47,14 @@
 @media (prefers-reduced-motion: reduce) { .m-select-list { clip-path: none !important; } }
 [data-reduced-motion="true"] .m-select-list { clip-path: none !important; }
 
-/* Nested radius (E7): option radius = list radius - border - padding */
+/* Nested radius (E7): option radius = max(list radius − padding − border, --radius-min) */
 .m-select-option {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-block-size: var(--hit-target);
   padding-inline: var(--space-3);
-  border-radius: max(0px, calc(var(--radius-lg) - var(--border-width) - var(--space-1)));
+  border-radius: max(calc(var(--radius-lg) - var(--space-1) - var(--border-width)), var(--radius-min));
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }

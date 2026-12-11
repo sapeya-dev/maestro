@@ -5,7 +5,7 @@
 .m-surface {
   position: relative;
   padding: var(--surface-pad);
-  border: var(--surface-bw) solid var(--border-subtle);
+  border: var(--border-w) solid var(--border-subtle);
   border-radius: var(--surface-radius);
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -55,10 +55,10 @@
 .m-surface-stripes-fill { fill: var(--stripe-b); }
 .m-surface-stripes-line { fill: var(--stripe-a); }
 .m-surface[data-danger="full"] > :not(.m-surface-stripes) { position: relative; z-index: 1; }
-/* Nested radius (E7): inner = outer − border − frame. Never a hand-picked number. */
+/* Nested radius (E7): inner = max(outer − frame − border, --radius-min). Never a hand-picked number. */
 .m-surface-panel {
   padding: var(--space-4);
-  border-radius: max(0px, calc(var(--surface-radius) - var(--surface-bw) - var(--surface-pad)));
+  border-radius: max(calc(var(--surface-radius) - var(--surface-pad) - var(--border-w, 0px)), var(--radius-min));
   background: var(--bg-surface);
 }
 .m-surface[data-danger="band"] { padding-block-start: calc(var(--surface-pad) + var(--stripe-band-height)); }

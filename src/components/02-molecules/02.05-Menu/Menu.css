@@ -21,8 +21,8 @@
   min-block-size: var(--control-md);
   padding-inline: calc(var(--item-pad) - var(--icon-side-trim)) var(--item-pad);
   border: 0;
-  /* Nested radius (E7): menu radius − border − padding. */
-  border-radius: max(0px, calc(var(--menu-radius) - var(--border-width) - var(--menu-pad)));
+  /* Nested radius (E7): menu radius − padding − the menu's real border (.m-overlay draws one). */
+  border-radius: max(calc(var(--menu-radius) - var(--menu-pad) - var(--border-width)), var(--radius-min));
   background: transparent;
   color: var(--text-primary);
   font-size: var(--text-sm);

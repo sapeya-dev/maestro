@@ -349,12 +349,18 @@ function Typography() {
 function Surfaces() {
   return (
     <Section id="surface" title="Surface (E2 · E7 · E11)">
+      <Text variant="body-sm" tone="secondary">
+        Radio anidado (E7): sin borde = max(exterior − padding, --radius-min); con borde = max(exterior − padding − borde, --radius-min).
+        El término del borde es el ancho real (<code>--border-w</code>: 0px por defecto, solo se fija donde hay borde); el mínimo evita esquinas cuadradas.
+      </Text>
       <div className="sc-grid">
         {(['solid', 'raised', 'outline', 'inset'] as const).map((v) => (
           <Surface key={v} variant={v}>
             <div className="sc-stack">
             <Text variant="label">{v}</Text>
-            <Surface variant="inset" padding="sm"><Text variant="caption">Radio anidado = exterior − borde − padding</Text></Surface>
+            <Surface variant="inset" padding="sm">
+              <Text variant="caption">{v === 'outline' ? 'Radio anidado = exterior − padding − borde' : 'Radio anidado = exterior − padding'}</Text>
+            </Surface>
             </div>
           </Surface>
         ))}
