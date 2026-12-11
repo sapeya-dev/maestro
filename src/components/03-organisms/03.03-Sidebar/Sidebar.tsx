@@ -1,3 +1,4 @@
+import { ScrollMeter } from '../../01-atoms/01.26-ScrollMeter/ScrollMeter';
 import { useId, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref, type RefObject } from 'react';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { useFlipIndicator } from '../../../motion/useFlipIndicator';
@@ -169,6 +170,7 @@ export function Sidebar({
         )}
       </div>
       <div ref={body} id={`${id}-body`} className="m-sidebar-body">
+        <ScrollMeter />
         {sections.map((s) =>
           s.label && s.collapsible ? (
             <Accordion

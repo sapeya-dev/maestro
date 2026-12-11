@@ -37,7 +37,8 @@
 .m-sidebar:dir(rtl) .m-sidebar-toggle .m-icon { scale: -1 1; }
 .m-sidebar[data-collapsed]:dir(rtl) .m-sidebar-toggle .m-icon { scale: 1; }
 
-.m-sidebar-body { position: relative; flex: 1; min-block-size: 0; overflow: hidden auto; padding: 0 var(--sb-pad) var(--sb-pad); scrollbar-width: thin; }
+.m-sidebar-body { position: relative; flex: 1; min-block-size: 0; overflow: hidden auto; padding: 0 var(--sb-pad) var(--sb-pad); --sm-inset: var(--sb-pad); --sm-mask: var(--bg-surface); }
+.m-sidebar[data-variant="folder"] .m-sidebar-body { --sm-mask: var(--folder-rail); }
 .m-sidebar-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
 .m-sidebar-section + .m-sidebar-section { margin-block-start: var(--space-3); }
 .m-sidebar-heading { margin: 0; padding: var(--space-1) var(--space-3); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--lh-xs); font-weight: var(--weight-semibold); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
@@ -134,4 +135,3 @@
    anchors to an invisible box wider than the rail and lands far from it. */
 .m-sidebar-list > li > .m-tooltip-anchor { display: grid; grid-template-columns: minmax(0, 1fr); }
 
-.m-sidebar[data-collapsed] .m-sidebar-body { scrollbar-width: none; }
