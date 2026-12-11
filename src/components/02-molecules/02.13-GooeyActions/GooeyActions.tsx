@@ -162,7 +162,12 @@ export function GooeyActions({
           aria-label={label}
           aria-expanded={open}
           aria-controls={id}
-          onClick={() => setOpen(!open)}
+          onClick={() => {
+            // A toggle: clicking the main button while open reabsorbs the actions. Focus is set
+            // explicitly (Safari does not focus a clicked button).
+            main.current?.focus();
+            setOpen(!open);
+          }}
         >
           <Icon name={open ? 'x' : icon} />
         </button>

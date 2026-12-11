@@ -47,4 +47,24 @@ describe('GooeyActions', () => {
     expect(layer.getAttribute('data-goo')).toBeNull();
     expect(layer.querySelector('svg, button, input')).toBeNull();
   });
+
+  it('clicking the main button while open collapses the actions (toggle) and keeps focus on it', async () => {
+    const user = userEvent.setup();
+    render(<GooeyActions label="Crear" actions={actions} />);
+    const main = screen.getByRole('button', { name: 'Crear' });
+    await user.click(main);
+    expect(main).toHaveAttribute('aria-expanded', 'true');
+    await user.click(main);
+    expect(main).toHaveAttribute('aria-expanded', 'false');
+    expect(main).toHaveFocus();
+    await user.click(main);
+    expect(main).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('nothing sits over the main button: the list layer ignores the pointer, only open actions take it', () => {
+    const css = (import.meta.glob('./GooeyActions.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)['./GooeyActions.css'];
+    expect(css).toMatch(/\.m-gooey-list \{ pointer-events: none; \}/);
+    expect(css).toMatch(/\.m-gooey-actions\[data-open\] \.m-gooey-action \{ pointer-events: auto; \}/);
+    expect(css).toMatch(/\.m-gooey-main \{ z-index: 2; \}/);
+  });
 });
