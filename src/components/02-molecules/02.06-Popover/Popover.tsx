@@ -47,7 +47,7 @@ export function Popover({ trigger, title, label, children, placement = 'bottom',
     middleware: [offset(() => px('--space-2')), flip({ padding: px('--space-2') }), shift({ padding: px('--space-2') })],
   });
   const { getReferenceProps, getFloatingProps } = useInteractions([useClick(context), useDismiss(context), useRole(context, { role: 'dialog' })]);
-  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-reveal'), close: ms('--dur-fast') + ms('--dur-instant') } });
+  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-expand'), close: ms('--dur-collapse') } });
 
   if (!isValidElement(trigger)) return null;
   const button = cloneElement(trigger, {

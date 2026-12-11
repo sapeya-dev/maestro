@@ -103,7 +103,7 @@ export function TabList({ label, className, children, onKeyDown, ref, ...rest }:
       const state = Flip.getState(el);
       place();
       join(true);
-      Flip.from(state, { duration: sec('--dur-base', el), ease: 'm-out' });
+      Flip.from(state, { duration: sec('--dur-expand', el), ease: 'm-expand' });
     },
     [value],
   );

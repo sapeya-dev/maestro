@@ -12,7 +12,7 @@
   /* Dropdown reveal: unrolls from the top edge, centred on it (top center, never a corner),
      clip-path for the edge. No `scale`: Floating UI positions with an inline transform, and the
      individual `scale` property is applied outside it, so it would drag the whole menu (4 % of its
-     page offset). Opens one step slower (--dur-reveal),
+     page offset). Opens and closes on the Sidebar expand/collapse timing (--dur-expand / --dur-collapse, --ease-expand),
      rolls back up faster and ease-in (M18). */
   transform-origin: var(--overlay-origin, top center);
   opacity: 1;
@@ -20,8 +20,8 @@
 /* Keyframes, not transitions: the overlay mounts inside a portal already in its final state, so a
    transition has no "from" to run; an animation always plays from its first keyframe. */
 .m-overlay[data-status="initial"] { opacity: 0; clip-path: var(--overlay-from); }
-.m-overlay[data-status="open"] { animation: m-overlay-in var(--dur-reveal) var(--ease-out) both; }
-.m-overlay[data-status="close"] { animation: m-overlay-out calc(var(--dur-fast) + var(--dur-instant)) var(--ease-in) both; }
+.m-overlay[data-status="open"] { animation: m-overlay-in var(--dur-expand) var(--ease-expand) both; }
+.m-overlay[data-status="close"] { animation: m-overlay-out var(--dur-collapse) var(--ease-collapse) both; }
 @keyframes m-overlay-in {
   from { opacity: 0; clip-path: var(--overlay-from); }
   60% { opacity: 1; }

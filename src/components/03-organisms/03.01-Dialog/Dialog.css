@@ -6,10 +6,10 @@
   padding: var(--space-4);
   background: var(--bg-scrim);
   opacity: 1;
-  transition: opacity var(--dur-base) var(--ease-out);
+  transition: opacity var(--dur-expand) var(--ease-expand);
 }
 .m-dialog-scrim:is([data-status="initial"], [data-status="close"]) { opacity: 0; }
-.m-dialog-scrim[data-status="close"] { transition: opacity var(--dur-fast) var(--ease-in); }
+.m-dialog-scrim[data-status="close"] { transition: opacity var(--dur-collapse) var(--ease-collapse); }
 
 .m-dialog {
   z-index: var(--z-modal);
@@ -27,7 +27,7 @@
   transform-origin: var(--dialog-origin, 50% 50%);
   scale: 1;
   opacity: 1;
-  transition: scale var(--dur-hero) var(--ease-hero), opacity var(--dur-base) var(--ease-out);
+  transition: scale var(--dur-expand) var(--ease-expand), opacity var(--dur-expand) var(--ease-expand);
 }
 /* the danger band is drawn in that top padding: no opaque strip over it */
 .m-dialog[data-danger="band"] { --sm-mask: transparent; --sm-pt: calc(var(--surface-pad) + var(--stripe-band-height)); }
@@ -37,7 +37,7 @@
 .m-dialog[data-status="close"] {
   scale: .96;
   opacity: 0;
-  transition: scale var(--dur-fast) var(--ease-in), opacity var(--dur-fast) var(--ease-in);
+  transition: scale var(--dur-collapse) var(--ease-collapse), opacity var(--dur-collapse) var(--ease-collapse);
 }
 /* Reduced motion / motion none: fade only, no growth (B6). */
 @media (prefers-reduced-motion: reduce) { .m-dialog[data-status] { scale: 1; } }

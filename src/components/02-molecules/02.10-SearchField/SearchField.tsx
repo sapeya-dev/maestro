@@ -63,7 +63,7 @@ export function SearchField({
     const state = flip.current;
     flip.current = null;
     if (state && target) {
-      Flip.from(state, { targets: target, duration: sec(open ? '--dur-base' : '--dur-fast', target), ease: open ? 'm-out' : 'm-in', props: 'borderRadius' });
+      Flip.from(state, { targets: target, duration: sec(open ? '--dur-expand' : '--dur-collapse', target), ease: 'm-expand', props: 'borderRadius' });
     }
     if (focusAfter === 'input') input.current?.focus();
     if (focusAfter === 'button') button.current?.focus();

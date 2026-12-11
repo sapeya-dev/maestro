@@ -25,16 +25,16 @@
   font-size: var(--text-md);
   outline: none;
   /* Same dropdown reveal as .m-overlay: unrolls from the top edge, centred (top center), one step
-     slower to open (--dur-reveal), rolls back up faster with ease-in (M18). */
+     on the Sidebar expand/collapse timing (--dur-expand / --dur-collapse, --ease-expand, same both ways). */
   --list-from: inset(0 0 100% 0 round var(--radius-lg));
   opacity: 0;
   clip-path: var(--list-from);
   visibility: hidden;
   transform-origin: top center;
   transition:
-    clip-path var(--dur-fast) var(--ease-in),
-    opacity var(--dur-fast) var(--ease-in) var(--dur-instant),
-    visibility 0s calc(var(--dur-fast) + var(--dur-instant));
+    clip-path var(--dur-collapse) var(--ease-collapse),
+    opacity var(--dur-collapse) var(--ease-collapse),
+    visibility 0s var(--dur-collapse);
 }
 .m-select-list[data-side="top"] { transform-origin: bottom center; --list-from: inset(100% 0 0 0 round var(--radius-lg)); }
 .m-select-list[data-open] {
@@ -42,8 +42,8 @@
   clip-path: inset(0 0 0 0 round var(--radius-lg));
   visibility: visible;
   transition:
-    clip-path var(--dur-reveal) var(--ease-out),
-    opacity var(--dur-base) var(--ease-out),
+    clip-path var(--dur-expand) var(--ease-expand),
+    opacity var(--dur-expand) var(--ease-expand),
     visibility 0s 0s;
 }
 .m-select-list[data-motion="none"] { clip-path: none; }

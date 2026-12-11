@@ -48,7 +48,7 @@ export function joinFolder(shape: HTMLElement | null, panel: HTMLElement | null 
     return;
   }
   // Same duration / curve as the Flip move so fillet and corner morph with the tab.
-  const t = { duration: sec('--dur-base', shape), ease: 'm-out', overwrite: 'auto' as const };
+  const t = { duration: sec('--dur-expand', shape), ease: 'm-expand', overwrite: 'auto' as const };
   gsap.to(shape, { ...shapeVars, ...t });
   gsap.to(panel, { ...panelVars, ...t });
 }

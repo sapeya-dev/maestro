@@ -61,7 +61,7 @@ export function Dialog({
     useDismiss(context, { outsidePress: dismissible, outsidePressEvent: 'mousedown' }),
     useRole(context, { role: tone === 'danger' ? 'alertdialog' : 'dialog' }),
   ]);
-  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-base'), close: ms('--dur-fast') } });
+  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-expand'), close: ms('--dur-collapse') } });
 
   // M11: scale from the trigger. The origin is the trigger's centre in the panel's own box.
   useLayoutEffect(() => {

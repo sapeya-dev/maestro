@@ -164,7 +164,7 @@ function ToastItem({ toast: t, index, hidden, offset, paused, closeLabel, toaste
   // Exit (M18): fast, then removed from the queue.
   useEffect(() => {
     if (!t.leaving) return;
-    const timer = window.setTimeout(() => toaster.remove(t.id), ms('--dur-fast', el.current));
+    const timer = window.setTimeout(() => toaster.remove(t.id), ms('--dur-collapse', el.current));
     return () => window.clearTimeout(timer);
   }, [t.leaving, t.id, toaster]);
 

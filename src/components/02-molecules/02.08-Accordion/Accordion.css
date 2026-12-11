@@ -17,7 +17,7 @@
 @media (hover: hover) { .m-accordion-summary:hover { background: var(--bg-control); } }
 .m-accordion-heading { flex: 1; margin: 0; font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--weight-semibold); color: var(--text-strong); }
 .m-accordion[data-size="lg"] .m-accordion-heading { font-size: var(--text-md); line-height: var(--lh-md); }
-.m-accordion-chevron { flex: none; color: var(--text-secondary); transition: rotate var(--dur-base) var(--ease-out); }
+.m-accordion-chevron { flex: none; color: var(--text-secondary); transition: rotate var(--dur-expand) var(--ease-expand); }
 .m-accordion-item[open] .m-accordion-chevron { rotate: 180deg; }
 .m-accordion-item[data-disabled] .m-accordion-summary { opacity: var(--opacity-disabled); cursor: not-allowed; }
 .m-accordion-content { padding: 0 var(--space-2) var(--space-4); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--lh-sm); }
@@ -27,14 +27,14 @@
   block-size: 0;
   overflow: clip;
   transition:
-    block-size var(--dur-fast) var(--ease-in),
-    content-visibility var(--dur-fast) allow-discrete;
+    block-size var(--dur-collapse) var(--ease-collapse),
+    content-visibility var(--dur-collapse) allow-discrete;
 }
 .m-accordion-item[open]::details-content {
   block-size: auto;
   transition:
-    block-size var(--dur-base) var(--ease-out),
-    content-visibility var(--dur-base) allow-discrete;
+    block-size var(--dur-expand) var(--ease-expand),
+    content-visibility var(--dur-expand) allow-discrete;
 }
 @media (prefers-reduced-motion: reduce) { .m-accordion-item::details-content { transition: none; } }
 [data-reduced-motion="true"] .m-accordion-item::details-content,
