@@ -21,18 +21,22 @@ export interface SearchFieldProps extends Omit<ComponentProps<'input'>, 'ref' | 
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
   clearLabel?: string;
+  /** Name of the button that collapses the expanded field (collapsible only). */
+  collapseLabel?: string;
   ref?: Ref<HTMLInputElement>;
 }
 
 /**
  * SearchField (D2). A role="search" form with a type=search input, a clear button and Enter to
  * search. `collapsible`: a round search button morphs into the field with GSAP Flip (shared
- * element, B3) and back; Escape on an empty field collapses it and returns focus to the button.
- * Reduced motion: the swap is instant.
+ * element, B3) and back. It collapses on: the toggle (the same round button, now at the start of the
+ * field), Escape (the typed text is kept, the toggle shows it) and blur while empty. Toggle and Escape
+ * return focus to the button; blur leaves focus where the user sent it. `aria-expanded` follows the
+ * state on the toggle. Reduced motion: the swap is instant.
  */
 export function SearchField({
   label, value, defaultValue = '', onValueChange, onSearch, collapsible = false, expanded, defaultExpanded = false,
-  onExpandedChange, clearLabel = 'Borrar búsqueda', size, density, motion, className, onKeyDown, ref, ...rest
+  onExpandedChange, clearLabel = 'Borrar búsqueda', collapseLabel = 'Contraer búsqueda', size, density, motion, className, onKeyDown, ref, ...rest
 }: SearchFieldProps) {
   const [text, setText] = useControllableState(value, defaultValue, onValueChange);
   const [openState, setOpen] = useControllableState(expanded, defaultExpanded, onExpandedChange);
@@ -43,13 +47,13 @@ export function SearchField({
   const flip = useRef<Flip.FlipState | null>(null);
   const [focusAfter, setFocusAfter] = useState<'input' | 'button' | null>(null);
 
-  const toggle = (next: boolean) => {
+  const toggle = (next: boolean, returnFocus = true) => {
     const from = next ? button.current : box.current;
     if (from && !isReduced(from)) {
       ensureMotion();
       flip.current = Flip.getState(from, { props: 'borderRadius' });
     }
-    setFocusAfter(next ? 'input' : 'button');
+    setFocusAfter(next ? 'input' : returnFocus ? 'button' : null);
     setOpen(next);
   };
 
@@ -78,6 +82,7 @@ export function SearchField({
         className={cx('m-search-toggle', 'm-focus', className)}
         {...dataApi({ size, density, motion })}
         data-flip-id="m-search"
+        data-filled={text ? '' : undefined}
         aria-label={label}
         aria-expanded={false}
         onClick={() => toggle(true)}
@@ -88,9 +93,24 @@ export function SearchField({
   }
 
   return (
-    <form role="search" aria-label={label} className={cx('m-search-form', className)} onSubmit={submit}>
-      <div ref={box} className="m-search" {...dataApi({ size, density, motion })} data-flip-id="m-search" data-filled={text ? '' : undefined}>
-        <Icon name="search" size="sm" className="m-search-icon" />
+    <form
+      role="search"
+      aria-label={label}
+      className={cx('m-search-form', className)}
+      onSubmit={submit}
+      onBlur={(e) => {
+        // Leaving the whole field while it is empty folds it back (D2); focus stays where the user sent it.
+        if (collapsible && !text && !e.currentTarget.contains(e.relatedTarget as Node | null)) toggle(false, false);
+      }}
+    >
+      <div ref={box} className="m-search" {...dataApi({ size, density, motion })} data-flip-id="m-search" data-filled={text ? '' : undefined} data-collapsible={collapsible ? '' : undefined}>
+        {collapsible ? (
+          <button type="button" className="m-search-collapse m-focus" aria-label={collapseLabel} aria-expanded={true} onClick={() => toggle(false)}>
+            <Icon name="search" size="sm" />
+          </button>
+        ) : (
+          <Icon name="search" size="sm" className="m-search-icon" />
+        )}
         <input
           {...rest}
           ref={mergeRefs(ref, input)}
@@ -104,8 +124,8 @@ export function SearchField({
           onKeyDown={(e) => {
             onKeyDown?.(e);
             if (e.key === 'Escape' && !e.defaultPrevented) {
-              if (text) setText('');
-              else if (collapsible) toggle(false);
+              if (collapsible) toggle(false);
+              else if (text) setText('');
             }
           }}
         />

@@ -31,7 +31,7 @@
 }
 .m-search-input::placeholder { color: var(--text-muted); }
 .m-search-input::-webkit-search-cancel-button { display: none; }
-.m-search-clear, .m-search-toggle {
+.m-search-clear, .m-search-toggle, .m-search-collapse {
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -40,6 +40,27 @@
   padding: 0;
   border-radius: var(--radius-full);
   cursor: pointer;
+}
+.m-search[data-collapsible] { padding-inline-start: var(--space-1); }
+.m-search-collapse {
+  block-size: calc(var(--search-h) - 2 * var(--space-1));
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) { .m-search-collapse:hover { background: var(--bg-control-hover); color: var(--text-primary); } }
+.m-search-collapse:active { scale: var(--press-scale) 1; }
+/* A collapsed toggle with a kept query shows a dot, so the filter is not forgotten */
+.m-search-toggle[data-filled]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--primary-9);
 }
 .m-search-clear {
   block-size: calc(var(--search-h) - 2 * var(--space-1));
@@ -57,6 +78,6 @@
   transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 }
 @media (hover: hover) { .m-search-toggle:hover { background: var(--bg-control-hover); } }
-.m-search-toggle:active { scale: var(--press-scale); }
+.m-search-toggle:active { scale: var(--press-scale) 1; }
 /* 44px targets (B4.5) */
-:is(.m-search-clear, .m-search-toggle)::after { content: ""; position: absolute; inset: min(0px, calc((100% - var(--hit-target)) / 2)); }
+:is(.m-search-clear, .m-search-toggle, .m-search-collapse)::after { content: ""; position: absolute; inset: min(0px, calc((100% - var(--hit-target)) / 2)); }
