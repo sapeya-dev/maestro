@@ -1,3 +1,4 @@
+import { ScrollMeter } from '../01.26-ScrollMeter/ScrollMeter';
 import { autoUpdate, flip, FloatingPortal, offset, size as sizeMw, useFloating } from '@floating-ui/react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
@@ -97,6 +98,7 @@ export function Select({
   const typed = useRef({ text: '', at: 0 });
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
+  const optionsRef = useRef<HTMLUListElement>(null);
   const coarse = useCoarsePointer();
   const withSearch = searchable === 'auto' ? options.length >= searchThreshold : searchable;
   useFieldFeedback(field, invalid);
@@ -369,6 +371,8 @@ export function Select({
           data-search={withSearch || undefined}
           data-side={placement.split('-')[0]}
         >
+          {/* Search mode scrolls the options list inside a fixed frame (overlay); otherwise the list box itself scrolls (sticky). */}
+          {!withSearch && <ScrollMeter />}
           {withSearch && (
             <div className="m-select-search">
               <Icon name="search" size="sm" className="m-select-search-icon" />
@@ -399,7 +403,7 @@ export function Select({
               </span>
             </div>
           )}
-          <ul id={listId} role="listbox" aria-labelledby={labelId} tabIndex={-1} className="m-select-options">
+          <ul ref={optionsRef} id={listId} role="listbox" aria-labelledby={labelId} tabIndex={-1} className="m-select-options">
             {items.map((i) => {
               const o = options[i];
               return (
@@ -427,6 +431,7 @@ export function Select({
               <li role="presentation" aria-hidden="true" className="m-select-empty">{emptyText}</li>
             )}
           </ul>
+          {withSearch && <ScrollMeter target={optionsRef} />}
         </div>
       </FloatingPortal>
     </div>

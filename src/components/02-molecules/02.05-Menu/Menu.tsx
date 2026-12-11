@@ -1,3 +1,4 @@
+import { ScrollMeter } from '../../01-atoms/01.26-ScrollMeter/ScrollMeter';
 import {
   autoUpdate, flip, FloatingFocusManager, FloatingList, FloatingNode, FloatingPortal, FloatingTree, offset,
   safePolygon, shift, size as sizeMw, useClick, useDismiss, useFloating, useFloatingNodeId,
@@ -214,6 +215,7 @@ function MenuPanel({ trigger, parentItem, items, label, placement = 'bottom-star
                   aria-label={nested ? parentItem.label : label}
                   {...getFloatingProps()}
                 >
+                  <ScrollMeter />
                   <Entries items={items} />
                 </div>
               </FloatingFocusManager>

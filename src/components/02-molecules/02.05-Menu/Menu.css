@@ -3,6 +3,9 @@
   --menu-pad: var(--space-1);
   --menu-radius: var(--radius-xl);
   --overlay-radius: var(--menu-radius);
+  --sm-pt: var(--menu-pad);
+  --sm-inset: var(--menu-radius);
+  --sm-mask: var(--bg-raised);
   display: flex;
   flex-direction: column;
   min-inline-size: var(--measure-menu);

@@ -15,6 +15,9 @@
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
+  --sm-pt: var(--space-1);
+  --sm-inset: var(--radius-lg);
+  --sm-mask: var(--bg-raised);
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background: var(--bg-raised);
