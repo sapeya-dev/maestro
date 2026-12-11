@@ -37,6 +37,7 @@
 .m-topbar-link:focus-visible { outline-offset: var(--focus-offset-inset); }
 .m-topbar-divider { align-self: center; inline-size: var(--border-width); block-size: 1.25em; margin-inline: var(--space-2); background: var(--border-default); }
 .m-topbar-brand {
+  will-change: transform; /* own compositor layer: press scale never re-rasterizes the label */
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -46,7 +47,7 @@
   color: var(--text-strong);
   transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 }
-.m-topbar-brand:active { scale: var(--press-scale) 1; }
+.m-topbar-brand:active { scale: var(--press-scale); }
 .m-topbar-end { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; flex: none; }
 .m-topbar-current { position: absolute; left: var(--ind-x, 0px); inline-size: var(--ind-w, 0px); }
 .m-topbar-current[data-hidden] { display: none; }
@@ -108,6 +109,7 @@
 .m-topbar[data-variant="pill"] .m-topbar-link:hover,
 .m-topbar[data-variant="pill"] .m-topbar-link[data-hovered] { color: var(--pill-fg); }
 .m-topbar-cta {
+  will-change: transform; /* own compositor layer: press scale never re-rasterizes the label */
   display: inline-flex;
   align-items: center;
   gap: var(--icon-gap);
@@ -125,7 +127,7 @@
 }
 .m-topbar-cta:has(> .m-icon) { padding-inline-start: calc(var(--space-4) - var(--icon-side-trim)); }
 @media (hover: hover) { .m-topbar-cta:hover { opacity: .9; } }
-.m-topbar-cta:active { scale: var(--press-scale) 1; }
+.m-topbar-cta:active { scale: var(--press-scale); }
 
 /* ── narrow: links fold into the menu button (only when they cannot fit; C5.8 on desktop) ── */
 @container topbar (max-width: 44rem) {

@@ -126,6 +126,7 @@
 .m-notch-modes { display: flex; flex-direction: column; gap: var(--space-1); }
 .m-notch:is([data-edge="top"], [data-edge="bottom"]) .m-notch-modes { flex-direction: row; }
 .m-notch-mode {
+  will-change: transform; /* own compositor layer: press scale never re-rasterizes the label */
   position: relative;
   display: grid;
   place-items: center;
@@ -140,7 +141,7 @@
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 }
 @media (hover: hover) { .m-notch-mode:hover:not([aria-checked="true"]) { color: var(--notch-fg); background: color-mix(in oklab, var(--notch-fg) 12%, transparent); } }
-.m-notch-mode:active { scale: var(--press-scale) 1; }
+.m-notch-mode:active { scale: var(--press-scale); }
 /* Selected = filled disc + full ink (shape, not colour alone). */
 .m-notch-mode[aria-checked="true"] { background: var(--notch-fg); color: var(--notch-bg); }
 .m-notch-mode[data-tone="danger"][aria-checked="true"] { background: var(--danger-9); color: var(--danger-contrast); }

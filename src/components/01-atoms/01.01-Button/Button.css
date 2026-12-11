@@ -20,6 +20,10 @@
 
   position: relative;
   isolation: isolate;
+  /* Press: the button lives on its own compositor layer permanently, so the :active scale is a
+     bitmap transform of that layer and the label is never re-rasterized or re-snapped when the
+     transition starts or ends (the text settled by a pixel row at the end of the release). */
+  will-change: transform;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -68,7 +72,7 @@
 @media (hover: hover) {
   .m-btn:hover:not(:disabled, [data-busy]) { background-color: var(--btn-bg-hover); }
 }
-.m-btn:active:not(:disabled, [data-busy]) { background-color: var(--btn-bg-active); scale: var(--press-scale) 1; }
+.m-btn:active:not(:disabled, [data-busy]) { background-color: var(--btn-bg-active); scale: var(--press-scale); }
 .m-btn[data-selected] { --btn-bg: var(--tone-soft-active); --btn-fg: var(--tone-text); --btn-border: var(--tone-border); }
 
 .m-btn:focus-visible { outline: var(--focus-width) solid var(--tone-ring); outline-offset: var(--focus-offset); }

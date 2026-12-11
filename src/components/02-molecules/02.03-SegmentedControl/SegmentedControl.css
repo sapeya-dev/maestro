@@ -19,6 +19,7 @@
 .m-seg[data-size="lg"] { --seg-h: var(--control-lg); --seg-pad: var(--space-4); --seg-radius: var(--radius-xl); }
 
 .m-seg-item {
+  will-change: transform; /* own compositor layer: press scale never re-rasterizes the label */
   position: relative;
   z-index: 1;
   display: inline-flex;
@@ -47,7 +48,7 @@
 .m-seg-item[data-icon-only] { aspect-ratio: 1; padding: 0; }
 .m-seg-item:focus-visible { outline-offset: var(--focus-offset-inset); }
 @media (hover: hover) { .m-seg-item:hover:not(:disabled):not([aria-checked="true"]) { color: var(--text-primary); } }
-.m-seg-item:active:not(:disabled) { scale: var(--press-scale) 1; }
+.m-seg-item:active:not(:disabled) { scale: var(--press-scale); }
 .m-seg-item:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 .m-seg-icon { display: block; flex: none; }
 .m-seg-text { display: inline-grid; }

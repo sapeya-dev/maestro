@@ -17,10 +17,18 @@ describe('press (:active) on buttons', () => {
     expect(pressed.length).toBeGreaterThanOrEqual(10);
   });
 
-  it('presses on the X axis only: no Y scaling, so the label never changes pixel row (hold buttons do not scale at all)', () => {
+  it('presses with a uniform scale of the whole control (hold buttons do not scale at all)', () => {
     for (const r of pressed) {
       const value = /\bscale\s*:\s*([^;]+)/.exec(r.body)![1].trim();
-      expect(['var(--press-scale) 1', '1'], `${r.sel} → scale: ${value}`).toContain(value);
+      expect(['var(--press-scale)', '1'], `${r.sel} → scale: ${value}`).toContain(value);
+    }
+  });
+
+  it('every pressable button-like control sits on its own compositor layer at rest, so the press never re-rasterizes the label', () => {
+    const faces = ['.m-btn', '.m-topbar-brand', '.m-topbar-cta', '.m-chip', '.m-chip-remove', '.m-search-collapse', '.m-search-toggle', '.m-notch-mode', '.m-seg-item', '.m-pagination-item', '.m-account'];
+    for (const face of faces) {
+      const base = rules.filter((r) => r.sel === face && /will-change\s*:\s*transform/.test(r.body));
+      expect(base.length, `${face} should declare will-change: transform at rest`).toBeGreaterThan(0);
     }
   });
 

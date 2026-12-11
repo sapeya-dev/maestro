@@ -1,5 +1,6 @@
 /* Chip · filter toggle (check springs in, width grows smoothly) or removable tag */
 .m-chip {
+  will-change: transform; /* own compositor layer: press scale never re-rasterizes the label */
   --chip-h: var(--control-sm);
   --chip-pad: var(--space-3);
   position: relative;
@@ -31,7 +32,7 @@
 .m-chip[data-kind="toggle"] { cursor: pointer; }
 .m-chip[data-kind="toggle"]::after { content: ""; position: absolute; inset: min(0px, calc((var(--chip-h) - var(--hit-target)) / 2)) 0; }
 @media (hover: hover) { .m-chip[data-kind="toggle"]:hover:not(:disabled) { background: var(--bg-control-hover); } }
-.m-chip[data-kind="toggle"]:active:not(:disabled) { scale: var(--press-scale) 1; }
+.m-chip[data-kind="toggle"]:active:not(:disabled) { scale: var(--press-scale); }
 .m-chip[data-selected] { border-color: var(--tone-border); background: var(--tone-soft); color: var(--tone-text); }
 .m-chip:not([data-tone])[data-selected] { border-color: var(--primary-7); background: var(--primary-3); color: var(--primary-11); }
 @media (hover: hover) { .m-chip[data-selected]:hover:not(:disabled) { background: var(--tone-soft-hover); } }
@@ -66,6 +67,7 @@
 
 .m-chip[data-kind="tag"] { gap: var(--space-1); padding-inline-end: var(--space-1); background: var(--tone-soft); border-color: transparent; color: var(--tone-text); }
 .m-chip-remove {
+  will-change: transform; /* own compositor layer: press scale never re-rasterizes the label */
   position: relative;
   display: grid;
   place-items: center;
@@ -81,4 +83,4 @@
 }
 .m-chip-remove::after { content: ""; position: absolute; inset: calc((var(--chip-h) - var(--space-2) - var(--hit-target)) / 2); }
 @media (hover: hover) { .m-chip-remove:hover { background: var(--tone-soft-hover); } }
-.m-chip-remove:active { scale: var(--press-scale) 1; }
+.m-chip-remove:active { scale: var(--press-scale); }
