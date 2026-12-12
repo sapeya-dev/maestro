@@ -26,3 +26,4 @@ export { ViewStack, View, type ViewStackProps, type ViewProps } from './02.16-Vi
 export { CardStack, type CardStackProps } from './02.07-Card/CardStack';
 export { AutoHeight, type AutoHeightProps } from './02.17-AutoHeight/AutoHeight';
 export { ImageZoom, type ImageZoomProps } from './02.18-ImageZoom/ImageZoom';
+export { DropZone, type DropZoneProps } from './02.19-DropZone/DropZone';
