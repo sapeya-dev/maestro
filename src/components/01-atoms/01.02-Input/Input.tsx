@@ -1,8 +1,9 @@
-import { useId, useRef, useState, type ChangeEvent, type ComponentProps, type Ref } from 'react';
+import { useId, useRef, useState, type ChangeEvent, type ComponentProps, type CSSProperties, type Ref } from 'react';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
 import { dataApi, type DataApi, type Shape } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
+import { X } from 'lucide-react';
 import { Icon, type IconSource } from '../01.22-Icon/Icon';
 import '../../../styles/field.css';
 import './Input.css';
@@ -26,6 +27,9 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'ref'
   iconEnd?: IconSource;
   /** Shows "n / max" when maxLength is set (D1: only when a limit exists). */
   showCount?: boolean;
+  /** Clear button once there is text: the words dissolve one by one while the value empties. */
+  clearable?: boolean;
+  clearLabel?: string;
   wrapperClassName?: string;
   ref?: Ref<HTMLInputElement>;
 }
@@ -41,6 +45,8 @@ export function Input({
   iconStart,
   iconEnd,
   showCount = true,
+  clearable = false,
+  clearLabel = 'Borrar',
   type = 'text',
   inputMode,
   id: idProp,
@@ -62,6 +68,17 @@ export function Input({
   const [length, setLength] = useState(() => String(value ?? defaultValue ?? '').length);
   const shownLength = value !== undefined ? String(value).length : length;
   useFieldFeedback(field, invalid);
+
+  const [ghost, setGhost] = useState<string[] | null>(null);
+  const canClear = clearable && shownLength > 0 && !disabled && !readOnly;
+  const clear = () => {
+    const el = input.current;
+    if (!el) return;
+    setGhost(el.value.split(/(\s+)/).filter(Boolean));
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(el, '');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.focus();
+  };
 
   const strict = type === 'email' || type === 'url';
   const counting = showCount && maxLength !== undefined;
@@ -107,6 +124,14 @@ export function Input({
             onChange?.(e);
           }}
         />
+        {ghost && (
+          <span className="m-field-ghost" aria-hidden="true">
+            {ghost.map((w, i) => (
+              <span key={i} className="m-field-ghost-word" style={{ '--i': i } as CSSProperties}
+                onAnimationEnd={i === ghost.length - 1 ? () => setGhost(null) : undefined}>{w}</span>
+            ))}
+          </span>
+        )}
         <label htmlFor={id} className="m-field-label">
           {label}
           {/* Visible mark; the native `required` already tells assistive tech, so the star is
@@ -119,6 +144,11 @@ export function Input({
         <span className="m-field-count" data-over={shownLength >= (maxLength ?? 0) || undefined} aria-hidden="true">
           {shownLength}/{maxLength}
         </span>
+      )}
+      {canClear && (
+        <button type="button" className="m-field-clear" aria-label={clearLabel} onClick={clear}>
+          <Icon name={X} size="sm" />
+        </button>
       )}
       {statusIcon && <Icon name={statusIcon} size="sm" className="m-field-icon m-field-status" />}
       {iconEnd && <Icon name={iconEnd} className="m-field-icon" />}

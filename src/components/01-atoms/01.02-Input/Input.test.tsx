@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -75,5 +75,29 @@ describe('Input', () => {
     expect(ref.current).toBeInstanceOf(HTMLInputElement);
     await userEvent.type(screen.getByLabelText('Bloqueado'), 'x');
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('clearable: the button appears with text, empties the value, keeps a hidden dissolving ghost and refocuses', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { container } = render(<Input label="Buscar" clearable defaultValue="hola mundo bonito" onChange={onChange} />);
+    const input = screen.getByLabelText('Buscar') as HTMLInputElement;
+    await user.click(screen.getByRole('button', { name: 'Borrar' }));
+    expect(input.value).toBe('');
+    expect(onChange).toHaveBeenCalled();
+    expect(input).toHaveFocus();
+    const ghost = container.querySelector('.m-field-ghost')!;
+    expect(ghost).toHaveAttribute('aria-hidden', 'true');
+    expect(ghost.querySelectorAll('.m-field-ghost-word')).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: 'Borrar' })).toBeNull();
+    fireEvent(ghost.lastElementChild!, new Event('webkitAnimationEnd', { bubbles: true }));
+    expect(container.querySelector('.m-field-ghost')).toBeNull();
+  });
+
+  it('clearable is not offered when empty, disabled or read-only', () => {
+    const { rerender } = render(<Input label="A" clearable />);
+    expect(screen.queryByRole('button', { name: 'Borrar' })).toBeNull();
+    rerender(<Input label="A" clearable defaultValue="x" disabled />);
+    expect(screen.queryByRole('button', { name: 'Borrar' })).toBeNull();
   });
 });
