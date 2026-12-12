@@ -1,0 +1,12 @@
+/* AvatarGroup · overlap + hover/focus lift with falloff (transitions inventory: avatar group hover).
+   Lift: 100% on the target, 50% on neighbours, 25% two away; spring return on --ease-spring. */
+.m-avatar-group { --lift: calc(var(--space-1) * -1.5); display: inline-flex; align-items: center; padding-block-start: var(--space-2); }
+.m-avatar-group > * { margin-inline-start: calc(var(--space-2) * -1); transition: translate var(--dur-expand) var(--ease-spring); }
+.m-avatar-group > :first-child { margin-inline-start: 0; }
+.m-avatar-group > :is(:hover, :focus-visible, :focus-within) { translate: 0 var(--lift); z-index: 1; }
+.m-avatar-group > :is(:hover, :focus-within) + *,
+.m-avatar-group > :has(+ :is(:hover, :focus-within)) { translate: 0 calc(var(--lift) * .5); }
+.m-avatar-group > :is(:hover, :focus-within) + * + *,
+.m-avatar-group > :has(+ * + :is(:hover, :focus-within)) { translate: 0 calc(var(--lift) * .25); }
+@media (prefers-reduced-motion: reduce) { .m-avatar-group > * { transition: none; translate: none !important; } }
+[data-reduced-motion="true"] .m-avatar-group > *, [data-motion="none"] .m-avatar-group > *, .m-avatar-group[data-motion="none"] > * { transition: none; translate: none !important; }
