@@ -11,7 +11,9 @@ describe('TextSwap', () => {
     expect(out).toHaveTextContent('Guardando…');
     expect(out).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText('Guardado')).not.toHaveAttribute('data-out');
+    // jsdom has no AnimationEvent, so React listens to the prefixed name there.
     fireEvent.animationEnd(out);
+    fireEvent(out, new Event('webkitAnimationEnd', { bubbles: true }));
     expect(container.querySelectorAll('.m-swap-layer')).toHaveLength(1);
     expect(container.firstChild).toHaveAttribute('aria-live', 'polite');
     expect(await axe(container)).toHaveNoViolations();
