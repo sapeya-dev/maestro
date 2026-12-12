@@ -7,6 +7,7 @@ import type { Density, Motion, Size, Status, Tone } from '../styles/types';
 import { Molecules } from './Molecules';
 import { AppDemo, Organisms } from './Organisms';
 import { Row, Section } from './parts';
+import { Transitions } from './Transitions';
 import './showcase.css';
 
 const tones: Tone[] = ['neutral', 'accent', 'success', 'warning', 'danger', 'info'];
@@ -65,6 +66,7 @@ export function Showcase() {
         <Typography />
         <Surfaces />
         <Molecules />
+        <Transitions />
         <Organisms theme={theme} setTheme={setTheme} />
       </main>
     </div>

@@ -62,3 +62,8 @@ body { margin: 0; background: var(--bg-page); color: var(--text-primary); font-f
 
 .sc-scroll-meter-slot { inline-size: min(100%, 24rem); }
 .sc-scroll-meter-tabs { inline-size: min(100%, 22rem); }
+
+/* Transitions section */
+.sc-trans-number { font-size: var(--text-2xl, 1.5rem); font-weight: 600; }
+.sc-trans-pages { inline-size: min(100%, 22rem); border: var(--border-width) solid var(--border); border-radius: var(--radius-md); }
+.sc-trans-pages .m-view { display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-4); background: var(--surface, transparent); }
