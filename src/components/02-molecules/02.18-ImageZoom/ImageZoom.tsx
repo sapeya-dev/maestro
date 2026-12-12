@@ -1,6 +1,6 @@
 import { FloatingFocusManager, FloatingOverlay, FloatingPortal, useDismiss, useFloating, useInteractions, useRole, useTransitionStatus } from '@floating-ui/react';
 import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type Ref } from 'react';
-import { ms } from '../../../motion/register';
+import { isReduced, ms } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
@@ -32,15 +32,27 @@ export function ImageZoom({ alt, src, fullSrc, caption, closeLabel = 'Cerrar', m
   ]);
   const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-expand-fluid'), close: ms('--dur-collapse-fluid') } });
 
-  // Fly from the thumbnail: offset and scale from the thumbnail centre to the viewport centre (offsetWidth ignores transforms).
+  // Fly from / to the thumbnail with WAAPI so the keyframes never depend on a CSS state the browser has not resolved yet.
+  // offsetWidth ignores transforms; the opened panel is centred in the viewport.
+  const from = useRef<Keyframe | null>(null);
   useLayoutEffect(() => {
     const el = panel.current;
-    const from = elements.domReference;
-    if (!el || !from || status !== 'initial') return;
-    const a = from.getBoundingClientRect();
-    el.style.setProperty('--zx', a.left + a.width / 2 - window.innerWidth / 2 + 'px');
-    el.style.setProperty('--zy', a.top + a.height / 2 - window.innerHeight / 2 + 'px');
-    el.style.setProperty('--zs', String(a.width / Math.max(1, el.offsetWidth)));
+    const ref = elements.domReference;
+    if (!el || !ref || typeof el.animate !== 'function') return;
+    const reduce = isReduced(el);
+    if (status === 'initial') {
+      const a = ref.getBoundingClientRect();
+      from.current = {
+        translate: a.left + a.width / 2 - window.innerWidth / 2 + 'px ' + (a.top + a.height / 2 - window.innerHeight / 2) + 'px',
+        scale: String(a.width / Math.max(1, el.offsetWidth)),
+        transform: reduce ? 'none' : 'perspective(1200px) rotateX(14deg) rotateY(-18deg)',
+      };
+      el.animate([from.current, { translate: '0px 0px', scale: '1', transform: 'none' }],
+        { duration: ms('--dur-expand-fluid'), easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' });
+    } else if (status === 'close' && from.current) {
+      el.animate([{ translate: '0px 0px', scale: '1', transform: 'none' }, from.current],
+        { duration: ms('--dur-collapse-fluid'), easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'forwards' });
+    }
   }, [status, elements.domReference]);
 
   return (
