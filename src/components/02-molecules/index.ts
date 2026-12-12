@@ -23,3 +23,4 @@ export { GooeyActions, type GooeyActionsProps, type GooeyAction } from './02.13-
 export { GooeyMorph, type GooeyMorphProps, type GooeyMorphOption } from './02.14-GooeyMorph/GooeyMorph';
 export { GooeySearch, type GooeySearchProps } from './02.15-GooeySearch/GooeySearch';
 export { ViewStack, View, type ViewStackProps, type ViewProps } from './02.16-ViewStack/ViewStack';
+export { CardStack, type CardStackProps } from './02.07-Card/CardStack';
