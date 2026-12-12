@@ -25,3 +25,4 @@ export { GooeySearch, type GooeySearchProps } from './02.15-GooeySearch/GooeySea
 export { ViewStack, View, type ViewStackProps, type ViewProps } from './02.16-ViewStack/ViewStack';
 export { CardStack, type CardStackProps } from './02.07-Card/CardStack';
 export { AutoHeight, type AutoHeightProps } from './02.17-AutoHeight/AutoHeight';
+export { ImageZoom, type ImageZoomProps } from './02.18-ImageZoom/ImageZoom';
