@@ -24,3 +24,4 @@ export { Surface, type SurfaceProps } from './01.23-Surface/Surface';
 export { Text, type TextProps, type TextVariant } from './01.24-Text/Text';
 export { IconButton, type IconButtonProps } from './01.25-IconButton/IconButton';
 export { ScrollMeter, type ScrollMeterProps } from './01.26-ScrollMeter/ScrollMeter';
+export { AnimatedNumber, type AnimatedNumberProps } from './01.27-AnimatedNumber/AnimatedNumber';
