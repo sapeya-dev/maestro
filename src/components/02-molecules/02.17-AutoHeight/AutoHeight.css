@@ -1,0 +1,7 @@
+/* AutoHeight · block-size follows the measured content on the expand timing; first paint does not animate. */
+.m-autoheight { block-size: var(--h, auto); overflow: clip; overflow-clip-margin: var(--space-1); }
+.m-autoheight[data-ready] { transition: block-size var(--dur-expand) var(--ease-expand); }
+.m-autoheight[data-motion="expressive"][data-ready] { transition-duration: var(--dur-expand-fluid); transition-timing-function: var(--ease-fluid); }
+.m-autoheight-inner { display: flow-root; }
+@media (prefers-reduced-motion: reduce) { .m-autoheight[data-ready] { transition: none; } }
+[data-reduced-motion="true"] .m-autoheight[data-ready], [data-motion="none"] .m-autoheight[data-ready], .m-autoheight[data-motion="none"][data-ready] { transition: none; }

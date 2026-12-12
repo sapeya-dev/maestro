@@ -24,3 +24,4 @@ export { GooeyMorph, type GooeyMorphProps, type GooeyMorphOption } from './02.14
 export { GooeySearch, type GooeySearchProps } from './02.15-GooeySearch/GooeySearch';
 export { ViewStack, View, type ViewStackProps, type ViewProps } from './02.16-ViewStack/ViewStack';
 export { CardStack, type CardStackProps } from './02.07-Card/CardStack';
+export { AutoHeight, type AutoHeightProps } from './02.17-AutoHeight/AutoHeight';
