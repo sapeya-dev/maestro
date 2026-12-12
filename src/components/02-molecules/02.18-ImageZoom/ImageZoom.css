@@ -6,7 +6,7 @@
 .m-imagezoom-thumb { display: block; max-inline-size: 100%; border-radius: var(--radius-md); }
 
 .m-imagezoom-scrim { z-index: var(--z-scrim); display: grid; place-items: center; padding: var(--space-4); background: var(--bg-scrim);
-  transition: opacity var(--dur-expand) var(--ease-expand); perspective: 1200px; }
+  perspective: 1200px; }
 .m-imagezoom-scrim:is([data-status="initial"], [data-status="close"]) { background: transparent; }
 .m-imagezoom-scrim { transition: background-color var(--dur-expand-fluid) var(--ease-fluid); }
 .m-imagezoom-scrim[data-status="close"] { transition-duration: var(--dur-collapse-fluid); }
