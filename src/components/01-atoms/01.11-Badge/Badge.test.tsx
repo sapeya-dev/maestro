@@ -15,4 +15,8 @@ describe('Badge', () => {
     render(<Badge icon="bell" label="3 avisos" />);
     expect(screen.getByRole('img', { name: '3 avisos' })).toBeInTheDocument();
   });
+  it('pop marks the badge for its spring entrance', () => {
+    render(<Badge pop tone="danger">3</Badge>);
+    expect(screen.getByText('3').closest('.m-badge')).toHaveAttribute('data-pop');
+  });
 });

@@ -11,10 +11,12 @@ export interface BadgeProps extends Omit<ComponentProps<'span'>, 'ref'>, Omit<Da
   shape?: Shape;
   /** Icon-only badge: the label becomes its accessible name. */
   label?: string;
+  /** Pop in on mount: a diagonal slide with a spring (notification counts). Re-key to replay. */
+  pop?: boolean;
   ref?: Ref<HTMLSpanElement>;
 }
 
-export function Badge({ icon, variant = 'soft', shape = 'pill', label, tone, size, density, className, children, ref, ...rest }: BadgeProps) {
+export function Badge({ icon, variant = 'soft', shape = 'pill', label, pop = false, tone, size, density, className, children, ref, ...rest }: BadgeProps) {
   const iconOnly = children == null && icon != null;
   return (
     <span
@@ -23,6 +25,7 @@ export function Badge({ icon, variant = 'soft', shape = 'pill', label, tone, siz
       className={cx('m-badge', className)}
       {...dataApi({ tone, size, density }, shape)}
       data-variant={variant}
+      data-pop={pop || undefined}
       data-icon-only={iconOnly || undefined}
       role={iconOnly ? 'img' : rest.role}
       aria-label={iconOnly ? label : rest['aria-label']}
