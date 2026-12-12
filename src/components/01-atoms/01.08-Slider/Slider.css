@@ -87,3 +87,15 @@
 .m-slider-thumb:dir(rtl):focus-visible .m-slider-bubble { translate: 50% 0; }
 .m-slider[data-disabled] { opacity: var(--opacity-disabled); }
 .m-slider[data-disabled] .m-slider-track { cursor: not-allowed; }
+
+/* Magnetic stops (transitions inventory: magnetic slider): ticks on the track, and after release the thumb and
+   fill fly to the nearest stop on a spring (expand timing). Dragging itself stays 1:1 (U4). */
+.m-slider-stop { position: absolute; inset-block-start: calc(50% - var(--space-1) / 2); inline-size: var(--space-1); block-size: var(--space-1);
+  inset-inline-start: calc(var(--s) * (100% - var(--thumb)) + (var(--thumb) - var(--space-1)) / 2);
+  border-radius: var(--radius-full); background: var(--base-8); pointer-events: none; }
+.m-slider[data-magnetic]:not([data-dragging]) .m-slider-thumb { transition: inset-inline-start var(--dur-expand) var(--ease-spring), scale var(--dur-fast) var(--ease-out), outline-color var(--dur-fast) var(--ease-out); }
+.m-slider[data-magnetic]:not([data-dragging]) .m-slider-fill { transition: transform var(--dur-expand) var(--ease-spring), background-color var(--dur-fast) var(--ease-out); }
+.m-slider[data-magnetic][data-motion="expressive"]:not([data-dragging]) .m-slider-thumb { transition-duration: var(--dur-expand-fluid), var(--dur-fast), var(--dur-fast); }
+@media (prefers-reduced-motion: reduce) { .m-slider[data-magnetic] .m-slider-thumb, .m-slider[data-magnetic] .m-slider-fill { transition-duration: 1ms; } }
+[data-reduced-motion="true"] .m-slider[data-magnetic] .m-slider-thumb, [data-motion="none"] .m-slider[data-magnetic] .m-slider-thumb,
+[data-reduced-motion="true"] .m-slider[data-magnetic] .m-slider-fill, [data-motion="none"] .m-slider[data-magnetic] .m-slider-fill { transition-duration: 1ms; }

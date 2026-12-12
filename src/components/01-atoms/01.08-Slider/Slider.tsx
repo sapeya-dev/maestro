@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type Ref } from 'react';
+import { useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type CSSVars, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -21,6 +21,8 @@ export interface SliderProps extends Omit<ComponentProps<'div'>, 'ref' | 'defaul
   format?: (value: number) => string;
   disabled?: boolean;
   name?: string;
+  /** Magnetic stops: on release the thumb flies to the nearest one with a spring; arrows jump stop to stop. */
+  stops?: number[];
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -42,6 +44,7 @@ export function Slider({
   format = String,
   disabled = false,
   name,
+  stops,
   tone,
   size,
   density,
@@ -56,6 +59,8 @@ export function Slider({
   const [dragging, setDragging] = useState(false);
   const track = useRef<HTMLDivElement>(null);
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
+  const sorted = stops && stops.length ? [...stops].sort((a, b) => a - b) : undefined;
+  const nearest = (v: number) => (sorted ? sorted.reduce((best, s) => (Math.abs(s - v) < Math.abs(best - v) ? s : best), sorted[0]) : v);
   const pct = max === min ? 0 : ((value - min) / (max - min)) * 100;
 
   const fromPointer = (clientX: number) => {
@@ -76,7 +81,13 @@ export function Slider({
       PageUp: big, PageDown: -big,
     };
     let next: number | undefined;
-    if (e.key in keys) next = clamp(value + keys[e.key]);
+    if (sorted) {
+      const here = sorted.indexOf(nearest(value));
+      const dir = e.key in keys ? Math.sign(keys[e.key]) : 0;
+      if (dir) next = sorted[Math.min(sorted.length - 1, Math.max(0, here + dir))];
+      else if (e.key === 'Home') next = sorted[0];
+      else if (e.key === 'End') next = sorted[sorted.length - 1];
+    } else if (e.key in keys) next = clamp(value + keys[e.key]);
     else if (e.key === 'Home') next = min;
     else if (e.key === 'End') next = max;
     if (next === undefined) return;
@@ -103,6 +114,7 @@ export function Slider({
       className={cx('m-slider', className)}
       {...dataApi({ tone, size, density, motion })}
       data-dragging={dragging || undefined}
+      data-magnetic={sorted ? '' : undefined}
       data-disabled={disabled || undefined}
       style={vars}
     >
@@ -122,11 +134,16 @@ export function Slider({
         onPointerUp={() => {
           if (!dragging) return;
           setDragging(false);
-          onValueCommit?.(value);
+          const end = nearest(value);
+          if (end !== value) setValue(end);
+          onValueCommit?.(end);
         }}
         onPointerCancel={() => setDragging(false)}
       >
         <span className="m-slider-fill" aria-hidden="true" />
+        {sorted?.map((st) => (
+          <span key={st} className="m-slider-stop" aria-hidden="true" style={{ '--s': max === min ? 0 : (st - min) / (max - min) } as CSSProperties} />
+        ))}
         <div
           role="slider"
           tabIndex={disabled ? -1 : 0}
