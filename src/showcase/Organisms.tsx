@@ -1,9 +1,9 @@
 import { useRef, useState, type MouseEvent } from 'react';
-import { Button, Text } from '../components/01-atoms';
+import { Button, Link, Text } from '../components/01-atoms';
 import {
   AccountMenu, Card, Menu, NotchModes, NotchPanel, NotchSlider, Tab, TabList, TabPanel, Tabs, Toaster,
 } from '../components/02-molecules';
-import { Sidebar, Topbar } from '../components/03-organisms';
+import { EmptyState, Sidebar, Topbar } from '../components/03-organisms';
 import { accountItems, folderEnd, folderItems, sideSections, topItems, type Theme } from './demoData';
 import { Row, Section } from './parts';
 
@@ -28,6 +28,7 @@ export function Organisms({ theme, setTheme }: { theme: Theme; setTheme: (t: The
       <FolderTabsSection />
       <TopbarSection theme={theme} setTheme={setTheme} />
       <SidebarSection theme={theme} setTheme={setTheme} />
+      <EmptySection />
       <Section id="org-demo" title="Demo · Topbar + Sidebar + contenido">
         <Text variant="body-sm">
           Página completa: <a href="?page=demo">abrir demo</a> (admite <code>&amp;theme=dark</code>, <code>&amp;dir=rtl</code>, <code>&amp;density=compact</code>).
@@ -174,6 +175,33 @@ function SidebarSection({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme
           <div className="sc-side-main m-folder-content"><Card title={`«${d}»`}>La pestaña activa se une al contenido con filetes inversos (referencia 2 girada 90°).</Card></div>
         </div>
       </div>
+    </Section>
+  );
+}
+
+function EmptySection() {
+  return (
+    <Section id="org-empty" title="Estado vacío">
+      <Row label="Vacío">
+        <EmptyState
+          title="Aún no hay proyectos"
+          description="Un proyecto agrupa facturas y equipo. Crea el primero."
+          action={<Button iconStart="plus">Crear proyecto</Button>}
+          secondary={<Link href="#ejemplo">Ver un ejemplo</Link>}
+        />
+      </Row>
+      <Row label="Sin resultados">
+        <EmptyState variant="no-results" title="Ningún proyecto coincide" description="Prueba con otras palabras o quita los filtros." onClear={() => {}} />
+      </Row>
+      <Row label="Error">
+        <EmptyState variant="error" title="No se pudieron cargar los proyectos" description="Revisa la conexión e inténtalo de nuevo." action={<Button>Reintentar</Button>} />
+      </Row>
+      <Row label="Sin conexión">
+        <EmptyState variant="offline" title="Estás sin conexión" description="Los cambios se guardan al volver." />
+      </Row>
+      <Row label="Sin permiso">
+        <EmptyState variant="no-permission" title="No tienes acceso" description="Pide acceso a quien administra el espacio." action={<Button variant="outline">Solicitar acceso</Button>} />
+      </Row>
     </Section>
   );
 }

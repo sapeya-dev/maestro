@@ -1,0 +1,63 @@
+/* Empty state (D3) · invitation, one primary action. Motion: subtle fade. */
+.m-empty {
+  --empty-pad: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  padding-block: var(--empty-pad);
+  padding-inline: var(--space-4);
+  color: var(--text-primary);
+}
+.m-empty[data-density="compact"],
+.m-empty[data-size="sm"] { --empty-pad: var(--space-4); }
+.m-empty[data-density="spacious"],
+.m-empty[data-size="lg"] { --empty-pad: var(--space-7); }
+
+.m-empty-mark {
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-lg);
+  block-size: var(--control-lg);
+  margin-block-end: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--tone-subtle);
+  color: var(--tone-text);
+}
+.m-empty-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+  font-weight: var(--weight-semibold);
+}
+.m-empty-description {
+  margin: 0;
+  max-inline-size: 36em;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  text-wrap: pretty;
+}
+.m-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}
+.m-empty-actions :is(a, button) { min-block-size: var(--hit-target); }
+.m-empty-secondary { display: flex; align-items: center; }
+
+.m-empty[data-motion="subtle"] { animation: m-empty-in var(--dur-fast) var(--ease-out); }
+@keyframes m-empty-in { from { opacity: 0; } }
+[data-reduced-motion="true"] .m-empty,
+.m-empty[data-motion="none"] { animation: none; }
+
+@media (forced-colors: active) {
+  .m-empty-mark { border: var(--border-width) solid CanvasText; }
+}
