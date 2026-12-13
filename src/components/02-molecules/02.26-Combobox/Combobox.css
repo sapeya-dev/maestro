@@ -1,0 +1,47 @@
+/* Combobox (D1) · typeahead list. A long list paints only the rows in view. */
+.m-combo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-inline-size: 16rem; }
+.m-combo-label { color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-combo-input, .m-combo-native {
+  inline-size: 100%;
+  min-block-size: var(--hit-target);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-control);
+  color: var(--text-primary);
+  font: inherit;
+}
+.m-combo-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.m-combo-text {
+  min-block-size: var(--hit-target);
+  padding-inline: var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--text-link);
+  cursor: pointer;
+}
+.m-combo-list {
+  position: relative;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.m-combo-option, .m-combo-note {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--hit-target);
+  padding-inline: var(--space-3);
+  cursor: pointer;
+}
+.m-combo-option[data-active], .m-combo-option[aria-selected="true"] { background: var(--tone-subtle, var(--bg-control)); font-weight: var(--weight-semibold); }
+.m-combo-option[aria-selected="true"] { box-shadow: inset var(--border-width) 0 0 var(--tone-text, var(--border-strong)); }
+.m-combo-group { display: block; padding-inline: var(--space-3); color: var(--text-secondary); font-size: var(--text-xs); }
+.m-combo-list ul { margin: 0; padding: 0; list-style: none; }
+[data-reduced-motion="true"] .m-combo-option,
+.m-combo[data-motion="none"] .m-combo-option { transition: none; }
+@media (forced-colors: active) { .m-combo-option[aria-selected="true"] { outline: 1px solid Highlight; } }

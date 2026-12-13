@@ -33,4 +33,5 @@ export { Stepper, type StepperProps, type StepItem } from './02.22-Stepper/Stepp
 export { DatePicker, DateRangePicker, type DatePickerProps } from './02.23-DatePicker/DatePicker';
 export { FileUpload, type FileUploadProps, type UploadContext } from './02.24-FileUpload/FileUpload';
 export { OtpInput, type OtpInputProps } from './02.25-OtpInput/OtpInput';
+export { Combobox, type ComboboxProps, type ComboOption } from './02.26-Combobox/Combobox';
 export { wasDismissed } from './02.21-Alert/dismissed';

@@ -1,0 +1,146 @@
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import { dataApi, type DataApi } from '../../../styles/types';
+import { cx } from '../../../utils/cx';
+import { Chip } from '../../01-atoms/01.12-Chip/Chip';
+import { filterOptions, grouped, type ComboOption } from './options';
+import './Combobox.css';
+
+export type { ComboOption };
+
+const WINDOW = 8;
+const ROW = 44;
+
+export interface ComboboxProps extends Pick<DataApi, 'size' | 'density' | 'motion'> {
+  label: string;
+  options: ComboOption[];
+  multiple?: boolean;
+  value?: string | string[];
+  defaultValue?: string | string[];
+  onValueChange?: (value: string | string[]) => void;
+  onSearch?: (query: string, signal: AbortSignal) => void;
+  searchDelay?: number;
+  creatable?: boolean;
+  loading?: boolean;
+  error?: string;
+  empty?: string;
+  /** Opt-in native select for touch. */
+  native?: boolean;
+  placeholder?: string;
+  className?: string;
+  ref?: Ref<HTMLDivElement>;
+}
+
+/**
+ * Combobox (D1, C5.5). Type to filter, then pick. Multiple values show as chips.
+ * Use it when the list is long or the person may type a new value. Do not use it
+ * for fewer than about seven fixed options (that is a select). Motion is subtle.
+ */
+export function Combobox({
+  label, options, multiple = false, value, defaultValue, onValueChange, onSearch, searchDelay = 200,
+  creatable = false, loading = false, error, empty = 'Sin resultados', native = false, placeholder = 'Buscar',
+  size, density, motion = 'subtle', className, ref,
+}: ComboboxProps) {
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const [start, setStart] = useState(0);
+  const [inner, setInner] = useState<string | string[]>(defaultValue ?? (multiple ? [] : ''));
+  const selected = value !== undefined ? value : inner;
+  const picked = Array.isArray(selected) ? selected : selected ? [selected] : [];
+  const abort = useRef<AbortController | undefined>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const filtered = useMemo(() => filterOptions(options, query), [options, query]);
+  const withCreate = creatable && query.trim() && !filtered.some((option) => option.label.toLowerCase() === query.trim().toLowerCase())
+    ? [{ value: query.trim(), label: `Crear «${query.trim()}»`, group: '' }, ...filtered]
+    : filtered;
+  const visible = withCreate.slice(start, start + WINDOW);
+  const choose = (option: ComboOption) => {
+    const next = multiple ? (picked.includes(option.value) ? picked.filter((item) => item !== option.value) : [...picked, option.value]) : option.value;
+    if (value === undefined) setInner(next);
+    onValueChange?.(next);
+    if (!multiple) { setOpen(false); setQuery(''); }
+  };
+  const search = (text: string) => {
+    setQuery(text);
+    setOpen(true);
+    setStart(0);
+    if (!onSearch) return;
+    if (timer.current) clearTimeout(timer.current);
+    abort.current?.abort();
+    const controller = new AbortController();
+    abort.current = controller;
+    const fire = () => onSearch(text, controller.signal);
+    if (searchDelay <= 0) fire();
+    else timer.current = setTimeout(fire, searchDelay);
+  };
+  const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpen(true);
+      setActive((current) => {
+        const next = event.key === 'ArrowDown' ? current + 1 : current - 1;
+        return Math.max(0, Math.min(withCreate.length - 1, next));
+      });
+    }
+    if (event.key === 'Enter' && open && withCreate[active]) { event.preventDefault(); choose(withCreate[active]); }
+    if (event.key === 'Escape') setOpen(false);
+  };
+  if (native) {
+    return (
+      <label className={cx('m-combo', className)} {...dataApi({ size, density, motion })}>
+        <span className="m-combo-label">{label}</span>
+        <select className="m-combo-native" multiple={multiple || undefined} value={selected as string & string[]} onChange={(event) => {
+          const next = multiple ? [...event.target.selectedOptions].map((option) => option.value) : event.target.value;
+          if (value === undefined) setInner(next);
+          onValueChange?.(next);
+        }}>
+          {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      </label>
+    );
+  }
+  return (
+    <div ref={ref} className={cx('m-combo', className)} {...dataApi({ size, density, motion })}>
+      <span className="m-combo-label">{label}</span>
+      {multiple && picked.length > 0 && (
+        <div className="m-combo-chips">
+          {picked.map((item) => <Chip key={item} onRemove={() => choose({ value: item, label: item })} removeLabel={`Quitar ${item}`}>{item}</Chip>)}
+          <button type="button" className="m-combo-text m-focus" onClick={() => { if (value === undefined) setInner([]); onValueChange?.([]); }}>Quitar todo</button>
+          <button type="button" className="m-combo-text m-focus" onClick={() => { const all = options.map((option) => option.value); if (value === undefined) setInner(all); onValueChange?.(all); }}>Seleccionar todo</button>
+        </div>
+      )}
+      <input
+        className="m-combo-input m-focus" role="combobox" aria-expanded={open} aria-controls={listId} aria-autocomplete="list"
+        aria-activedescendant={open && visible[active - start] ? `${listId}-${visible[active - start].value}` : undefined}
+        aria-label={label} placeholder={placeholder} value={query} onChange={(event) => search(event.target.value)} onKeyDown={onKey} onFocus={() => setOpen(true)}
+      />
+      {open && (
+        <ul id={listId} role="listbox" className="m-combo-list" aria-multiselectable={multiple || undefined}
+          style={{ blockSize: `${Math.min(withCreate.length, WINDOW) * ROW}px` }}
+          onScroll={(event) => setStart(Math.floor(event.currentTarget.scrollTop / ROW))}
+        >
+          {loading && <li className="m-combo-note">Cargando…</li>}
+          {error && <li className="m-combo-note" role="alert">{error}</li>}
+          {!loading && !error && withCreate.length === 0 && <li className="m-combo-note">{empty}</li>}
+          <li aria-hidden="true" style={{ blockSize: `${start * ROW}px` }} />
+          {grouped(visible).map((bucket) => (
+            <li key={bucket.group || 'all'} role="presentation">
+              {bucket.group && <span className="m-combo-group" role="group" aria-label={bucket.group}>{bucket.group}</span>}
+              <ul role="group" aria-label={bucket.group || undefined}>
+                {bucket.options.map((option) => {
+                  const index = withCreate.indexOf(option);
+                  return (
+                    <li key={option.value} id={`${listId}-${option.value}`} role="option" aria-selected={picked.includes(option.value)}
+                      data-active={index === active || undefined} className="m-combo-option" onMouseDown={(event) => { event.preventDefault(); choose(option); }}
+                    >{option.label}</li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

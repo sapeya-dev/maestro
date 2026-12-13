@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Alert, Breadcrumbs, Card, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+  Accordion, Alert, Breadcrumbs, Card, Combobox, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -25,6 +25,7 @@ export function Molecules() {
       <DateSection />
       <UploadSection />
       <OtpSection />
+      <ComboSection />
       <SearchSection />
       <GooeySection />
       <Toaster />
@@ -304,6 +305,24 @@ function OtpSection() {
   return (
     <Section id="mol-otp" title="Código">
       <OtpInput label="Código de acceso" name="otp" cooldown={30} onResend={() => {}} onComplete={() => {}} />
+    </Section>
+  );
+}
+
+function ComboSection() {
+  const options = [
+    { value: 'es', label: 'España', group: 'Europa' },
+    { value: 'fr', label: 'Francia', group: 'Europa' },
+    { value: 'mx', label: 'México', group: 'América' },
+  ];
+  return (
+    <Section id="mol-combo" title="Combobox">
+      <Row label="Uno">
+        <Combobox label="País" options={options} />
+      </Row>
+      <Row label="Varios">
+        <Combobox label="Países" options={options} multiple creatable />
+      </Row>
     </Section>
   );
 }
