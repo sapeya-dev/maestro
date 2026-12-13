@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Alert, Breadcrumbs, Card, DatePicker, DateRangePicker, Field, FileUpload, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+  Accordion, Alert, Breadcrumbs, Card, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -24,6 +24,7 @@ export function Molecules() {
       <StepperSection />
       <DateSection />
       <UploadSection />
+      <OtpSection />
       <SearchSection />
       <GooeySection />
       <Toaster />
@@ -295,6 +296,14 @@ function UploadSection() {
         accept="image/*,.pdf"
         onUpload={async (_file, { onProgress }) => { onProgress(100); }}
       />
+    </Section>
+  );
+}
+
+function OtpSection() {
+  return (
+    <Section id="mol-otp" title="Código">
+      <OtpInput label="Código de acceso" name="otp" cooldown={30} onResend={() => {}} onComplete={() => {}} />
     </Section>
   );
 }
