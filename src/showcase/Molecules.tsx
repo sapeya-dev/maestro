@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Breadcrumbs, Card, Field, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+  Accordion, Alert, Breadcrumbs, Card, Field, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -13,6 +13,7 @@ export function Molecules() {
       <TabsSection />
       <SegmentedSection />
       <ToastSection />
+      <AlertSection />
       <MenuSection />
       <DialogSection />
       <ScrollMeterSection />
@@ -111,6 +112,21 @@ function ToastSection() {
         <Button variant="soft" tone="warning" onClick={() => toast('Factura archivada', { action: { label: 'Deshacer', onClick: () => toast.info('Factura restaurada') } })}>Con deshacer</Button>
         <Button variant="soft" tone="danger" onClick={() => toast.error('No se pudo sincronizar', { description: 'Lo reintentaremos en 1 minuto.' })}>Error</Button>
         <Button variant="ghost" onClick={() => toast.dismiss()}>Cerrar todas</Button>
+      </Row>
+    </Section>
+  );
+}
+
+function AlertSection() {
+  return (
+    <Section id="mol-alert" title="Aviso">
+      <Row label="En línea">
+        <Alert tone="success" title="Factura enviada">El cliente la recibirá en unos minutos.</Alert>
+        <Alert tone="warning" dismissible title="Queda 1 día">La factura vence mañana.</Alert>
+        <Alert tone="danger" title="No se envió" action={<Button size="sm">Reintentar</Button>}>Revisa el correo del cliente.</Alert>
+      </Row>
+      <Row label="Banner">
+        <Alert variant="banner" tone="info">Mantenimiento el domingo de 02:00 a 04:00.</Alert>
       </Row>
     </Section>
   );

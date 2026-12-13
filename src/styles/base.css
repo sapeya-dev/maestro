@@ -3,7 +3,7 @@
    Tones (data-tone), reset, focus ring and shared helpers.
    ============================================================ */
 
-/* ── Tones: data-tone → --tone-* (steps: 2 subtle, 3/4 soft, 7 border, 9/10 solid, 11 text) ── */
+/* ── Tones: data-tone → --tone-* (steps: 2 subtle, 6 alert border, 7 border, 9/10 solid, 11 text) ── */
 :root, [data-theme], [data-tone="neutral"] {
   --tone-subtle: var(--base-2);
   --tone-soft: var(--base-3);
@@ -14,6 +14,7 @@
   --tone-solid-hover: var(--base-11);
   --tone-on: var(--base-1);
   --tone-text: var(--base-11);
+  --tone-6: var(--base-6);
   --tone-ring: var(--focus-ring);
   --tone-stripe-a: var(--base-4);
   --tone-stripe-b: var(--base-2);
@@ -21,31 +22,31 @@
 [data-tone="accent"] {
   --tone-subtle: var(--primary-2); --tone-soft: var(--primary-3); --tone-soft-hover: var(--primary-4);
   --tone-soft-active: var(--primary-5); --tone-border: var(--primary-7); --tone-solid: var(--primary-9);
-  --tone-solid-hover: var(--primary-10); --tone-on: var(--primary-contrast); --tone-text: var(--primary-11);
+  --tone-solid-hover: var(--primary-10); --tone-on: var(--primary-contrast); --tone-text: var(--primary-11); --tone-6: var(--primary-6);
   --tone-ring: var(--focus-ring); --tone-stripe-a: var(--primary-4); --tone-stripe-b: var(--primary-2);
 }
 [data-tone="success"] {
   --tone-subtle: var(--success-2); --tone-soft: var(--success-3); --tone-soft-hover: var(--success-4);
   --tone-soft-active: var(--success-5); --tone-border: var(--success-7); --tone-solid: var(--success-9);
-  --tone-solid-hover: var(--success-10); --tone-on: var(--success-contrast); --tone-text: var(--success-11);
+  --tone-solid-hover: var(--success-10); --tone-on: var(--success-contrast); --tone-text: var(--success-11); --tone-6: var(--success-6);
   --tone-ring: var(--success-10); --tone-stripe-a: var(--success-4); --tone-stripe-b: var(--success-2);
 }
 [data-tone="warning"] {
   --tone-subtle: var(--warning-2); --tone-soft: var(--warning-3); --tone-soft-hover: var(--warning-4);
   --tone-soft-active: var(--warning-5); --tone-border: var(--warning-7); --tone-solid: var(--warning-9);
-  --tone-solid-hover: var(--warning-10); --tone-on: var(--warning-contrast); --tone-text: var(--warning-11);
+  --tone-solid-hover: var(--warning-10); --tone-on: var(--warning-contrast); --tone-text: var(--warning-11); --tone-6: var(--warning-6);
   --tone-ring: var(--warning-10); --tone-stripe-a: var(--warning-4); --tone-stripe-b: var(--warning-2);
 }
 [data-tone="danger"] {
   --tone-subtle: var(--danger-2); --tone-soft: var(--danger-3); --tone-soft-hover: var(--danger-4);
   --tone-soft-active: var(--danger-5); --tone-border: var(--danger-7); --tone-solid: var(--danger-9);
-  --tone-solid-hover: var(--danger-10); --tone-on: var(--danger-contrast); --tone-text: var(--danger-11);
+  --tone-solid-hover: var(--danger-10); --tone-on: var(--danger-contrast); --tone-text: var(--danger-11); --tone-6: var(--danger-6);
   --tone-ring: var(--focus-ring-danger); --tone-stripe-a: var(--danger-4); --tone-stripe-b: var(--danger-2);
 }
 [data-tone="info"] {
   --tone-subtle: var(--info-2); --tone-soft: var(--info-3); --tone-soft-hover: var(--info-4);
   --tone-soft-active: var(--info-5); --tone-border: var(--info-7); --tone-solid: var(--info-9);
-  --tone-solid-hover: var(--info-10); --tone-on: var(--info-contrast); --tone-text: var(--info-11);
+  --tone-solid-hover: var(--info-10); --tone-on: var(--info-contrast); --tone-text: var(--info-11); --tone-6: var(--info-6);
   --tone-ring: var(--info-10); --tone-stripe-a: var(--info-4); --tone-stripe-b: var(--info-2);
 }
 
