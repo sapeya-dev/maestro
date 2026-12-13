@@ -31,4 +31,5 @@ export { Breadcrumbs, type BreadcrumbsProps, type Crumb } from './02.20-Breadcru
 export { Alert, type AlertProps, type AlertVariant } from './02.21-Alert/Alert';
 export { Stepper, type StepperProps, type StepItem } from './02.22-Stepper/Stepper';
 export { DatePicker, DateRangePicker, type DatePickerProps } from './02.23-DatePicker/DatePicker';
+export { FileUpload, type FileUploadProps, type UploadContext } from './02.24-FileUpload/FileUpload';
 export { wasDismissed } from './02.21-Alert/dismissed';

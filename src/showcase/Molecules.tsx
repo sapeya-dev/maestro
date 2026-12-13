@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Alert, Breadcrumbs, Card, DatePicker, DateRangePicker, Field, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+  Accordion, Alert, Breadcrumbs, Card, DatePicker, DateRangePicker, Field, FileUpload, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -23,6 +23,7 @@ export function Molecules() {
       <BreadcrumbsSection />
       <StepperSection />
       <DateSection />
+      <UploadSection />
       <SearchSection />
       <GooeySection />
       <Toaster />
@@ -281,6 +282,19 @@ function DateSection() {
       <Row label="Rango">
         <DateRangePicker label="Periodo" today={today} defaultValue={{ start: { year: 2026, month: 3, day: 9 }, end: today }} />
       </Row>
+    </Section>
+  );
+}
+
+function UploadSection() {
+  return (
+    <Section id="mol-upload" title="Subir archivos">
+      <FileUpload
+        label="Suelta las facturas"
+        hint="PDF o imagen, hasta 2 MB."
+        accept="image/*,.pdf"
+        onUpload={async (_file, { onProgress }) => { onProgress(100); }}
+      />
     </Section>
   );
 }

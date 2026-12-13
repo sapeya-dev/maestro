@@ -1,0 +1,154 @@
+import { useRef, useState, type DragEvent, type Ref } from 'react';
+import { dataApi, type DataApi } from '../../../styles/types';
+import { cx } from '../../../utils/cx';
+import { Icon } from '../../01-atoms/01.22-Icon/Icon';
+import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
+import './FileUpload.css';
+
+export interface UploadContext {
+  signal: AbortSignal;
+  /** 0–100. A lower number than the last one is ignored. */
+  onProgress: (value: number) => void;
+}
+
+type RowStatus = 'uploading' | 'done' | 'error' | 'cancelled';
+
+interface Row {
+  id: string;
+  file: File;
+  progress: number;
+  status: RowStatus;
+  error?: string;
+  preview?: string;
+  controller: AbortController;
+}
+
+export interface FileUploadProps extends Pick<DataApi, 'density' | 'motion'> {
+  label: string;
+  hint?: string;
+  accept?: string;
+  /** Bytes. */
+  maxSize?: number;
+  maxFiles?: number;
+  onUpload: (file: File, context: UploadContext) => Promise<void>;
+  className?: string;
+  ref?: Ref<HTMLDivElement>;
+}
+
+/**
+ * File upload (D2, V11, U18). Drop or choose files. Each row shows progress, and can be
+ * cancelled or retried. The zone highlights while something is dragged over it.
+ * Use when a file has to leave the browser. Do not use it for a single image preview
+ * with no upload (that is the drop zone). Motion is subtle: the bar scales on transform.
+ */
+export function FileUpload({ label, hint, accept, maxSize, maxFiles = 8, onUpload, density, motion = 'subtle', className, ref }: FileUploadProps) {
+  const input = useRef<HTMLInputElement>(null);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [live, setLive] = useState('');
+  const seq = useRef(0);
+
+  const take = (list: FileList | File[]) => {
+    const incoming = [...list];
+    const room = maxFiles - rows.filter((row) => row.status !== 'cancelled').length;
+    if (incoming.length > room) setNotice(`Solo caben ${maxFiles} archivos. Quita alguno e inténtalo de nuevo.`);
+    incoming.slice(0, Math.max(0, room)).forEach((file) => add(file));
+  };
+
+  const add = (file: File) => {
+    const problem = rejectReason(file, accept, maxSize);
+    if (problem) { setNotice(problem); return; }
+    const id = `f${++seq.current}`;
+    const controller = new AbortController();
+    const preview = file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined;
+    const row: Row = { id, file, progress: 0, status: 'uploading', preview, controller };
+    setRows((current) => [row, ...current]);
+    setNotice('');
+    void run(row, onUpload, setRows, setLive);
+  };
+
+  const retry = (row: Row) => {
+    const controller = new AbortController();
+    const next = { ...row, controller, progress: 0, status: 'uploading' as const, error: undefined };
+    setRows((current) => current.map((item) => item.id === row.id ? next : item));
+    void run(next, onUpload, setRows, setLive);
+  };
+
+  return (
+    <div
+      ref={ref} className={cx('m-upload', className)} data-dragging={dragging || undefined}
+      {...dataApi({ density, motion })}
+      onDragOver={(event) => over(event, setDragging)} onDragLeave={() => setDragging(false)}
+      onDrop={(event) => { event.preventDefault(); setDragging(false); if (event.dataTransfer.files.length) take(event.dataTransfer.files); }}
+    >
+      <label className="m-upload-label">
+        <Icon name="upload" />
+        <span>{label}</span>
+        {hint && <span className="m-upload-hint">{hint}</span>}
+        <input ref={input} className="m-upload-input" type="file" accept={accept} multiple onChange={(event) => { if (event.target.files) take(event.target.files); event.target.value = ''; }} />
+      </label>
+      {notice && <p className="m-upload-notice" role="alert">{notice}</p>}
+      <ul className="m-upload-list">
+        {rows.map((row) => <FileRow key={row.id} row={row} onCancel={() => { row.controller.abort(); mark(setRows, row.id, { status: 'cancelled' }); }} onRetry={() => retry(row)} />)}
+      </ul>
+      <p className="m-sr-only" aria-live="polite">{live}</p>
+    </div>
+  );
+}
+
+function FileRow({ row, onCancel, onRetry }: { row: Row; onCancel: () => void; onRetry: () => void }) {
+  return (
+    <li className="m-upload-row" data-status={row.status}>
+      {row.preview ? <img className="m-upload-preview" src={row.preview} alt="" /> : <Icon name="folder" />}
+      <span className="m-upload-name">{row.file.name}</span>
+      <span className="m-upload-meta">{row.status === 'error' ? row.error : row.status === 'done' ? 'Listo' : row.status === 'cancelled' ? 'Cancelado' : `${row.progress}%`}</span>
+      <span className="m-upload-track" aria-hidden="true"><span className="m-upload-fill" style={{ transform: `scaleX(${row.progress / 100})` }} /></span>
+      {row.status === 'uploading' && <IconButton icon="x" label={`Cancelar ${row.file.name}`} tooltip={false} size="sm" onClick={onCancel} />}
+      {row.status === 'error' && <IconButton icon="play" label={`Reintentar ${row.file.name}`} tooltip={false} size="sm" onClick={onRetry} />}
+    </li>
+  );
+}
+
+async function run(row: Row, onUpload: FileUploadProps['onUpload'], setRows: (fn: (rows: Row[]) => Row[]) => void, setLive: (text: string) => void) {
+  const onProgress = (value: number) => {
+    const next = Math.max(0, Math.min(100, value));
+    setRows((current) => current.map((item) => item.id === row.id && item.status === 'uploading' ? { ...item, progress: Math.max(item.progress, next) } : item));
+    setLive(`${row.file.name}, ${Math.round(next)}%`);
+  };
+  try {
+    await onUpload(row.file, { signal: row.controller.signal, onProgress });
+    if (row.controller.signal.aborted) return;
+    setRows((current) => current.map((item) => item.id === row.id && item.status === 'uploading' ? { ...item, status: 'done', progress: 100 } : item));
+    setLive(`${row.file.name}, listo`);
+  } catch (error) {
+    if (row.controller.signal.aborted) return;
+    const message = error instanceof Error ? error.message : 'No se pudo subir. Reinténtalo.';
+    setRows((current) => current.map((item) => item.id === row.id ? { ...item, status: 'error', error: message } : item));
+    setLive(`${row.file.name}, error`);
+  }
+}
+
+function mark(setRows: (fn: (rows: Row[]) => Row[]) => void, id: string, patch: Partial<Row>) {
+  setRows((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item));
+}
+
+function over(event: DragEvent, setDragging: (value: boolean) => void) {
+  event.preventDefault();
+  setDragging(true);
+}
+
+function rejectReason(file: File, accept?: string, maxSize?: number) {
+  if (maxSize != null && file.size > maxSize) return `${file.name} pesa demasiado. El máximo es ${Math.round(maxSize / 1000)} KB.`;
+  if (accept && !accepted(file, accept)) return `${file.name} no vale. Usa ${accept}.`;
+  return '';
+}
+
+function accepted(file: File, accept: string) {
+  return accept.split(',').some((rule) => {
+    const item = rule.trim().toLowerCase();
+    if (item.endsWith('/*')) return file.type.startsWith(item.slice(0, -1));
+    if (item.startsWith('.')) return file.name.toLowerCase().endsWith(item);
+    return file.type === item;
+  });
+}
