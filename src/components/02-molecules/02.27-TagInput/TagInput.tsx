@@ -1,0 +1,98 @@
+import { useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import { useControllableState } from '../../../hooks/useControllableState';
+import { dataApi, type DataApi } from '../../../styles/types';
+import { cx } from '../../../utils/cx';
+import { Chip } from '../../01-atoms/01.12-Chip/Chip';
+import { filterOptions, type ComboOption } from '../02.26-Combobox/options';
+import './TagInput.css';
+
+export interface TagInputProps extends Pick<DataApi, 'size' | 'density' | 'motion'> {
+  label: string;
+  value?: string[];
+  defaultValue?: string[];
+  onValueChange?: (value: string[]) => void;
+  suggestions?: ComboOption[];
+  max?: number;
+  /** Return a message to reject the tag. */
+  validate?: (tag: string) => string | undefined;
+  placeholder?: string;
+  className?: string;
+  ref?: Ref<HTMLDivElement>;
+}
+
+/**
+ * Tag input (D2). Enter or a comma adds a chip. Backspace removes the last.
+ * Paste splits on commas and new lines. A duplicate is rejected and the existing
+ * chip is marked. Suggestions reuse the combobox filter. Use it for free-form
+ * values such as emails. Do not use it when the list is fixed (that is a combobox).
+ */
+export function TagInput({
+  label, value, defaultValue = [], onValueChange, suggestions = [], max, validate, placeholder = 'Añadir',
+  size, density, motion = 'subtle', className, ref,
+}: TagInputProps) {
+  const [tags, setTags] = useControllableState(value, defaultValue, onValueChange);
+  const [text, setText] = useState('');
+  const [notice, setNotice] = useState('');
+  const [duplicate, setDuplicate] = useState('');
+  const chips = useRef<Array<HTMLButtonElement | null>>([]);
+  const input = useRef<HTMLInputElement>(null);
+  const matches = filterOptions(suggestions, text).slice(0, 6);
+  const commit = (parts: string[]) => {
+    const result = foldTags(tags, parts, max, validate);
+    if (result.tags !== tags) setTags(result.tags);
+    setNotice(result.notice);
+    setDuplicate(result.duplicate);
+    return result.added;
+  };
+  const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' || event.key === ',') { event.preventDefault(); if (commit([text])) setText(''); }
+    if (event.key === 'Backspace' && text === '' && tags.length) setTags(tags.slice(0, -1));
+    if (event.key === 'ArrowLeft' && text === '' && tags.length) chips.current[tags.length - 1]?.focus();
+  };
+  return (
+    <div ref={ref} className={cx('m-tags', className)} {...dataApi({ size, density, motion })}>
+      <span className="m-tags-label">{label}</span>
+      <div className="m-tags-box">
+        {tags.map((tag, index) => (
+          <Chip key={tag} data-duplicate={duplicate.toLowerCase() === tag.toLowerCase() || undefined} onRemove={() => setTags(tags.filter((item) => item !== tag))} removeLabel={`Quitar ${tag}`}>
+            <button type="button" className="m-tags-jump" ref={(node) => { chips.current[index] = node; }} onKeyDown={(event) => jump(event, index, chips.current, input.current)}>{tag}</button>
+          </Chip>
+        ))}
+        <input ref={input} className="m-tags-input" aria-label={label} placeholder={placeholder} value={text}
+          onChange={(event) => setText(event.target.value)} onKeyDown={onKey} onPaste={(event) => { event.preventDefault(); commit(event.clipboardData.getData('text').split(/[,;\n]/)); setText(''); }}
+        />
+      </div>
+      <p className="m-tags-notice" role={notice ? 'alert' : undefined}>{notice}</p>
+      {matches.length > 0 && text && (
+        <ul className="m-tags-suggest" role="listbox" aria-label={label}>
+          {matches.map((option) => <li key={option.value} role="option" aria-selected={false} onMouseDown={(event) => { event.preventDefault(); if (commit([option.label])) setText(''); }}>{option.label}</li>)}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function foldTags(tags: string[], parts: string[], max: number | undefined, validate?: (tag: string) => string | undefined) {
+  let next = tags;
+  let notice = '';
+  let duplicate = '';
+  let added = false;
+  for (const raw of parts) {
+    const tag = raw.trim();
+    if (!tag) continue;
+    if (next.some((item) => item.toLowerCase() === tag.toLowerCase())) { notice = `«${tag}» ya está.`; duplicate = tag; continue; }
+    if (max != null && next.length >= max) { notice = `Máximo ${max}. Quita uno para añadir otro.`; continue; }
+    const problem = validate?.(tag);
+    if (problem) { notice = problem; continue; }
+    next = [...next, tag];
+    notice = '';
+    duplicate = '';
+    added = true;
+  }
+  return { tags: next, notice, duplicate, added };
+}
+
+function jump(event: KeyboardEvent<HTMLButtonElement>, index: number, chips: Array<HTMLButtonElement | null>, input: HTMLInputElement | null) {
+  if (event.key === 'ArrowLeft') chips[index - 1]?.focus();
+  if (event.key === 'ArrowRight') (chips[index + 1] ?? input)?.focus();
+}

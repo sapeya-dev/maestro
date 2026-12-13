@@ -1,0 +1,25 @@
+/* Tag input (D2) · chips plus a field. A duplicate is marked, not only recoloured. */
+.m-tags { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-inline-size: 16rem; }
+.m-tags-label { color: var(--text-secondary); font-size: var(--text-sm); }
+.m-tags-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  inline-size: 100%;
+  min-block-size: var(--hit-target);
+  padding: var(--space-1);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-control);
+}
+.m-tags-input { flex: 1; min-inline-size: 6rem; min-block-size: var(--hit-target); border: 0; background: transparent; color: var(--text-primary); font: inherit; }
+.m-tags-input:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.m-tags-jump { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.m-tags [data-duplicate="true"] { outline: var(--border-width) dashed var(--danger-6); }
+.m-tags-notice { min-block-size: var(--lh-sm); margin: 0; color: var(--danger-11); font-size: var(--text-sm); }
+.m-tags-suggest { margin: 0; padding: 0; inline-size: 100%; list-style: none; border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-md); }
+.m-tags-suggest [role="option"] { display: flex; align-items: center; min-block-size: var(--hit-target); padding-inline: var(--space-3); cursor: pointer; }
+[data-reduced-motion="true"] .m-tags-box,
+.m-tags[data-motion="none"] .m-tags-box { transition: none; }
+@media (forced-colors: active) { .m-tags [data-duplicate="true"] { outline-color: Highlight; } }

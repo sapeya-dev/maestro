@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Alert, Breadcrumbs, Card, Combobox, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+  Accordion, Alert, Breadcrumbs, Card, Combobox, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, TagInput, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -26,6 +26,7 @@ export function Molecules() {
       <UploadSection />
       <OtpSection />
       <ComboSection />
+      <TagSection />
       <SearchSection />
       <GooeySection />
       <Toaster />
@@ -323,6 +324,14 @@ function ComboSection() {
       <Row label="Varios">
         <Combobox label="Países" options={options} multiple creatable />
       </Row>
+    </Section>
+  );
+}
+
+function TagSection() {
+  return (
+    <Section id="mol-tags" title="Etiquetas">
+      <TagInput label="Correos" defaultValue={['ana@morse.es']} suggestions={[{ value: 'luis', label: 'luis@morse.es' }]} />
     </Section>
   );
 }
