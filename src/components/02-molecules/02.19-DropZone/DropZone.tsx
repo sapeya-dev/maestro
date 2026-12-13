@@ -1,4 +1,3 @@
-import { Upload, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ComponentProps, type DragEvent, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -62,7 +61,7 @@ export function DropZone({
       onDragEnter={over} onDragOver={over} onDragLeave={leave} onDrop={drop}>
       <label htmlFor={id} className="m-dropzone-label">
         <span className="m-dropzone-prompt">
-          <Icon name={Upload} size="lg" className="m-dropzone-icon" />
+          <Icon name="upload" size="lg" className="m-dropzone-icon" />
           <span className="m-dropzone-title">{label}</span>
           <span className="m-dropzone-hint">{hint}</span>
         </span>
@@ -78,7 +77,7 @@ export function DropZone({
       {file && (
         <button type="button" className="m-dropzone-remove" aria-label={removeLabel + ': ' + file.name}
           onClick={() => { if (input.current) input.current.value = ''; take(null); }}>
-          <Icon name={X} size="sm" />
+          <Icon name="x" size="sm" />
         </button>
       )}
       <span className="m-sr-only" role="status">{file ? selectedText(file.name) : ''}</span>

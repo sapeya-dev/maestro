@@ -1,7 +1,8 @@
 import {
-  ArrowRight, Ban, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
-  CircleX, Clock, Copy, Eye, EyeOff, ExternalLink, Heart, Info, Lock, Mail, Minus, Moon, Play, Plus, Search,
-  Send, Settings, Star, Sun, Trash2, TriangleAlert, User, X, type LucideIcon, type LucideProps,
+  ArrowRight, ArrowUpDown, Ban, Bell, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
+  CircleCheck, CircleDashed, CircleX, Clock, Copy, Eye, EyeOff, ExternalLink, Filter, Heart, Info, Lock, Mail,
+  Minus, Moon, Play, Plus, Search, Send, Settings, Star, Sun, Trash2, TriangleAlert, Upload, User, X,
+  type LucideIcon, type LucideProps,
   Bed, BellOff, Briefcase, ChartColumn, CircleHelp, Compass, Folder, House, Inbox, Keyboard, LogOut,
   Menu as MenuGlyph, Monitor, Palette, PanelLeft, Sparkles, Users, Volume1, Volume2, VolumeX,
 } from 'lucide-react';
@@ -25,9 +26,27 @@ export const icons = {
   folder: Folder, home: House, inbox: Inbox, keyboard: Keyboard, 'log-out': LogOut, menu: MenuGlyph,
   monitor: Monitor, palette: Palette, 'panel-left': PanelLeft, sparkles: Sparkles, users: Users,
   'volume-low': Volume1, volume: Volume2, 'volume-x': VolumeX,
+  calendar: Calendar, upload: Upload, filter: Filter, sort: ArrowUpDown,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
+
+/**
+ * Extra glyphs, or a swap of a built-in name. IconName stays the built-in union;
+ * a new name is a string, a one-off swap can also be passed as the Lucide component.
+ */
+/** Wins over `icons` for the same name. A record so Icon can read it without calling a function. */
+export const extraIcons: Record<string, LucideIcon> = {};
+
+export function registerIcons(more: Record<string, LucideIcon>) {
+  Object.assign(extraIcons, more);
+}
+
+/** Arrows, back/forward and chevrons. Clocks and media controls stay put in RTL. */
+export const mirrored = new Set<IconName>([
+  'arrow-right', 'chevron-left', 'chevron-right', 'chevron-up', 'chevron-down',
+  'panel-left', 'external', 'log-out', 'send',
+]);
 
 /** Glyphs that look off-centre when mathematically centred (E8, B4.5): nudged optically. */
 export const opticalShift: Partial<Record<IconName, 'x' | 'y'>> = { play: 'x', send: 'x' };
