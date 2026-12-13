@@ -1,6 +1,39 @@
 /* AvatarGroup · overlap + hover/focus lift with falloff (transitions inventory: avatar group hover).
    Lift: 100% on the target, 50% on neighbours, 25% two away; spring return on --ease-spring. */
-.m-avatar-group { --lift: calc(var(--space-1) * -1.5); display: inline-flex; align-items: center; padding-block-start: var(--space-2); }
+.m-avatar-group {
+  --lift: calc(var(--space-1) * -1.5);
+  --avatar: var(--avatar-md);
+  display: inline-flex;
+  align-items: center;
+  padding-block-start: var(--space-2);
+}
+.m-avatar-group[data-size="sm"] { --avatar: var(--avatar-sm); }
+.m-avatar-group[data-size="lg"] { --avatar: var(--avatar-lg); }
+.m-avatar-group[data-density="compact"] > * { margin-inline-start: calc(var(--space-3) * -1); }
+.m-avatar-group[data-density="spacious"] > * { margin-inline-start: calc(var(--space-1) * -1); }
+.m-avatar-group .m-avatar-face,
+.m-avatar-more { border-radius: var(--radius-full); box-shadow: 0 0 0 var(--space-px) var(--bg-page); }
+.m-avatar-more {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--avatar);
+  block-size: var(--avatar);
+  padding: 0;
+  border: 0;
+  background: var(--bg-control);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+.m-avatar-more::before {
+  content: "";
+  position: absolute;
+  inset-block: calc((var(--avatar) - var(--hit-target)) / 2);
+  inset-inline: calc((var(--avatar) - var(--hit-target)) / 2);
+}
 .m-avatar-group > * { margin-inline-start: calc(var(--space-2) * -1); transition: translate var(--dur-expand) var(--ease-spring); }
 .m-avatar-group > :first-child { margin-inline-start: 0; }
 .m-avatar-group > :is(:hover, :focus-visible, :focus-within) { translate: 0 var(--lift); z-index: 1; }

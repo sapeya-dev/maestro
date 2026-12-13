@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Avatar, Badge, Button, Checkbox, Chip, Divider, FieldMessage, Icon, IconButton, Input, Kbd, Label, Link,
+  Avatar, AvatarGroup, Badge, Button, Checkbox, Chip, Divider, FieldMessage, Icon, IconButton, Input, Kbd, Label, Link,
   Progress, Radio, RadioGroup, Select, Skeleton, Slider, Spinner, StatusDot, Surface, Switch, Text, Textarea, Tooltip,
 } from '../components/01-atoms';
 import type { Density, Motion, Size, Status, Tone } from '../styles/types';
@@ -279,6 +279,11 @@ function People() {
         <Avatar name="Alan Turing" status="busy" shape="rounded" />
         <Avatar name="Linus" status="offline" />
         <Avatar name="" />
+      </Row>
+      <Row label="grupo">
+        <AvatarGroup label="Revisores" max={3}>
+          {['Ada Lovelace', 'Grace Hopper', 'Alan Turing', 'Linus Torvalds', 'Margaret Hamilton'].map((name) => <Avatar key={name} name={name} />)}
+        </AvatarGroup>
       </Row>
       <Row label="status">
         <StatusDot status="active" label="Activo" pulse />
