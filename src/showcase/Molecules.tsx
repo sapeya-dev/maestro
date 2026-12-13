@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Alert, Breadcrumbs, Card, Field, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+  Accordion, Alert, Breadcrumbs, Card, DatePicker, DateRangePicker, Field, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -22,6 +22,7 @@ export function Molecules() {
       <PaginationSection />
       <BreadcrumbsSection />
       <StepperSection />
+      <DateSection />
       <SearchSection />
       <GooeySection />
       <Toaster />
@@ -265,6 +266,20 @@ function StepperSection() {
       </Row>
       <Row label="Vertical">
         <Stepper steps={steps} orientation="vertical" value="pago" />
+      </Row>
+    </Section>
+  );
+}
+
+function DateSection() {
+  const today = { year: 2026, month: 3, day: 15 };
+  return (
+    <Section id="mol-date" title="Fecha">
+      <Row label="Escribir o elegir">
+        <DatePicker label="Fecha de la factura" name="fecha" today={today} />
+      </Row>
+      <Row label="Rango">
+        <DateRangePicker label="Periodo" today={today} defaultValue={{ start: { year: 2026, month: 3, day: 9 }, end: today }} />
       </Row>
     </Section>
   );

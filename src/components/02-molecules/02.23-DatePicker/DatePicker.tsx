@@ -1,0 +1,158 @@
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
+import { dataApi, type DataApi } from '../../../styles/types';
+import { cx } from '../../../utils/cx';
+import { Input } from '../../01-atoms/01.02-Input/Input';
+import { Button } from '../../01-atoms/01.01-Button/Button';
+import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
+import { Calendar, type CalendarDay, type CalendarRange } from '../../03-organisms/03.05-Calendar/Calendar';
+import { Popover } from '../02.06-Popover/Popover';
+import { echoDate, formatInput, isoDate, lastDays, outside, parseDate } from './parse';
+import './DatePicker.css';
+
+export interface DatePickerProps extends Pick<DataApi, 'size' | 'density' | 'motion'> {
+  label: string;
+  mode?: 'single' | 'range';
+  value?: CalendarDay | CalendarRange;
+  defaultValue?: CalendarDay | CalendarRange;
+  onValueChange?: (value: CalendarDay | CalendarRange | undefined) => void;
+  name?: string;
+  locale?: string;
+  min?: CalendarDay;
+  max?: CalendarDay;
+  error?: string;
+  /** Forces the bottom sheet. Otherwise a narrow viewport does. */
+  sheet?: boolean;
+  today?: CalendarDay;
+  className?: string;
+  ref?: Ref<HTMLDivElement>;
+}
+
+/**
+ * Date field (D2, C4.6, E5). Type a day or open the calendar. No native date input.
+ * Several formats are accepted and the interpreted day is shown back. A range previews
+ * in the calendar. On a narrow screen the calendar sits in a bottom sheet (the shared
+ * Sheet takes over when #30 exists). Motion follows the calendar: a fade, not a slide.
+ */
+export function DatePicker(props: DatePickerProps) {
+  if (props.mode === 'range') return <RangePicker {...props} />;
+  return <SinglePicker {...props} />;
+}
+
+export function DateRangePicker(props: Omit<DatePickerProps, 'mode'>) {
+  return <DatePicker {...props} mode="range" />;
+}
+
+function SinglePicker({
+  label, value, defaultValue, onValueChange, name, locale = 'es', min, max, error, sheet, today, size, density, motion = 'subtle', className, ref,
+}: DatePickerProps) {
+  const day = (value ?? defaultValue) as CalendarDay | undefined;
+  const [text, setText] = useState(day ? formatInput(day) : '');
+  const [open, setOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const parsed = parseDate(text);
+  const finished = /^(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4}|\d{1,2}\s+\S+\s+\d{4})$/.test(text.trim());
+  const bad = finished && !parsed;
+  const blocked = !!parsed && outside(parsed, min, max);
+  const message = error ?? (blocked ? 'Fuera del rango permitido.' : bad ? 'No es una fecha.' : undefined);
+  const commit = (next: CalendarDay) => {
+    setText(formatInput(next));
+    onValueChange?.(next);
+    setOpen(false);
+    input.current?.focus();
+  };
+  return (
+    <div ref={ref} className={cx('m-date', className)} {...dataApi({ size, density, motion })}>
+      <div className="m-date-row">
+        <Input ref={input} label={label} value={text} invalid={!!message} autoComplete="off"
+          onChange={(event) => { setText(event.target.value); onValueChange?.(parseDate(event.target.value)); }}
+          onKeyDown={(event) => { if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); } }}
+        />
+        <IconButton icon="calendar" label={`Elegir ${label}`} tooltip={false} variant="outline" onClick={() => setOpen(true)} />
+      </div>
+      <p className="m-date-echo">{parsed && !blocked ? echoDate(parsed, locale) : ''}</p>
+      {message && <p className="m-date-error" role="alert">{message}</p>}
+      {name && <input type="hidden" name={name} value={parsed && !blocked ? isoDate(parsed) : ''} />}
+      <PickerFrame open={open} onOpenChange={setOpen} sheet={sheet} label={label} onClose={() => input.current?.focus()}>
+        <Calendar locale={locale} min={min} max={max} today={today} value={parsed} onValueChange={(next) => commit(next as CalendarDay)} />
+      </PickerFrame>
+    </div>
+  );
+}
+
+function RangePicker({ label, value, defaultValue, onValueChange, name, locale = 'es', min, max, error, sheet, today, size, density, motion = 'subtle', className, ref }: DatePickerProps) {
+  const clock = today ?? localToday();
+  const [inner, setInner] = useState(defaultValue as CalendarRange | undefined);
+  const range = (value !== undefined ? value : inner) as CalendarRange | undefined;
+  const [open, setOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const text = range?.start ? `${formatInput(range.start)}${range.end ? ` – ${formatInput(range.end)}` : ''}` : '';
+  const apply = (next: CalendarRange) => {
+    if (value === undefined) setInner(next);
+    onValueChange?.(next);
+    if (next.end) { setOpen(false); input.current?.focus(); }
+  };
+  return (
+    <div ref={ref} className={cx('m-date', className)} {...dataApi({ size, density, motion })}>
+      <div className="m-date-row">
+        <Input ref={input} label={label} value={text} readOnly invalid={!!error}
+          onKeyDown={(event) => { if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); } }}
+        />
+        <IconButton icon="calendar" label={`Elegir ${label}`} tooltip={false} variant="outline" onClick={() => setOpen(true)} />
+      </div>
+      <p className="m-date-echo">{range?.start && range.end ? `${echoDate(range.start, locale)} – ${echoDate(range.end, locale)}` : ''}</p>
+      {error && <p className="m-date-error" role="alert">{error}</p>}
+      {name && <input type="hidden" name={name} value={range?.start ? isoDate(range.start) : ''} />}
+      {name && <input type="hidden" name={`${name}-end`} value={range?.end ? isoDate(range.end) : ''} />}
+      <PickerFrame open={open} onOpenChange={setOpen} sheet={sheet} label={label} onClose={() => input.current?.focus()}>
+        <div className="m-date-presets">
+          <Button type="button" size="sm" variant="ghost" onClick={() => apply({ start: clock, end: clock })}>Hoy</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => apply(lastDays(clock, 7))}>Últimos 7 días</Button>
+        </div>
+        <Calendar mode="range" locale={locale} min={min} max={max} today={clock} value={range} onValueChange={(next) => apply(next as CalendarRange)} />
+      </PickerFrame>
+    </div>
+  );
+}
+
+function localToday(): CalendarDay {
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+}
+
+function PickerFrame({ open, onOpenChange, sheet, label, onClose, children }: {
+  open: boolean; onOpenChange: (open: boolean) => void; sheet?: boolean; label: string; onClose: () => void; children: ReactNode;
+}) {
+  const narrow = useNarrow();
+  const titleId = useId();
+  const close = (next: boolean) => { onOpenChange(next); if (!next) onClose(); };
+  if (sheet || narrow) {
+    if (!open) return null;
+    return (
+      <div className="m-date-sheet" role="dialog" aria-labelledby={titleId}>
+        <div className="m-date-sheet-bar">
+          <h2 id={titleId} className="m-date-sheet-title">{label}</h2>
+          <IconButton icon="x" label="Cerrar" tooltip={false} onClick={() => close(false)} />
+        </div>
+        {children}
+      </div>
+    );
+  }
+  return (
+    <Popover open={open} onOpenChange={close} label={label} trigger={<button type="button" className="m-date-anchor" tabIndex={-1} aria-label={label} />}>
+      {children}
+    </Popover>
+  );
+}
+
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const query = matchMedia('(max-width: 40rem)');
+    const apply = () => setNarrow(query.matches);
+    apply();
+    query.addEventListener('change', apply);
+    return () => query.removeEventListener('change', apply);
+  }, []);
+  return narrow;
+}
