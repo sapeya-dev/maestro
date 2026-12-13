@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Alert, Breadcrumbs, Card, Combobox, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, TagInput, Toaster, toast,
+  Accordion, Alert, Breadcrumbs, Card, Combobox, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, Rating, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, TagInput, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -27,6 +27,7 @@ export function Molecules() {
       <OtpSection />
       <ComboSection />
       <TagSection />
+      <RatingSection />
       <SearchSection />
       <GooeySection />
       <Toaster />
@@ -332,6 +333,16 @@ function TagSection() {
   return (
     <Section id="mol-tags" title="Etiquetas">
       <TagInput label="Correos" defaultValue={['ana@morse.es']} suggestions={[{ value: 'luis', label: 'luis@morse.es' }]} />
+    </Section>
+  );
+}
+
+function RatingSection() {
+  return (
+    <Section id="mol-rating" title="Valoración">
+      <Row label="Editable"><Rating label="Nota" defaultValue={3} /></Row>
+      <Row label="Mitades"><Rating label="Nota con mitades" half defaultValue={2.5} /></Row>
+      <Row label="Lectura"><Rating label="Nota media" readOnly value={4} /></Row>
     </Section>
   );
 }

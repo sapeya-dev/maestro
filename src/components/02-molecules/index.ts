@@ -35,4 +35,5 @@ export { FileUpload, type FileUploadProps, type UploadContext } from './02.24-Fi
 export { OtpInput, type OtpInputProps } from './02.25-OtpInput/OtpInput';
 export { Combobox, type ComboboxProps, type ComboOption } from './02.26-Combobox/Combobox';
 export { TagInput, type TagInputProps } from './02.27-TagInput/TagInput';
+export { Rating, type RatingProps } from './02.28-Rating/Rating';
 export { wasDismissed } from './02.21-Alert/dismissed';
