@@ -1,0 +1,13 @@
+/* Toolbar (D3) · one row of tools. Overflow leaves the row; the rule is a separator, not a gap colour. */
+.m-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--hit-target);
+}
+.m-toolbar-item { display: inline-flex; }
+.m-toolbar-item[hidden] { display: none; }
+.m-toolbar-rule { inline-size: var(--border-width); align-self: stretch; margin-block: var(--space-2); background: var(--border-subtle); }
+.m-toolbar-more { min-inline-size: var(--hit-target); min-block-size: var(--hit-target); }
+[data-reduced-motion="true"] .m-toolbar,
+.m-toolbar[data-motion="none"] { transition: none; }

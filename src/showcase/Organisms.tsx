@@ -1,9 +1,9 @@
 import { useRef, useState, type MouseEvent } from 'react';
-import { Button, Link, Text } from '../components/01-atoms';
+import { Button, IconButton, Link, Text } from '../components/01-atoms';
 import {
   AccountMenu, Card, Menu, NotchModes, NotchPanel, NotchSlider, Tab, TabList, TabPanel, Tabs, Toaster,
 } from '../components/02-molecules';
-import { Calendar, EmptyState, Sidebar, Topbar } from '../components/03-organisms';
+import { Calendar, EmptyState, Sidebar, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
 import { accountItems, folderEnd, folderItems, sideSections, topItems, type Theme } from './demoData';
 import { Row, Section } from './parts';
 
@@ -29,6 +29,7 @@ export function Organisms({ theme, setTheme }: { theme: Theme; setTheme: (t: The
       <TopbarSection theme={theme} setTheme={setTheme} />
       <SidebarSection theme={theme} setTheme={setTheme} />
       <EmptySection />
+      <ToolbarSection />
       <CalendarSection />
       <Section id="org-demo" title="Demo · Topbar + Sidebar + contenido">
         <Text variant="body-sm">
@@ -189,6 +190,19 @@ function CalendarSection() {
       <Row label="Rango">
         <Calendar mode="range" today={{ year: 2026, month: 3, day: 15 }} defaultValue={{ start: { year: 2026, month: 3, day: 10 }, end: { year: 2026, month: 3, day: 14 } }} />
       </Row>
+    </Section>
+  );
+}
+
+function ToolbarSection() {
+  return (
+    <Section id="org-toolbar" title="Toolbar">
+      <Toolbar label="Formato">
+        <Button variant="ghost">Negrita</Button>
+        <Button variant="ghost">Cursiva</Button>
+        <ToolbarSeparator />
+        <IconButton icon="plus" label="Añadir" />
+      </Toolbar>
     </Section>
   );
 }
