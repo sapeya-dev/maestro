@@ -3,7 +3,7 @@ import { Button, IconButton, Link, Text } from '../components/01-atoms';
 import {
   AccountMenu, Card, Menu, NotchModes, NotchPanel, NotchSlider, Tab, TabList, TabPanel, Tabs, Toaster,
 } from '../components/02-molecules';
-import { Calendar, EmptyState, Sheet, Sidebar, SkeletonPreset, StateBoundary, Table, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
+import { Calendar, CommandPalette, EmptyState, Sheet, Sidebar, SkeletonPreset, StateBoundary, Table, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
 import { accountItems, folderEnd, folderItems, sideSections, topItems, type Theme } from './demoData';
 import { Row, Section } from './parts';
 
@@ -33,6 +33,7 @@ export function Organisms({ theme, setTheme }: { theme: Theme; setTheme: (t: The
       <SheetSection />
       <StatesSection />
       <TableSection />
+      <CommandSection />
       <CalendarSection />
       <Section id="org-demo" title="Demo · Topbar + Sidebar + contenido">
         <Text variant="body-sm">
@@ -252,6 +253,21 @@ function TableSection() {
         rows={invoices}
         getRowId={(row) => row.id}
         actions={(row) => <IconButton icon="settings" label={`Editar ${row.client}`} />}
+      />
+    </Section>
+  );
+}
+
+function CommandSection() {
+  return (
+    <Section id="org-commands" title="Comandos">
+      <CommandPalette
+        recent={['clients']}
+        commands={[
+          { id: 'invoice', label: 'Nueva factura', group: 'Crear', shortcut: ['mod', 'N'], perform: () => {} },
+          { id: 'clients', label: 'Clientes', group: 'Ir', perform: () => {} },
+          { id: 'settings', label: 'Ajustes', group: 'Ir', perform: () => {} },
+        ]}
       />
     </Section>
   );

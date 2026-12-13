@@ -9,3 +9,5 @@ export { StateBoundary, type StateBoundaryProps, type ViewStatus } from './03.08
 export { SkeletonPreset, type SkeletonPresetName } from './03.08-StateBoundary/presets';
 export { useOnline } from './03.08-StateBoundary/online';
 export { Table, type TableProps, type TableColumn, type TableSort } from './03.09-Table/Table';
+export { CommandPalette, type CommandPaletteProps } from './03.10-CommandPalette/CommandPalette';
+export { registerCommands, useCommands, type Command } from './03.10-CommandPalette/store';
