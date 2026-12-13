@@ -1,0 +1,55 @@
+/* Bottom nav (D3) · five targets. The current item has a bar, not only a colour. */
+.m-bottom-nav {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  justify-content: space-around;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+  padding-block-end: max(var(--space-1), env(safe-area-inset-bottom));
+  background: var(--bg-raised);
+  border-block-start: var(--border-width) solid var(--border-subtle);
+  translate: 0 0;
+  transition: translate var(--dur-fast) var(--ease-out);
+}
+.m-bottom-nav[data-hidden] { translate: 0 100%; }
+.m-bottom-item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  min-block-size: var(--hit-target);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-decoration: none;
+}
+.m-bottom-item[aria-current="page"] { color: var(--tone-text); }
+.m-bottom-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--space-2);
+  block-size: var(--space-px);
+  background: var(--tone-solid);
+}
+.m-bottom-badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: var(--space-2);
+  min-inline-size: var(--space-4);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--danger-9);
+  color: var(--danger-contrast);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+[data-reduced-motion="true"] .m-bottom-nav,
+.m-bottom-nav[data-motion="none"] { transition: none; }

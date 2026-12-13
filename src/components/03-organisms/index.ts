@@ -10,4 +10,5 @@ export { SkeletonPreset, type SkeletonPresetName } from './03.08-StateBoundary/p
 export { useOnline } from './03.08-StateBoundary/online';
 export { Table, type TableProps, type TableColumn, type TableSort } from './03.09-Table/Table';
 export { CommandPalette, type CommandPaletteProps } from './03.10-CommandPalette/CommandPalette';
+export { BottomNav, type BottomNavProps, type BottomNavItem } from './03.11-BottomNav/BottomNav';
 export { registerCommands, useCommands, type Command } from './03.10-CommandPalette/store';

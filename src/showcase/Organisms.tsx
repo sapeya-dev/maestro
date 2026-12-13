@@ -3,7 +3,7 @@ import { Button, IconButton, Link, Text } from '../components/01-atoms';
 import {
   AccountMenu, Card, Menu, NotchModes, NotchPanel, NotchSlider, Tab, TabList, TabPanel, Tabs, Toaster,
 } from '../components/02-molecules';
-import { Calendar, CommandPalette, EmptyState, Sheet, Sidebar, SkeletonPreset, StateBoundary, Table, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
+import { BottomNav, Calendar, CommandPalette, EmptyState, Sheet, Sidebar, SkeletonPreset, StateBoundary, Table, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
 import { accountItems, folderEnd, folderItems, sideSections, topItems, type Theme } from './demoData';
 import { Row, Section } from './parts';
 
@@ -34,6 +34,7 @@ export function Organisms({ theme, setTheme }: { theme: Theme; setTheme: (t: The
       <StatesSection />
       <TableSection />
       <CommandSection />
+      <BottomNavSection />
       <CalendarSection />
       <Section id="org-demo" title="Demo · Topbar + Sidebar + contenido">
         <Text variant="body-sm">
@@ -267,6 +268,23 @@ function CommandSection() {
           { id: 'invoice', label: 'Nueva factura', group: 'Crear', shortcut: ['mod', 'N'], perform: () => {} },
           { id: 'clients', label: 'Clientes', group: 'Ir', perform: () => {} },
           { id: 'settings', label: 'Ajustes', group: 'Ir', perform: () => {} },
+        ]}
+      />
+    </Section>
+  );
+}
+
+function BottomNavSection() {
+  return (
+    <Section id="org-bottom-nav" title="Navegación inferior">
+      <BottomNav
+        label="Principal"
+        defaultValue="home"
+        items={[
+          { id: 'home', label: 'Inicio', icon: 'home', href: '#inicio' },
+          { id: 'search', label: 'Buscar', icon: 'search', href: '#buscar', badge: 3 },
+          { id: 'bell', label: 'Avisos', icon: 'bell', href: '#avisos' },
+          { id: 'user', label: 'Cuenta', icon: 'user', href: '#cuenta' },
         ]}
       />
     </Section>
