@@ -4,3 +4,4 @@ export { Sidebar, type SidebarProps, type SidebarItem, type SidebarSection } fro
 export { EmptyState, type EmptyStateProps, type EmptyVariant } from './03.04-EmptyState/EmptyState';
 export { Calendar, type CalendarProps, type CalendarEvent, type CalendarDay, type CalendarRange } from './03.05-Calendar/Calendar';
 export { Toolbar, ToolbarSeparator, type ToolbarProps } from './03.06-Toolbar/Toolbar';
+export { Sheet, type SheetProps, type SheetSide } from './03.07-Sheet/Sheet';

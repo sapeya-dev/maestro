@@ -1,0 +1,52 @@
+/* Sheet (D3) · edge panel. Close is faster than open. Drag follows the pointer with no transition. */
+.m-sheet-scrim {
+  z-index: var(--z-scrim);
+  background: var(--bg-scrim);
+  opacity: 1;
+  transition: opacity var(--dur-expand) var(--ease-expand);
+}
+.m-sheet-scrim:is([data-status="initial"], [data-status="close"]) { opacity: 0; }
+.m-sheet-scrim[data-status="close"] { transition-duration: var(--dur-fast); }
+
+.m-sheet {
+  --sheet-from: 100%;
+  position: fixed;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-block-size: 100dvh;
+  overflow: auto;
+  outline: none;
+  translate: 0 0;
+  transition: translate var(--dur-expand) var(--ease-expand);
+}
+.m-sheet[data-side="end"] { inset-block: 0; inset-inline-end: 0; inline-size: min(24rem, 100%); }
+.m-sheet[data-side="start"] { --sheet-from: -100%; inset-block: 0; inset-inline-start: 0; inline-size: min(24rem, 100%); }
+.m-sheet[data-side="bottom"] { inset-inline: 0; inset-block-end: 0; max-block-size: 85dvh; border-end-start-radius: 0; border-end-end-radius: 0; }
+.m-sheet[data-side="end"]:is([data-status="initial"], [data-status="close"]),
+.m-sheet[data-side="start"]:is([data-status="initial"], [data-status="close"]) { translate: var(--sheet-from) 0; }
+.m-sheet[data-side="bottom"]:is([data-status="initial"], [data-status="close"]) { translate: 0 100%; }
+.m-sheet[data-status="close"] { transition-duration: var(--dur-fast); }
+.m-sheet[data-dragging="true"] { transition: none; }
+[dir='rtl'] .m-sheet[data-side="end"] { --sheet-from: -100%; }
+[dir='rtl'] .m-sheet[data-side="start"] { --sheet-from: 100%; }
+
+.m-sheet-handle {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  min-inline-size: var(--hit-target);
+  min-block-size: var(--hit-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+}
+.m-sheet-grip { inline-size: var(--space-6); block-size: var(--space-1); border-radius: var(--radius-full); background: var(--border-strong); }
+.m-sheet-title { margin: 0; font-size: var(--text-lg); }
+.m-sheet-close { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); }
+[data-reduced-motion="true"] .m-sheet,
+[data-reduced-motion="true"] .m-sheet-scrim,
+.m-sheet[data-motion="none"],
+.m-sheet-scrim[data-motion="none"] { transition: none; }
