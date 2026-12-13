@@ -1,0 +1,20 @@
+/* Bulk bar (C15) · sticks to the block end so it does not cover the list head. */
+.m-bulk {
+  position: sticky;
+  inset-block-end: var(--space-3);
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+}
+.m-bulk-count { margin: 0; font-size: var(--text-sm); }
+.m-bulk-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+[data-reduced-motion="true"] .m-bulk,
+.m-bulk[data-motion="none"] { transition: none; }

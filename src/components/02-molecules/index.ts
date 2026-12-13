@@ -36,4 +36,6 @@ export { OtpInput, type OtpInputProps } from './02.25-OtpInput/OtpInput';
 export { Combobox, type ComboboxProps, type ComboOption } from './02.26-Combobox/Combobox';
 export { TagInput, type TagInputProps } from './02.27-TagInput/TagInput';
 export { Rating, type RatingProps } from './02.28-Rating/Rating';
+export { BulkBar, type BulkBarProps, type BulkAction } from './02.29-BulkBar/BulkBar';
+export { useSelection, type UseSelectionOptions } from './02.29-BulkBar/selection';
 export { wasDismissed } from './02.21-Alert/dismissed';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
+import { Avatar, Badge, Button, Checkbox, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Alert, Breadcrumbs, Card, Combobox, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, Rating, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, TagInput, Toaster, toast,
+  Accordion, Alert, Breadcrumbs, BulkBar, Card, Combobox, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, Rating, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, TagInput, Toaster, toast, useSelection,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -28,6 +28,7 @@ export function Molecules() {
       <ComboSection />
       <TagSection />
       <RatingSection />
+      <BulkSection />
       <SearchSection />
       <GooeySection />
       <Toaster />
@@ -343,6 +344,28 @@ function RatingSection() {
       <Row label="Editable"><Rating label="Nota" defaultValue={3} /></Row>
       <Row label="Mitades"><Rating label="Nota con mitades" half defaultValue={2.5} /></Row>
       <Row label="Lectura"><Rating label="Nota media" readOnly value={4} /></Row>
+    </Section>
+  );
+}
+
+function BulkSection() {
+  const people = ['Ana', 'Luis', 'Marta'];
+  const selection = useSelection({ ids: people });
+  return (
+    <Section id="mol-bulk" title="Selección">
+      <Row label="Filas">
+        {people.map((name) => (
+          <Checkbox key={name} label={name} checked={selection.isSelected(name)} onCheckedChange={() => selection.toggle(name, false)} />
+        ))}
+      </Row>
+      <BulkBar
+        count={selection.selected.length}
+        onClear={selection.clear}
+        actions={[
+          { id: 'archive', label: 'Archivar', onSelect: () => {} },
+          { id: 'del', label: `Eliminar ${selection.selected.length}`, tone: 'danger', onSelect: () => {} },
+        ]}
+      />
     </Section>
   );
 }
