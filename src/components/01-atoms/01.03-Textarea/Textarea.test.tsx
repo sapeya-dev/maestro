@@ -2,7 +2,14 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
+import css from './Textarea.css?raw';
 import { Textarea } from './Textarea';
+
+const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+  sel: m[1].trim(),
+  body: m[2],
+}));
+const rule = (sel: string) => rules.filter((r) => r.sel === sel).at(-1);
 
 describe('Textarea', () => {
   it('has a floating label and passes axe', async () => {
@@ -30,5 +37,21 @@ describe('Textarea', () => {
     expect(wrap).not.toHaveAttribute('data-fill');
     rerender(<Textarea label="Nota" fill />);
     expect(container.querySelector('.m-textarea')).toHaveAttribute('data-fill');
+  });
+
+  it('label band: an opaque strip covers the control padding so scrolled lines stay under the label (#64)', () => {
+    const band = /--ta-label-band:\s*([^;]+)/.exec(rule('.m-textarea')?.body ?? '')?.[1].trim();
+    const control = rule('.m-textarea .m-field-control');
+    const strip = rule('.m-textarea .m-field-stack::after');
+    const label = rule('.m-textarea .m-field-label');
+    expect(band).toMatch(/^calc\(/);
+    expect(control?.body).toContain('padding-block-start: var(--ta-label-band)');
+    expect(strip?.body).toContain('block-size: var(--ta-label-band)');
+    expect(strip?.body).toContain('var(--field-bg)');
+    expect(strip?.body).toMatch(/pointer-events:\s*none/);
+    expect(strip?.body).toMatch(/z-index:\s*1/);
+    expect(label?.body).toMatch(/z-index:\s*2/);
+    expect(label?.body).toContain('align-self: start');
+    expect(label?.body).toContain('margin-block-start:');
   });
 });

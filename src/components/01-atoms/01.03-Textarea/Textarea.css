@@ -1,6 +1,11 @@
 /* Textarea · never resized by hand: width = container, height = content (min → max rows) or the
    container's (data-fill). Floating label pinned to the top line. */
-.m-textarea { align-items: stretch; inline-size: 100%; --sm-inset: var(--field-radius); }
+.m-textarea {
+  align-items: stretch;
+  inline-size: 100%;
+  --sm-inset: var(--field-radius);
+  --ta-label-band: calc(var(--field) * .46);
+}
 .m-textarea .m-field-control {
   --ta-line: var(--lh-md);
   resize: none;
@@ -8,10 +13,21 @@
   min-block-size: calc(var(--ta-min-rows, 3) * var(--ta-line) + var(--field) * .6);
   max-block-size: calc(var(--ta-max-rows, 8) * var(--ta-line) + var(--field) * .6);
   overflow-y: auto;
-  padding-block-start: calc(var(--field) * .46);
+  padding-block-start: var(--ta-label-band);
   line-height: var(--ta-line);
 }
-.m-textarea .m-field-label { align-self: start; margin-block-start: calc((var(--field) - var(--lh-sm)) / 2); }
+/* Opaque band in the field colour. Textarea padding scrolls away, so lines would otherwise
+   pass under the pinned label. The label paints above the strip; the meter stays on the edge. */
+.m-textarea .m-field-stack::after {
+  content: "";
+  grid-area: 1 / 1;
+  align-self: start;
+  z-index: 1;
+  block-size: var(--ta-label-band);
+  background: color-mix(in oklab, var(--danger-4) calc(var(--flash) * 100%), var(--field-bg));
+  pointer-events: none;
+}
+.m-textarea .m-field-label { align-self: start; z-index: 2; margin-block-start: calc((var(--field) - var(--lh-sm)) / 2); }
 /* fill: take the height the container gives (flex / grid cell), scroll inside. */
 .m-textarea[data-fill] { block-size: 100%; }
 .m-textarea[data-fill] .m-field-control { field-sizing: fixed; block-size: 100%; max-block-size: none; }
