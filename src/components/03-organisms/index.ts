@@ -8,3 +8,4 @@ export { Sheet, type SheetProps, type SheetSide } from './03.07-Sheet/Sheet';
 export { StateBoundary, type StateBoundaryProps, type ViewStatus } from './03.08-StateBoundary/StateBoundary';
 export { SkeletonPreset, type SkeletonPresetName } from './03.08-StateBoundary/presets';
 export { useOnline } from './03.08-StateBoundary/online';
+export { Table, type TableProps, type TableColumn, type TableSort } from './03.09-Table/Table';

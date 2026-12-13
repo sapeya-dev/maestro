@@ -1,0 +1,19 @@
+/* Table (D3) · header and first column stick. Numbers sit at the inline end in tabular figures. */
+.m-table { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
+.m-table-scroll { position: relative; overflow: auto; max-inline-size: 100%; }
+.m-table table { inline-size: 100%; border-collapse: separate; border-spacing: 0; }
+.m-table th, .m-table td { padding-block: var(--space-2); padding-inline: var(--space-3); text-align: start; background: var(--bg-surface); }
+.m-table[data-density="compact"] th, .m-table[data-density="compact"] td { padding-block: var(--space-1); }
+.m-table[data-density="spacious"] th, .m-table[data-density="spacious"] td { padding-block: var(--space-4); }
+.m-table thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--bg-raised); font-size: var(--text-sm); }
+.m-table th:first-child, .m-table td:first-child { position: sticky; inset-inline-start: 0; z-index: 1; }
+.m-table thead th:first-child { z-index: 2; }
+.m-table [data-numeric] { text-align: end; font-variant-numeric: tabular-nums; }
+.m-table-unit { color: var(--text-secondary); font-weight: var(--weight-regular); }
+.m-table-sort { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: var(--hit-target); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.m-table tbody tr[data-selected] { outline: var(--border-width) solid var(--tone-6); }
+.m-table-actions { opacity: 0; }
+.m-table tbody tr:hover .m-table-actions,
+.m-table tbody tr:focus-within .m-table-actions { opacity: 1; }
+[data-reduced-motion="true"] .m-table-actions,
+.m-table[data-motion="none"] .m-table-actions { transition: none; }

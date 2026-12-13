@@ -3,7 +3,7 @@ import { Button, IconButton, Link, Text } from '../components/01-atoms';
 import {
   AccountMenu, Card, Menu, NotchModes, NotchPanel, NotchSlider, Tab, TabList, TabPanel, Tabs, Toaster,
 } from '../components/02-molecules';
-import { Calendar, EmptyState, Sheet, Sidebar, SkeletonPreset, StateBoundary, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
+import { Calendar, EmptyState, Sheet, Sidebar, SkeletonPreset, StateBoundary, Table, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
 import { accountItems, folderEnd, folderItems, sideSections, topItems, type Theme } from './demoData';
 import { Row, Section } from './parts';
 
@@ -32,6 +32,7 @@ export function Organisms({ theme, setTheme }: { theme: Theme; setTheme: (t: The
       <ToolbarSection />
       <SheetSection />
       <StatesSection />
+      <TableSection />
       <CalendarSection />
       <Section id="org-demo" title="Demo · Topbar + Sidebar + contenido">
         <Text variant="body-sm">
@@ -230,6 +231,28 @@ function StatesSection() {
         <Card title="Facturas">12 emitidas</Card>
       </StateBoundary>
       <StateBoundary status="empty" title="Sin facturas" />
+    </Section>
+  );
+}
+
+function TableSection() {
+  const invoices = [
+    { id: '1', client: 'Ana', total: 1200 },
+    { id: '2', client: 'Luis', total: 80 },
+    { id: '3', client: 'Marta', total: 340 },
+  ];
+  return (
+    <Section id="org-table" title="Tabla">
+      <Table
+        label="Facturas"
+        columns={[
+          { id: 'client', header: 'Cliente', sortable: true, sortValue: (row) => row.client, cell: (row) => row.client },
+          { id: 'total', header: 'Total', unit: '€', numeric: true, sortable: true, sortValue: (row) => row.total, cell: (row) => row.total },
+        ]}
+        rows={invoices}
+        getRowId={(row) => row.id}
+        actions={(row) => <IconButton icon="settings" label={`Editar ${row.client}`} />}
+      />
     </Section>
   );
 }
