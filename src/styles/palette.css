@@ -10,7 +10,10 @@
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"]  { color-scheme: dark; }
 
-:root {
+/* Nested [data-theme] recomputes these colours. light-dark() resolves on the element that
+   declares the custom property; on :root alone a nested theme inherits the already-used value.
+   Portals (Menu, Popover, Tooltip, Dialog, Select) render in body and keep the root theme until #61. */
+:root, [data-theme] {
 
   /* ── Constantes ── */
   --white: #ffffff;
@@ -325,4 +328,10 @@
   --chart-div-neg-3: var(--danger-9);  --chart-div-neg-2: var(--danger-7);  --chart-div-neg-1: var(--danger-5);
   --chart-div-mid:   var(--base-5);
   --chart-div-pos-1: var(--primary-5); --chart-div-pos-2: var(--primary-7); --chart-div-pos-3: var(--primary-9);
+}
+
+/* Low specificity: a theme island repaints inherited ink, and any author rule still wins. */
+:where([data-theme]) {
+  color: var(--text-primary);
+  background-color: var(--bg-page);
 }

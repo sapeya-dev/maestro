@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* ── Tones: data-tone → --tone-* (steps: 2 subtle, 3/4 soft, 7 border, 9/10 solid, 11 text) ── */
-:root, [data-tone="neutral"] {
+:root, [data-theme], [data-tone="neutral"] {
   --tone-subtle: var(--base-2);
   --tone-soft: var(--base-3);
   --tone-soft-hover: var(--base-4);
@@ -92,10 +92,10 @@ body {
 }
 
 @media (forced-colors: active) {
-  :root { --border-default: CanvasText; --border-strong: CanvasText; --focus-ring: Highlight; }
+  :root, [data-theme] { --border-default: CanvasText; --border-strong: CanvasText; --focus-ring: Highlight; }
 }
 @media (prefers-contrast: more) {
-  :root { --border-subtle: var(--base-8); --border-default: var(--base-9); --text-muted: var(--base-10); }
+  :root, [data-theme] { --border-subtle: var(--base-8); --border-default: var(--base-9); --text-muted: var(--base-10); }
 }
 
 /* Goo layer (motion/goo.ts): shapes only, never text or icons. Filter only while data-goo="on". */

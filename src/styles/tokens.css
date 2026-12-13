@@ -147,10 +147,6 @@
   /* Danger stripes (E2) */
   --stripe-width: .5rem;
   --sqrt-2: 1.41421356;
-  /* Stripe / ground colours: 4 palette steps apart so the diagonal reads in light and dark.
-     Text never sits on them: full = solid panel, band = strip above the content. */
-  --stripe-line: light-dark(var(--danger-9), var(--danger-8));
-  --stripe-ground: var(--danger-1);
   /* Stripe frame around the solid panel (variant 1). */
   --stripe-frame: var(--space-5);
   /* Outer radius of the full variant: frame + a real inner radius, so E7 leaves the panel rounded. */
@@ -190,11 +186,16 @@
    Registered so calc() resolves to px in getComputedStyle (read by gooOn). */
 @property --goo-blur { syntax: "<length>"; inherits: true; initial-value: 6px; }
 
-/* Scroll meter (atom ScrollMeter): thin bar on the top edge replacing native scrollbars. */
+/* Scroll meter geometry stays on :root. Track and fill are colours, so they recompute with the theme. */
 :root {
   --scroll-meter-h: .1875rem;
   --scroll-meter-offset: .125rem;
   --scroll-meter-rest: .55;
+}
+/* Stripe colours (E2): 4 palette steps apart. Text never sits on them. */
+:root, [data-theme] {
+  --stripe-line: light-dark(var(--danger-9), var(--danger-8));
+  --stripe-ground: var(--danger-1);
   --scroll-meter-track: var(--border-subtle);
   --scroll-meter-fill: var(--primary-10);
 }
