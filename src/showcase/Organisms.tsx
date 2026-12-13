@@ -3,7 +3,7 @@ import { Button, IconButton, Link, Text } from '../components/01-atoms';
 import {
   AccountMenu, Card, Menu, NotchModes, NotchPanel, NotchSlider, Tab, TabList, TabPanel, Tabs, Toaster,
 } from '../components/02-molecules';
-import { Calendar, EmptyState, Sheet, Sidebar, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
+import { Calendar, EmptyState, Sheet, Sidebar, SkeletonPreset, StateBoundary, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
 import { accountItems, folderEnd, folderItems, sideSections, topItems, type Theme } from './demoData';
 import { Row, Section } from './parts';
 
@@ -31,6 +31,7 @@ export function Organisms({ theme, setTheme }: { theme: Theme; setTheme: (t: The
       <EmptySection />
       <ToolbarSection />
       <SheetSection />
+      <StatesSection />
       <CalendarSection />
       <Section id="org-demo" title="Demo · Topbar + Sidebar + contenido">
         <Text variant="body-sm">
@@ -214,6 +215,21 @@ function SheetSection() {
       <Sheet trigger={<Button>Filtros</Button>} title="Filtros" side="bottom">
         <Text variant="body-sm">Solo abiertas</Text>
       </Sheet>
+    </Section>
+  );
+}
+
+function StatesSection() {
+  return (
+    <Section id="org-states" title="Estados">
+      <Row label="Lista"><SkeletonPreset preset="list" /></Row>
+      <Row label="Tarjeta"><SkeletonPreset preset="card" /></Row>
+      <Row label="Tabla"><SkeletonPreset preset="table-row" /></Row>
+      <Row label="Formulario"><SkeletonPreset preset="form" /></Row>
+      <StateBoundary status="ready">
+        <Card title="Facturas">12 emitidas</Card>
+      </StateBoundary>
+      <StateBoundary status="empty" title="Sin facturas" />
     </Section>
   );
 }
