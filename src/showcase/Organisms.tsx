@@ -3,7 +3,7 @@ import { Button, Link, Text } from '../components/01-atoms';
 import {
   AccountMenu, Card, Menu, NotchModes, NotchPanel, NotchSlider, Tab, TabList, TabPanel, Tabs, Toaster,
 } from '../components/02-molecules';
-import { EmptyState, Sidebar, Topbar } from '../components/03-organisms';
+import { Calendar, EmptyState, Sidebar, Topbar } from '../components/03-organisms';
 import { accountItems, folderEnd, folderItems, sideSections, topItems, type Theme } from './demoData';
 import { Row, Section } from './parts';
 
@@ -29,6 +29,7 @@ export function Organisms({ theme, setTheme }: { theme: Theme; setTheme: (t: The
       <TopbarSection theme={theme} setTheme={setTheme} />
       <SidebarSection theme={theme} setTheme={setTheme} />
       <EmptySection />
+      <CalendarSection />
       <Section id="org-demo" title="Demo · Topbar + Sidebar + contenido">
         <Text variant="body-sm">
           Página completa: <a href="?page=demo">abrir demo</a> (admite <code>&amp;theme=dark</code>, <code>&amp;dir=rtl</code>, <code>&amp;density=compact</code>).
@@ -175,6 +176,19 @@ function SidebarSection({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme
           <div className="sc-side-main m-folder-content"><Card title={`«${d}»`}>La pestaña activa se une al contenido con filetes inversos (referencia 2 girada 90°).</Card></div>
         </div>
       </div>
+    </Section>
+  );
+}
+
+function CalendarSection() {
+  return (
+    <Section id="org-calendar" title="Calendario">
+      <Row label="Marzo, con un evento">
+        <Calendar today={{ year: 2026, month: 3, day: 15 }} events={[{ date: { year: 2026, month: 3, day: 15 }, label: 'Cierre' }]} />
+      </Row>
+      <Row label="Rango">
+        <Calendar mode="range" today={{ year: 2026, month: 3, day: 15 }} defaultValue={{ start: { year: 2026, month: 3, day: 10 }, end: { year: 2026, month: 3, day: 14 } }} />
+      </Row>
     </Section>
   );
 }
