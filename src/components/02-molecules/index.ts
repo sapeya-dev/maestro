@@ -29,4 +29,5 @@ export { ImageZoom, type ImageZoomProps } from './02.18-ImageZoom/ImageZoom';
 export { DropZone, type DropZoneProps } from './02.19-DropZone/DropZone';
 export { Breadcrumbs, type BreadcrumbsProps, type Crumb } from './02.20-Breadcrumbs/Breadcrumbs';
 export { Alert, type AlertProps, type AlertVariant } from './02.21-Alert/Alert';
+export { Stepper, type StepperProps, type StepItem } from './02.22-Stepper/Stepper';
 export { wasDismissed } from './02.21-Alert/dismissed';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Alert, Breadcrumbs, Card, Field, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+  Accordion, Alert, Breadcrumbs, Card, Field, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -21,6 +21,7 @@ export function Molecules() {
       <AccordionSection />
       <PaginationSection />
       <BreadcrumbsSection />
+      <StepperSection />
       <SearchSection />
       <GooeySection />
       <Toaster />
@@ -247,6 +248,24 @@ function BreadcrumbsSection() {
         <Text variant="caption">Estrecho: el medio pasa a un menú.</Text>
         <Breadcrumbs items={items} />
       </div>
+    </Section>
+  );
+}
+
+function StepperSection() {
+  const steps = [
+    { id: 'cuenta', label: 'Cuenta', description: 'Ya creada' },
+    { id: 'datos', label: 'Datos' },
+    { id: 'pago', label: 'Pago' },
+  ];
+  return (
+    <Section id="mol-stepper" title="Pasos">
+      <Row label="Con ventaja">
+        <Stepper steps={steps} />
+      </Row>
+      <Row label="Vertical">
+        <Stepper steps={steps} orientation="vertical" value="pago" />
+      </Row>
     </Section>
   );
 }
