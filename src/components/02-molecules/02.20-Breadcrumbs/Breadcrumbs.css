@@ -1,0 +1,48 @@
+/* Breadcrumbs (D2). Motion: none. The middle folds into a Menu when the bar is narrow. */
+.m-breadcrumbs {
+  container: crumbs / inline-size;
+  inline-size: 100%;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+.m-breadcrumbs-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-breadcrumbs-item { display: flex; align-items: center; gap: var(--space-1); min-inline-size: 0; }
+.m-breadcrumbs-link, .m-breadcrumbs-more, .m-breadcrumbs-current {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-target);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+.m-breadcrumbs-link { color: var(--text-link); }
+.m-breadcrumbs-current { color: var(--text-strong); font-weight: var(--weight-semibold); }
+.m-breadcrumbs-more {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.m-breadcrumbs-sep { flex: none; color: var(--text-muted); }
+[dir="rtl"] .m-breadcrumbs-sep { scale: -1 1; }
+.m-breadcrumbs-collapsed { display: none; }
+
+@container crumbs (max-width: 32rem) {
+  .m-breadcrumbs-middle { display: none; }
+  .m-breadcrumbs-collapsed { display: flex; }
+}
+
+@media (forced-colors: active) {
+  .m-breadcrumbs-current { text-decoration: underline; }
+}

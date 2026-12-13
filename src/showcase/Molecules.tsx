@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Badge, Button, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Card, Field, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
+  Accordion, Breadcrumbs, Card, Field, Menu, Pagination, Popover, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Tab, TabList, TabPanel, Tabs, Toaster, toast,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -19,6 +19,7 @@ export function Molecules() {
       <CardSection />
       <AccordionSection />
       <PaginationSection />
+      <BreadcrumbsSection />
       <SearchSection />
       <GooeySection />
       <Toaster />
@@ -212,6 +213,24 @@ function AccordionSection() {
           { id: 'd', title: 'Integración bancaria (próximamente)', content: '—', disabled: true },
         ]}
       />
+    </Section>
+  );
+}
+
+function BreadcrumbsSection() {
+  const items = [
+    { id: 'home', label: 'Inicio', href: '#home' },
+    { id: 'work', label: 'Proyectos', href: '#work' },
+    { id: 'one', label: 'Fenix', href: '#fenix' },
+    { id: 'here', label: 'Facturas' },
+  ];
+  return (
+    <Section id="mol-breadcrumbs" title="Breadcrumbs (D2)">
+      <Row label="Ruta"><Breadcrumbs items={items} /></Row>
+      <div className="sc-narrow">
+        <Text variant="caption">Estrecho: el medio pasa a un menú.</Text>
+        <Breadcrumbs items={items} />
+      </div>
     </Section>
   );
 }
