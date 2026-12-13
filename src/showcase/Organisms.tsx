@@ -138,6 +138,15 @@ function TopbarSection({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme)
           cta={{ label: 'hola@morsetechnologies.es', href: 'mailto:hola@morsetechnologies.es', icon: 'mail' }}
         />
       </div>
+      <div className="sc-frame">
+        <Text variant="caption">Sin enlaces: marca y acciones. El menú compacto no se pinta.</Text>
+        <Topbar
+          label="Principal"
+          brand={{ label: 'Maestro, inicio', href: '#' }}
+          items={[]}
+          actions={<Button size="sm" shape="pill" variant="soft" iconStart="plus">Crear</Button>}
+        />
+      </div>
       <div className="sc-narrow">
         <Text variant="caption">Estrecho (consulta de contenedor): los enlaces pasan a un menú.</Text>
         <Topbar label="Principal (estrecho)" brand={{ label: 'Maestro, inicio', href: '#' }} items={folderItems} current={a} onNavigate={go(setA)}

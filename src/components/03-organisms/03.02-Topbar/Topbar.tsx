@@ -55,7 +55,8 @@ export interface TopbarProps extends Pick<DataApi, 'density' | 'motion'> {
  * Topbar (D3 nav bar): a <header> with a labelled <nav> of links (C5.4: navigation is links with
  * aria-current, not tabs). The current page is always marked (indicator + weight + aria-current).
  * When the bar is narrow (container query) the links fold into a Menu button; wide screens keep
- * every link visible (C5.8). Motion: Flip for the folder tab, CSS for the pill hover indicator.
+ * every link visible (C5.8). No links: the nav is omitted (no empty list, no menu that opens nothing).
+ * Motion: Flip for the folder tab, CSS for the pill hover indicator.
  */
 export function Topbar({
   variant = 'folder', label, brand, items, current, onNavigate, endItems = [], cta, actions, joinTo, menuLabel = 'Navegación',
@@ -128,7 +129,7 @@ export function Topbar({
         <a href={brand.href} className="m-topbar-brand m-focus" aria-label={brand.label}>
           {brand.logo ?? <Icon name={brand.icon ?? 'compass'} size="md" />}
         </a>
-        <nav aria-label={label} className="m-topbar-nav">
+        {all.length > 0 && <nav aria-label={label} className="m-topbar-nav">
           <div
             ref={list}
             className="m-topbar-track"
@@ -159,7 +160,7 @@ export function Topbar({
               }))}
             />
           </div>
-        </nav>
+        </nav>}
         {(cta || actions) && (
           <div className="m-topbar-end">
             {cta && (

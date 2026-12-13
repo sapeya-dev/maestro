@@ -67,6 +67,17 @@ describe('Topbar', () => {
     expect(await axe(baseElement)).toHaveNoViolations();
   });
 
+  it('no links: brand and actions stay, no compact menu and no empty list, axe', async () => {
+    const { container, baseElement } = render(<Bar items={[]} endItems={[]} />);
+    expect(screen.getByRole('link', { name: 'Maestro, inicio' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crear' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Principal' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Navegación', hidden: true })).toBeNull();
+    expect(container.querySelector('.m-topbar-links')).toBeNull();
+    expect(container.querySelector('.m-topbar-compact')).toBeNull();
+    expect(await axe(baseElement)).toHaveNoViolations();
+  });
+
   it('narrow fallback: the menu button lists the same links with the current one marked', async () => {
     const nav = vi.fn();
     render(<Bar onNavigate={nav} />);
