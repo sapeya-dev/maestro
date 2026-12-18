@@ -32,3 +32,4 @@ export { PasswordInput, type PasswordInputProps, type PasswordRule, type Passwor
 export { NumberInput, type NumberInputProps, type NumberInputVariant } from './01.31-NumberInput/NumberInput';
 export { MASK_PATTERNS, maskValue, type MaskPreset } from './01.31-NumberInput/mask';
 export { ScrollArea, type ScrollAreaProps } from './01.32-ScrollArea/ScrollArea';
+export { RangeSlider, type RangeSliderProps, type RangeMark } from './01.08-Slider/RangeSlider';
