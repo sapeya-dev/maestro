@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Avatar,
   AvatarGroup,
@@ -19,6 +19,7 @@ import {
   Progress,
   Radio,
   RadioGroup,
+  RangeSlider,
   Select,
   Skeleton,
   Slider,
@@ -64,11 +65,27 @@ export function Showcase() {
   const [reduced, setReduced] = useState(q.get('reduced') === 'true');
   const [motion, setMotion] = useState<Motion>((q.get('motion') as Motion) ?? 'subtle');
   useRootAttrs(theme, rtl, density, reduced, motion);
+  const barRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const sync = () => {
+      document.documentElement.style.setProperty(
+        '--sc-bar-height',
+        `${Math.ceil(el.getBoundingClientRect().height)}px`,
+      );
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   if (q.get('page') === 'demo') return <AppDemo theme={theme} setTheme={setTheme} />;
   return (
     <div className="sc">
-      <header className="sc-bar">
+      <header ref={barRef} className="sc-bar">
         <Text variant="heading" as="h1">
           Maestro · átomos, moléculas y organismos
         </Text>
@@ -425,7 +442,7 @@ function Choices() {
 
 function SliderSection() {
   return (
-    <Section id="slider" title="Slider">
+    <Section id="slider" title="Slider · RangeSlider">
       <div className="sc-grid">
         <Slider label="Volumen" defaultValue={40} format={(v) => `${v} %`} />
         <Slider
@@ -439,6 +456,7 @@ function SliderSection() {
           size="lg"
         />
         <Slider label="Desactivado" defaultValue={60} disabled size="sm" />
+        <RangeSlider label="Rango de precio" min={0} max={1000} step={10} minGap={50} defaultValue={[200, 750]} />
       </div>
     </Section>
   );

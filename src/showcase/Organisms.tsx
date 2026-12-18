@@ -29,6 +29,7 @@ import {
   Topbar,
 } from '../components/03-organisms';
 import { accountItems, folderEnd, folderItems, sideSections, topItems, type Theme } from './demoData';
+import { NewOrganisms } from './NewOrganisms';
 import { Row, Section } from './parts';
 
 const go = (set: (id: string) => void) => (id: string, e?: MouseEvent<HTMLAnchorElement>) => {
@@ -61,6 +62,7 @@ export function Organisms({ theme, setTheme }: { theme: Theme; setTheme: (t: The
       <BottomNavSection />
       <DangerZoneSection />
       <CalendarSection />
+      <NewOrganisms />
       <Section id="org-demo" title="Demo · Topbar + Sidebar + contenido">
         <Text variant="body-sm">
           Página completa: <a href="?page=demo">abrir demo</a> (admite <code>&amp;theme=dark</code>,{' '}
