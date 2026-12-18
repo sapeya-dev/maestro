@@ -18,6 +18,7 @@ export default defineConfig(({ mode }) => ({
         entryRoot: 'src',
         include: ['src'],
         exclude: ['src/**/*.test.tsx', 'src/test/**', 'src/showcase/**', 'src/main.tsx'],
+        compilerOptions: { declarationMap: true },
       }),
   ],
   build:
@@ -26,7 +27,21 @@ export default defineConfig(({ mode }) => ({
           outDir: 'dist',
           cssCodeSplit: false,
           sourcemap: true,
-          lib: { entry: resolve(import.meta.dirname, 'src/index.ts'), formats: ['es'], fileName: 'maestro', cssFileName: 'maestro' },
+          lib: {
+            entry: {
+              maestro: resolve(import.meta.dirname, 'src/index.ts'),
+              atoms: resolve(import.meta.dirname, 'src/components/01-atoms/index.ts'),
+              molecules: resolve(import.meta.dirname, 'src/components/02-molecules/index.ts'),
+              organisms: resolve(import.meta.dirname, 'src/components/03-organisms/index.ts'),
+              i18n: resolve(import.meta.dirname, 'src/i18n/index.ts'),
+              intl: resolve(import.meta.dirname, 'src/intl/index.ts'),
+              validation: resolve(import.meta.dirname, 'src/validation/index.ts'),
+              provider: resolve(import.meta.dirname, 'src/provider/index.ts'),
+            },
+            formats: ['es'],
+            fileName: (_format, entryName) => `${entryName}.js`,
+            cssFileName: 'maestro',
+          },
           rolldownOptions: { external },
         }
       : { outDir: 'showcase-dist' },

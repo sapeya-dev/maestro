@@ -16,6 +16,34 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/maestro.js"
     },
+    "./atoms": {
+      "types": "./dist/components/01-atoms/index.d.ts",
+      "import": "./dist/atoms.js"
+    },
+    "./molecules": {
+      "types": "./dist/components/02-molecules/index.d.ts",
+      "import": "./dist/molecules.js"
+    },
+    "./organisms": {
+      "types": "./dist/components/03-organisms/index.d.ts",
+      "import": "./dist/organisms.js"
+    },
+    "./i18n": {
+      "types": "./dist/i18n/index.d.ts",
+      "import": "./dist/i18n.js"
+    },
+    "./intl": {
+      "types": "./dist/intl/index.d.ts",
+      "import": "./dist/intl.js"
+    },
+    "./validation": {
+      "types": "./dist/validation/index.d.ts",
+      "import": "./dist/validation.js"
+    },
+    "./provider": {
+      "types": "./dist/provider/index.d.ts",
+      "import": "./dist/provider.js"
+    },
     "./styles.css": "./dist/maestro.css",
     "./package.json": "./package.json"
   },
@@ -44,7 +72,8 @@
     "test:e2e:ui": "playwright test --ui",
     "lint": "eslint .",
     "preview": "vite preview",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "check:exports": "node scripts/check-exports.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",
