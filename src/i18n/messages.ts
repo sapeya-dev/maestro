@@ -41,6 +41,9 @@ export interface MaestroMessages {
   readonly 'password.strengthStrong': string;
   readonly 'password.rulesSummary': string;
 
+  readonly 'numberInput.increment': string;
+  readonly 'numberInput.decrement': string;
+
   readonly 'toast.region': string;
   readonly 'toast.close': string;
 
@@ -154,6 +157,9 @@ export const enMessages: Readonly<MaestroMessages> = {
   'password.strengthStrong': 'Strong',
   'password.rulesSummary': '{met} of {total} requirements met',
 
+  'numberInput.increment': 'Increase value',
+  'numberInput.decrement': 'Decrease value',
+
   'toast.region': 'Notifications',
   'toast.close': 'Close notification',
 
@@ -260,6 +266,9 @@ export const esMessages: Readonly<MaestroMessages> = {
   'password.strengthGood': 'Buena',
   'password.strengthStrong': 'Fuerte',
   'password.rulesSummary': '{met} de {total} requisitos cumplidos',
+
+  'numberInput.increment': 'Aumentar valor',
+  'numberInput.decrement': 'Reducir valor',
 
   'toast.region': 'Notificaciones',
   'toast.close': 'Cerrar notificación',

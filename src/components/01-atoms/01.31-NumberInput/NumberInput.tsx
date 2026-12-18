@@ -1,0 +1,306 @@
+import {
+  useId, useRef, useState,
+  type ChangeEvent, type ComponentProps, type FocusEvent, type KeyboardEvent, type Ref,
+} from 'react';
+import { useControllableState } from '../../../hooks/useControllableState';
+import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { useLocale } from '../../../i18n';
+import { formatCurrency, formatNumber, formatPercent, parseLocaleNumber } from '../../../intl';
+import { dataApi, type DataApi, type Shape } from '../../../styles/types';
+import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
+import { Icon, type IconSource } from '../01.22-Icon/Icon';
+import { Spinner } from '../01.15-Spinner/Spinner';
+import '../../../styles/field.css';
+import './NumberInput.css';
+
+export type NumberInputVariant = 'decimal' | 'currency' | 'percent';
+
+export interface NumberInputProps
+  extends Omit<
+      ComponentProps<'input'>,
+      'size' | 'ref' | 'placeholder' | 'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step'
+    >,
+    Omit<DataApi, 'tone'> {
+  /** Floating label (E1). Required: a placeholder is never the only label. */
+  label: string;
+  /** Controlled numeric value (or null when empty). */
+  value?: number | null;
+  /** Initial value when uncontrolled. */
+  defaultValue?: number | null;
+  /** Called with the parsed number (or null when cleared). */
+  onValueChange?: (value: number | null) => void;
+  /** Formatting variant: plain decimal, currency, or percent (0..100 displayed as %). */
+  variant?: NumberInputVariant;
+  /** ISO 4217 currency code used when `variant="currency"` (e.g. "EUR", "USD"). */
+  currency?: string;
+  /** Optional unit suffix shown beside the value (e.g. "kg", "ms", "px"). */
+  unit?: string;
+  /** Locale override; defaults to the active `LocaleProvider` locale. */
+  locale?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  /** Maximum fraction digits when formatting on blur. */
+  precision?: number;
+  /** Show increment/decrement stepper buttons. Defaults to true. */
+  showSteppers?: boolean;
+  /** Accessible name for the increment stepper button. */
+  incrementLabel?: string;
+  /** Accessible name for the decrement stepper button. */
+  decrementLabel?: string;
+  optional?: boolean;
+  optionalText?: string;
+  shape?: Shape;
+  invalid?: boolean;
+  valid?: boolean;
+  loading?: boolean;
+  iconStart?: IconSource;
+  wrapperClassName?: string;
+  ref?: Ref<HTMLInputElement>;
+}
+
+function clampValue(value: number, min?: number, max?: number): number {
+  let next = value;
+  if (min !== undefined && next < min) next = min;
+  if (max !== undefined && next > max) next = max;
+  return next;
+}
+
+function roundToStep(value: number, step: number): number {
+  const decimals = (String(step).split('.')[1] ?? '').length;
+  return Number(value.toFixed(Math.max(decimals, 0)));
+}
+
+function formatDisplay(
+  value: number | null,
+  variant: NumberInputVariant,
+  locale: string,
+  currency: string,
+  precision?: number,
+): string {
+  if (value === null || !Number.isFinite(value)) return '';
+  const frac = precision !== undefined ? { maximumFractionDigits: precision } : undefined;
+  if (variant === 'currency') return formatCurrency(value, currency, locale, frac);
+  if (variant === 'percent') return formatPercent(value / 100, locale, frac);
+  return formatNumber(value, locale, frac);
+}
+
+/**
+ * Locale-aware number, currency and percent input (C4.2, C10.5, D1).
+ *
+ * Uses `type="text"` with `inputMode="decimal" | "numeric"` so mouse-wheel scrolling
+ * never alters the value accidentally. Formats with `Intl.NumberFormat` on blur,
+ * displays tabular figures, and supports keyboard arrows and labelled stepper buttons.
+ */
+export function NumberInput({
+  label,
+  value: valueProp,
+  defaultValue = null,
+  onValueChange,
+  variant = 'decimal',
+  currency = 'EUR',
+  unit,
+  locale: localeProp,
+  min,
+  max,
+  step = 1,
+  precision,
+  showSteppers = true,
+  incrementLabel: incrementLabelProp,
+  decrementLabel: decrementLabelProp,
+  required,
+  optional = false,
+  optionalText: optionalTextProp,
+  shape,
+  size,
+  density,
+  motion = 'subtle',
+  invalid = false,
+  valid = false,
+  loading = false,
+  iconStart,
+  inputMode,
+  id: idProp,
+  disabled,
+  readOnly,
+  className,
+  wrapperClassName,
+  onFocus,
+  onBlur,
+  onKeyDown,
+  ref,
+  ...rest
+}: NumberInputProps) {
+  const { locale: ctxLocale, t } = useLocale();
+  const locale = localeProp ?? ctxLocale;
+  const optionalText = optionalTextProp ?? t('common.optional');
+  const incrementLabel = incrementLabelProp ?? t('numberInput.increment');
+  const decrementLabel = decrementLabelProp ?? t('numberInput.decrement');
+
+  const autoId = useId();
+  const id = idProp ?? autoId;
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const [numeric, setNumeric] = useControllableState<number | null>(
+    valueProp,
+    defaultValue,
+    onValueChange,
+  );
+  const [focused, setFocused] = useState(false);
+  const [draft, setDraft] = useState('');
+
+  useFieldFeedback(fieldRef, invalid);
+
+  const isIntegerStep = Number.isInteger(step) && precision === 0;
+  const resolvedInputMode = inputMode ?? (isIntegerStep ? 'numeric' : 'decimal');
+  const displayText = focused ? draft : formatDisplay(numeric, variant, locale, currency, precision);
+  const statusIcon = invalid ? 'warning' : valid ? 'check' : undefined;
+
+  const commitNumber = (next: number | null) => {
+    if (next === null) {
+      setNumeric(null);
+      return;
+    }
+    const rounded = precision !== undefined ? Number(next.toFixed(precision)) : next;
+    const clamped = clampValue(rounded, min, max);
+    setNumeric(clamped);
+    if (focused) setDraft(String(clamped));
+  };
+
+  const stepBy = (delta: number) => {
+    if (disabled || readOnly) return;
+    const base = numeric ?? (min !== undefined && min > 0 ? min : 0);
+    commitNumber(roundToStep(base + delta, step));
+  };
+
+  const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
+    setFocused(true);
+    setDraft(numeric !== null ? String(numeric) : '');
+    onFocus?.(event);
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
+    setFocused(false);
+    const parsed = parseLocaleNumber(draft, locale);
+    commitNumber(parsed);
+    onBlur?.(event);
+  };
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const raw = event.target.value;
+    setDraft(raw);
+    if (raw.trim() === '') {
+      setNumeric(null);
+      return;
+    }
+    const parsed = parseLocaleNumber(raw, locale);
+    if (parsed !== null) setNumeric(parsed);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      stepBy(step);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      stepBy(-step);
+    } else if (event.key === 'PageUp') {
+      event.preventDefault();
+      stepBy(step * 10);
+    } else if (event.key === 'PageDown') {
+      event.preventDefault();
+      stepBy(-step * 10);
+    } else if (event.key === 'Home' && min !== undefined) {
+      event.preventDefault();
+      commitNumber(min);
+    } else if (event.key === 'End' && max !== undefined) {
+      event.preventDefault();
+      commitNumber(max);
+    }
+    onKeyDown?.(event);
+  };
+
+  const atMin = min !== undefined && numeric !== null && numeric <= min;
+  const atMax = max !== undefined && numeric !== null && numeric >= max;
+
+  return (
+    <div
+      ref={fieldRef}
+      className={cx('m-field', 'm-input', 'm-num', wrapperClassName)}
+      {...dataApi({ size, density, motion }, shape)}
+      data-invalid={invalid || undefined}
+      data-valid={(valid && !invalid) || undefined}
+      data-disabled={disabled || undefined}
+      data-readonly={readOnly || undefined}
+      data-busy={loading || undefined}
+      data-filled={displayText.length > 0 || undefined}
+      onPointerDown={(e) => {
+        if (e.target === fieldRef.current) {
+          e.preventDefault();
+          inputRef.current?.focus();
+        }
+      }}
+    >
+      {iconStart && <Icon name={iconStart} className="m-field-icon" />}
+      <div className="m-field-stack">
+        <input
+          {...rest}
+          ref={mergeRefs(ref, inputRef)}
+          id={id}
+          type="text"
+          role="spinbutton"
+          inputMode={resolvedInputMode}
+          aria-valuenow={numeric ?? undefined}
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-invalid={invalid || undefined}
+          aria-busy={loading || undefined}
+          className={cx('m-field-control', className)}
+          placeholder=" "
+          value={displayText}
+          disabled={disabled}
+          readOnly={readOnly}
+          required={required}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+        />
+        <label htmlFor={id} className="m-field-label">
+          {label}
+          {required && <span className="m-field-required" aria-hidden="true">*</span>}
+          {optional && !required && <span className="m-field-optional"> ({optionalText})</span>}
+        </label>
+      </div>
+      {unit && <span className="m-num-unit" aria-hidden="true">{unit}</span>}
+      {loading && <Spinner size="sm" decorative />}
+      {!loading && statusIcon && <Icon name={statusIcon} size="sm" className="m-field-icon m-field-status" />}
+      {showSteppers && (
+        <div className="m-num-steppers">
+          <button
+            type="button"
+            className="m-num-step"
+            aria-label={decrementLabel}
+            disabled={disabled || readOnly || atMin}
+            tabIndex={-1}
+            onClick={() => stepBy(-step)}
+          >
+            <Icon name="minus" size="sm" />
+          </button>
+          <button
+            type="button"
+            className="m-num-step"
+            aria-label={incrementLabel}
+            disabled={disabled || readOnly || atMax}
+            tabIndex={-1}
+            onClick={() => stepBy(step)}
+          >
+            <Icon name="plus" size="sm" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Avatar, AvatarGroup, Badge, Button, Checkbox, Chip, Divider, FieldMessage, Icon, IconButton, Input, Kbd, PasswordInput, Label, Link,
+  Avatar, AvatarGroup, Badge, Button, Checkbox, Chip, Divider, FieldMessage, Icon, IconButton, Input, Kbd, NumberInput, PasswordInput, Label, Link,
   Progress, Radio, RadioGroup, Select, Skeleton, Slider, Spinner, StatusDot, Surface, Switch, Text, Textarea, Tooltip,
 } from '../components/01-atoms';
 import type { Density, Motion, Size, Status, Tone } from '../styles/types';
@@ -159,6 +159,7 @@ function Fields() {
         />
         <Input label="Desactivado" disabled defaultValue="No editable" />
         <Input label="Tweet" maxLength={40} showCount defaultValue="Hola" />
+        <NumberInput label="Importe" variant="currency" currency="EUR" defaultValue={1250.5} step={10} />
         <Textarea label="Descripción" defaultValue="Crece con el contenido…" showCount maxLength={200} />
         <Textarea label="Notas con error" invalid aria-describedby="notes-msg" />
         <Textarea label="Crece de 2 a 5 líneas" minRows={2} maxRows={5}

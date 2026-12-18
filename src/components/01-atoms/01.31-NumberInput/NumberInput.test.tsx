@@ -1,0 +1,82 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { LocaleProvider } from '../../../i18n';
+import { axe } from '../../../test/axe';
+import { setReducedMotion } from '../../../test/setup';
+import { MASK_PATTERNS, maskValue } from './mask';
+import { NumberInput } from './NumberInput';
+
+describe('NumberInput', () => {
+  it('formats with Intl on blur, sets inputMode, and passes axe', async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <LocaleProvider locale="en-US">
+        <NumberInput label="Amount" variant="currency" currency="USD" defaultValue={1234.5} onValueChange={onValueChange} />
+      </LocaleProvider>,
+    );
+    const input = screen.getByRole('spinbutton', { name: 'Amount' });
+    expect(input).toHaveAttribute('inputmode', 'decimal');
+    expect(input).toHaveValue('$1,234.50');
+
+    await userEvent.click(input);
+    await userEvent.clear(input);
+    await userEvent.type(input, '2500.75');
+    fireEvent.blur(input);
+    expect(onValueChange).toHaveBeenLastCalledWith(2500.75);
+    expect(input).toHaveValue('$2,500.75');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('steps via labelled buttons and arrow keys within min/max, ignoring wheel', async () => {
+    render(<NumberInput label="Quantity" defaultValue={5} min={0} max={10} step={2} precision={0} />);
+    const input = screen.getByRole('spinbutton', { name: 'Quantity' });
+    expect(input).toHaveAttribute('inputmode', 'numeric');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Increase value' }));
+    expect(input).toHaveAttribute('aria-valuenow', '7');
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(input).toHaveAttribute('aria-valuenow', '5');
+
+    fireEvent.keyDown(input, { key: 'End' });
+    expect(input).toHaveAttribute('aria-valuenow', '10');
+    expect(screen.getByRole('button', { name: 'Increase value' })).toBeDisabled();
+
+    fireEvent.keyDown(input, { key: 'Home' });
+    expect(input).toHaveAttribute('aria-valuenow', '0');
+    expect(screen.getByRole('button', { name: 'Decrease value' })).toBeDisabled();
+
+    // Mouse wheel never alters value
+    fireEvent.wheel(input, { deltaY: -100 });
+    expect(input).toHaveAttribute('aria-valuenow', '0');
+  });
+
+  it('supports percent variant, unit suffix, RTL, reduced motion, and SSR', async () => {
+    setReducedMotion(true);
+    try {
+      const { container } = render(
+        <div dir="rtl">
+          <NumberInput label="Discount" variant="percent" defaultValue={15} unit="pts" />
+        </div>,
+      );
+      expect(screen.getByRole('spinbutton', { name: 'Discount' })).toHaveValue('15%');
+      expect(await axe(container)).toHaveNoViolations();
+    } finally {
+      setReducedMotion(false);
+    }
+
+    const html = renderToString(<NumberInput label="Weight" defaultValue={42} unit="kg" />);
+    expect(html).toContain('role="spinbutton"');
+  });
+});
+
+describe('maskValue', () => {
+  it('formats phone, postal code, and IBAN without blocking paste', () => {
+    expect(maskValue('612345678', MASK_PATTERNS.phoneEs)).toBe('612 345 678');
+    expect(maskValue('(555) 123-4567', MASK_PATTERNS.phoneUs)).toBe('(555) 123-4567');
+    expect(maskValue('es9121000418450200051332', MASK_PATTERNS.ibanEs)).toBe('ES91 2100 0418 4502 0005 1332');
+    expect(maskValue('15001', MASK_PATTERNS.postalEs)).toBe('15001');
+  });
+});

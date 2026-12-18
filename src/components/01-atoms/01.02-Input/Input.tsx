@@ -31,6 +31,10 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'ref'
   /** Clear button once there is text: the words dissolve one by one while the value empties. */
   clearable?: boolean;
   clearLabel?: string;
+  /** Hint for the virtual keyboard action key (C4.2: e.g. 'enter', 'done', 'next', 'search', 'send'). */
+  enterKeyHint?: ComponentProps<'input'>['enterKeyHint'];
+  /** Browser autofill token (C4.2: e.g. 'email', 'given-name', 'postal-code', 'one-time-code'). */
+  autoComplete?: ComponentProps<'input'>['autoComplete'];
   wrapperClassName?: string;
   ref?: Ref<HTMLInputElement>;
 }
