@@ -1,0 +1,12 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      dev-tooling:
+        dependency-type: "development"
+    ignore:
+      # GSAP is intentionally pinned to 3.15.1 (review motion + licence before upgrading)
+      - dependency-name: "gsap"
