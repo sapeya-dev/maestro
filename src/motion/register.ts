@@ -96,4 +96,38 @@ export function isReduced(el?: Element | null): boolean {
   return Boolean(el.closest('[data-reduced-motion="true"], [data-motion="none"]'));
 }
 
+
+export type LazyGsapPlugin = 'Draggable' | 'InertiaPlugin' | 'SplitText';
+
+const pluginCache = new Map<LazyGsapPlugin, Promise<unknown>>();
+
+/**
+ * Lazily loads optional heavy GSAP plugins (e.g. Draggable for Sheet/Reorder) on first use
+ * and registers them with GSAP once, keeping initial entry chunks lean (#29).
+ */
+export function loadGsapPlugin(name: LazyGsapPlugin): Promise<unknown> {
+  const existing = pluginCache.get(name);
+  if (existing) return existing;
+
+  const loader = (async () => {
+    ensureMotion();
+    if (name === 'Draggable') {
+      const mod = await import('gsap/Draggable');
+      gsap.registerPlugin(mod.Draggable);
+      return mod.Draggable;
+    }
+    if (name === 'InertiaPlugin') {
+      const mod = await import('gsap/InertiaPlugin');
+      gsap.registerPlugin(mod.InertiaPlugin);
+      return mod.InertiaPlugin;
+    }
+    const mod = await import('gsap/SplitText');
+    gsap.registerPlugin(mod.SplitText);
+    return mod.SplitText;
+  })();
+
+  pluginCache.set(name, loader);
+  return loader;
+}
+
 export { gsap, useGSAP };

@@ -7,7 +7,7 @@ import {
   cloneElement, isValidElement, useId, useRef, useState,
   type PointerEvent as ReactPointer, type ReactElement, type ReactNode, type Ref,
 } from 'react';
-import { ms } from '../../../motion/register';
+import { ensureMotion, loadGsapPlugin, ms } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
@@ -149,6 +149,7 @@ function sizeOf(el: HTMLElement, side: SheetSide) {
   return measured > 0 ? measured : 320;
 }
 
-function loadDrag() {
-  return Promise.all([import('gsap'), import('gsap/Draggable')]);
+async function loadDrag() {
+  const Draggable = await loadGsapPlugin('Draggable');
+  return [{ default: ensureMotion() }, { Draggable }] as const;
 }
