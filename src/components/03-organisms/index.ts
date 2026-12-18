@@ -13,3 +13,4 @@ export { CommandPalette, type CommandPaletteProps } from './03.10-CommandPalette
 export { BottomNav, type BottomNavProps, type BottomNavItem } from './03.11-BottomNav/BottomNav';
 export { registerCommands, useCommands, type Command } from './03.10-CommandPalette/store';
 export { DangerZone, type DangerZoneProps } from './03.12-DangerZone/DangerZone';
+export { Form, type FormProps, type FormErrorItem } from './03.13-Form/Form';
