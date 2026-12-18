@@ -1,0 +1,96 @@
+/* ============================================================
+   Onboarding · Checklist (endowed progress) + Tour (#47).
+   ============================================================ */
+.m-onboarding {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-1) solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.m-onboarding-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.m-onboarding-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+.m-onboarding-progress {
+  inline-size: 100%;
+  block-size: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+.m-onboarding-progress-bar {
+  block-size: 100%;
+  background: var(--primary-9);
+  transition: inline-size var(--dur-normal) var(--ease-out);
+}
+.m-onboarding-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.m-onboarding-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-1) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.m-onboarding-item[data-done="true"] {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+.m-onboarding-item label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.m-onboarding-complete {
+  padding: var(--space-3);
+  border: var(--border-1) solid var(--success-border);
+  border-radius: var(--radius-md);
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.m-tour-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-1) solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  max-inline-size: 24rem;
+}
+.m-tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.m-tour-step-count {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+.m-tour-actions {
+  display: inline-flex;
+  gap: var(--space-2);
+}
