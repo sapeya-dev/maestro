@@ -3,7 +3,7 @@ import { Button, IconButton, Link, ScrollMeter, Text } from '../components/01-at
 import {
   AccountMenu, Card, Menu, NotchModes, NotchPanel, NotchSlider, Tab, TabList, TabPanel, Tabs, Toaster,
 } from '../components/02-molecules';
-import { BottomNav, Calendar, CommandPalette, EmptyState, Sheet, Sidebar, SkeletonPreset, StateBoundary, Table, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
+import { BottomNav, Calendar, CommandPalette, DangerZone, EmptyState, Sheet, Sidebar, SkeletonPreset, StateBoundary, Table, Toolbar, ToolbarSeparator, Topbar } from '../components/03-organisms';
 import { accountItems, folderEnd, folderItems, sideSections, topItems, type Theme } from './demoData';
 import { Row, Section } from './parts';
 
@@ -35,6 +35,7 @@ export function Organisms({ theme, setTheme }: { theme: Theme; setTheme: (t: The
       <TableSection />
       <CommandSection />
       <BottomNavSection />
+      <DangerZoneSection />
       <CalendarSection />
       <Section id="org-demo" title="Demo · Topbar + Sidebar + contenido">
         <Text variant="body-sm">
@@ -362,5 +363,22 @@ export function AppDemo({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme
       </div>
       <Toaster />
     </div>
+  );
+}
+
+function DangerZoneSection() {
+  const [status, setStatus] = useState('Intacto');
+  return (
+    <Section id="danger-zone" title="DangerZone">
+      <DangerZone
+        title="Eliminar proyecto"
+        description="Esta acción elimina definitivamente todos los despliegues, entornos y registros."
+        actionLabel="Eliminar proyecto"
+        confirmText="maestro-prod"
+        holdToConfirm
+        onConfirm={() => setStatus('Confirmado')}
+      />
+      <Text variant="caption" color="secondary">Estado: {status}</Text>
+    </Section>
   );
 }

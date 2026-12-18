@@ -12,3 +12,4 @@ export { Table, type TableProps, type TableColumn, type TableSort } from './03.0
 export { CommandPalette, type CommandPaletteProps } from './03.10-CommandPalette/CommandPalette';
 export { BottomNav, type BottomNavProps, type BottomNavItem } from './03.11-BottomNav/BottomNav';
 export { registerCommands, useCommands, type Command } from './03.10-CommandPalette/store';
+export { DangerZone, type DangerZoneProps } from './03.12-DangerZone/DangerZone';
