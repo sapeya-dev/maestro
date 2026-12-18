@@ -1,6 +1,6 @@
 import { ScrollMeter } from '../../01-atoms/01.26-ScrollMeter/ScrollMeter';
 import {
-  createContext, use, useId, useLayoutEffect, useRef,
+  createContext, use, useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
   type ComponentProps, type KeyboardEvent, type ReactNode, type Ref,
 } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
@@ -20,6 +20,8 @@ interface TabsCtx {
   base: string;
   activation: 'auto' | 'manual';
   variant: 'line' | 'folder';
+  panels: ReadonlySet<string>;
+  registerPanel: (v: string) => () => void;
 }
 const Ctx = createContext<TabsCtx | null>(null);
 const useTabs = () => {
@@ -51,8 +53,25 @@ export interface TabsProps extends Omit<ComponentProps<'div'>, 'ref' | 'defaultV
 export function Tabs({ value, defaultValue, onValueChange, activation = 'auto', variant = 'line', tone, size, density, motion, className, children, ref, ...rest }: TabsProps) {
   const base = useId();
   const [current, select] = useControllableState(value, defaultValue, onValueChange);
+  const [panels, setPanels] = useState<ReadonlySet<string>>(() => new Set());
+  const registerPanel = useCallback((panelValue: string) => {
+    setPanels((prev) => {
+      if (prev.has(panelValue)) return prev;
+      const next = new Set(prev);
+      next.add(panelValue);
+      return next;
+    });
+    return () => {
+      setPanels((prev) => {
+        if (!prev.has(panelValue)) return prev;
+        const next = new Set(prev);
+        next.delete(panelValue);
+        return next;
+      });
+    };
+  }, []);
   return (
-    <Ctx value={{ value: current, select, base, activation, variant }}>
+    <Ctx value={{ value: current, select, base, activation, variant, panels, registerPanel }}>
       <div {...rest} ref={ref} className={cx('m-tabs', className)} data-variant={variant} {...dataApi({ tone, size, density, motion })}>
         {children}
       </div>
@@ -156,7 +175,7 @@ export interface TabProps extends Omit<ComponentProps<'button'>, 'ref' | 'value'
 }
 
 export function Tab({ value, icon, end, className, children, onClick, ref, ...rest }: TabProps) {
-  const { value: current, select, base } = useTabs();
+  const { value: current, select, base , panels } = useTabs();
   const selected = current === value;
   return (
     <button
@@ -165,7 +184,7 @@ export function Tab({ value, icon, end, className, children, onClick, ref, ...re
       type="button"
       role="tab"
       id={`${base}-tab-${safe(value)}`}
-      aria-controls={`${base}-panel-${safe(value)}`}
+      aria-controls={panels.has(value) ? `${base}-panel-${safe(value)}` : undefined}
       aria-selected={selected}
       tabIndex={selected ? 0 : -1}
       data-value={value}
@@ -190,9 +209,11 @@ export interface TabPanelProps extends Omit<ComponentProps<'div'>, 'ref'> {
 }
 
 export function TabPanel({ value, keepMounted = true, className, children, ref, ...rest }: TabPanelProps) {
-  const { value: current, base, variant } = useTabs();
+  const { value: current, base, variant, registerPanel } = useTabs();
   const selected = current === value;
-  if (!selected && !keepMounted) return null;
+  const mounted = selected || keepMounted;
+  useEffect(() => (mounted ? registerPanel(value) : undefined), [mounted, registerPanel, value]);
+  if (!mounted) return null;
   return (
     <div
       {...rest}
