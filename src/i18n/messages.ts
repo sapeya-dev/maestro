@@ -51,6 +51,11 @@ export interface MaestroMessages {
   readonly 'pagination.previous': string;
   readonly 'pagination.next': string;
   readonly 'pagination.page': string;
+  readonly 'pagination.pageSize': string;
+  readonly 'pagination.jumpTo': string;
+  readonly 'pagination.range': string;
+  readonly 'pagination.loadMore': string;
+  readonly 'pagination.showing': string;
 
   readonly 'search.clear': string;
   readonly 'search.collapse': string;
@@ -167,6 +172,11 @@ export const enMessages: Readonly<MaestroMessages> = {
   'pagination.previous': 'Previous page',
   'pagination.next': 'Next page',
   'pagination.page': 'Page {page}',
+  'pagination.pageSize': 'Rows per page',
+  'pagination.jumpTo': 'Go to page',
+  'pagination.range': '{start}–{end} of {total}',
+  'pagination.loadMore': 'Load more',
+  'pagination.showing': 'Showing {loaded} of {total}',
 
   'search.clear': 'Clear search',
   'search.collapse': 'Collapse search',
@@ -277,6 +287,11 @@ export const esMessages: Readonly<MaestroMessages> = {
   'pagination.previous': 'Página anterior',
   'pagination.next': 'Página siguiente',
   'pagination.page': 'Página {page}',
+  'pagination.pageSize': 'Por página',
+  'pagination.jumpTo': 'Ir a la página',
+  'pagination.range': '{start}–{end} de {total}',
+  'pagination.loadMore': 'Cargar más',
+  'pagination.showing': 'Mostrando {loaded} de {total}',
 
   'search.clear': 'Borrar búsqueda',
   'search.collapse': 'Contraer búsqueda',

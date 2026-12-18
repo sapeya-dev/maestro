@@ -1,13 +1,15 @@
-import type { ComponentProps, Ref } from 'react';
+import { useId, useState, type ComponentProps, type FormEvent, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
-import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
+import { formatNumber } from '../../../intl';
+import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import { pageSlots } from './pageSlots';
+import { useRememberedPageSize, type PageSizeStorage } from './useRememberedPageSize';
 import './Pagination.css';
 
-export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'ref' | 'onChange'>, Pick<DataApi, 'size' | 'density'> {
+export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'ref' | 'onChange'>, Pick<DataApi, 'size' | 'density' | 'motion'> {
   /** Total number of pages (≥ 1). */
   count: number;
   page?: number;
@@ -15,62 +17,174 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'ref' | 'on
   onPageChange?: (page: number) => void;
   /** Pages shown on each side of the current one. */
   siblings?: number;
+  /** Optional total item count to render an Intl-formatted range summary ("1–20 of 140"). */
+  totalItems?: number;
+  /** Controlled page size. */
+  pageSize?: number;
+  /** Initial page size when uncontrolled (used with `pageSizes` / `storageKey`). */
+  defaultPageSize?: number;
+  /** Available page size options; when provided, renders a page-size selector. */
+  pageSizes?: readonly number[];
+  /** Called when the user selects a new page size. */
+  onPageSizeChange?: (pageSize: number) => void;
+  /** Optional storage key to remember the chosen page size (D2). */
+  storageKey?: string;
+  /** Optional custom storage adapter (defaults to localStorage in browsers). */
+  storage?: PageSizeStorage;
+  /** Renders a numeric jump-to-page input. */
+  showJumpTo?: boolean;
   /** Name of the landmark. */
   label?: string;
   previousLabel?: string;
   nextLabel?: string;
   pageLabel?: (page: number) => string;
+  pageSizeLabel?: string;
+  jumpToLabel?: string;
   ref?: Ref<HTMLElement>;
 }
 
 /**
  * Pagination (D2): a nav landmark; the current page is marked with aria-current and weight +
  * fill (not colour alone); previous/next are always there (disabled at the ends, never
- * removed, so nothing shifts). Logical chevrons flip in RTL.
+ * removed, so nothing shifts). Supports optional remembered page size, jump-to-page input,
+ * and Intl range summary. Logical chevrons flip in RTL.
  */
 export function Pagination({
-  count, page, defaultPage = 1, onPageChange, siblings = 1, label: labelProp,
-  previousLabel: previousLabelProp, nextLabel: nextLabelProp, pageLabel: pageLabelProp,
-  size, density, className, ref, ...rest
+  count,
+  page,
+  defaultPage = 1,
+  onPageChange,
+  siblings = 1,
+  totalItems,
+  pageSize: pageSizeProp,
+  defaultPageSize = 20,
+  pageSizes,
+  onPageSizeChange,
+  storageKey,
+  storage,
+  showJumpTo = false,
+  label: labelProp,
+  previousLabel: previousLabelProp,
+  nextLabel: nextLabelProp,
+  pageLabel: pageLabelProp,
+  pageSizeLabel: pageSizeLabelProp,
+  jumpToLabel: jumpToLabelProp,
+  size,
+  density,
+  motion = 'subtle',
+  className,
+  ref,
+  ...rest
 }: PaginationProps) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const baseId = useId();
   const label = labelProp ?? t('pagination.label');
   const previousLabel = previousLabelProp ?? t('pagination.previous');
   const nextLabel = nextLabelProp ?? t('pagination.next');
   const pageLabel = pageLabelProp ?? ((p: number) => t('pagination.page', { page: p }));
+  const pageSizeLabel = pageSizeLabelProp ?? t('pagination.pageSize');
+  const jumpToLabel = jumpToLabelProp ?? t('pagination.jumpTo');
+
   const [current, setCurrent] = useControllableState(page, defaultPage, onPageChange);
-  const go = (p: number) => p !== current && setCurrent(Math.min(count, Math.max(1, p)));
+  const [rememberedSize, setRememberedSize] = useRememberedPageSize(storageKey, defaultPageSize, storage);
+  const activePageSize = pageSizeProp ?? rememberedSize;
+  const [jumpText, setJumpText] = useState('');
+
+  const go = (p: number) => {
+    const clamped = Math.min(count, Math.max(1, p));
+    if (clamped !== current) setCurrent(clamped);
+  };
+
+  const handlePageSizeChange = (nextSize: number) => {
+    if (pageSizeProp === undefined) setRememberedSize(nextSize);
+    onPageSizeChange?.(nextSize);
+  };
+
+  const handleJump = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const parsed = Number.parseInt(jumpText.trim(), 10);
+    if (!Number.isFinite(parsed)) return;
+    go(parsed);
+    setJumpText('');
+  };
+
+  const hasRange = totalItems !== undefined && totalItems > 0;
+  const rangeStart = hasRange ? (current - 1) * activePageSize + 1 : 0;
+  const rangeEnd = hasRange ? Math.min(totalItems, current * activePageSize) : 0;
+
   return (
-    <nav {...rest} ref={ref} aria-label={label} className={cx('m-pagination', className)} {...dataApi({ size, density })}>
-      <ul className="m-pagination-list">
-        <li>
-          <button type="button" className="m-pagination-item m-pagination-step m-focus" aria-label={previousLabel} disabled={current <= 1} onClick={() => go(current - 1)}>
-            <Icon name="chevron-left" size="sm" className="m-pagination-chevron" />
-          </button>
-        </li>
-        {pageSlots(count, current, siblings).map((s) =>
-          typeof s === 'number' ? (
-            <li key={s}>
-              <button
-                type="button"
-                className="m-pagination-item m-focus"
-                aria-label={pageLabel(s)}
-                aria-current={s === current ? 'page' : undefined}
-                onClick={() => go(s)}
-              >
-                {s}
-              </button>
-            </li>
-          ) : (
-            <li key={s} className="m-pagination-gap" aria-hidden="true">…</li>
-          ),
+    <nav {...rest} ref={ref} aria-label={label} className={cx('m-pagination', className)} {...dataApi({ size, density, motion })}>
+      <div className="m-pagination-bar">
+        {hasRange && (
+          <p className="m-pagination-summary">
+            {t('pagination.range', {
+              start: formatNumber(rangeStart, locale),
+              end: formatNumber(rangeEnd, locale),
+              total: formatNumber(totalItems, locale),
+            })}
+          </p>
         )}
-        <li>
-          <button type="button" className="m-pagination-item m-pagination-step m-focus" aria-label={nextLabel} disabled={current >= count} onClick={() => go(current + 1)}>
-            <Icon name="chevron-right" size="sm" className="m-pagination-chevron" />
-          </button>
-        </li>
-      </ul>
+        <ul className="m-pagination-list">
+          <li>
+            <button type="button" className="m-pagination-item m-pagination-step m-focus" aria-label={previousLabel} disabled={current <= 1} onClick={() => go(current - 1)}>
+              <Icon name="chevron-left" size="sm" className="m-pagination-chevron" />
+            </button>
+          </li>
+          {pageSlots(count, current, siblings).map((s) =>
+            typeof s === 'number' ? (
+              <li key={s}>
+                <button
+                  type="button"
+                  className="m-pagination-item m-focus"
+                  aria-label={pageLabel(s)}
+                  aria-current={s === current ? 'page' : undefined}
+                  onClick={() => go(s)}
+                >
+                  {formatNumber(s, locale)}
+                </button>
+              </li>
+            ) : (
+              <li key={s} className="m-pagination-gap" aria-hidden="true">…</li>
+            ),
+          )}
+          <li>
+            <button type="button" className="m-pagination-item m-pagination-step m-focus" aria-label={nextLabel} disabled={current >= count} onClick={() => go(current + 1)}>
+              <Icon name="chevron-right" size="sm" className="m-pagination-chevron" />
+            </button>
+          </li>
+        </ul>
+
+        {pageSizes && pageSizes.length > 0 && (
+          <label className="m-pagination-control" htmlFor={`${baseId}-size`}>
+            <span className="m-pagination-control-label">{pageSizeLabel}</span>
+            <select
+              id={`${baseId}-size`}
+              className="m-pagination-select m-focus"
+              value={activePageSize}
+              onChange={(event) => handlePageSizeChange(Number(event.target.value))}
+            >
+              {pageSizes.map((opt) => (
+                <option key={opt} value={opt}>{formatNumber(opt, locale)}</option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {showJumpTo && (
+          <form className="m-pagination-control" onSubmit={handleJump}>
+            <label className="m-pagination-control-label" htmlFor={`${baseId}-jump`}>{jumpToLabel}</label>
+            <input
+              id={`${baseId}-jump`}
+              type="text"
+              inputMode="numeric"
+              className="m-pagination-jump m-focus"
+              value={jumpText}
+              placeholder={String(current)}
+              onChange={(event) => setJumpText(event.target.value)}
+            />
+          </form>
+        )}
+      </div>
     </nav>
   );
 }

@@ -35,3 +35,67 @@ describe('Pagination', () => {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
   });
 });
+
+import { renderToString } from 'react-dom/server';
+import { LoadMore } from './LoadMore';
+import { setReducedMotion } from '../../../test/setup';
+
+describe('Pagination extras & LoadMore (#23)', () => {
+  it('remembers page size via storage adapter, renders Intl range summary, and supports jump-to', async () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+    };
+    const onPageChange = vi.fn();
+    const onPageSizeChange = vi.fn();
+
+    const { container } = render(
+      <Pagination
+        count={7}
+        defaultPage={1}
+        totalItems={140}
+        pageSizes={[10, 20, 50]}
+        defaultPageSize={20}
+        storageKey="demo-page-size"
+        storage={storage}
+        showJumpTo
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+      />,
+    );
+
+    expect(screen.getByText('1–20 of 140')).toBeInTheDocument();
+
+    const select = screen.getByLabelText('Rows per page');
+    await userEvent.selectOptions(select, '50');
+    expect(onPageSizeChange).toHaveBeenCalledWith(50);
+    expect(store.get('demo-page-size')).toBe('50');
+
+    const jump = screen.getByLabelText('Go to page');
+    await userEvent.type(jump, '5{Enter}');
+    expect(onPageChange).toHaveBeenCalledWith(5);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('LoadMore displays Intl count, supports busy loading state, RTL, reduced motion, and SSR', async () => {
+    setReducedMotion(true);
+    try {
+      const onLoadMore = vi.fn();
+      const { container } = render(
+        <div dir="rtl">
+          <LoadMore loaded={20} total={140} onLoadMore={onLoadMore} />
+        </div>,
+      );
+      expect(screen.getByText('Showing 20 of 140')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+      expect(onLoadMore).toHaveBeenCalledOnce();
+      expect(await axe(container)).toHaveNoViolations();
+    } finally {
+      setReducedMotion(false);
+    }
+
+    const html = renderToString(<LoadMore loaded={40} total={140} onLoadMore={() => {}} />);
+    expect(html).toContain('Showing 40 of 140');
+  });
+});

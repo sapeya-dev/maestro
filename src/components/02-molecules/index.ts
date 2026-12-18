@@ -12,6 +12,8 @@ export { Popover, type PopoverProps } from './02.06-Popover/Popover';
 export { Card, type CardProps } from './02.07-Card/Card';
 export { Accordion, type AccordionProps, type AccordionItem } from './02.08-Accordion/Accordion';
 export { Pagination, type PaginationProps } from './02.09-Pagination/Pagination';
+export { LoadMore, type LoadMoreProps } from './02.09-Pagination/LoadMore';
+export { useRememberedPageSize, type PageSizeStorage } from './02.09-Pagination/useRememberedPageSize';
 export { pageSlots, type PageSlot } from './02.09-Pagination/pageSlots';
 export { SearchField, type SearchFieldProps } from './02.10-SearchField/SearchField';
 export { NotchPanel, type NotchPanelProps } from './02.11-NotchPanel/NotchPanel';
