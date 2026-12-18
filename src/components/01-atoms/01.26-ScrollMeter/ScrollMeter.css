@@ -9,7 +9,7 @@
 }
 /* Inside the scroller: pinned to its top edge. Zero height and compensating margins, so it takes no
    room in flow (the host passes its padding-top as --sm-pt and its row gap as --sm-gap). */
-.m-scroll-meter[data-mode="sticky"] {
+.m-scroll-meter[data-mode='sticky'] {
   display: flow-root;
   position: sticky;
   /* Chromium measures sticky offsets from the scroller's content box, so cancel the padding band. */
@@ -21,8 +21,8 @@
 }
 /* The host's padding band above the first row is covered by an opaque strip in the host's own
    colour (--sm-mask), so rows scroll under a clean edge instead of through the bar. */
-.m-scroll-meter[data-mode="sticky"]::after {
-  content: "";
+.m-scroll-meter[data-mode='sticky']::after {
+  content: '';
   position: absolute;
   z-index: -1;
   inset-block-start: 0;
@@ -31,13 +31,14 @@
   background: var(--sm-mask, transparent);
 }
 /* Beside the scroller, inside a frame that does not scroll. */
-.m-scroll-meter[data-mode="overlay"] {
+.m-scroll-meter[data-mode='overlay'] {
   position: absolute;
   inset-block-start: var(--sm-top, 0px);
   inset-inline: var(--sm-inset, var(--space-3));
   block-size: 0;
 }
-.m-scroll-meter::before, .m-scroll-meter-fill {
+.m-scroll-meter::before,
+.m-scroll-meter-fill {
   position: absolute;
   inset-block-start: var(--sm-offset);
   inset-inline: 0;
@@ -46,29 +47,57 @@
   opacity: var(--sm-o);
   transition: opacity var(--dur-base) var(--ease-out);
 }
-.m-scroll-meter::before { content: ""; background: var(--scroll-meter-track); }
+.m-scroll-meter::before {
+  content: '';
+  background: var(--scroll-meter-track);
+}
 .m-scroll-meter-fill {
   background: var(--scroll-meter-fill);
   transform: scaleX(0);
   transform-origin: left center;
 }
-.m-scroll-meter:dir(rtl) .m-scroll-meter-fill, [dir="rtl"] .m-scroll-meter .m-scroll-meter-fill { transform-origin: right center; }
+.m-scroll-meter:dir(rtl) .m-scroll-meter-fill,
+[dir='rtl'] .m-scroll-meter .m-scroll-meter-fill {
+  transform-origin: right center;
+}
 
 /* CSS scroll-driven: the scroll position itself drives scaleX (no JS per frame). */
-@keyframes m-scroll-meter { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.m-scroll-meter[data-driver="css"] .m-scroll-meter-fill {
+@keyframes m-scroll-meter {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.m-scroll-meter[data-driver='css'] .m-scroll-meter-fill {
   animation: m-scroll-meter linear both;
   animation-timeline: var(--sm-timeline, scroll(nearest block));
 }
 
 /* Subtle at rest, stronger while scrolling and while the frame is hovered or holds focus. */
-:is(:hover, :focus-within) > .m-scroll-meter, .m-scroll-meter[data-scrolling] { --sm-o: 1; }
+:is(:hover, :focus-within) > .m-scroll-meter,
+.m-scroll-meter[data-scrolling] {
+  --sm-o: 1;
+}
 
 /* Reduced motion: no fade smoothing; with scroll-driven animations the bar still follows the
    scroll 1:1 (it is the scroll, not an animation of its own). */
-@media (prefers-reduced-motion: reduce) { .m-scroll-meter::before, .m-scroll-meter-fill { transition: none; } }
-:is([data-reduced-motion="true"], [data-motion="none"]) .m-scroll-meter::before, :is([data-reduced-motion="true"], [data-motion="none"]) .m-scroll-meter-fill { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .m-scroll-meter::before,
+  .m-scroll-meter-fill {
+    transition: none;
+  }
+}
+:is([data-reduced-motion='true'], [data-motion='none']) .m-scroll-meter::before,
+:is([data-reduced-motion='true'], [data-motion='none']) .m-scroll-meter-fill {
+  transition: none;
+}
 @media (forced-colors: active) {
-  .m-scroll-meter::before { background: GrayText; }
-  .m-scroll-meter-fill { background: Highlight; }
+  .m-scroll-meter::before {
+    background: GrayText;
+  }
+  .m-scroll-meter-fill {
+    background: Highlight;
+  }
 }

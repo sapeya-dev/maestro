@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button } from '../../01-atoms/01.01-Button/Button';
 import { axe } from '../../../test/axe';
-import css from './Alert.css?raw';
+import rawCss from './Alert.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { Alert } from './Alert';
 import { wasDismissed } from './dismissed';
 

@@ -10,10 +10,20 @@
   color: var(--tone-text, currentColor);
   animation: m-spinner-reveal var(--dur-fast) var(--ease-out) var(--delay-spinner) both;
 }
-.m-spinner:not([data-tone]) { color: currentColor; }
-.m-spinner[data-immediate] { animation-delay: 0ms; }
-.m-spinner[data-size="sm"] { --spinner-size: var(--icon-sm); --spinner-stroke: var(--icon-stroke-sm); }
-.m-spinner[data-size="lg"] { --spinner-size: var(--icon-lg); --spinner-stroke: var(--icon-stroke-lg); }
+.m-spinner:not([data-tone]) {
+  color: currentColor;
+}
+.m-spinner[data-immediate] {
+  animation-delay: 0ms;
+}
+.m-spinner[data-size='sm'] {
+  --spinner-size: var(--icon-sm);
+  --spinner-stroke: var(--icon-stroke-sm);
+}
+.m-spinner[data-size='lg'] {
+  --spinner-size: var(--icon-lg);
+  --spinner-stroke: var(--icon-stroke-lg);
+}
 
 .m-spinner svg {
   inline-size: 100%;
@@ -24,21 +34,50 @@
   stroke-linejoin: round;
   overflow: visible;
 }
-.m-spinner-track { opacity: .2; transition: opacity var(--dur-fast) var(--ease-out); }
-.m-spinner svg { animation: m-spinner-rotate var(--dur-spinner) linear infinite; }
-.m-spinner:not([data-status="idle"]) svg { animation-play-state: paused; }
-.m-spinner:not([data-status="idle"]) .m-spinner-track { opacity: 0; }
-.m-spinner[data-status="success"] { color: var(--success-11); }
-.m-spinner[data-status="error"] { color: var(--danger-11); }
+.m-spinner-track {
+  opacity: 0.2;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.m-spinner svg {
+  animation: m-spinner-rotate var(--dur-spinner) linear infinite;
+}
+.m-spinner:not([data-status='idle']) svg {
+  animation-play-state: paused;
+}
+.m-spinner:not([data-status='idle']) .m-spinner-track {
+  opacity: 0;
+}
+.m-spinner[data-status='success'] {
+  color: var(--success-11);
+}
+.m-spinner[data-status='error'] {
+  color: var(--danger-11);
+}
 
-@keyframes m-spinner-reveal { from { opacity: 0; } }
-@keyframes m-spinner-rotate { to { rotate: 1turn; } }
-@keyframes m-spinner-breathe { 50% { opacity: var(--opacity-muted); } }
+@keyframes m-spinner-reveal {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-spinner-rotate {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes m-spinner-breathe {
+  50% {
+    opacity: var(--opacity-muted);
+  }
+}
 
 /* Reduced motion (C3.6): no spinning, a gentle breathe instead */
 @media (prefers-reduced-motion: reduce) {
-  .m-spinner svg { animation: m-spinner-breathe var(--dur-ambient) var(--ease-in-out) infinite; }
+  .m-spinner svg {
+    animation: m-spinner-breathe var(--dur-ambient) var(--ease-in-out) infinite;
+  }
 }
-[data-reduced-motion="true"] .m-spinner svg,
-[data-motion="none"] .m-spinner svg,
-.m-spinner[data-motion="none"] svg { animation: m-spinner-breathe var(--dur-ambient) var(--ease-in-out) infinite; }
+[data-reduced-motion='true'] .m-spinner svg,
+[data-motion='none'] .m-spinner svg,
+.m-spinner[data-motion='none'] svg {
+  animation: m-spinner-breathe var(--dur-ambient) var(--ease-in-out) infinite;
+}

@@ -2,7 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
-import css from './BulkBar.css?raw';
+import rawCss from './BulkBar.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { BulkBar } from './BulkBar';
 import { useSelection } from './selection';
 

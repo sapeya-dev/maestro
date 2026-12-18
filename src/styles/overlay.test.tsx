@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import css from './overlay.css?raw';
+import rawCss from './overlay.css?raw';
+import { normalizeCss } from '../test/normalizeCss';
+const css = normalizeCss(rawCss);
 
 describe('overlay reveal (keyframes, top centre)', () => {
   it('opens with a keyframe animation from the top centre and closes on the same expand/collapse timing (Sidebar reference)', () => {

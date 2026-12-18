@@ -1,3 +1,4 @@
+import { normalizeCss } from '../../../test/normalizeCss';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -110,11 +111,11 @@ describe('Sidebar', () => {
 
 describe('Sidebar rail geometry (CSS contract; pixel checks run in the browser)', () => {
   it('the toggle wrapper (its Tooltip anchor) is ordered first, into the icon column', async () => {
-    const css = (await import('./Sidebar.css?raw')).default;
+    const css = normalizeCss((await import('./Sidebar.css?raw')).default);
     expect(css).toMatch(/\.m-sidebar-head > \.m-tooltip-anchor \{ order: -1;/);
   });
   it('rows and sections use minmax(0, 1fr) so the nowrap label cannot widen them past the rail', async () => {
-    const css = (await import('./Sidebar.css?raw')).default;
+    const css = normalizeCss((await import('./Sidebar.css?raw')).default);
     expect(css).toMatch(/\.m-sidebar-section \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     expect(css).toMatch(/\.m-sidebar-list \{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
     expect(css).toMatch(/li > \.m-tooltip-anchor \{ display: grid; grid-template-columns: minmax\(0, 1fr\); \}/);

@@ -10,4 +10,3 @@ pnpm-lock.yaml
 .changeset
 src/styles/tokens.dtcg.json
 src/styles/tokens.generated.ts
-**/*.css

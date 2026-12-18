@@ -7,14 +7,40 @@
   font-size: var(--text-sm);
   line-height: var(--lh-sm);
 }
-.m-progress:not([data-tone]) { --tone-solid: var(--primary-9); }
-.m-progress[data-size="lg"] { --track: var(--track-thick); }
-.m-progress-head { display: flex; justify-content: space-between; gap: var(--space-2); }
-.m-progress-label { color: var(--text-secondary); font-weight: var(--weight-medium); }
-.m-progress-value { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-strong); font-variant-numeric: tabular-nums; font-weight: var(--weight-semibold); }
-.m-progress[data-complete] .m-progress-value { color: var(--success-11); }
-.m-progress[data-complete] .m-progress-value .m-icon { animation: m-progress-pop var(--dur-base) var(--ease-spring) both; }
-.m-progress-estimate { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--lh-xs); }
+.m-progress:not([data-tone]) {
+  --tone-solid: var(--primary-9);
+}
+.m-progress[data-size='lg'] {
+  --track: var(--track-thick);
+}
+.m-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.m-progress-label {
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+.m-progress-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+.m-progress[data-complete] .m-progress-value {
+  color: var(--success-11);
+}
+.m-progress[data-complete] .m-progress-value .m-icon {
+  animation: m-progress-pop var(--dur-base) var(--ease-spring) both;
+}
+.m-progress-estimate {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
 
 .m-progress-track {
   position: relative;
@@ -30,22 +56,57 @@
   background: var(--tone-solid);
   transform: scaleX(var(--p));
   transform-origin: left center;
-  transition: transform var(--dur-slow) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+  transition:
+    transform var(--dur-slow) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
 }
-.m-progress-fill:dir(rtl) { transform-origin: right center; }
+.m-progress-fill:dir(rtl) {
+  transform-origin: right center;
+}
 .m-progress[data-indeterminate] .m-progress-fill {
   inline-size: 40%;
   transform: none;
   animation: m-progress-slide var(--dur-ambient) var(--ease-in-out) infinite;
 }
-.m-progress[data-indeterminate] .m-progress-fill:dir(rtl) { animation-direction: reverse; }
-@keyframes m-progress-slide { from { translate: -100% 0; } to { translate: 250% 0; } }
-@keyframes m-progress-breathe { 50% { opacity: .45; } }
-@keyframes m-progress-pop { from { scale: 0; opacity: 0; } }
+.m-progress[data-indeterminate] .m-progress-fill:dir(rtl) {
+  animation-direction: reverse;
+}
+@keyframes m-progress-slide {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
+@keyframes m-progress-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes m-progress-pop {
+  from {
+    scale: 0;
+    opacity: 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .m-progress[data-indeterminate] .m-progress-fill { inline-size: 100%; animation: m-progress-breathe var(--dur-ambient) var(--ease-in-out) infinite; }
+  .m-progress[data-indeterminate] .m-progress-fill {
+    inline-size: 100%;
+    animation: m-progress-breathe var(--dur-ambient) var(--ease-in-out) infinite;
+  }
 }
-[data-reduced-motion="true"] .m-progress[data-indeterminate] .m-progress-fill,
-.m-progress[data-motion="none"][data-indeterminate] .m-progress-fill { inline-size: 100%; animation: m-progress-breathe var(--dur-ambient) var(--ease-in-out) infinite; }
-@media (forced-colors: active) { .m-progress-track { border: var(--border-width) solid CanvasText; } .m-progress-fill { background: Highlight; } }
+[data-reduced-motion='true'] .m-progress[data-indeterminate] .m-progress-fill,
+.m-progress[data-motion='none'][data-indeterminate] .m-progress-fill {
+  inline-size: 100%;
+  animation: m-progress-breathe var(--dur-ambient) var(--ease-in-out) infinite;
+}
+@media (forced-colors: active) {
+  .m-progress-track {
+    border: var(--border-width) solid CanvasText;
+  }
+  .m-progress-fill {
+    background: Highlight;
+  }
+}

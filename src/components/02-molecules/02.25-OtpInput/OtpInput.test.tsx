@@ -2,7 +2,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
-import css from './OtpInput.css?raw';
+import rawCss from './OtpInput.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { OtpInput } from './OtpInput';
 
 const boxes = () => screen.getAllByRole('textbox');

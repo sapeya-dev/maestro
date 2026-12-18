@@ -1,8 +1,9 @@
+import { normalizeCss } from '../test/normalizeCss';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const paletteCss = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/palette.css'), 'utf8');
+const paletteCss = normalizeCss(fs.readFileSync(path.resolve(process.cwd(), 'src/styles/palette.css'), 'utf8'));
 
 describe('theming, high-contrast and forced-colors (#71)', () => {
   it('defines prefers-contrast: more step adjustments', () => {
@@ -19,6 +20,6 @@ describe('theming, high-contrast and forced-colors (#71)', () => {
   });
 
   it('lightens raised surfaces in dark mode via --bg-raised', () => {
-    expect(paletteCss).toContain('--bg-raised:       light-dark(var(--base-0), var(--base-3));');
+    expect(paletteCss).toContain('--bg-raised: light-dark(var(--base-0), var(--base-3));');
   });
 });

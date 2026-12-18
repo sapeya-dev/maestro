@@ -4,17 +4,28 @@
   --gooey-fill: var(--primary-9);
   --gooey-ink: var(--primary-contrast);
   --gooey-h: var(--control-md);
-  --goo-blur: calc(var(--gooey-h) * .3);
+  --goo-blur: calc(var(--gooey-h) * 0.3);
   position: relative;
   display: inline-flex;
   gap: var(--space-2);
   isolation: isolate;
 }
-.m-gooey-morph[data-size="sm"] { --gooey-h: var(--control-sm); }
-.m-gooey-morph[data-size="lg"] { --gooey-h: var(--control-lg); }
-.m-gooey-morph[data-tone] { --gooey-fill: var(--tone-solid); --gooey-ink: var(--tone-contrast, var(--primary-contrast)); }
-.m-gooey-morph-layer { z-index: 0; overflow: visible; }
-.m-gooey-drop, .m-gooey-drop-ghost {
+.m-gooey-morph[data-size='sm'] {
+  --gooey-h: var(--control-sm);
+}
+.m-gooey-morph[data-size='lg'] {
+  --gooey-h: var(--control-lg);
+}
+.m-gooey-morph[data-tone] {
+  --gooey-fill: var(--tone-solid);
+  --gooey-ink: var(--tone-contrast, var(--primary-contrast));
+}
+.m-gooey-morph-layer {
+  z-index: 0;
+  overflow: visible;
+}
+.m-gooey-drop,
+.m-gooey-drop-ghost {
   position: absolute;
   inset-block-start: 0;
   left: 0;
@@ -41,7 +52,24 @@
   cursor: pointer;
   transition: color var(--dur-fast) var(--ease-out);
 }
-.m-gooey-morph-item[aria-checked="true"] { color: var(--gooey-ink); font-weight: var(--weight-semibold); }
-.m-gooey-morph-item:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
-@media (hover: hover) { .m-gooey-morph-item:hover:not([aria-checked="true"]):not(:disabled) { color: var(--text-primary); } }
-@media (forced-colors: active) { .m-gooey-drop { background: Highlight; } .m-gooey-morph-item[aria-checked="true"] { color: HighlightText; } }
+.m-gooey-morph-item[aria-checked='true'] {
+  color: var(--gooey-ink);
+  font-weight: var(--weight-semibold);
+}
+.m-gooey-morph-item:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .m-gooey-morph-item:hover:not([aria-checked='true']):not(:disabled) {
+    color: var(--text-primary);
+  }
+}
+@media (forced-colors: active) {
+  .m-gooey-drop {
+    background: Highlight;
+  }
+  .m-gooey-morph-item[aria-checked='true'] {
+    color: HighlightText;
+  }
+}

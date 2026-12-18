@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
-import css from './Table.css?raw';
+import rawCss from './Table.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { Table, type TableColumn } from './Table';
 
 interface Invoice {

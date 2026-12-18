@@ -1,8 +1,17 @@
 /* SearchField (D2) · field with clear; collapsible button that morphs into it (Flip) */
-.m-search, .m-search-toggle { --search-h: var(--control-md); }
-:is(.m-search, .m-search-toggle)[data-size="sm"] { --search-h: var(--control-sm); }
-:is(.m-search, .m-search-toggle)[data-size="lg"] { --search-h: var(--control-lg); }
-.m-search-form { display: inline-block; }
+.m-search,
+.m-search-toggle {
+  --search-h: var(--control-md);
+}
+:is(.m-search, .m-search-toggle)[data-size='sm'] {
+  --search-h: var(--control-sm);
+}
+:is(.m-search, .m-search-toggle)[data-size='lg'] {
+  --search-h: var(--control-lg);
+}
+.m-search-form {
+  display: inline-block;
+}
 .m-search {
   display: flex;
   align-items: center;
@@ -15,10 +24,19 @@
   border-radius: var(--radius-full);
   background: var(--bg-control);
   color: var(--text-primary);
-  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
 }
-.m-search:focus-within { border-color: var(--border-focus); outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
-.m-search-icon { flex: none; color: var(--text-secondary); }
+.m-search:focus-within {
+  border-color: var(--border-focus);
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.m-search-icon {
+  flex: none;
+  color: var(--text-secondary);
+}
 .m-search-input {
   flex: 1;
   min-inline-size: 0;
@@ -29,9 +47,15 @@
   font-size: var(--text-sm);
   outline: none;
 }
-.m-search-input::placeholder { color: var(--text-muted); }
-.m-search-input::-webkit-search-cancel-button { display: none; }
-.m-search-clear, .m-search-toggle, .m-search-collapse {
+.m-search-input::placeholder {
+  color: var(--text-muted);
+}
+.m-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+.m-search-clear,
+.m-search-toggle,
+.m-search-collapse {
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -41,20 +65,32 @@
   border-radius: var(--radius-full);
   cursor: pointer;
 }
-.m-search[data-collapsible] { padding-inline-start: var(--space-1); }
+.m-search[data-collapsible] {
+  padding-inline-start: var(--space-1);
+}
 .m-search-collapse {
   will-change: transform; /* own compositor layer: press scale never re-rasterizes the label */
   block-size: calc(var(--search-h) - 2 * var(--space-1));
   border: 0;
   background: transparent;
   color: var(--text-secondary);
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out);
 }
-@media (hover: hover) { .m-search-collapse:hover { background: var(--bg-control-hover); color: var(--text-primary); } }
-.m-search-collapse:active { scale: var(--press-scale); }
+@media (hover: hover) {
+  .m-search-collapse:hover {
+    background: var(--bg-control-hover);
+    color: var(--text-primary);
+  }
+}
+.m-search-collapse:active {
+  scale: var(--press-scale);
+}
 /* A collapsed toggle with a kept query shows a dot, so the filter is not forgotten */
 .m-search-toggle[data-filled]::before {
-  content: "";
+  content: '';
   position: absolute;
   inset-block-start: var(--space-1);
   inset-inline-end: var(--space-1);
@@ -70,16 +106,33 @@
   color: var(--text-secondary);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
-@media (hover: hover) { .m-search-clear:hover { background: var(--bg-control-hover); color: var(--text-primary); } }
+@media (hover: hover) {
+  .m-search-clear:hover {
+    background: var(--bg-control-hover);
+    color: var(--text-primary);
+  }
+}
 .m-search-toggle {
   will-change: transform; /* own compositor layer: press scale never re-rasterizes the label */
   block-size: var(--search-h);
   border: var(--border-width) solid var(--border-default);
   background: var(--bg-control);
   color: var(--text-primary);
-  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out);
 }
-@media (hover: hover) { .m-search-toggle:hover { background: var(--bg-control-hover); } }
-.m-search-toggle:active { scale: var(--press-scale); }
+@media (hover: hover) {
+  .m-search-toggle:hover {
+    background: var(--bg-control-hover);
+  }
+}
+.m-search-toggle:active {
+  scale: var(--press-scale);
+}
 /* 44px targets (B4.5) */
-:is(.m-search-clear, .m-search-toggle, .m-search-collapse)::after { content: ""; position: absolute; inset: min(0px, calc((100% - var(--hit-target)) / 2)); }
+:is(.m-search-clear, .m-search-toggle, .m-search-collapse)::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - var(--hit-target)) / 2));
+}

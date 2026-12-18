@@ -2,7 +2,9 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
-import css from './BottomNav.css?raw';
+import rawCss from './BottomNav.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { BottomNav, type BottomNavItem } from './BottomNav';
 
 const items: BottomNavItem[] = [

@@ -6,7 +6,9 @@ import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import { Select } from '../../01-atoms/01.04-Select/Select';
 import { SegmentedControl } from '../../02-molecules/02.03-SegmentedControl/SegmentedControl';
 import { axe } from '../../../test/axe';
-import css from './Toolbar.css?raw';
+import rawCss from './Toolbar.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { Toolbar, ToolbarSeparator } from './Toolbar';
 
 describe('Toolbar', () => {

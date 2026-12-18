@@ -20,8 +20,10 @@
   outline: none;
   transition: border-color var(--dur-fast) var(--ease-out);
 }
-.m-scroll-area::-webkit-scrollbar { display: none; }
-.m-scroll-area[data-axis="x"] {
+.m-scroll-area::-webkit-scrollbar {
+  display: none;
+}
+.m-scroll-area[data-axis='x'] {
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -29,9 +31,19 @@
   outline: var(--focus-width) solid var(--input-border-focus);
   outline-offset: var(--focus-offset);
 }
-.m-scroll-area[data-shape="square"] { --sm-inset: var(--radius-sm); border-radius: var(--radius-sm); }
-.m-scroll-area[data-shape="pill"] { --sm-inset: var(--radius-xl); border-radius: var(--radius-xl); }
+.m-scroll-area[data-shape='square'] {
+  --sm-inset: var(--radius-sm);
+  border-radius: var(--radius-sm);
+}
+.m-scroll-area[data-shape='pill'] {
+  --sm-inset: var(--radius-xl);
+  border-radius: var(--radius-xl);
+}
 @media (forced-colors: active) {
-  .m-scroll-area { border-color: CanvasText; }
-  .m-scroll-area:focus-visible { outline-color: Highlight; }
+  .m-scroll-area {
+    border-color: CanvasText;
+  }
+  .m-scroll-area:focus-visible {
+    outline-color: Highlight;
+  }
 }

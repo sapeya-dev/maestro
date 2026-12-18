@@ -2,7 +2,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
-import css from './CommandPalette.css?raw';
+import rawCss from './CommandPalette.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { CommandPalette } from './CommandPalette';
 import { registerCommands, type Command } from './store';
 

@@ -2,7 +2,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
-import css from './AvatarGroup.css?raw';
+import rawCss from './AvatarGroup.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { Avatar } from './Avatar';
 import { AvatarGroup } from './AvatarGroup';
 

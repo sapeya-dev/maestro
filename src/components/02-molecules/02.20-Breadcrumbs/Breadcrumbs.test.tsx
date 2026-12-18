@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Link } from '../../01-atoms/01.21-Link/Link';
 import { axe } from '../../../test/axe';
-import css from './Breadcrumbs.css?raw';
+import rawCss from './Breadcrumbs.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { Breadcrumbs, type Crumb } from './Breadcrumbs';
 
 const trail: Crumb[] = [

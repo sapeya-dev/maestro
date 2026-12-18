@@ -1,3 +1,4 @@
+import { normalizeCss } from '../../../test/normalizeCss';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -68,8 +69,9 @@ describe('GooeyActions', () => {
         string
       >
     )['./GooeyActions.css'];
-    expect(css).toMatch(/\.m-gooey-list \{ pointer-events: none; \}/);
-    expect(css).toMatch(/\.m-gooey-actions\[data-open\] \.m-gooey-action \{ pointer-events: auto; \}/);
-    expect(css).toMatch(/\.m-gooey-main \{ z-index: 2; \}/);
+    const normCss = normalizeCss(css);
+    expect(normCss).toMatch(/\.m-gooey-list \{ pointer-events: none; \}/);
+    expect(normCss).toMatch(/\.m-gooey-actions\[data-open\] \.m-gooey-action \{ pointer-events: auto; \}/);
+    expect(normCss).toMatch(/\.m-gooey-main \{ z-index: 2; \}/);
   });
 });

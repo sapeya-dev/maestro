@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { Button } from '../../01-atoms/01.01-Button/Button';
 import { Link } from '../../01-atoms/01.21-Link/Link';
 import { axe } from '../../../test/axe';
-import css from './EmptyState.css?raw';
+import rawCss from './EmptyState.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { EmptyState } from './EmptyState';
 
 describe('EmptyState', () => {

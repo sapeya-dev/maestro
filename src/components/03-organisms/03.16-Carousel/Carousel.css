@@ -13,7 +13,9 @@
   scrollbar-width: none;
   padding-block: var(--space-1);
 }
-.m-carousel-track::-webkit-scrollbar { display: none; }
+.m-carousel-track::-webkit-scrollbar {
+  display: none;
+}
 .m-carousel-slide {
   flex: 0 0 85%;
   scroll-snap-align: start;
@@ -45,6 +47,6 @@
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out);
 }
-.m-carousel-dot[aria-current="true"] {
+.m-carousel-dot[aria-current='true'] {
   background: var(--primary-9);
 }

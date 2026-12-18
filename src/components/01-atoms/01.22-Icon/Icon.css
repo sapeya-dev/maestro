@@ -7,15 +7,31 @@
   block-size: var(--icon-size);
   stroke-width: var(--icon-stroke);
   vertical-align: middle;
-  transition: color var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    translate var(--dur-fast) var(--ease-out);
 }
-.m-icon[data-size="sm"] { --icon-size: var(--icon-sm); --icon-stroke: var(--icon-stroke-sm); }
-.m-icon[data-size="lg"] { --icon-size: var(--icon-lg); --icon-stroke: var(--icon-stroke-lg); }
-.m-icon[data-tone] { color: var(--tone-text); }
+.m-icon[data-size='sm'] {
+  --icon-size: var(--icon-sm);
+  --icon-stroke: var(--icon-stroke-sm);
+}
+.m-icon[data-size='lg'] {
+  --icon-size: var(--icon-lg);
+  --icon-stroke: var(--icon-stroke-lg);
+}
+.m-icon[data-tone] {
+  color: var(--tone-text);
+}
 
 /* E8: optical centring for glyphs whose visual mass is off-centre */
-.m-icon[data-optical="x"] { translate: var(--icon-optical-shift) 0; }
-.m-icon[data-optical="y"] { translate: 0 var(--icon-optical-shift); }
+.m-icon[data-optical='x'] {
+  translate: var(--icon-optical-shift) 0;
+}
+.m-icon[data-optical='y'] {
+  translate: 0 var(--icon-optical-shift);
+}
 
 /* Horizontal direction follows writing mode. Clocks and media controls are not in the set. */
-.m-icon[data-mirror]:dir(rtl) { scale: -1 1; }
+.m-icon[data-mirror]:dir(rtl) {
+  scale: -1 1;
+}

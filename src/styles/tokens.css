@@ -8,28 +8,52 @@
   /* Space (rem, 4px base) */
   --space-0: 0px;
   --space-px: 1px;
-  --space-1: .25rem; --space-2: .5rem;  --space-3: .75rem; --space-4: 1rem;
-  --space-5: 1.5rem; --space-6: 2rem;   --space-7: 3rem;   --space-8: 4rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
 
   /* Type: size / line-height */
-  --text-2xs: .6875rem; --lh-2xs: .875rem;
-  --text-xs: .75rem;   --lh-xs: 1rem;
-  --text-sm: .875rem;  --lh-sm: 1.25rem;
-  --text-md: 1rem;     --lh-md: 1.5rem;
-  --text-lg: 1.125rem; --lh-lg: 1.75rem;
-  --text-xl: 1.5rem;   --lh-xl: 2rem;
-  --text-2xl: 2rem;    --lh-2xl: 2.5rem;
-  --text-3xl: 2.75rem; --lh-3xl: 3.25rem;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
-  --tracking-tight: -.011em; --tracking-display: -.025em; --tracking-wide: .08em;
+  --text-2xs: 0.6875rem;
+  --lh-2xs: 0.875rem;
+  --text-xs: 0.75rem;
+  --lh-xs: 1rem;
+  --text-sm: 0.875rem;
+  --lh-sm: 1.25rem;
+  --text-md: 1rem;
+  --lh-md: 1.5rem;
+  --text-lg: 1.125rem;
+  --lh-lg: 1.75rem;
+  --text-xl: 1.5rem;
+  --lh-xl: 2rem;
+  --text-2xl: 2rem;
+  --lh-2xl: 2.5rem;
+  --text-3xl: 2.75rem;
+  --lh-3xl: 3.25rem;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-tight: -0.011em;
+  --tracking-display: -0.025em;
+  --tracking-wide: 0.08em;
 
   /* Radius */
   --radius-0: 0;
   --radius-min: var(--radius-xs); /* floor of every nested radius (E7): never square */
-  --radius-xs: .25rem; --radius-sm: .375rem; --radius-md: .5rem;
-  --radius-lg: .75rem; --radius-xl: 1rem;    --radius-2xl: 1.5rem; --radius-full: 999px;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 999px;
 
   /* Borders and focus (B6: visible, 3:1, never removed; ring, not a shadow) */
   --border-width: 1px;
@@ -39,63 +63,89 @@
   --focus-offset-inset: -2px;
 
   /* Control sizes (hit area is always >= 44px, B7 / M12) */
-  --control-xs: 1.5rem; --control-sm: 2rem; --control-md: 2.5rem; --control-lg: 3rem; --control-xl: 3.5rem;
+  --control-xs: 1.5rem;
+  --control-sm: 2rem;
+  --control-md: 2.5rem;
+  --control-lg: 3rem;
+  --control-xl: 3.5rem;
   --hit-target: 2.75rem;
-  --field-height: 3.5rem;            /* floating-label field, B4.1 */
+  --field-height: 3.5rem; /* floating-label field, B4.1 */
   --field-height-sm: 3rem;
   --field-height-lg: 4rem;
 
   /* Icons (B4.5): 16, 20, 24 with one stroke per family */
-  --icon-sm: 1rem;    --icon-stroke-sm: 2.25;
-  --icon-md: 1.25rem; --icon-stroke-md: 2;
-  --icon-lg: 1.5rem;  --icon-stroke-lg: 1.75;
-  --icon-optical-shift: .0625em;     /* E8: optical nudge for off-balance glyphs */
-  --icon-side-trim: .125em;          /* B4.5: less padding on the icon side */
-  --icon-gap: .5em;                  /* B4.5: icon ↔ text gap, scales with the text */
-  --mark-stroke: 3;                  /* check / dash / x drawn inside small boxes */
+  --icon-sm: 1rem;
+  --icon-stroke-sm: 2.25;
+  --icon-md: 1.25rem;
+  --icon-stroke-md: 2;
+  --icon-lg: 1.5rem;
+  --icon-stroke-lg: 1.75;
+  --icon-optical-shift: 0.0625em; /* E8: optical nudge for off-balance glyphs */
+  --icon-side-trim: 0.125em; /* B4.5: less padding on the icon side */
+  --icon-gap: 0.5em; /* B4.5: icon ↔ text gap, scales with the text */
+  --mark-stroke: 3; /* check / dash / x drawn inside small boxes */
 
   /* Component metrics */
-  --switch-w-sm: 2.25rem; --switch-h-sm: 1.375rem;
-  --switch-w-md: 2.75rem; --switch-h-md: 1.625rem;
-  --switch-w-lg: 3.25rem; --switch-h-lg: 2rem;
-  --switch-pad: .1875rem;
+  --switch-w-sm: 2.25rem;
+  --switch-h-sm: 1.375rem;
+  --switch-w-md: 2.75rem;
+  --switch-h-md: 1.625rem;
+  --switch-w-lg: 3.25rem;
+  --switch-h-lg: 2rem;
+  --switch-pad: 0.1875rem;
   --measure-tooltip: 18rem;
-  --measure-toast: 22.25rem;         /* 356px, U19 (Sonner) */
-  --measure-menu: 12rem;             /* menu min width */
-  --measure-topbar: 56rem;           /* floating pill topbar max width */
-  --measure-sidebar: 16rem;          /* expanded sidebar */
-  --measure-sidebar-rail: 4rem;      /* collapsed rail: 44px hit area + padding */
+  --measure-toast: 22.25rem; /* 356px, U19 (Sonner) */
+  --measure-menu: 12rem; /* menu min width */
+  --measure-topbar: 56rem; /* floating pill topbar max width */
+  --measure-sidebar: 16rem; /* expanded sidebar */
+  --measure-sidebar-rail: 4rem; /* collapsed rail: 44px hit area + padding */
   --measure-popover: 20rem;
   --measure-dialog: 32rem;
   --measure-search: 16rem;
   --measure-textarea: 20rem;
-  --track-thin: .25rem;              /* slider / progress track */
-  --track-thick: .5rem;
-  --thumb-size: 1.25rem;             /* slider thumb */
-  --dot-size: .625rem;               /* status dot */
-  --avatar-sm: 2rem; --avatar-md: 2.5rem; --avatar-lg: 3.5rem;
+  --track-thin: 0.25rem; /* slider / progress track */
+  --track-thick: 0.5rem;
+  --thumb-size: 1.25rem; /* slider thumb */
+  --dot-size: 0.625rem; /* status dot */
+  --avatar-sm: 2rem;
+  --avatar-md: 2.5rem;
+  --avatar-lg: 3.5rem;
   --kbd-min: 1.5rem;
   --measure-slider: 10rem;
 
   /* z-index ladder */
-  --z-base: 0; --z-raised: 1; --z-sticky: 100; --z-dropdown: 200; --z-scrim: 300; --z-modal: 400;
-  --z-popover: 500; --z-toast: 600; --z-tooltip: 700;
+  --z-base: 0;
+  --z-raised: 1;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-scrim: 300;
+  --z-modal: 400;
+  --z-popover: 500;
+  --z-toast: 600;
+  --z-tooltip: 700;
   /* Toast stack (U19): max 3 visible, each older one 14px up and 5% smaller, 14px gaps when open. */
-  --toast-offset: .875rem; --toast-scale-step: .05; --toast-gap: .875rem;
+  --toast-offset: 0.875rem;
+  --toast-scale-step: 0.05;
+  --toast-gap: 0.875rem;
 
   /* Motion: the only durations and easings allowed */
-  --dur-instant: 80ms;  --dur-fast: 140ms; --dur-base: 220ms;
+  --dur-instant: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
   --dur-reveal: 280ms; /* legacy alias; the reveal now runs on --dur-expand (see below) */
-  --dur-slow: 360ms;    --dur-hold: 700ms; --dur-stagger: 40ms; --dur-hero: 450ms;
-  --dur-success-hold: 1400ms;        /* how long a success state stays before returning */
-  --dur-spinner: 900ms;              /* one spinner turn (linear allowed: real time) */
-  --dur-ambient: 1600ms;             /* skeleton / live pulse period */
-  --dur-toast: 4000ms;               /* U19: a toast stays ~4 s (paused on hover / focus) */
-  --dur-stripes: 3200ms;             /* danger stripes: one period of slow drift (linear: ambient loop) */
-  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in:     cubic-bezier(0.7, 0, 0.84, 0);
+  --dur-slow: 360ms;
+  --dur-hold: 700ms;
+  --dur-stagger: 40ms;
+  --dur-hero: 450ms;
+  --dur-success-hold: 1400ms; /* how long a success state stays before returning */
+  --dur-spinner: 900ms; /* one spinner turn (linear allowed: real time) */
+  --dur-ambient: 1600ms; /* skeleton / live pulse period */
+  --dur-toast: 4000ms; /* U19: a toast stays ~4 s (paused on hover / focus) */
+  --dur-stripes: 3200ms; /* danger stripes: one period of slow drift (linear: ambient loop) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-hero:   cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-hero: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: linear(0, 0.4 12%, 1.08 40%, 0.98 65%, 1);
 
   /* Expand / collapse (t230u). The Sidebar collapse/expand is the reference.
@@ -112,17 +162,17 @@
        --dur-collapse-fluid     432ms     the same, closing
        --ease-fluid             cubic-bezier(0.45, 0, 0.25, 1)  soft in-out, no overshoot (GSAP: 'm-fluid')
      Hover, press, focus and colour transitions keep --dur-fast and are not expand/collapse. */
-  --dur-expand: var(--dur-slow);             /* 360ms: open / expand / reveal */
-  --dur-collapse: var(--dur-slow);           /* 360ms: close / collapse, same pace as open (Sidebar) */
-  --ease-expand: var(--ease-in-out);         /* cubic-bezier(0.65, 0, 0.35, 1), both ways */
+  --dur-expand: var(--dur-slow); /* 360ms: open / expand / reveal */
+  --dur-collapse: var(--dur-slow); /* 360ms: close / collapse, same pace as open (Sidebar) */
+  --ease-expand: var(--ease-in-out); /* cubic-bezier(0.65, 0, 0.35, 1), both ways */
   --ease-collapse: var(--ease-in-out);
-  --dur-expand-content: var(--dur-base);     /* 220ms: content fading in while its container expands */
-  --dur-collapse-content: var(--dur-fast);   /* 140ms: content fading out before/while it collapses */
+  --dur-expand-content: var(--dur-base); /* 220ms: content fading in while its container expands */
+  --dur-collapse-content: var(--dur-fast); /* 140ms: content fading out before/while it collapses */
   --ease-expand-content: var(--ease-out);
   --ease-collapse-content: var(--ease-in);
-  --dur-expand-delay: var(--dur-fast);       /* 140ms: content waits for the container to start */
-  --dur-expand-stagger: var(--dur-stagger);  /* 40ms: between items, top to bottom */
-  --dur-expand-fluid: 432ms;                 /* 1.2 x 360ms: gooey + notch */
+  --dur-expand-delay: var(--dur-fast); /* 140ms: content waits for the container to start */
+  --dur-expand-stagger: var(--dur-stagger); /* 40ms: between items, top to bottom */
+  --dur-expand-fluid: 432ms; /* 1.2 x 360ms: gooey + notch */
   --dur-collapse-fluid: 432ms;
   --ease-fluid: cubic-bezier(0.45, 0, 0.25, 1); /* soft in-out: gentle start, gentle settle */
 
@@ -133,19 +183,19 @@
   --dur-spinner-min: 500ms;
 
   /* Microinteraction amounts (scaled by data-motion) */
-  --press-scale: .97;
-  --squash-x: 1.12;                  /* M1 squash and stretch, area kept */
-  --squash-y: .9;
-  --pop-scale: 1.15;                 /* M9 exaggerated feedback */
-  --shake-distance: .5rem;           /* error shake */
+  --press-scale: 0.97;
+  --squash-x: 1.12; /* M1 squash and stretch, area kept */
+  --squash-y: 0.9;
+  --pop-scale: 1.15; /* M9 exaggerated feedback */
+  --shake-distance: 0.5rem; /* error shake */
   --lift: -1px;
 
   /* Opacity */
-  --opacity-disabled: .45;
-  --opacity-muted: .7;
+  --opacity-disabled: 0.45;
+  --opacity-muted: 0.7;
 
   /* Danger stripes (E2) */
-  --stripe-width: .5rem;
+  --stripe-width: 0.5rem;
   --sqrt-2: 1.41421356;
   /* Stripe frame around the solid panel (variant 1). */
   --stripe-frame: var(--space-5);
@@ -165,35 +215,96 @@
 }
 
 /* Density: changes size AND padding, not only font size */
-[data-density="compact"]     { --control: var(--control-sm); --pad-x: var(--space-2); --pad-y: var(--space-1); --gap: var(--space-1); --field: var(--field-height-sm); }
-[data-density="comfortable"] { --control: var(--control-md); --pad-x: var(--space-3); --pad-y: var(--space-2); --gap: var(--space-2); --field: var(--field-height); }
-[data-density="spacious"]    { --control: var(--control-lg); --pad-x: var(--space-4); --pad-y: var(--space-3); --gap: var(--space-3); --field: var(--field-height-lg); }
+[data-density='compact'] {
+  --control: var(--control-sm);
+  --pad-x: var(--space-2);
+  --pad-y: var(--space-1);
+  --gap: var(--space-1);
+  --field: var(--field-height-sm);
+}
+[data-density='comfortable'] {
+  --control: var(--control-md);
+  --pad-x: var(--space-3);
+  --pad-y: var(--space-2);
+  --gap: var(--space-2);
+  --field: var(--field-height);
+}
+[data-density='spacious'] {
+  --control: var(--control-lg);
+  --pad-x: var(--space-4);
+  --pad-y: var(--space-3);
+  --gap: var(--space-3);
+  --field: var(--field-height-lg);
+}
 
 /* Motion level (B7): frequency of use decides intensity */
-[data-motion="none"]       { --press-scale: 1; --squash-x: 1; --squash-y: 1; --pop-scale: 1; --shake-distance: 0rem; --lift: 0px; }
-[data-motion="expressive"] { --press-scale: .94; --squash-x: 1.18; --squash-y: .86; --pop-scale: 1.25; }
+[data-motion='none'] {
+  --press-scale: 1;
+  --squash-x: 1;
+  --squash-y: 1;
+  --pop-scale: 1;
+  --shake-distance: 0rem;
+  --lift: 0px;
+}
+[data-motion='expressive'] {
+  --press-scale: 0.94;
+  --squash-x: 1.18;
+  --squash-y: 0.86;
+  --pop-scale: 1.25;
+}
 
 /* Reduced motion: movement becomes a quick fade or nothing (B1, B6, C3.6) */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-hero: 1ms; --dur-stagger: 0ms; --dur-expand-fluid: 1ms; --dur-collapse-fluid: 1ms;
-          --press-scale: 1; --squash-x: 1; --squash-y: 1; --pop-scale: 1; --shake-distance: 0rem; --lift: 0px; }
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-hero: 1ms;
+    --dur-stagger: 0ms;
+    --dur-expand-fluid: 1ms;
+    --dur-collapse-fluid: 1ms;
+    --press-scale: 1;
+    --squash-x: 1;
+    --squash-y: 1;
+    --pop-scale: 1;
+    --shake-distance: 0rem;
+    --lift: 0px;
+  }
 }
 /* Same switch, forced from the app (Showcase toggle, tests) */
-[data-reduced-motion="true"] { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-hero: 1ms; --dur-stagger: 0ms; --dur-expand-fluid: 1ms; --dur-collapse-fluid: 1ms;
-  --press-scale: 1; --squash-x: 1; --squash-y: 1; --pop-scale: 1; --shake-distance: 0rem; --lift: 0px; }
+[data-reduced-motion='true'] {
+  --dur-fast: 1ms;
+  --dur-base: 1ms;
+  --dur-slow: 1ms;
+  --dur-hero: 1ms;
+  --dur-stagger: 0ms;
+  --dur-expand-fluid: 1ms;
+  --dur-collapse-fluid: 1ms;
+  --press-scale: 1;
+  --squash-x: 1;
+  --squash-y: 1;
+  --pop-scale: 1;
+  --shake-distance: 0rem;
+  --lift: 0px;
+}
 
 /* Goo (motion/goo.ts): blur of the metaball filter; per component it scales with the blob.
    Registered so calc() resolves to px in getComputedStyle (read by gooOn). */
-@property --goo-blur { syntax: "<length>"; inherits: true; initial-value: 6px; }
+@property --goo-blur {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 6px;
+}
 
 /* Scroll meter geometry stays on :root. Track and fill are colours, so they recompute with the theme. */
 :root {
-  --scroll-meter-h: .1875rem;
-  --scroll-meter-offset: .125rem;
-  --scroll-meter-rest: .55;
+  --scroll-meter-h: 0.1875rem;
+  --scroll-meter-offset: 0.125rem;
+  --scroll-meter-rest: 0.55;
 }
 /* Stripe colours (E2): 4 palette steps apart. Text never sits on them. */
-:root, [data-theme] {
+:root,
+[data-theme] {
   --stripe-line: light-dark(var(--danger-9), var(--danger-8));
   --stripe-ground: var(--danger-1);
   --scroll-meter-track: var(--border-subtle);
@@ -205,4 +316,8 @@
    Registered as <length> and not inherited, so a borderless child never inherits its parent's 1px
    and the calc() can never be invalid (a unitless 0 inside a length calc() makes the whole
    border-radius invalid, i.e. square corners). */
-@property --border-w { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --border-w {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}

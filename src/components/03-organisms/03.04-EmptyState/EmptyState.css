@@ -12,10 +12,14 @@
   padding-inline: var(--space-4);
   color: var(--text-primary);
 }
-.m-empty[data-density="compact"],
-.m-empty[data-size="sm"] { --empty-pad: var(--space-4); }
-.m-empty[data-density="spacious"],
-.m-empty[data-size="lg"] { --empty-pad: var(--space-7); }
+.m-empty[data-density='compact'],
+.m-empty[data-size='sm'] {
+  --empty-pad: var(--space-4);
+}
+.m-empty[data-density='spacious'],
+.m-empty[data-size='lg'] {
+  --empty-pad: var(--space-7);
+}
 
 .m-empty-mark {
   display: grid;
@@ -50,14 +54,29 @@
   gap: var(--space-3);
   margin-block-start: var(--space-3);
 }
-.m-empty-actions :is(a, button) { min-block-size: var(--hit-target); }
-.m-empty-secondary { display: flex; align-items: center; }
+.m-empty-actions :is(a, button) {
+  min-block-size: var(--hit-target);
+}
+.m-empty-secondary {
+  display: flex;
+  align-items: center;
+}
 
-.m-empty[data-motion="subtle"] { animation: m-empty-in var(--dur-fast) var(--ease-out); }
-@keyframes m-empty-in { from { opacity: 0; } }
-[data-reduced-motion="true"] .m-empty,
-.m-empty[data-motion="none"] { animation: none; }
+.m-empty[data-motion='subtle'] {
+  animation: m-empty-in var(--dur-fast) var(--ease-out);
+}
+@keyframes m-empty-in {
+  from {
+    opacity: 0;
+  }
+}
+[data-reduced-motion='true'] .m-empty,
+.m-empty[data-motion='none'] {
+  animation: none;
+}
 
 @media (forced-colors: active) {
-  .m-empty-mark { border: var(--border-width) solid CanvasText; }
+  .m-empty-mark {
+    border: var(--border-width) solid CanvasText;
+  }
 }

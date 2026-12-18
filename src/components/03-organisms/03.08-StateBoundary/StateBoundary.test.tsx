@@ -1,7 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
-import css from './StateBoundary.css?raw';
+import rawCss from './StateBoundary.css?raw';
+import { normalizeCss } from '../../../test/normalizeCss';
+const css = normalizeCss(rawCss);
 import { StateBoundary } from './StateBoundary';
 import { useOnline } from './online';
 
