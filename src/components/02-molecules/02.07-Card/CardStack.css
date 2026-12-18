@@ -1,35 +1,11 @@
 /* CardStack · piled: each card sits --peek lower and slightly smaller; fanned: --fan apart.
    The container always reserves the fanned height. Spring return on --ease-spring (expand timing). */
-.m-cardstack {
-  --peek: var(--space-2);
-  --fan: 5rem;
-  display: grid;
-  padding-block-end: calc((var(--n) - 1) * var(--fan));
-}
-.m-cardstack-item {
-  grid-area: 1 / 1;
-  z-index: calc(var(--n) - var(--i));
-  transform-origin: 50% 0;
+.m-cardstack { --peek: var(--space-2); --fan: 5rem; display: grid; padding-block-end: calc((var(--n) - 1) * var(--fan)); }
+.m-cardstack-item { grid-area: 1 / 1; z-index: calc(var(--n) - var(--i)); transform-origin: 50% 0;
   translate: 0 calc(var(--i) * var(--peek));
-  scale: calc(1 - var(--i) * 0.04);
-  transition:
-    translate var(--dur-expand) var(--ease-spring),
-    scale var(--dur-expand) var(--ease-spring);
-}
-.m-cardstack:is(:hover, :focus-within) .m-cardstack-item {
-  translate: 0 calc(var(--i) * var(--fan));
-  scale: 1;
-}
-.m-cardstack[data-motion='expressive'] .m-cardstack-item {
-  transition-duration: var(--dur-expand-fluid);
-}
-@media (prefers-reduced-motion: reduce) {
-  .m-cardstack-item {
-    transition: none;
-  }
-}
-[data-reduced-motion='true'] .m-cardstack-item,
-[data-motion='none'] .m-cardstack-item,
-.m-cardstack[data-motion='none'] .m-cardstack-item {
-  transition: none;
-}
+  scale: calc(1 - var(--i) * .04);
+  transition: translate var(--dur-expand) var(--ease-spring), scale var(--dur-expand) var(--ease-spring); }
+.m-cardstack:is(:hover, :focus-within) .m-cardstack-item { translate: 0 calc(var(--i) * var(--fan)); scale: 1; }
+.m-cardstack[data-motion="expressive"] .m-cardstack-item { transition-duration: var(--dur-expand-fluid); }
+@media (prefers-reduced-motion: reduce) { .m-cardstack-item { transition: none; } }
+[data-reduced-motion="true"] .m-cardstack-item, [data-motion="none"] .m-cardstack-item, .m-cardstack[data-motion="none"] .m-cardstack-item { transition: none; }

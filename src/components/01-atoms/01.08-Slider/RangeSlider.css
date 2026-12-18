@@ -7,7 +7,7 @@
   gap: var(--space-2);
   color: var(--text-primary);
 }
-.m-range[data-orientation='vertical'] {
+.m-range[data-orientation="vertical"] {
   flex-direction: row;
   align-items: center;
 }
@@ -27,7 +27,7 @@
   align-items: center;
   gap: var(--space-3);
 }
-.m-range[data-orientation='vertical'] .m-range-inputs {
+.m-range[data-orientation="vertical"] .m-range-inputs {
   flex-direction: column;
   block-size: 12rem;
 }
@@ -36,7 +36,7 @@
   accent-color: var(--primary-9);
   cursor: pointer;
 }
-.m-range[data-orientation='vertical'] .m-range-input {
+.m-range[data-orientation="vertical"] .m-range-input {
   writing-mode: vertical-lr;
   direction: rtl;
   block-size: 100%;

@@ -1,7 +1,5 @@
 /* Tooltip · positioned by Floating UI, grows from its anchor (M11), closes faster (M18) */
-.m-tooltip-anchor {
-  display: inline-flex;
-}
+.m-tooltip-anchor { display: inline-flex; }
 .m-tooltip {
   z-index: var(--z-tooltip);
   pointer-events: none;
@@ -10,10 +8,7 @@
   visibility: hidden;
   transition: visibility 0s var(--dur-fast);
 }
-.m-tooltip[data-open] {
-  visibility: visible;
-  transition-delay: 0s;
-}
+.m-tooltip[data-open] { visibility: visible; transition-delay: 0s; }
 .m-tooltip-body {
   display: block;
   padding: var(--space-1) var(--space-2);
@@ -24,24 +19,16 @@
   line-height: var(--lh-xs);
   font-weight: var(--weight-medium);
   opacity: 0;
-  scale: 0.96;
+  scale: .96;
   transform-origin: var(--tooltip-origin, center bottom);
   transition:
     opacity var(--dur-fast) var(--ease-in),
     scale var(--dur-fast) var(--ease-in);
 }
-.m-tooltip[data-side='top'] {
-  --tooltip-origin: center bottom;
-}
-.m-tooltip[data-side='bottom'] {
-  --tooltip-origin: center top;
-}
-.m-tooltip[data-side='left'] {
-  --tooltip-origin: right center;
-}
-.m-tooltip[data-side='right'] {
-  --tooltip-origin: left center;
-}
+.m-tooltip[data-side="top"]    { --tooltip-origin: center bottom; }
+.m-tooltip[data-side="bottom"] { --tooltip-origin: center top; }
+.m-tooltip[data-side="left"]   { --tooltip-origin: right center; }
+.m-tooltip[data-side="right"]  { --tooltip-origin: left center; }
 .m-tooltip[data-open] .m-tooltip-body {
   opacity: 1;
   scale: 1;
@@ -49,11 +36,5 @@
     opacity var(--dur-base) var(--ease-out),
     scale var(--dur-base) var(--ease-out);
 }
-.m-tooltip[data-motion='none'] .m-tooltip-body {
-  scale: 1;
-}
-@media (forced-colors: active) {
-  .m-tooltip-body {
-    border: var(--border-width) solid CanvasText;
-  }
-}
+.m-tooltip[data-motion="none"] .m-tooltip-body { scale: 1; }
+@media (forced-colors: active) { .m-tooltip-body { border: var(--border-width) solid CanvasText; } }

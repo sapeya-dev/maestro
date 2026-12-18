@@ -4,7 +4,7 @@
   text-decoration: underline;
   text-decoration-thickness: var(--border-width);
   text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
-  text-underline-offset: 0.2em;
+  text-underline-offset: .2em;
   border-radius: var(--radius-xs);
   cursor: pointer;
   transition:
@@ -12,39 +12,14 @@
     text-decoration-color var(--dur-fast) var(--ease-out),
     text-underline-offset var(--dur-fast) var(--ease-out);
 }
-.m-link[data-tone] {
-  color: var(--tone-text);
-}
-.m-link[data-inherit] {
-  color: inherit;
-}
-.m-link:visited:not([data-inherit]) {
-  color: var(--text-link-visited);
-}
+.m-link[data-tone] { color: var(--tone-text); }
+.m-link[data-inherit] { color: inherit; }
+.m-link:visited:not([data-inherit]) { color: var(--text-link-visited); }
 @media (hover: hover) {
-  .m-link:hover {
-    color: var(--text-link-hover);
-    text-decoration-color: currentColor;
-    text-underline-offset: 0.28em;
-  }
-  .m-link[data-inherit]:hover {
-    color: inherit;
-  }
+  .m-link:hover { color: var(--text-link-hover); text-decoration-color: currentColor; text-underline-offset: .28em; }
+  .m-link[data-inherit]:hover { color: inherit; }
 }
-.m-link:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-.m-link-external {
-  margin-inline-start: 0.15em;
-  vertical-align: -0.1em;
-  transition: translate var(--dur-fast) var(--ease-out);
-}
-@media (hover: hover) {
-  .m-link:hover .m-link-external {
-    translate: 0.1em -0.1em;
-  }
-}
-.m-link-external:dir(rtl) {
-  scale: -1 1;
-}
+.m-link:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.m-link-external { margin-inline-start: .15em; vertical-align: -.1em; transition: translate var(--dur-fast) var(--ease-out); }
+@media (hover: hover) { .m-link:hover .m-link-external { translate: .1em -.1em; } }
+.m-link-external:dir(rtl) { scale: -1 1; }

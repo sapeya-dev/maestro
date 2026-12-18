@@ -7,45 +7,12 @@
     m-skeleton-reveal var(--dur-base) var(--ease-out) var(--delay-spinner) both,
     m-skeleton-pulse var(--dur-ambient) var(--ease-in-out) var(--delay-spinner) infinite;
 }
-.m-skeleton[data-shape='text'] {
-  block-size: 1lh;
-  margin-block: 0;
-  inline-size: 100%;
-  scale: 1 0.7;
-}
-.m-skeleton[data-shape='text'][data-last] {
-  inline-size: 60%;
-}
-.m-skeleton[data-shape='rect'] {
-  inline-size: 100%;
-  block-size: 100%;
-  min-block-size: var(--control-lg);
-  border-radius: var(--radius-lg);
-}
-.m-skeleton[data-shape='circle'] {
-  inline-size: var(--avatar-md);
-  aspect-ratio: 1;
-  border-radius: var(--radius-full);
-}
-.m-skeleton-stack {
-  display: grid;
-  gap: var(--space-1);
-}
-@keyframes m-skeleton-reveal {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes m-skeleton-pulse {
-  50% {
-    background: var(--bg-skeleton-shine);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .m-skeleton {
-    animation: m-skeleton-reveal var(--dur-base) var(--ease-out) var(--delay-spinner) both;
-  }
-}
-[data-reduced-motion='true'] .m-skeleton {
-  animation: m-skeleton-reveal var(--dur-base) var(--ease-out) var(--delay-spinner) both;
-}
+.m-skeleton[data-shape="text"] { block-size: 1lh; margin-block: 0; inline-size: 100%; scale: 1 .7; }
+.m-skeleton[data-shape="text"][data-last] { inline-size: 60%; }
+.m-skeleton[data-shape="rect"] { inline-size: 100%; block-size: 100%; min-block-size: var(--control-lg); border-radius: var(--radius-lg); }
+.m-skeleton[data-shape="circle"] { inline-size: var(--avatar-md); aspect-ratio: 1; border-radius: var(--radius-full); }
+.m-skeleton-stack { display: grid; gap: var(--space-1); }
+@keyframes m-skeleton-reveal { from { opacity: 0; } }
+@keyframes m-skeleton-pulse { 50% { background: var(--bg-skeleton-shine); } }
+@media (prefers-reduced-motion: reduce) { .m-skeleton { animation: m-skeleton-reveal var(--dur-base) var(--ease-out) var(--delay-spinner) both; } }
+[data-reduced-motion="true"] .m-skeleton { animation: m-skeleton-reveal var(--dur-base) var(--ease-out) var(--delay-spinner) both; }

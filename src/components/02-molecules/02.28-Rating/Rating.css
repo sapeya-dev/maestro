@@ -1,31 +1,12 @@
 /* Rating (D2) · filled shape is solid, empty is an outline. The fill plays once. */
-.m-rating {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--text-tertiary);
-}
-.m-rating-item {
-  position: relative;
-  display: inline-flex;
-}
-.m-rating-item svg {
-  fill: none;
-}
+.m-rating { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-tertiary); }
+.m-rating-item { position: relative; display: inline-flex; }
+.m-rating-item svg { fill: none; }
 .m-rating-item[data-on] svg,
-.m-rating-item[data-half] svg {
-  fill: currentColor;
-  color: var(--tone-solid);
-}
-.m-rating-item[data-on] {
-  animation: m-rating-in var(--dur-fast) var(--ease-out) 1 both;
-}
-.m-rating-item[data-half] svg {
-  clip-path: inset(0 50% 0 0);
-}
-[dir='rtl'] .m-rating-item[data-half] svg {
-  clip-path: inset(0 0 0 50%);
-}
+.m-rating-item[data-half] svg { fill: currentColor; color: var(--tone-solid); }
+.m-rating-item[data-on] { animation: m-rating-in var(--dur-fast) var(--ease-out) 1 both; }
+.m-rating-item[data-half] svg { clip-path: inset(0 50% 0 0); }
+[dir='rtl'] .m-rating-item[data-half] svg { clip-path: inset(0 0 0 50%); }
 .m-rating-hit {
   display: inline-flex;
   align-items: center;
@@ -45,20 +26,7 @@
   block-size: 100%;
   min-inline-size: 0;
 }
-@keyframes m-rating-in {
-  from {
-    scale: 0.6;
-  }
-  to {
-    scale: 1;
-  }
-}
-[data-reduced-motion='true'] .m-rating-item,
-.m-rating[data-motion='none'] .m-rating-item {
-  animation: none;
-}
-@media (forced-colors: active) {
-  .m-rating-item[data-on] svg {
-    fill: Highlight;
-  }
-}
+@keyframes m-rating-in { from { scale: 0.6; } to { scale: 1; } }
+[data-reduced-motion="true"] .m-rating-item,
+.m-rating[data-motion="none"] .m-rating-item { animation: none; }
+@media (forced-colors: active) { .m-rating-item[data-on] svg { fill: Highlight; } }

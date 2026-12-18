@@ -1,20 +1,7 @@
 /* OTP (D2) · one code, several boxes. Error shakes; reduced motion flashes the border. */
-.m-otp {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-.m-otp-label {
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-}
-.m-otp-boxes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
+.m-otp { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.m-otp-label { color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-otp-boxes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .m-otp-box {
   inline-size: var(--hit-target);
   block-size: var(--hit-target);
@@ -26,35 +13,15 @@
   line-height: var(--lh-lg);
   font-weight: var(--weight-semibold);
   text-align: center;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    translate var(--dur-fast) var(--ease-out);
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out);
 }
-.m-otp-box:focus-visible {
-  border-color: var(--focus-ring);
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-.m-otp[data-invalid] .m-otp-box {
-  border-color: var(--danger-6);
-  animation: m-otp-shake var(--dur-slow) var(--ease-out);
-}
+.m-otp-box:focus-visible { border-color: var(--focus-ring); outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.m-otp[data-invalid] .m-otp-box { border-color: var(--danger-6); animation: m-otp-shake var(--dur-slow) var(--ease-out); }
 @keyframes m-otp-shake {
-  20% {
-    translate: calc(var(--shake-distance, 0.25rem) * -1) 0;
-  }
-  60% {
-    translate: var(--shake-distance, 0.25rem) 0;
-  }
+  20% { translate: calc(var(--shake-distance, .25rem) * -1) 0; }
+  60% { translate: var(--shake-distance, .25rem) 0; }
 }
-.m-otp-error {
-  min-block-size: var(--lh-sm);
-  margin: 0;
-  color: var(--danger-11);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-}
+.m-otp-error { min-block-size: var(--lh-sm); margin: 0; color: var(--danger-11); font-size: var(--text-sm); line-height: var(--lh-sm); }
 .m-otp-resend {
   min-block-size: var(--hit-target);
   padding-inline: var(--space-3);
@@ -64,17 +31,7 @@
   color: var(--text-link);
   cursor: pointer;
 }
-.m-otp-resend:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
-[data-reduced-motion='true'] .m-otp[data-invalid] .m-otp-box,
-.m-otp[data-motion='none'][data-invalid] .m-otp-box {
-  animation: none;
-  background: var(--danger-2);
-}
-@media (forced-colors: active) {
-  .m-otp[data-invalid] .m-otp-box {
-    border-color: Highlight;
-  }
-}
+.m-otp-resend:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+[data-reduced-motion="true"] .m-otp[data-invalid] .m-otp-box,
+.m-otp[data-motion="none"][data-invalid] .m-otp-box { animation: none; background: var(--danger-2); }
+@media (forced-colors: active) { .m-otp[data-invalid] .m-otp-box { border-color: Highlight; } }

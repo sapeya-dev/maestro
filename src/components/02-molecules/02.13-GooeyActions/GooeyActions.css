@@ -7,29 +7,18 @@
   --gooey-step: calc((var(--gooey-main) + var(--gooey-item)) / 2);
   --gooey-fill: var(--primary-9);
   --gooey-ink: var(--primary-contrast);
-  --goo-blur: calc(var(--gooey-item) * 0.24);
+  --goo-blur: calc(var(--gooey-item) * .24);
   position: relative;
   display: inline-grid;
   place-items: center;
   inline-size: var(--gooey-main);
   block-size: var(--gooey-main);
 }
-.m-gooey-actions[data-size='sm'] {
-  --gooey-main: var(--control-lg);
-  --gooey-item: var(--control-md);
-}
-.m-gooey-actions[data-size='lg'] {
-  --gooey-main: calc(var(--control-xl) * 1.15);
-  --gooey-item: var(--control-xl);
-}
-.m-gooey-actions[data-tone] {
-  --gooey-fill: var(--tone-solid);
-  --gooey-ink: var(--tone-contrast, var(--primary-contrast));
-}
+.m-gooey-actions[data-size="sm"] { --gooey-main: var(--control-lg); --gooey-item: var(--control-md); }
+.m-gooey-actions[data-size="lg"] { --gooey-main: calc(var(--control-xl) * 1.15); --gooey-item: var(--control-xl); }
+.m-gooey-actions[data-tone] { --gooey-fill: var(--tone-solid); --gooey-ink: var(--tone-contrast, var(--primary-contrast)); }
 
-.m-gooey-layer {
-  overflow: visible;
-}
+.m-gooey-layer { overflow: visible; }
 .m-gooey-blob {
   position: absolute;
   inset: 0;
@@ -39,17 +28,10 @@
   border-radius: var(--radius-full);
   background: var(--gooey-fill);
 }
-.m-gooey-blob-main {
-  inline-size: var(--gooey-main);
-  block-size: var(--gooey-main);
-}
+.m-gooey-blob-main { inline-size: var(--gooey-main); block-size: var(--gooey-main); }
 
-.m-gooey-controls {
-  position: absolute;
-  inset: 0;
-}
-.m-gooey-main,
-.m-gooey-action {
+.m-gooey-controls { position: absolute; inset: 0; }
+.m-gooey-main, .m-gooey-action {
   position: absolute;
   inset: 0;
   margin: auto;
@@ -62,42 +44,18 @@
   color: var(--gooey-ink);
   cursor: pointer;
 }
-.m-gooey-main {
-  inline-size: var(--gooey-main);
-  block-size: var(--gooey-main);
-}
-.m-gooey-action {
-  inline-size: var(--gooey-item);
-  block-size: var(--gooey-item);
-}
-.m-gooey-main:focus-visible,
-.m-gooey-action:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-.m-gooey-action:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
-.m-gooey-list {
-  position: absolute;
-  inset: 0;
-}
+.m-gooey-main { inline-size: var(--gooey-main); block-size: var(--gooey-main); }
+.m-gooey-action { inline-size: var(--gooey-item); block-size: var(--gooey-item); }
+.m-gooey-main:focus-visible, .m-gooey-action:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.m-gooey-action:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.m-gooey-list { position: absolute; inset: 0; }
 /* The list box sits exactly over the main button (same inset): it must never take the pointer, or
    the main button could not be clicked to close. Only the action buttons themselves are targets,
    and only while open. */
-.m-gooey-list {
-  pointer-events: none;
-}
-.m-gooey-actions[data-open] .m-gooey-action {
-  pointer-events: auto;
-}
-.m-gooey-main {
-  z-index: 2;
-}
-.m-gooey-action {
-  z-index: 1;
-}
+.m-gooey-list { pointer-events: none; }
+.m-gooey-actions[data-open] .m-gooey-action { pointer-events: auto; }
+.m-gooey-main { z-index: 2; }
+.m-gooey-action { z-index: 1; }
 
 /* Label beside the action, on the side away from the travel axis. */
 .m-gooey-action-label {
@@ -114,28 +72,8 @@
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-out);
 }
-.m-gooey-actions:is([data-direction='start']) .m-gooey-action-label,
-.m-gooey-actions[data-direction='end'] .m-gooey-action-label {
-  inset-inline: auto;
-  inset-block-end: calc(100% + var(--space-2));
-  left: 50%;
-  translate: -50% 0;
-}
-@media (hover: hover) {
-  .m-gooey-action:hover .m-gooey-action-label {
-    opacity: 1;
-  }
-}
-.m-gooey-action:focus-visible .m-gooey-action-label {
-  opacity: 1;
-}
-@media (forced-colors: active) {
-  .m-gooey-blob {
-    background: ButtonFace;
-    border: 1px solid ButtonText;
-  }
-  .m-gooey-main,
-  .m-gooey-action {
-    color: ButtonText;
-  }
-}
+.m-gooey-actions:is([data-direction="start"]) .m-gooey-action-label,
+.m-gooey-actions[data-direction="end"] .m-gooey-action-label { inset-inline: auto; inset-block-end: calc(100% + var(--space-2)); left: 50%; translate: -50% 0; }
+@media (hover: hover) { .m-gooey-action:hover .m-gooey-action-label { opacity: 1; } }
+.m-gooey-action:focus-visible .m-gooey-action-label { opacity: 1; }
+@media (forced-colors: active) { .m-gooey-blob { background: ButtonFace; border: 1px solid ButtonText; } .m-gooey-main, .m-gooey-action { color: ButtonText; } }

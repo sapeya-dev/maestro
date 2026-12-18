@@ -4,9 +4,7 @@
    ============================================================ */
 
 /* ── Tones: data-tone → --tone-* (steps: 2 subtle, 6 alert border, 7 border, 9/10 solid, 11 text) ── */
-:root,
-[data-theme],
-[data-tone='neutral'] {
+:root, [data-theme], [data-tone="neutral"] {
   --tone-subtle: var(--base-2);
   --tone-soft: var(--base-3);
   --tone-soft-hover: var(--base-4);
@@ -21,91 +19,40 @@
   --tone-stripe-a: var(--base-4);
   --tone-stripe-b: var(--base-2);
 }
-[data-tone='accent'] {
-  --tone-subtle: var(--primary-2);
-  --tone-soft: var(--primary-3);
-  --tone-soft-hover: var(--primary-4);
-  --tone-soft-active: var(--primary-5);
-  --tone-border: var(--primary-7);
-  --tone-solid: var(--primary-9);
-  --tone-solid-hover: var(--primary-10);
-  --tone-on: var(--primary-contrast);
-  --tone-text: var(--primary-11);
-  --tone-6: var(--primary-6);
-  --tone-ring: var(--focus-ring);
-  --tone-stripe-a: var(--primary-4);
-  --tone-stripe-b: var(--primary-2);
+[data-tone="accent"] {
+  --tone-subtle: var(--primary-2); --tone-soft: var(--primary-3); --tone-soft-hover: var(--primary-4);
+  --tone-soft-active: var(--primary-5); --tone-border: var(--primary-7); --tone-solid: var(--primary-9);
+  --tone-solid-hover: var(--primary-10); --tone-on: var(--primary-contrast); --tone-text: var(--primary-11); --tone-6: var(--primary-6);
+  --tone-ring: var(--focus-ring); --tone-stripe-a: var(--primary-4); --tone-stripe-b: var(--primary-2);
 }
-[data-tone='success'] {
-  --tone-subtle: var(--success-2);
-  --tone-soft: var(--success-3);
-  --tone-soft-hover: var(--success-4);
-  --tone-soft-active: var(--success-5);
-  --tone-border: var(--success-7);
-  --tone-solid: var(--success-9);
-  --tone-solid-hover: var(--success-10);
-  --tone-on: var(--success-contrast);
-  --tone-text: var(--success-11);
-  --tone-6: var(--success-6);
-  --tone-ring: var(--success-10);
-  --tone-stripe-a: var(--success-4);
-  --tone-stripe-b: var(--success-2);
+[data-tone="success"] {
+  --tone-subtle: var(--success-2); --tone-soft: var(--success-3); --tone-soft-hover: var(--success-4);
+  --tone-soft-active: var(--success-5); --tone-border: var(--success-7); --tone-solid: var(--success-9);
+  --tone-solid-hover: var(--success-10); --tone-on: var(--success-contrast); --tone-text: var(--success-11); --tone-6: var(--success-6);
+  --tone-ring: var(--success-10); --tone-stripe-a: var(--success-4); --tone-stripe-b: var(--success-2);
 }
-[data-tone='warning'] {
-  --tone-subtle: var(--warning-2);
-  --tone-soft: var(--warning-3);
-  --tone-soft-hover: var(--warning-4);
-  --tone-soft-active: var(--warning-5);
-  --tone-border: var(--warning-7);
-  --tone-solid: var(--warning-9);
-  --tone-solid-hover: var(--warning-10);
-  --tone-on: var(--warning-contrast);
-  --tone-text: var(--warning-11);
-  --tone-6: var(--warning-6);
-  --tone-ring: var(--warning-10);
-  --tone-stripe-a: var(--warning-4);
-  --tone-stripe-b: var(--warning-2);
+[data-tone="warning"] {
+  --tone-subtle: var(--warning-2); --tone-soft: var(--warning-3); --tone-soft-hover: var(--warning-4);
+  --tone-soft-active: var(--warning-5); --tone-border: var(--warning-7); --tone-solid: var(--warning-9);
+  --tone-solid-hover: var(--warning-10); --tone-on: var(--warning-contrast); --tone-text: var(--warning-11); --tone-6: var(--warning-6);
+  --tone-ring: var(--warning-10); --tone-stripe-a: var(--warning-4); --tone-stripe-b: var(--warning-2);
 }
-[data-tone='danger'] {
-  --tone-subtle: var(--danger-2);
-  --tone-soft: var(--danger-3);
-  --tone-soft-hover: var(--danger-4);
-  --tone-soft-active: var(--danger-5);
-  --tone-border: var(--danger-7);
-  --tone-solid: var(--danger-9);
-  --tone-solid-hover: var(--danger-10);
-  --tone-on: var(--danger-contrast);
-  --tone-text: var(--danger-11);
-  --tone-6: var(--danger-6);
-  --tone-ring: var(--focus-ring-danger);
-  --tone-stripe-a: var(--danger-4);
-  --tone-stripe-b: var(--danger-2);
+[data-tone="danger"] {
+  --tone-subtle: var(--danger-2); --tone-soft: var(--danger-3); --tone-soft-hover: var(--danger-4);
+  --tone-soft-active: var(--danger-5); --tone-border: var(--danger-7); --tone-solid: var(--danger-9);
+  --tone-solid-hover: var(--danger-10); --tone-on: var(--danger-contrast); --tone-text: var(--danger-11); --tone-6: var(--danger-6);
+  --tone-ring: var(--focus-ring-danger); --tone-stripe-a: var(--danger-4); --tone-stripe-b: var(--danger-2);
 }
-[data-tone='info'] {
-  --tone-subtle: var(--info-2);
-  --tone-soft: var(--info-3);
-  --tone-soft-hover: var(--info-4);
-  --tone-soft-active: var(--info-5);
-  --tone-border: var(--info-7);
-  --tone-solid: var(--info-9);
-  --tone-solid-hover: var(--info-10);
-  --tone-on: var(--info-contrast);
-  --tone-text: var(--info-11);
-  --tone-6: var(--info-6);
-  --tone-ring: var(--info-10);
-  --tone-stripe-a: var(--info-4);
-  --tone-stripe-b: var(--info-2);
+[data-tone="info"] {
+  --tone-subtle: var(--info-2); --tone-soft: var(--info-3); --tone-soft-hover: var(--info-4);
+  --tone-soft-active: var(--info-5); --tone-border: var(--info-7); --tone-solid: var(--info-9);
+  --tone-solid-hover: var(--info-10); --tone-on: var(--info-contrast); --tone-text: var(--info-11); --tone-6: var(--info-6);
+  --tone-ring: var(--info-10); --tone-stripe-a: var(--info-4); --tone-stripe-b: var(--info-2);
 }
 
 /* ── Reset ── */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-html {
-  -webkit-text-size-adjust: 100%;
-}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--bg-page);
@@ -115,22 +62,13 @@ body {
   line-height: var(--lh-md);
   -webkit-font-smoothing: antialiased;
 }
-:where(button, input, select, textarea) {
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-  margin: 0;
-}
-[hidden] {
-  display: none !important;
-}
-::selection {
-  background: var(--bg-selection);
-}
+:where(button, input, select, textarea) { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }
+[hidden] { display: none !important; }
+::selection { background: var(--bg-selection); }
 
 /* ── Focus (B6): always visible, never removed ── */
 :where(.m-focus):focus-visible,
-:where(a, button, [tabindex]:not([tabindex='-1'])):focus-visible {
+:where(a, button, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: var(--focus-width) solid var(--tone-ring, var(--focus-ring));
   outline-offset: var(--focus-offset);
 }
@@ -138,14 +76,10 @@ body {
 /* ── Shared helpers ── */
 .m-sr-only {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  inline-size: 1px; block-size: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap; border: 0;
 }
 
 /* Native input kept for forms and a11y, visually replaced by our own control (E5) */
@@ -159,39 +93,15 @@ body {
 }
 
 @media (forced-colors: active) {
-  :root,
-  [data-theme] {
-    --border-default: CanvasText;
-    --border-strong: CanvasText;
-    --focus-ring: Highlight;
-  }
+  :root, [data-theme] { --border-default: CanvasText; --border-strong: CanvasText; --focus-ring: Highlight; }
 }
 @media (prefers-contrast: more) {
-  :root,
-  [data-theme] {
-    --border-subtle: var(--base-8);
-    --border-default: var(--base-9);
-    --text-muted: var(--base-10);
-  }
+  :root, [data-theme] { --border-subtle: var(--base-8); --border-default: var(--base-9); --text-muted: var(--base-10); }
 }
 
 /* Goo layer (motion/goo.ts): shapes only, never text or icons. Filter only while data-goo="on". */
-.m-goo-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.m-goo-layer[data-goo='on'] {
-  filter: var(--goo-filter);
-}
-@media (prefers-reduced-motion: reduce) {
-  .m-goo-layer[data-goo] {
-    filter: none;
-  }
-}
-:is([data-reduced-motion='true'], [data-motion='none'], [data-goo='off']) .m-goo-layer[data-goo] {
-  filter: none;
-}
-.m-goo-ghost {
-  pointer-events: none;
-}
+.m-goo-layer { position: absolute; inset: 0; pointer-events: none; }
+.m-goo-layer[data-goo="on"] { filter: var(--goo-filter); }
+@media (prefers-reduced-motion: reduce) { .m-goo-layer[data-goo] { filter: none; } }
+:is([data-reduced-motion="true"], [data-motion="none"], [data-goo="off"]) .m-goo-layer[data-goo] { filter: none; }
+.m-goo-ghost { pointer-events: none; }

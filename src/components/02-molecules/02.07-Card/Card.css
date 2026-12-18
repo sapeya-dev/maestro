@@ -10,55 +10,17 @@
   background: var(--bg-surface);
   color: var(--text-primary);
   overflow: hidden;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    scale var(--dur-fast) var(--ease-out);
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 }
-.m-card[data-density='compact'] {
-  --card-pad: var(--space-3);
-}
-.m-card[data-density='spacious'] {
-  --card-pad: var(--space-5);
-}
-.m-card[data-tone] {
-  border-color: var(--tone-border);
-  background: var(--tone-subtle);
-}
-.m-card-media {
-  line-height: 0;
-}
-.m-card-media :is(img, video, svg) {
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-.m-card-body {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--card-pad);
-}
-.m-card-eyebrow {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  line-height: var(--lh-xs);
-  font-weight: var(--weight-medium);
-}
-.m-card-title {
-  margin: 0;
-  color: var(--text-strong);
-  font-size: var(--text-md);
-  line-height: var(--lh-md);
-  font-weight: var(--weight-semibold);
-}
-.m-card-description {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-}
+.m-card[data-density="compact"] { --card-pad: var(--space-3); }
+.m-card[data-density="spacious"] { --card-pad: var(--space-5); }
+.m-card[data-tone] { border-color: var(--tone-border); background: var(--tone-subtle); }
+.m-card-media { line-height: 0; }
+.m-card-media :is(img, video, svg) { inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.m-card-body { display: grid; gap: var(--space-1); padding: var(--card-pad); }
+.m-card-eyebrow { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--lh-xs); font-weight: var(--weight-medium); }
+.m-card-title { margin: 0; color: var(--text-strong); font-size: var(--text-md); line-height: var(--lh-md); font-weight: var(--weight-semibold); }
+.m-card-description { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--lh-sm); }
 .m-card-footer {
   display: flex;
   flex-wrap: wrap;
@@ -68,53 +30,17 @@
   margin-block-start: auto;
   padding: 0 var(--card-pad) var(--card-pad);
 }
-.m-card-meta,
-.m-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
+.m-card-meta, .m-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
 /* Whole-card link: the title link's ::after covers the card; actions sit above it. */
-.m-card-link {
-  color: inherit;
-  text-decoration: none;
-  outline: none;
-}
-.m-card-link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-}
-.m-card-actions {
-  position: relative;
-  z-index: 2;
-}
-.m-card[data-link] {
-  cursor: pointer;
-}
+.m-card-link { color: inherit; text-decoration: none; outline: none; }
+.m-card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.m-card-actions { position: relative; z-index: 2; }
+.m-card[data-link] { cursor: pointer; }
 @media (hover: hover) {
-  .m-card[data-link]:hover {
-    border-color: var(--border-strong);
-    background: var(--bg-raised);
-  }
-  .m-card[data-link]:hover .m-card-link {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
+  .m-card[data-link]:hover { border-color: var(--border-strong); background: var(--bg-raised); }
+  .m-card[data-link]:hover .m-card-link { text-decoration: underline; text-underline-offset: .2em; }
 }
-.m-card[data-link]:active {
-  scale: var(--press-scale);
-}
-.m-card:has(.m-card-link:focus-visible) {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-@media (forced-colors: active) {
-  .m-card {
-    border-color: CanvasText;
-  }
-}
+.m-card[data-link]:active { scale: var(--press-scale); }
+.m-card:has(.m-card-link:focus-visible) { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+@media (forced-colors: active) { .m-card { border-color: CanvasText; } }

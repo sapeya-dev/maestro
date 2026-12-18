@@ -11,16 +11,16 @@
      swallow clicks meant for what lies under it. Only the toasts themselves take the pointer. */
   pointer-events: none;
 }
-.m-toaster[data-position^='top-'] {
+.m-toaster[data-position^="top-"] {
   --toast-dir: 1;
   inset-block-start: var(--space-4);
   inset-block-end: auto;
 }
-.m-toaster[data-position$='-start'] {
+.m-toaster[data-position$="-start"] {
   inset-inline-start: var(--space-4);
   inset-inline-end: auto;
 }
-.m-toaster[data-position$='-center'] {
+.m-toaster[data-position$="-center"] {
   inset-inline-start: 50%;
   inset-inline-end: auto;
   translate: -50% 0;
@@ -34,13 +34,9 @@
   block-size: calc(var(--toaster-front) + var(--toast-offset) * 2);
   transition: block-size var(--dur-expand) var(--ease-expand);
 }
-.m-toaster[data-expanded] .m-toaster-list {
-  block-size: var(--toaster-total);
-}
+.m-toaster[data-expanded] .m-toaster-list { block-size: var(--toaster-total); }
 /* Open stack: the gaps between toasts keep the pointer, so moving across them does not collapse it. */
-.m-toaster[data-expanded] .m-toaster-list {
-  pointer-events: auto;
-}
+.m-toaster[data-expanded] .m-toaster-list { pointer-events: auto; }
 
 .m-toast {
   position: absolute;
@@ -59,62 +55,31 @@
     opacity var(--dur-expand) var(--ease-expand),
     block-size var(--dur-expand) var(--ease-expand);
 }
-.m-toaster[data-position^='top-'] .m-toast {
+.m-toaster[data-position^="top-"] .m-toast {
   inset-block-start: 0;
   inset-block-end: auto;
   transform-origin: 50% 100%;
 }
 /* Enter from the nearest viewport edge (M11: it comes from where toasts live). */
-@starting-style {
-  .m-toast {
-    translate: 0 calc(-1 * var(--toast-dir) * 100%);
-    opacity: 0;
-  }
-}
-.m-toast:not([data-front]) {
-  block-size: var(--toaster-front);
-  overflow: hidden;
-}
-.m-toast:not([data-front]) .m-toast-body > * {
-  opacity: 0;
-  transition: opacity var(--dur-collapse-content) var(--ease-collapse-content);
-}
-.m-toast[data-hidden] {
-  opacity: 0;
-  pointer-events: none;
-}
+@starting-style { .m-toast { translate: 0 calc(-1 * var(--toast-dir) * 100%); opacity: 0; } }
+.m-toast:not([data-front]) { block-size: var(--toaster-front); overflow: hidden; }
+.m-toast:not([data-front]) .m-toast-body > * { opacity: 0; transition: opacity var(--dur-collapse-content) var(--ease-collapse-content); }
+.m-toast[data-hidden] { opacity: 0; pointer-events: none; }
 /* Expanded: real heights, 14px gaps, full size, every timer paused (Toaster). */
-.m-toaster[data-expanded] .m-toast {
-  translate: 0 calc(var(--toast-dir) * var(--toast-y));
-  scale: 1;
-  block-size: auto;
-}
-.m-toaster[data-expanded] .m-toast .m-toast-body > * {
-  opacity: 1;
-  transition-duration: var(--dur-expand-content);
-  transition-timing-function: var(--ease-expand-content);
-}
+.m-toaster[data-expanded] .m-toast { translate: 0 calc(var(--toast-dir) * var(--toast-y)); scale: 1; block-size: auto; }
+.m-toaster[data-expanded] .m-toast .m-toast-body > * { opacity: 1; transition-duration: var(--dur-expand-content); transition-timing-function: var(--ease-expand-content); }
 /* Exit (M18): faster than the entry, ease-in. */
 .m-toast[data-leaving] {
   opacity: 0;
   pointer-events: none;
   scale: calc(1 - var(--toast-scale-step) * (var(--i) + 1));
-  transition:
-    opacity var(--dur-collapse) var(--ease-collapse),
-    scale var(--dur-collapse) var(--ease-collapse),
-    translate var(--dur-collapse) var(--ease-collapse);
+  transition: opacity var(--dur-collapse) var(--ease-collapse), scale var(--dur-collapse) var(--ease-collapse), translate var(--dur-collapse) var(--ease-collapse);
 }
 @media (prefers-reduced-motion: reduce) {
-  @starting-style {
-    .m-toast {
-      translate: 0 calc(var(--toast-dir) * var(--toast-offset) * var(--i));
-    }
-  }
-  .m-toast[data-leaving] {
-    scale: calc(1 - var(--toast-scale-step) * var(--i));
-  }
+  @starting-style { .m-toast { translate: 0 calc(var(--toast-dir) * var(--toast-offset) * var(--i)); } }
+  .m-toast[data-leaving] { scale: calc(1 - var(--toast-scale-step) * var(--i)); }
 }
-:is([data-reduced-motion='true'], [data-motion='none']) .m-toast[data-leaving] {
+:is([data-reduced-motion="true"], [data-motion="none"]) .m-toast[data-leaving] {
   scale: calc(1 - var(--toast-scale-step) * var(--i));
 }
 
@@ -131,46 +96,15 @@
   background: var(--bg-raised);
   color: var(--text-primary);
 }
-.m-toast[data-tone]:not([data-tone='neutral']) .m-toast-body {
-  border-color: var(--tone-border);
-}
-.m-toast-icon {
-  color: var(--tone-text);
-}
+.m-toast[data-tone]:not([data-tone="neutral"]) .m-toast-body { border-color: var(--tone-border); }
+.m-toast-icon { color: var(--tone-text); }
 /* Two lines: icon and close stay on the title line (B4.5 optical centring by line). */
-.m-toast-body:has(.m-toast-description) > :is(.m-toast-icon, .m-toast-close) {
-  align-self: start;
-}
-.m-toast-body:has(.m-toast-description) > .m-toast-icon {
-  margin-block-start: calc((var(--lh-sm) - var(--icon-sm)) / 2);
-}
-.m-toast[data-tone='neutral'] .m-toast-icon {
-  color: var(--text-secondary);
-}
-.m-toast-text {
-  min-inline-size: 0;
-}
-.m-toast-title {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--text-strong);
-}
-.m-toast-description {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-  color: var(--text-secondary);
-}
-.m-toast-action {
-  align-self: center;
-}
-.m-toast-close {
-  margin-block: calc(-1 * var(--space-1));
-}
-@media (forced-colors: active) {
-  .m-toast-body {
-    border-color: CanvasText;
-  }
-}
+.m-toast-body:has(.m-toast-description) > :is(.m-toast-icon, .m-toast-close) { align-self: start; }
+.m-toast-body:has(.m-toast-description) > .m-toast-icon { margin-block-start: calc((var(--lh-sm) - var(--icon-sm)) / 2); }
+.m-toast[data-tone="neutral"] .m-toast-icon { color: var(--text-secondary); }
+.m-toast-text { min-inline-size: 0; }
+.m-toast-title { margin: 0; font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--weight-semibold); color: var(--text-strong); }
+.m-toast-description { margin: 0; font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--text-secondary); }
+.m-toast-action { align-self: center; }
+.m-toast-close { margin-block: calc(-1 * var(--space-1)); }
+@media (forced-colors: active) { .m-toast-body { border-color: CanvasText; } }

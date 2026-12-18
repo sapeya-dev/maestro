@@ -95,20 +95,20 @@
   background: var(--bg-subtle);
   justify-content: space-between;
 }
-.m-datagrid-cell[data-numeric='true'],
-.m-datagrid-th[data-numeric='true'] {
+.m-datagrid-cell[data-numeric="true"],
+.m-datagrid-th[data-numeric="true"] {
   justify-content: flex-end;
   font-variant-numeric: tabular-nums;
 }
-.m-datagrid-cell[data-pinned='true'],
-.m-datagrid-th[data-pinned='true'] {
+.m-datagrid-cell[data-pinned="true"],
+.m-datagrid-th[data-pinned="true"] {
   position: sticky;
   inset-inline-start: 0;
   z-index: var(--z-sticky);
   background: var(--bg-surface);
   border-inline-end: var(--border-1) solid var(--border-strong);
 }
-.m-datagrid-th[data-pinned='true'] {
+.m-datagrid-th[data-pinned="true"] {
   background: var(--bg-subtle);
 }
 .m-datagrid-cell:focus-visible,

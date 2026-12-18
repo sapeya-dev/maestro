@@ -1,8 +1,5 @@
 /* Tabs (D2) · underline indicator moved by Flip, panels fade (never slide, V8) */
-.m-tabs {
-  position: relative;
-  --sm-inset: var(--radius-md);
-}
+.m-tabs { position: relative; --sm-inset: var(--radius-md); }
 .m-tablist {
   position: relative;
   display: flex;
@@ -12,7 +9,7 @@
 }
 /* Baseline drawn inside the scroll box, so neither it nor the indicator gets clipped. */
 .m-tablist::before {
-  content: '';
+  content: "";
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
@@ -37,60 +34,21 @@
   font-weight: var(--weight-medium);
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
-.m-tab:has(> .m-tab-icon) {
-  padding-inline-start: calc(var(--space-3) - var(--icon-side-trim));
-}
-.m-tab:focus-visible {
-  outline-offset: var(--focus-offset-inset);
-}
-@media (hover: hover) {
-  .m-tab:hover:not(:disabled) {
-    color: var(--text-primary);
-    background: var(--bg-control);
-  }
-}
+.m-tab:has(> .m-tab-icon) { padding-inline-start: calc(var(--space-3) - var(--icon-side-trim)); }
+.m-tab:focus-visible { outline-offset: var(--focus-offset-inset); }
+@media (hover: hover) { .m-tab:hover:not(:disabled) { color: var(--text-primary); background: var(--bg-control); } }
 /* Selected = indicator + weight + colour (never colour alone, E10). The bold text reserves its
    width with a hidden copy so the label does not jump when it turns bold. */
-.m-tab[aria-selected='true'] {
-  color: var(--text-strong);
-}
-.m-tab-text {
-  display: inline-grid;
-}
-.m-tab-text::after {
-  content: attr(data-text);
-  block-size: 0;
-  visibility: hidden;
-  overflow: hidden;
-  font-weight: var(--weight-semibold);
-}
-.m-tab[aria-selected='true'] .m-tab-text {
-  font-weight: var(--weight-semibold);
-}
-.m-tab:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
-.m-tab-icon {
-  display: block;
-  flex: none;
-}
-.m-tabs[data-size='sm'] .m-tab {
-  --tab-h: var(--control-sm);
-  padding-inline: var(--space-2);
-  font-size: var(--text-xs);
-  line-height: var(--lh-xs);
-}
-.m-tabs[data-size='lg'] .m-tab {
-  --tab-h: var(--control-lg);
-  padding-inline: var(--space-4);
-  font-size: var(--text-md);
-  line-height: var(--lh-md);
-}
+.m-tab[aria-selected="true"] { color: var(--text-strong); }
+.m-tab-text { display: inline-grid; }
+.m-tab-text::after { content: attr(data-text); block-size: 0; visibility: hidden; overflow: hidden; font-weight: var(--weight-semibold); }
+.m-tab[aria-selected="true"] .m-tab-text { font-weight: var(--weight-semibold); }
+.m-tab:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.m-tab-icon { display: block; flex: none; }
+.m-tabs[data-size="sm"] .m-tab { --tab-h: var(--control-sm); padding-inline: var(--space-2); font-size: var(--text-xs); line-height: var(--lh-xs); }
+.m-tabs[data-size="lg"] .m-tab { --tab-h: var(--control-lg); padding-inline: var(--space-4); font-size: var(--text-md); line-height: var(--lh-md); }
 
 /* Physical left/width: offsetLeft is physical too, so RTL needs no special case.
    `left`, not the CSS `translate` property: GSAP folds `translate` into its transform and
@@ -106,77 +64,44 @@
   background: var(--tone-solid);
   pointer-events: none;
 }
-.m-tabs:not([data-tone]) .m-tabs-indicator {
-  background: var(--primary-9);
-}
-.m-tabs-indicator[data-hidden] {
-  display: none;
-}
+.m-tabs:not([data-tone]) .m-tabs-indicator { background: var(--primary-9); }
+.m-tabs-indicator[data-hidden] { display: none; }
 
-.m-tabpanel {
-  padding-block: var(--space-4);
-  border-radius: var(--radius-md);
-}
-.m-tabpanel:not([hidden]) {
-  animation: m-tab-fade var(--dur-base) var(--ease-out);
-}
-@keyframes m-tab-fade {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .m-tabpanel:not([hidden]) {
-    animation: none;
-  }
-}
-[data-reduced-motion='true'] .m-tabpanel:not([hidden]),
-[data-motion='none'] .m-tabpanel:not([hidden]) {
-  animation: none;
-}
-@media (forced-colors: active) {
-  .m-tabs-indicator {
-    background: Highlight;
-  }
-}
+.m-tabpanel { padding-block: var(--space-4); border-radius: var(--radius-md); }
+.m-tabpanel:not([hidden]) { animation: m-tab-fade var(--dur-base) var(--ease-out); }
+@keyframes m-tab-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .m-tabpanel:not([hidden]) { animation: none; } }
+[data-reduced-motion="true"] .m-tabpanel:not([hidden]),
+[data-motion="none"] .m-tabpanel:not([hidden]) { animation: none; }
+@media (forced-colors: active) { .m-tabs-indicator { background: Highlight; } }
 
 /* ── variant="folder": raised folder tab joined to the panel (inverse fillets), hover = pill ── */
-.m-tabs[data-variant='folder'] .m-tablist {
+.m-tabs[data-variant="folder"] .m-tablist {
   gap: var(--space-1);
   padding: var(--space-1) calc(var(--space-2) + var(--folder-fillet)) 0;
   background: var(--folder-rail);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
-.m-tabs[data-variant='folder'] .m-tablist::before {
-  display: none;
-}
-.m-tabs[data-variant='folder'] .m-tab {
+.m-tabs[data-variant="folder"] .m-tablist::before { display: none; }
+.m-tabs[data-variant="folder"] .m-tab {
   z-index: 1;
   margin-block-end: var(--space-1);
   border-radius: var(--radius-full);
 }
 /* Selected sits on the folder: drop the pill margin so it reaches the joint. */
-.m-tabs[data-variant='folder'] .m-tab[aria-selected='true'] {
-  margin-block-end: 0;
-  padding-block-end: var(--space-1);
-  border-radius: var(--folder-radius) var(--folder-radius) 0 0;
-}
+.m-tabs[data-variant="folder"] .m-tab[aria-selected="true"] { margin-block-end: 0; padding-block-end: var(--space-1); border-radius: var(--folder-radius) var(--folder-radius) 0 0; }
 @media (hover: hover) {
-  .m-tabs[data-variant='folder'] .m-tab:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--text-strong) 8%, transparent);
-  }
-  .m-tabs[data-variant='folder'] .m-tab[aria-selected='true']:hover {
-    background: transparent;
-  }
+  .m-tabs[data-variant="folder"] .m-tab:hover:not(:disabled) { background: color-mix(in oklab, var(--text-strong) 8%, transparent); }
+  .m-tabs[data-variant="folder"] .m-tab[aria-selected="true"]:hover { background: transparent; }
 }
-.m-tabs[data-variant='folder'] .m-tabs-indicator {
+.m-tabs[data-variant="folder"] .m-tabs-indicator {
   z-index: 0;
   inset-block: var(--space-1) 0;
   block-size: auto;
   border-radius: var(--folder-radius) var(--folder-radius) 0 0;
   background: var(--folder-bg);
 }
-.m-tabs[data-variant='folder'] .m-tabpanel {
+.m-tabs[data-variant="folder"] .m-tabpanel {
   padding: var(--space-4);
   /* Top corners sit under the rail (radius 0, shared with the tab via folderJoin); bottom rounded. */
   border-bottom-left-radius: var(--radius-xl);

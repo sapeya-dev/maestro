@@ -1,9 +1,5 @@
 /* Command palette (D3) · instant. The mark is weight plus a wash, never colour alone. */
-.m-cmd {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
+.m-cmd { display: flex; flex-direction: column; gap: var(--space-2); }
 .m-cmd-input {
   inline-size: 100%;
   min-block-size: var(--hit-target);
@@ -14,18 +10,8 @@
   color: var(--text-primary);
   font: inherit;
 }
-.m-cmd-list,
-.m-cmd-list ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.m-cmd-group {
-  margin: 0;
-  padding-inline: var(--space-3);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
+.m-cmd-list, .m-cmd-list ul { margin: 0; padding: 0; list-style: none; }
+.m-cmd-group { margin: 0; padding-inline: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); }
 .m-cmd-option {
   display: flex;
   align-items: center;
@@ -35,30 +21,9 @@
   padding-inline: var(--space-3);
   cursor: pointer;
 }
-.m-cmd-option[data-active] {
-  background: var(--bg-selected);
-}
-.m-cmd-mark {
-  font-weight: var(--weight-semibold);
-  background: var(--bg-mark);
-  color: inherit;
-}
-.m-cmd-empty {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.m-cmd-idea {
-  min-block-size: var(--hit-target);
-  margin-inline: var(--space-1);
-  padding-inline: var(--space-2);
-  border: 0;
-  background: transparent;
-  color: var(--tone-text);
-  font: inherit;
-  cursor: pointer;
-}
-[data-reduced-motion='true'] .m-cmd-option,
-.m-cmd[data-motion='none'] .m-cmd-option {
-  transition: none;
-}
+.m-cmd-option[data-active] { background: var(--bg-selected); }
+.m-cmd-mark { font-weight: var(--weight-semibold); background: var(--bg-mark); color: inherit; }
+.m-cmd-empty { display: flex; flex-direction: column; gap: var(--space-2); }
+.m-cmd-idea { min-block-size: var(--hit-target); margin-inline: var(--space-1); padding-inline: var(--space-2); border: 0; background: transparent; color: var(--tone-text); font: inherit; cursor: pointer; }
+[data-reduced-motion="true"] .m-cmd-option,
+.m-cmd[data-motion="none"] .m-cmd-option { transition: none; }

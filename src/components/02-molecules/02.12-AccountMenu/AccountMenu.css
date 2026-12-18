@@ -12,22 +12,12 @@
   background: transparent;
   color: var(--text-primary);
   cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    scale var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 }
-.m-account:active {
-  scale: var(--press-scale);
-}
+.m-account:active { scale: var(--press-scale); }
 /* Avatar-only: a halo on the 44px circle (hover / open), never on the avatar's square box. */
-@media (hover: hover) {
-  .m-account:not([data-show-name]):hover {
-    background: var(--bg-control);
-  }
-}
-.m-account:not([data-show-name])[aria-expanded='true'] {
-  background: var(--bg-control-active);
-}
+@media (hover: hover) { .m-account:not([data-show-name]):hover { background: var(--bg-control); } }
+.m-account:not([data-show-name])[aria-expanded="true"] { background: var(--bg-control-active); }
 .m-account[data-show-name] {
   inline-size: 100%;
   justify-content: flex-start;
@@ -35,37 +25,9 @@
   border-radius: var(--radius-lg);
   text-align: start;
 }
-@media (hover: hover) {
-  .m-account[data-show-name]:hover {
-    background: var(--bg-control);
-  }
-}
-.m-account[data-show-name][aria-expanded='true'] {
-  background: var(--bg-control);
-}
-.m-account-text {
-  display: grid;
-  min-inline-size: 0;
-  flex: 1;
-}
-.m-account-name {
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-  font-weight: var(--weight-medium);
-  color: var(--text-strong);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.m-account-detail {
-  font-size: var(--text-xs);
-  line-height: var(--lh-xs);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.m-account-chevron {
-  color: var(--text-secondary);
-  flex: none;
-}
+@media (hover: hover) { .m-account[data-show-name]:hover { background: var(--bg-control); } }
+.m-account[data-show-name][aria-expanded="true"] { background: var(--bg-control); }
+.m-account-text { display: grid; min-inline-size: 0; flex: 1; }
+.m-account-name { font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--weight-medium); color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-account-detail { font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-account-chevron { color: var(--text-secondary); flex: none; }

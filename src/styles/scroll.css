@@ -1,29 +1,11 @@
 /* Native scrollbars are hidden in every scroll container of the library (scrolling itself, wheel,
    touch and keyboard stay native); the ScrollMeter (atom) shows the progress instead. Add
    .m-scroll-hide to a consumer's own scroller to opt in. */
-:is(
-  .m-scroll-hide,
-  .m-textarea .m-field-control,
-  .m-menu,
-  .m-select-list,
-  .m-select-options,
-  .m-dialog,
-  .m-sidebar-body,
-  .m-tablist
-) {
+:is(.m-scroll-hide, .m-textarea .m-field-control, .m-menu, .m-select-list, .m-select-options, .m-dialog, .m-sidebar-body, .m-tablist) {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
-:is(
-  .m-scroll-hide,
-  .m-textarea .m-field-control,
-  .m-menu,
-  .m-select-list,
-  .m-select-options,
-  .m-dialog,
-  .m-sidebar-body,
-  .m-tablist
-)::-webkit-scrollbar {
+:is(.m-scroll-hide, .m-textarea .m-field-control, .m-menu, .m-select-list, .m-select-options, .m-dialog, .m-sidebar-body, .m-tablist)::-webkit-scrollbar {
   display: none;
   inline-size: 0;
   block-size: 0;

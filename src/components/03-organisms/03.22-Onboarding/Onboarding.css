@@ -51,7 +51,7 @@
   border: var(--border-1) solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
-.m-onboarding-item[data-done='true'] {
+.m-onboarding-item[data-done="true"] {
   background: var(--bg-subtle);
   color: var(--text-muted);
 }

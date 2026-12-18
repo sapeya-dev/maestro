@@ -1,192 +1,44 @@
 /* DropZone · dashed frame (a fading overlay, since border-style can't animate), floating icon while dragging,
    squash-and-spring on drop (two keyframe names alternate so every drop replays), image morph on fill. */
-.m-dropzone {
-  position: relative;
-  display: grid;
-  min-block-size: 10rem;
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  transition:
-    scale var(--dur-expand) var(--ease-spring),
-    background-color var(--dur-fast) var(--ease-out);
-}
-.m-dropzone::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  border: var(--border-width-strong) dashed var(--border-strong);
-  transition:
-    opacity var(--dur-expand) var(--ease-expand),
-    border-color var(--dur-fast) var(--ease-out);
-}
-.m-dropzone::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  border: var(--border-width) solid var(--border-subtle);
-  opacity: 0;
-  transition: opacity var(--dur-expand) var(--ease-expand);
-}
-.m-dropzone[data-filled]::before {
-  opacity: 0;
-}
-.m-dropzone[data-filled]::after {
-  opacity: 1;
-}
-.m-dropzone[data-dragging] {
-  scale: 1.02;
-  background: var(--bg-raised);
-}
-.m-dropzone[data-dragging]::before {
-  border-color: var(--input-border-focus);
-}
-.m-dropzone:focus-within::before {
-  border-color: var(--input-border-focus);
-}
-.m-dropzone[data-disabled] {
-  opacity: var(--opacity-disabled);
-}
-.m-dropzone-input {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  opacity: 0;
-  overflow: hidden;
-}
-.m-dropzone-label {
-  display: grid;
-  grid-area: 1 / 1;
-  place-items: center;
-  cursor: pointer;
-  border-radius: inherit;
-  overflow: clip;
-  padding: var(--space-4);
-}
-.m-dropzone-prompt {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-1);
-  text-align: center;
-  grid-area: 1 / 1;
-  transition:
-    opacity var(--dur-collapse-content) var(--ease-collapse-content),
-    scale var(--dur-expand) var(--ease-expand);
-}
-.m-dropzone-title {
-  color: var(--text-strong);
-  font-weight: var(--weight-semibold);
-}
-.m-dropzone-hint {
-  font-size: var(--text-sm);
-}
-.m-dropzone-icon {
-  transition: translate var(--dur-expand) var(--ease-spring);
-}
-.m-dropzone[data-dragging] .m-dropzone-icon {
-  translate: 0 calc(var(--space-2) * -1);
-}
-.m-dropzone[data-filled] .m-dropzone-prompt {
-  opacity: 0;
-  scale: 0.9;
-  pointer-events: none;
-}
-.m-dropzone-result {
-  grid-area: 1 / 1;
-  display: grid;
-  gap: var(--space-2);
-  justify-items: center;
-  inline-size: 100%;
-  animation: m-drop-morph-a var(--dur-expand-fluid) var(--ease-spring) both;
-}
-.m-dropzone[data-drop='b'] .m-dropzone-result {
-  animation-name: m-drop-morph-b;
-}
-.m-dropzone-img {
-  inline-size: 100%;
-  max-block-size: 14rem;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-}
-.m-dropzone-name {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-.m-dropzone-remove {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-2);
-  display: grid;
-  place-items: center;
-  inline-size: var(--control-xs);
-  block-size: var(--control-xs);
-  padding: 0;
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-full);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-.m-dropzone-remove:hover {
-  color: var(--text-primary);
-}
-.m-dropzone-remove:focus-visible {
-  outline: var(--focus-width) solid var(--input-border-focus);
-  outline-offset: var(--focus-offset);
-}
-.m-dropzone[data-landed][data-drop='a']:not([data-dragging]) {
-  animation: m-drop-squash-a var(--dur-expand) var(--ease-spring);
-}
-.m-dropzone[data-landed][data-drop='b']:not([data-dragging]) {
-  animation: m-drop-squash-b var(--dur-expand) var(--ease-spring);
-}
-@keyframes m-drop-squash-a {
-  from {
-    scale: 1.04 0.96;
-  }
-}
-@keyframes m-drop-squash-b {
-  from {
-    scale: 1.04 0.96;
-  }
-}
-@keyframes m-drop-morph-a {
-  from {
-    opacity: 0;
-    scale: 0.6;
-    clip-path: inset(30% round var(--radius-lg));
-  }
-}
-@keyframes m-drop-morph-b {
-  from {
-    opacity: 0;
-    scale: 0.6;
-    clip-path: inset(30% round var(--radius-lg));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .m-dropzone,
-  .m-dropzone-result {
-    animation: none !important;
-    transition-duration: 1ms;
-  }
-  .m-dropzone[data-dragging] {
-    scale: 1;
-  }
-}
-[data-reduced-motion='true'] .m-dropzone,
-[data-motion='none'] .m-dropzone,
-.m-dropzone[data-motion='none'],
-[data-reduced-motion='true'] .m-dropzone-result,
-[data-motion='none'] .m-dropzone-result {
-  animation: none !important;
-  transition-duration: 1ms;
-}
-[data-reduced-motion='true'] .m-dropzone[data-dragging],
-[data-motion='none'] .m-dropzone[data-dragging] {
-  scale: 1;
-}
+.m-dropzone { position: relative; display: grid; min-block-size: 10rem; border-radius: var(--radius-lg);
+  background: var(--bg-surface); color: var(--text-secondary);
+  transition: scale var(--dur-expand) var(--ease-spring), background-color var(--dur-fast) var(--ease-out); }
+.m-dropzone::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: var(--border-width-strong) dashed var(--border-strong); transition: opacity var(--dur-expand) var(--ease-expand), border-color var(--dur-fast) var(--ease-out); }
+.m-dropzone::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: var(--border-width) solid var(--border-subtle); opacity: 0; transition: opacity var(--dur-expand) var(--ease-expand); }
+.m-dropzone[data-filled]::before { opacity: 0; }
+.m-dropzone[data-filled]::after { opacity: 1; }
+.m-dropzone[data-dragging] { scale: 1.02; background: var(--bg-raised); }
+.m-dropzone[data-dragging]::before { border-color: var(--input-border-focus); }
+.m-dropzone:focus-within::before { border-color: var(--input-border-focus); }
+.m-dropzone[data-disabled] { opacity: var(--opacity-disabled); }
+.m-dropzone-input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; overflow: hidden; }
+.m-dropzone-label { display: grid; grid-area: 1 / 1; place-items: center; cursor: pointer; border-radius: inherit; overflow: clip; padding: var(--space-4); }
+.m-dropzone-prompt { display: grid; justify-items: center; gap: var(--space-1); text-align: center; grid-area: 1 / 1;
+  transition: opacity var(--dur-collapse-content) var(--ease-collapse-content), scale var(--dur-expand) var(--ease-expand); }
+.m-dropzone-title { color: var(--text-strong); font-weight: var(--weight-semibold); }
+.m-dropzone-hint { font-size: var(--text-sm); }
+.m-dropzone-icon { transition: translate var(--dur-expand) var(--ease-spring); }
+.m-dropzone[data-dragging] .m-dropzone-icon { translate: 0 calc(var(--space-2) * -1); }
+.m-dropzone[data-filled] .m-dropzone-prompt { opacity: 0; scale: .9; pointer-events: none; }
+.m-dropzone-result { grid-area: 1 / 1; display: grid; gap: var(--space-2); justify-items: center; inline-size: 100%;
+  animation: m-drop-morph-a var(--dur-expand-fluid) var(--ease-spring) both; }
+.m-dropzone[data-drop="b"] .m-dropzone-result { animation-name: m-drop-morph-b; }
+.m-dropzone-img { inline-size: 100%; max-block-size: 14rem; object-fit: cover; border-radius: var(--radius-md); }
+.m-dropzone-name { font-size: var(--text-sm); color: var(--text-secondary); }
+.m-dropzone-remove { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); display: grid; place-items: center;
+  inline-size: var(--control-xs); block-size: var(--control-xs); padding: 0; border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-full); background: var(--bg-surface); color: var(--text-secondary); cursor: pointer; }
+.m-dropzone-remove:hover { color: var(--text-primary); }
+.m-dropzone-remove:focus-visible { outline: var(--focus-width) solid var(--input-border-focus); outline-offset: var(--focus-offset); }
+.m-dropzone[data-landed][data-drop="a"]:not([data-dragging]) { animation: m-drop-squash-a var(--dur-expand) var(--ease-spring); }
+.m-dropzone[data-landed][data-drop="b"]:not([data-dragging]) { animation: m-drop-squash-b var(--dur-expand) var(--ease-spring); }
+@keyframes m-drop-squash-a { from { scale: 1.04 .96; } }
+@keyframes m-drop-squash-b { from { scale: 1.04 .96; } }
+@keyframes m-drop-morph-a { from { opacity: 0; scale: .6; clip-path: inset(30% round var(--radius-lg)); } }
+@keyframes m-drop-morph-b { from { opacity: 0; scale: .6; clip-path: inset(30% round var(--radius-lg)); } }
+@media (prefers-reduced-motion: reduce) { .m-dropzone, .m-dropzone-result { animation: none !important; transition-duration: 1ms; } .m-dropzone[data-dragging] { scale: 1; } }
+[data-reduced-motion="true"] .m-dropzone, [data-motion="none"] .m-dropzone, .m-dropzone[data-motion="none"],
+[data-reduced-motion="true"] .m-dropzone-result, [data-motion="none"] .m-dropzone-result { animation: none !important; transition-duration: 1ms; }
+[data-reduced-motion="true"] .m-dropzone[data-dragging], [data-motion="none"] .m-dropzone[data-dragging] { scale: 1; }

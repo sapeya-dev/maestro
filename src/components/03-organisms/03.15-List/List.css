@@ -43,7 +43,7 @@
 .m-list-row:hover {
   background: var(--bg-control);
 }
-.m-list-row[data-selected='true'] {
+.m-list-row[data-selected="true"] {
   background: var(--bg-selected);
 }
 .m-list-row-body {

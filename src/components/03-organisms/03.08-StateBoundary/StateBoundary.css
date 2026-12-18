@@ -1,36 +1,9 @@
 /* Content states (B5) · the placeholder matches the layout it stands in for. */
-.m-state {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-block-size: var(--space-8);
-}
-.m-state-list,
-.m-state-form,
-.m-state-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.m-state-row,
-.m-state-table {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.m-state-table > * {
-  flex: 1;
-  min-block-size: var(--space-4);
-}
-.m-state-card > [data-shape='rect'] {
-  min-block-size: var(--space-8);
-}
-.m-state-partial {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
-[data-reduced-motion='true'] .m-state,
-.m-state[data-motion='none'] {
-  transition: none;
-}
+.m-state { display: flex; flex-direction: column; gap: var(--space-3); min-block-size: var(--space-8); }
+.m-state-list, .m-state-form, .m-state-card { display: flex; flex-direction: column; gap: var(--space-3); }
+.m-state-row, .m-state-table { display: flex; align-items: center; gap: var(--space-3); }
+.m-state-table > * { flex: 1; min-block-size: var(--space-4); }
+.m-state-card > [data-shape="rect"] { min-block-size: var(--space-8); }
+.m-state-partial { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+[data-reduced-motion="true"] .m-state,
+.m-state[data-motion="none"] { transition: none; }

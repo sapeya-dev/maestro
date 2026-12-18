@@ -1,24 +1,20 @@
 /* Avatar · notched for its status badge (E11, B4.6), icon status (E10) */
 .m-avatar {
   --avatar: var(--avatar-md);
-  --check: calc(var(--avatar) * 0.38); /* badge diameter, scales with the avatar */
-  --gap: calc(var(--check) * 0.18); /* gap badge to edge */
-  --r: calc(var(--check) / 2 + var(--gap)); /* notch radius */
-  --cx: calc(100% - var(--check) / 2); /* badge centre, bottom-right (inline-end) */
+  --check: calc(var(--avatar) * .38);          /* badge diameter, scales with the avatar */
+  --gap: calc(var(--check) * .18);             /* gap badge to edge */
+  --r: calc(var(--check) / 2 + var(--gap));    /* notch radius */
+  --cx: calc(100% - var(--check) / 2);         /* badge centre, bottom-right (inline-end) */
   position: relative;
   display: inline-grid;
   flex: none;
   inline-size: var(--avatar);
   block-size: var(--avatar);
-  font-size: calc(var(--avatar) * 0.4);
+  font-size: calc(var(--avatar) * .4);
   vertical-align: middle;
 }
-.m-avatar[data-size='sm'] {
-  --avatar: var(--avatar-sm);
-}
-.m-avatar[data-size='lg'] {
-  --avatar: var(--avatar-lg);
-}
+.m-avatar[data-size="sm"] { --avatar: var(--avatar-sm); }
+.m-avatar[data-size="lg"] { --avatar: var(--avatar-lg); }
 
 .m-avatar-face {
   display: grid;
@@ -34,32 +30,16 @@
   user-select: none;
   transition: scale var(--dur-fast) var(--ease-out);
 }
-.m-avatar[data-shape='rounded'] .m-avatar-face {
-  border-radius: var(--radius-lg);
-}
-.m-avatar-img {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-.m-avatar-fallback {
-  --icon-size: 55%;
-}
+.m-avatar[data-shape="rounded"] .m-avatar-face { border-radius: var(--radius-lg); }
+.m-avatar-img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.m-avatar-fallback { --icon-size: 55%; }
 
 /* E11 fallback first (works everywhere): cut a circle where the badge sits */
 .m-avatar[data-status] .m-avatar-face {
-  mask: radial-gradient(
-    circle at var(--cx) var(--cx),
-    transparent var(--r),
-    var(--black) calc(var(--r) + var(--space-px))
-  );
+  mask: radial-gradient(circle at var(--cx) var(--cx), transparent var(--r), var(--black) calc(var(--r) + var(--space-px)));
 }
 .m-avatar[data-status]:dir(rtl) .m-avatar-face {
-  mask: radial-gradient(
-    circle at calc(var(--check) / 2) var(--cx),
-    transparent var(--r),
-    var(--black) calc(var(--r) + var(--space-px))
-  );
+  mask: radial-gradient(circle at calc(var(--check) / 2) var(--cx), transparent var(--r), var(--black) calc(var(--r) + var(--space-px)));
 }
 
 .m-avatar-status {
@@ -72,32 +52,12 @@
   block-size: var(--check);
   border-radius: var(--radius-full);
   color: var(--white);
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    scale var(--dur-base) var(--ease-spring);
+  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-base) var(--ease-spring);
 }
-.m-avatar-status .m-icon {
-  --icon-size: 70%;
-  --icon-stroke: var(--mark-stroke);
-}
-.m-avatar-status[data-status='online'] {
-  background: var(--status-online);
-}
-.m-avatar-status[data-status='away'] {
-  background: var(--status-away);
-  color: var(--warning-contrast);
-}
-.m-avatar-status[data-status='busy'] {
-  background: var(--status-busy);
-}
-.m-avatar-status[data-status='offline'] {
-  background: var(--status-offline);
-}
-.m-avatar .m-tooltip-anchor {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-end: 0;
-}
-.m-avatar .m-tooltip-anchor .m-avatar-status {
-  position: static;
-}
+.m-avatar-status .m-icon { --icon-size: 70%; --icon-stroke: var(--mark-stroke); }
+.m-avatar-status[data-status="online"]  { background: var(--status-online); }
+.m-avatar-status[data-status="away"]    { background: var(--status-away); color: var(--warning-contrast); }
+.m-avatar-status[data-status="busy"]    { background: var(--status-busy); }
+.m-avatar-status[data-status="offline"] { background: var(--status-offline); }
+.m-avatar .m-tooltip-anchor { position: absolute; inset-block-end: 0; inset-inline-end: 0; }
+.m-avatar .m-tooltip-anchor .m-avatar-status { position: static; }

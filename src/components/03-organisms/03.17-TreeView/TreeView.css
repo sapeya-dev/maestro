@@ -1,8 +1,7 @@
 /* ============================================================
    TreeView · APG tree organism (#44, tokens-only, zero shadows).
    ============================================================ */
-.m-tree,
-.m-tree-group {
+.m-tree, .m-tree-group {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -24,7 +23,7 @@
 .m-tree-row:hover {
   background: var(--bg-control);
 }
-.m-tree-row[aria-selected='true'] {
+.m-tree-row[aria-selected="true"] {
   background: var(--bg-selected);
   color: var(--primary-11);
 }

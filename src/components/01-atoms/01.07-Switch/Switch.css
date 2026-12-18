@@ -12,27 +12,11 @@
   font-size: var(--text-md);
   line-height: var(--lh-md);
 }
-.m-switch-wrap[data-size='sm'] {
-  --track-w: var(--switch-w-sm);
-  --track-h: var(--switch-h-sm);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-}
-.m-switch-wrap[data-size='lg'] {
-  --track-w: var(--switch-w-lg);
-  --track-h: var(--switch-h-lg);
-}
-.m-switch-wrap[data-density='compact'] {
-  gap: var(--space-2);
-}
-.m-switch-wrap[data-density='spacious'] {
-  gap: var(--space-4);
-}
-.m-switch-wrap:not([data-tone]) {
-  --tone-solid: var(--primary-9);
-  --tone-solid-hover: var(--primary-10);
-  --tone-text: var(--primary-11);
-}
+.m-switch-wrap[data-size="sm"] { --track-w: var(--switch-w-sm); --track-h: var(--switch-h-sm); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-switch-wrap[data-size="lg"] { --track-w: var(--switch-w-lg); --track-h: var(--switch-h-lg); }
+.m-switch-wrap[data-density="compact"] { gap: var(--space-2); }
+.m-switch-wrap[data-density="spacious"] { gap: var(--space-4); }
+.m-switch-wrap:not([data-tone]) { --tone-solid: var(--primary-9); --tone-solid-hover: var(--primary-10); --tone-text: var(--primary-11); }
 
 .m-switch {
   position: relative;
@@ -45,27 +29,15 @@
   background: var(--base-7);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--dur-base) var(--ease-out),
-    outline-offset var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-base) var(--ease-out), outline-offset var(--dur-fast) var(--ease-out);
 }
 /* 44px hit area, decorative */
-.m-switch::after {
-  content: '';
-  position: absolute;
-  inset: calc((var(--track-h) - var(--hit-target)) / 2) 0;
-}
+.m-switch::after { content: ""; position: absolute; inset: calc((var(--track-h) - var(--hit-target)) / 2) 0; }
 @media (hover: hover) {
-  .m-switch:hover:not(:disabled) {
-    background: var(--base-8);
-  }
-  .m-switch[data-state='on']:hover:not(:disabled) {
-    background: var(--tone-solid-hover);
-  }
+  .m-switch:hover:not(:disabled) { background: var(--base-8); }
+  .m-switch[data-state="on"]:hover:not(:disabled) { background: var(--tone-solid-hover); }
 }
-.m-switch[data-state='on'] {
-  background: var(--tone-solid);
-}
+.m-switch[data-state="on"] { background: var(--tone-solid); }
 
 .m-switch-thumb {
   position: relative;
@@ -82,41 +54,14 @@
     scale var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
-.m-switch[data-state='on'] .m-switch-thumb {
-  translate: var(--travel) 0;
-  color: var(--tone-text);
-}
-.m-switch:dir(rtl)[data-state='on'] .m-switch-thumb {
-  translate: calc(-1 * var(--travel)) 0;
-}
-.m-switch:active:not(:disabled) .m-switch-thumb {
-  scale: var(--squash-x) var(--squash-y);
-}
+.m-switch[data-state="on"] .m-switch-thumb { translate: var(--travel) 0; color: var(--tone-text); }
+.m-switch:dir(rtl)[data-state="on"] .m-switch-thumb { translate: calc(-1 * var(--travel)) 0; }
+.m-switch:active:not(:disabled) .m-switch-thumb { scale: var(--squash-x) var(--squash-y); }
 
-.m-switch-thumb svg {
-  inline-size: 60%;
-  block-size: 60%;
-  overflow: visible;
-}
-.m-switch-glyph {
-  stroke: currentColor;
-  stroke-width: var(--mark-stroke);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+.m-switch-thumb svg { inline-size: 60%; block-size: 60%; overflow: visible; }
+.m-switch-glyph { stroke: currentColor; stroke-width: var(--mark-stroke); stroke-linecap: round; stroke-linejoin: round; }
 
-.m-switch:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
-.m-switch-wrap[data-disabled] .m-switch-label {
-  opacity: var(--opacity-disabled);
-}
-.m-switch-label {
-  cursor: pointer;
-}
-@media (forced-colors: active) {
-  .m-switch {
-    border: var(--border-width) solid CanvasText;
-  }
-}
+.m-switch:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.m-switch-wrap[data-disabled] .m-switch-label { opacity: var(--opacity-disabled); }
+.m-switch-label { cursor: pointer; }
+@media (forced-colors: active) { .m-switch { border: var(--border-width) solid CanvasText; } }

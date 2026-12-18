@@ -8,12 +8,8 @@
   opacity: 1;
   transition: opacity var(--dur-expand) var(--ease-expand);
 }
-.m-dialog-scrim:is([data-status='initial'], [data-status='close']) {
-  opacity: 0;
-}
-.m-dialog-scrim[data-status='close'] {
-  transition: opacity var(--dur-collapse) var(--ease-collapse);
-}
+.m-dialog-scrim:is([data-status="initial"], [data-status="close"]) { opacity: 0; }
+.m-dialog-scrim[data-status="close"] { transition: opacity var(--dur-collapse) var(--ease-collapse); }
 
 .m-dialog {
   z-index: var(--z-modal);
@@ -31,49 +27,24 @@
   transform-origin: var(--dialog-origin, 50% 50%);
   scale: 1;
   opacity: 1;
-  transition:
-    scale var(--dur-expand) var(--ease-expand),
-    opacity var(--dur-expand) var(--ease-expand);
+  transition: scale var(--dur-expand) var(--ease-expand), opacity var(--dur-expand) var(--ease-expand);
 }
 /* the danger band is drawn in that top padding: no opaque strip over it */
-.m-dialog[data-danger='band'] {
-  --sm-mask: transparent;
-  --sm-pt: calc(var(--surface-pad) + var(--stripe-band-height));
-}
-.m-dialog[data-size='sm'] {
-  inline-size: min(calc(var(--measure-dialog) * 0.75), 100%);
-}
-.m-dialog[data-size='lg'] {
-  inline-size: min(calc(var(--measure-dialog) * 1.5), 100%);
-}
-.m-dialog[data-status='initial'] {
-  scale: 0.6;
+.m-dialog[data-danger="band"] { --sm-mask: transparent; --sm-pt: calc(var(--surface-pad) + var(--stripe-band-height)); }
+.m-dialog[data-size="sm"] { inline-size: min(calc(var(--measure-dialog) * .75), 100%); }
+.m-dialog[data-size="lg"] { inline-size: min(calc(var(--measure-dialog) * 1.5), 100%); }
+.m-dialog[data-status="initial"] { scale: .6; opacity: 0; }
+.m-dialog[data-status="close"] {
+  scale: .96;
   opacity: 0;
-}
-.m-dialog[data-status='close'] {
-  scale: 0.96;
-  opacity: 0;
-  transition:
-    scale var(--dur-collapse) var(--ease-collapse),
-    opacity var(--dur-collapse) var(--ease-collapse);
+  transition: scale var(--dur-collapse) var(--ease-collapse), opacity var(--dur-collapse) var(--ease-collapse);
 }
 /* Reduced motion / motion none: fade only, no growth (B6). */
-@media (prefers-reduced-motion: reduce) {
-  .m-dialog[data-status] {
-    scale: 1;
-  }
-}
-[data-reduced-motion='true'] .m-dialog[data-status],
-[data-motion='none'] .m-dialog[data-status] {
-  scale: 1;
-}
+@media (prefers-reduced-motion: reduce) { .m-dialog[data-status] { scale: 1; } }
+[data-reduced-motion="true"] .m-dialog[data-status],
+[data-motion="none"] .m-dialog[data-status] { scale: 1; }
 
-.m-dialog-head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding-inline-end: var(--control-sm);
-}
+.m-dialog-head { display: flex; align-items: flex-start; gap: var(--space-3); padding-inline-end: var(--control-sm); }
 .m-dialog-title {
   display: flex;
   align-items: center;
@@ -85,32 +56,13 @@
   font-weight: var(--weight-semibold);
   color: var(--text-strong);
 }
-.m-dialog-title-icon {
-  flex: none;
-  color: var(--danger-11);
-}
+.m-dialog-title-icon { flex: none; color: var(--danger-11); }
 .m-dialog-close {
   position: absolute;
   inset-block-start: calc(var(--surface-pad) - var(--space-1));
   inset-inline-end: calc(var(--surface-pad) - var(--space-2));
 }
-.m-dialog[data-danger='band'] .m-dialog-close {
-  inset-block-start: calc(var(--surface-pad) + var(--stripe-band-height) - var(--space-1));
-}
-.m-dialog-description {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-}
-.m-dialog-body {
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-}
-.m-dialog-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  margin-block-start: var(--space-2);
-}
+.m-dialog[data-danger="band"] .m-dialog-close { inset-block-start: calc(var(--surface-pad) + var(--stripe-band-height) - var(--space-1)); }
+.m-dialog-description { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-dialog-body { font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-dialog-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-block-start: var(--space-2); }

@@ -15,80 +15,26 @@
   font-weight: var(--weight-semibold);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 /* B4.5: the icon side gets .125em less padding so icon + text look centred. Logical property,
    so it follows the icon in RTL. Every size sets --badge-pad, so the trim holds at all sizes. */
-.m-badge:has(> .m-badge-icon):not([data-icon-only]) {
-  padding-inline-start: calc(var(--badge-pad) - var(--icon-side-trim));
-}
-.m-badge[data-icon-only] {
-  aspect-ratio: 1;
-  padding: 0;
-  justify-content: center;
-}
-.m-badge[data-shape='rounded'] {
-  border-radius: var(--radius-sm);
-}
-.m-badge[data-shape='square'] {
-  border-radius: var(--radius-xs);
-}
-.m-badge[data-size='sm'] {
-  --badge-pad: var(--space-1);
-  min-block-size: var(--lh-xs);
-  font-size: var(--text-2xs);
-  line-height: var(--lh-2xs);
-}
-.m-badge[data-size='lg'] {
-  --badge-pad: var(--space-3);
-  min-block-size: var(--control-sm);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-}
-.m-badge[data-variant='solid'] {
-  background: var(--tone-solid);
-  color: var(--tone-on);
-}
-.m-badge[data-variant='outline'] {
-  background: transparent;
-  border-color: var(--tone-border);
-}
+.m-badge:has(> .m-badge-icon):not([data-icon-only]) { padding-inline-start: calc(var(--badge-pad) - var(--icon-side-trim)); }
+.m-badge[data-icon-only] { aspect-ratio: 1; padding: 0; justify-content: center; }
+.m-badge[data-shape="rounded"] { border-radius: var(--radius-sm); }
+.m-badge[data-shape="square"] { border-radius: var(--radius-xs); }
+.m-badge[data-size="sm"] { --badge-pad: var(--space-1); min-block-size: var(--lh-xs); font-size: var(--text-2xs); line-height: var(--lh-2xs); }
+.m-badge[data-size="lg"] { --badge-pad: var(--space-3); min-block-size: var(--control-sm); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.m-badge[data-variant="solid"] { background: var(--tone-solid); color: var(--tone-on); }
+.m-badge[data-variant="outline"] { background: transparent; border-color: var(--tone-border); }
 /* Icon = one line box (16px at md, 20px at lg), block so no baseline gap pushes it off-centre. */
-.m-badge-icon {
-  --icon-size: 1lh;
-  display: block;
-  flex: none;
-}
-@media (forced-colors: active) {
-  .m-badge {
-    border-color: CanvasText;
-  }
-}
+.m-badge-icon { --icon-size: 1lh; display: block; flex: none; }
+@media (forced-colors: active) { .m-badge { border-color: CanvasText; } }
 
 /* Notification pop (transitions inventory: notification badge): diagonal slide from the inline end +
    block start with a spring scale. Logical via --pop-x so it mirrors in RTL. */
-.m-badge[data-pop] {
-  --pop-x: 0.5em;
-  animation: m-badge-pop var(--dur-expand) var(--ease-spring) both;
-}
-.m-badge[data-pop]:dir(rtl) {
-  --pop-x: -0.5em;
-}
-@keyframes m-badge-pop {
-  from {
-    opacity: 0;
-    scale: 0.4;
-    translate: var(--pop-x) -0.5em;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .m-badge[data-pop] {
-    animation: none;
-  }
-}
-[data-reduced-motion='true'] .m-badge[data-pop],
-[data-motion='none'] .m-badge[data-pop] {
-  animation: none;
-}
+.m-badge[data-pop] { --pop-x: .5em; animation: m-badge-pop var(--dur-expand) var(--ease-spring) both; }
+.m-badge[data-pop]:dir(rtl) { --pop-x: -.5em; }
+@keyframes m-badge-pop { from { opacity: 0; scale: .4; translate: var(--pop-x) -.5em; } }
+@media (prefers-reduced-motion: reduce) { .m-badge[data-pop] { animation: none; } }
+[data-reduced-motion="true"] .m-badge[data-pop], [data-motion="none"] .m-badge[data-pop] { animation: none; }

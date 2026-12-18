@@ -1,66 +1,20 @@
 /* ViewStack · pages slide side by side (Sidebar expand timing). --sgn flips for back and for RTL. */
-.m-viewstack {
-  --sgn: 1;
-  display: grid;
-  overflow: clip;
-}
-.m-viewstack[data-direction='back'] {
-  --sgn: -1;
-}
-.m-viewstack:dir(rtl) {
-  --sgn: -1;
-}
-.m-viewstack[data-direction='back']:dir(rtl) {
-  --sgn: 1;
-}
-.m-viewstack-pane {
-  grid-area: 1 / 1;
-  min-inline-size: 0;
-}
-.m-viewstack-pane[data-state='in'] {
-  animation: m-view-in var(--dur-expand) var(--ease-expand) both;
-}
-.m-viewstack-pane[data-state='out'] {
-  pointer-events: none;
-  animation: m-view-out var(--dur-expand) var(--ease-expand) both;
-}
-@keyframes m-view-in {
-  from {
-    translate: calc(var(--sgn) * 100%) 0;
-  }
-}
-@keyframes m-view-out {
-  to {
-    translate: calc(var(--sgn) * -100%) 0;
-  }
-}
+.m-viewstack { --sgn: 1; display: grid; overflow: clip; }
+.m-viewstack[data-direction="back"] { --sgn: -1; }
+.m-viewstack:dir(rtl) { --sgn: -1; }
+.m-viewstack[data-direction="back"]:dir(rtl) { --sgn: 1; }
+.m-viewstack-pane { grid-area: 1 / 1; min-inline-size: 0; }
+.m-viewstack-pane[data-state="in"] { animation: m-view-in var(--dur-expand) var(--ease-expand) both; }
+.m-viewstack-pane[data-state="out"] { pointer-events: none; animation: m-view-out var(--dur-expand) var(--ease-expand) both; }
+@keyframes m-view-in { from { translate: calc(var(--sgn) * 100%) 0; } }
+@keyframes m-view-out { to { translate: calc(var(--sgn) * -100%) 0; } }
 /* Reduced / none: a plain short crossfade, still firing animationend so the old page unmounts. */
 @media (prefers-reduced-motion: reduce) {
-  .m-viewstack-pane[data-state] {
-    animation-name: m-view-fade;
-  }
-  .m-viewstack-pane[data-state='out'] {
-    animation-name: m-view-fade-out;
-  }
+  .m-viewstack-pane[data-state] { animation-name: m-view-fade; }
+  .m-viewstack-pane[data-state="out"] { animation-name: m-view-fade-out; }
 }
-[data-reduced-motion='true'] .m-viewstack-pane[data-state='in'],
-[data-motion='none'] .m-viewstack-pane[data-state='in'] {
-  animation-name: m-view-fade;
-}
-[data-reduced-motion='true'] .m-viewstack-pane[data-state='out'],
-[data-motion='none'] .m-viewstack-pane[data-state='out'] {
-  animation-name: m-view-fade-out;
-}
-[data-motion='none'] .m-viewstack-pane[data-state] {
-  animation-duration: 1ms;
-}
-@keyframes m-view-fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes m-view-fade-out {
-  to {
-    opacity: 0;
-  }
-}
+[data-reduced-motion="true"] .m-viewstack-pane[data-state="in"], [data-motion="none"] .m-viewstack-pane[data-state="in"] { animation-name: m-view-fade; }
+[data-reduced-motion="true"] .m-viewstack-pane[data-state="out"], [data-motion="none"] .m-viewstack-pane[data-state="out"] { animation-name: m-view-fade-out; }
+[data-motion="none"] .m-viewstack-pane[data-state] { animation-duration: 1ms; }
+@keyframes m-view-fade { from { opacity: 0; } }
+@keyframes m-view-fade-out { to { opacity: 0; } }
