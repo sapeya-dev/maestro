@@ -91,7 +91,7 @@ describe('NotchPanel', () => {
     const ring = screen.getByRole('radio', { name: 'Sonido' });
     expect(ring).toHaveAttribute('aria-checked', 'true');
     expect(screen.getAllByRole('radio').filter((r) => r.tabIndex === 0)).toHaveLength(1);
-    ring.focus();
+    await waitFor(() => expect(ring).toHaveFocus());
     await userEvent.keyboard('{ArrowDown}');
     expect(screen.getByRole('radio', { name: 'Silencio' })).toHaveFocus();
     expect(screen.getByRole('radio', { name: 'Silencio' })).toHaveAttribute('aria-checked', 'true');
