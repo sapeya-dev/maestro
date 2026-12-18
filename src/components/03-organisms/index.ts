@@ -20,3 +20,4 @@ export { useVirtualList, type VirtualRange } from './03.15-List/useVirtualList';
 export { Carousel, type CarouselProps, type CarouselSlide } from './03.16-Carousel/Carousel';
 export { TreeView, type TreeViewProps, type TreeNode } from './03.17-TreeView/TreeView';
 export { NotificationCenter, type NotificationCenterProps, type NotificationItem } from './03.18-NotificationCenter/NotificationCenter';
+export { SettingsPage, type SettingsPageProps, type SettingsRow } from './03.19-SettingsPage/SettingsPage';
