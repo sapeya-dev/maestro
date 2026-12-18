@@ -22,3 +22,4 @@ export { TreeView, type TreeViewProps, type TreeNode } from './03.17-TreeView/Tr
 export { NotificationCenter, type NotificationCenterProps, type NotificationItem } from './03.18-NotificationCenter/NotificationCenter';
 export { SettingsPage, type SettingsPageProps, type SettingsRow } from './03.19-SettingsPage/SettingsPage';
 export { AppShell, type AppShellProps } from './03.20-AppShell/AppShell';
+export { ConsentBanner, type ConsentBannerProps, type ConsentCategory, type ConsentPreferences } from './03.21-ConsentBanner/ConsentBanner';

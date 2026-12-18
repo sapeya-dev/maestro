@@ -1,0 +1,171 @@
+import { useCallback, useState } from 'react';
+import { dataApi, type DataApi } from '../../../styles/types';
+import { cx } from '../../../utils/cx';
+import { Button } from '../../01-atoms';
+import { Dialog } from '../03.01-Dialog/Dialog';
+import './ConsentBanner.css';
+
+export interface ConsentCategory {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+  readonly required?: boolean;
+}
+
+export type ConsentPreferences = Record<string, boolean>;
+
+export interface ConsentBannerProps extends Pick<DataApi, 'density' | 'motion'> {
+  title?: string;
+  description?: string;
+  categories?: ReadonlyArray<ConsentCategory>;
+  /** Storage key for SSR-safe localStorage persistence. Pass null to disable persistence. */
+  storageKey?: string | null;
+  onSave?: (prefs: ConsentPreferences) => void;
+  className?: string;
+}
+
+const DEFAULT_CATEGORIES: ReadonlyArray<ConsentCategory> = [
+  { id: 'essential', label: 'Essential', description: 'Required for core site functionality.', required: true },
+  { id: 'analytics', label: 'Analytics', description: 'Helps us understand aggregate usage.' },
+  { id: 'marketing', label: 'Marketing', description: 'Used for campaign attribution.' },
+];
+
+function readStoredConsent(key: string | null): ConsentPreferences | null {
+  if (!key || typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as ConsentPreferences) : null;
+  } catch {
+    return null;
+  }
+}
+
+function buildDefaults(categories: ReadonlyArray<ConsentCategory>, acceptAll: boolean): ConsentPreferences {
+  const out: ConsentPreferences = {};
+  for (const cat of categories) {
+    out[cat.id] = cat.required ? true : acceptAll;
+  }
+  return out;
+}
+
+/**
+ * Ethical ConsentBanner organism (#53):
+ * - Accept all and Reject all share equal visual prominence (same variant and size).
+ * - Optional categories are never pre-ticked.
+ * - Granular preferences dialog + SSR-safe localStorage persistence + reopenable trigger.
+ */
+export function ConsentBanner({
+  title = 'Privacy preferences',
+  description = 'We use essential storage to run this site. Optional categories stay off unless you enable them.',
+  categories = DEFAULT_CATEGORIES,
+  storageKey = 'maestro-consent',
+  onSave,
+  density,
+  motion,
+  className,
+}: ConsentBannerProps) {
+  const [saved, setSaved] = useState<ConsentPreferences | null>(() => readStoredConsent(storageKey));
+  const [draft, setDraft] = useState<ConsentPreferences>(() => saved ?? buildDefaults(categories, false));
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const persist = useCallback((next: ConsentPreferences) => {
+    setSaved(next);
+    setDraft(next);
+    if (storageKey && typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota / private mode failures
+      }
+    }
+    onSave?.(next);
+  }, [storageKey, onSave]);
+
+  const handleAcceptAll = () => {
+    persist(buildDefaults(categories, true));
+    setDialogOpen(false);
+  };
+
+  const handleRejectAll = () => {
+    persist(buildDefaults(categories, false));
+    setDialogOpen(false);
+  };
+
+  const handleSaveCustom = () => {
+    persist(draft);
+    setDialogOpen(false);
+  };
+
+  return (
+    <>
+      {saved ? (
+        <Button variant="ghost" size="sm" onClick={() => setDialogOpen(true)}>
+          Cookie preferences
+        </Button>
+      ) : (
+        <section
+          role="region"
+          aria-label={title}
+          className={cx('m-consent', className)}
+          {...dataApi({ density, motion })}
+        >
+          <div className="m-consent-copy">
+            <h2 className="m-consent-title">{title}</h2>
+            <p className="m-consent-desc">{description}</p>
+          </div>
+          <div className="m-consent-actions">
+            <Button variant="outline" size="md" onClick={handleRejectAll}>
+              Reject all
+            </Button>
+            <Button variant="outline" size="md" onClick={handleAcceptAll}>
+              Accept all
+            </Button>
+            <Button variant="ghost" size="md" onClick={() => setDialogOpen(true)}>
+              Preferences
+            </Button>
+          </div>
+        </section>
+      )}
+
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title="Manage privacy preferences"
+        description="Optional categories remain off by default until you opt in."
+      >
+        <div className="m-consent-categories">
+          {categories.map((cat) => (
+            <div key={cat.id} className="m-consent-category">
+              <div>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(cat.required || draft[cat.id])}
+                    disabled={cat.required}
+                    onChange={(e) => {
+                      const checked = e.currentTarget.checked;
+                      setDraft((prev) => ({ ...prev, [cat.id]: checked }));
+                    }}
+                  />
+                  <span>{cat.label}</span>
+                </label>
+                <p>{cat.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="m-consent-actions">
+          <Button variant="outline" size="sm" onClick={handleRejectAll}>
+            Reject all
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleAcceptAll}>
+            Accept all
+          </Button>
+          <Button variant="solid" size="sm" onClick={handleSaveCustom}>
+            Save preferences
+          </Button>
+        </div>
+      </Dialog>
+    </>
+  );
+}
