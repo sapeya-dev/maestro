@@ -1,0 +1,166 @@
+/* ============================================================
+   DataGrid · Virtualized, keyboard-navigable grid organism (#38).
+   Tokens-only, zero shadows, RTL logical properties.
+   ============================================================ */
+.m-datagrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border: var(--border-1) solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: var(--space-3);
+}
+.m-datagrid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.m-datagrid-meta {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.m-datagrid-col-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-1) solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.m-datagrid-col-menu-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.m-datagrid-col-menu-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.m-datagrid-col-menu-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.m-datagrid-viewport {
+  position: relative;
+  overflow: auto;
+  border: var(--border-1) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.m-datagrid-grid {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: max-content;
+}
+.m-datagrid-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  background: var(--bg-subtle);
+  border-block-end: var(--border-1) solid var(--border-default);
+}
+.m-datagrid-row {
+  display: flex;
+  align-items: stretch;
+  border-block-end: var(--border-1) solid var(--border-subtle);
+}
+.m-datagrid-cell,
+.m-datagrid-th {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  box-sizing: border-box;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  border-inline-end: var(--border-1) solid var(--border-subtle);
+}
+.m-datagrid-th {
+  font-weight: var(--weight-semibold);
+  background: var(--bg-subtle);
+  justify-content: space-between;
+}
+.m-datagrid-cell[data-numeric="true"],
+.m-datagrid-th[data-numeric="true"] {
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.m-datagrid-cell[data-pinned="true"],
+.m-datagrid-th[data-pinned="true"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--z-sticky);
+  background: var(--bg-surface);
+  border-inline-end: var(--border-1) solid var(--border-strong);
+}
+.m-datagrid-th[data-pinned="true"] {
+  background: var(--bg-subtle);
+}
+.m-datagrid-cell:focus-visible,
+.m-datagrid-th:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: calc(var(--focus-width) * -1);
+}
+.m-datagrid-sort-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.m-datagrid-resize {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: var(--space-2);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: col-resize;
+}
+.m-datagrid-resize:hover,
+.m-datagrid-resize:focus-visible {
+  background: var(--primary-9);
+}
+.m-datagrid-filter-input,
+.m-datagrid-edit-input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-1) solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+}
+.m-datagrid-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.m-datagrid-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}

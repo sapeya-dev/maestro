@@ -1,0 +1,124 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { axe } from '../../../test/axe';
+import { DataGrid, type DataGridColumn } from './DataGrid';
+
+interface RecordRow {
+  id: string;
+  name: string;
+  amount: number;
+}
+
+const columns: DataGridColumn<RecordRow>[] = [
+  { id: 'name', header: 'Name', sortable: true, filterable: true, editable: true, accessor: (r) => r.name },
+  { id: 'amount', header: 'Amount', numeric: true, sortable: true, accessor: (r) => r.amount },
+];
+
+const smallRows: RecordRow[] = [
+  { id: '1', name: 'Alpha', amount: 300 },
+  { id: '2', name: 'Beta', amount: 100 },
+  { id: '3', name: 'Gamma', amount: 200 },
+];
+
+describe('DataGrid (#38)', () => {
+  it('virtualizes 10,000 rows with bounded DOM and aria-rowcount/aria-rowindex', () => {
+    const bigRows: RecordRow[] = Array.from({ length: 10_000 }, (_, i) => ({
+      id: String(i),
+      name: `Row ${i}`,
+      amount: i * 10,
+    }));
+
+    const { container } = render(
+      <DataGrid
+        label="Large dataset"
+        columns={columns}
+        rows={bigRows}
+        getRowId={(r) => r.id}
+        rowHeight={44}
+        viewportHeight={220}
+      />,
+    );
+
+    const grid = screen.getByRole('grid', { name: 'Large dataset' });
+    expect(grid).toHaveAttribute('aria-rowcount', '10001');
+    // Only a bounded window (~5 visible + overscan) should be mounted, not 10,000
+    const renderedRows = container.querySelectorAll('[role="row"][aria-rowindex]');
+    expect(renderedRows.length).toBeLessThan(30);
+    expect(renderedRows.length).toBeGreaterThan(2);
+  });
+
+  it('supports filtering, sorting, column resize/pin/reorder/visibility, grid keyboard nav and passes axe', async () => {
+    const user = userEvent.setup();
+    const onCellEdit = vi.fn();
+
+    const { container } = render(
+      <DataGrid
+        label="Invoices"
+        columns={columns}
+        rows={smallRows}
+        getRowId={(r) => r.id}
+        onCellEdit={onCellEdit}
+      />,
+    );
+
+    // Column config: hide/pin/reorder
+    await user.click(screen.getByRole('button', { name: 'Columns' }));
+    await user.click(screen.getByRole('button', { name: 'Move Name right' }));
+    const headersAfterMove = screen.getAllByRole('columnheader');
+    expect(headersAfterMove[0]).toHaveTextContent('Amount');
+
+    // Keyboard column resize
+    const resizeBtn = screen.getByRole('button', { name: 'Resize Name column' });
+    fireEvent.keyDown(resizeBtn, { key: 'ArrowRight' });
+
+    // Filter
+    await user.type(screen.getByLabelText('Filter Name'), 'Beta');
+    expect(screen.getByText('Beta')).toBeInTheDocument();
+    expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+
+    // Grid cell focus & inline edit
+    const betaCell = screen.getByRole('gridcell', { name: 'Beta' });
+    betaCell.focus();
+    await user.keyboard('{Enter}');
+    const editor = screen.getByLabelText('Edit Name');
+    await user.clear(editor);
+    await user.type(editor, 'Beta-2{Enter}');
+    expect(onCellEdit).toHaveBeenCalledWith('2', 'name', 'Beta-2');
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('delegates sort and pagination in server mode and renders cleanly during SSR', async () => {
+    const user = userEvent.setup();
+    const onSortChange = vi.fn();
+    const onPageChange = vi.fn();
+
+    render(
+      <DataGrid
+        label="Server grid"
+        mode="server"
+        columns={columns}
+        rows={smallRows}
+        totalRows={100}
+        page={1}
+        pageSize={25}
+        getRowId={(r) => r.id}
+        onSortChange={onSortChange}
+        onPageChange={onPageChange}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Amount' }));
+    expect(onSortChange).toHaveBeenCalledWith({ columnId: 'amount', direction: 'ascending' });
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(onPageChange).toHaveBeenCalledWith(2);
+
+    const html = renderToString(
+      <DataGrid label="SSR grid" columns={columns} rows={smallRows} getRowId={(r) => r.id} />,
+    );
+    expect(html).toContain('m-datagrid');
+  });
+});

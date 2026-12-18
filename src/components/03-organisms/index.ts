@@ -26,3 +26,4 @@ export { ConsentBanner, type ConsentBannerProps, type ConsentCategory, type Cons
 export { OnboardingChecklist, OnboardingTour, type OnboardingChecklistProps, type OnboardingTask, type OnboardingTourProps, type TourStep } from './03.22-Onboarding/Onboarding';
 export { SwipeRow, PullToRefresh, type SwipeRowProps, type PullToRefreshProps } from './03.23-Gestures/Gestures';
 export { Chart, type ChartProps, type ChartKind, type ChartSeries, type ChartDatum } from './03.24-Chart/Chart';
+export { DataGrid, type DataGridProps, type DataGridColumn, type DataGridSort } from './03.25-DataGrid/DataGrid';
