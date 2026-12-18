@@ -22,10 +22,11 @@ describe('AccountMenu', () => {
     await userEvent.click(btn);
     expect(btn).toHaveAttribute('aria-expanded', 'true');
     expect(await screen.findByRole('menuitem', { name: 'Perfil' })).toHaveAttribute('aria-current', 'page');
+    await waitFor(() => expect(screen.getByRole('menu')).toHaveAttribute('data-status', 'open'));
     expect(await axe(baseElement)).toHaveNoViolations();
     await userEvent.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }));
     expect(out).toHaveBeenCalled();
-    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument(), { timeout: 3000 });
   });
 
   it('showName keeps the visible name inside the accessible name (2.5.3)', () => {

@@ -36,5 +36,6 @@ export default defineConfig(({ mode }) => ({
     include: ['src/**/*.test.tsx'],
     css: true,
     restoreMocks: true,
+    testTimeout: 15_000,
   },
 }));

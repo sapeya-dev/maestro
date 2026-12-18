@@ -5,19 +5,19 @@ import { createToaster } from './store';
 import { Toaster } from './Toast';
 import toastCss from './Toast.css?raw';
 
-beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: false }));
-afterEach(() => vi.useRealTimers());
-
 describe('Toaster', () => {
   it('announces through one polite region, names the landmark and passes axe', async () => {
     const store = createToaster();
     const { container } = render(<Toaster toaster={store} />);
-    act(() => void store.show({ title: 'Factura enviada', tone: 'success' }));
+    act(() => void store.show({ title: 'Factura enviada', tone: 'success', duration: Infinity }));
     expect(screen.getByRole('region', { name: /Notificaciones/ })).toBeInTheDocument();
     expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('Factura enviada');
-    vi.useRealTimers();
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  describe('timers and stacking', () => {
+    beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: false }));
+    afterEach(() => vi.useRealTimers());
 
   it('closes itself after --dur-toast, and the exit removes it', () => {
     const store = createToaster();
@@ -71,6 +71,7 @@ describe('Toaster', () => {
     expect(items[3]).toHaveAttribute('data-hidden');
     expect(items[3]).toHaveAttribute('aria-hidden', 'true');
     expect((items[2] as HTMLElement).style.getPropertyValue('--i')).toBe('2');
+  });
   });
 });
 
