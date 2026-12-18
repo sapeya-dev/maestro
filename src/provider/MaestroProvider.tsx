@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { LocaleProvider, type MaestroMessages } from '../i18n';
+import { Toaster, type ToasterProps } from '../components/02-molecules';
+import type { Density, Motion } from '../styles/types';
+import {
+  MaestroContext,
+  type Direction,
+  type MaestroContextValue,
+  type ResolvedTheme,
+  type ThemePreference,
+} from './context';
+
+export interface MaestroProviderProps {
+  /** Initial or controlled theme preference (`'light' | 'dark' | 'system'`). Defaults to `'system'`. */
+  theme?: ThemePreference;
+  /** Optional `localStorage` key to persist user theme overrides across reloads (SSR-safe). */
+  storageKey?: string;
+  /** Initial density (`'compact' | 'comfortable' | 'spacious'`). Defaults to `'comfortable'`. */
+  density?: Density;
+  /** Initial motion level (`'subtle' | 'expressive' | 'none'`). Defaults to `'subtle'`. */
+  motion?: Motion;
+  /** Optional explicit reduced-motion override written to `data-reduced-motion`. */
+  reducedMotion?: boolean;
+  /** BCP-47 locale forwarded to `LocaleProvider` (e.g. `'en'`, `'es'`). */
+  locale?: string;
+  /** Partial message overrides forwarded to `LocaleProvider`. */
+  messages?: Partial<MaestroMessages>;
+  /** Text direction (`'ltr' | 'rtl'`). Defaults to `'ltr'`. */
+  dir?: Direction;
+  /**
+   * Mounts a root `Toaster` when `true` or given `ToasterProps`.
+   * Defaults to `false` so apps mounting their own `Toaster` avoid duplicates.
+   */
+  toaster?: boolean | ToasterProps;
+  /**
+   * Where `data-theme`, `data-density`, `data-motion`, and `dir` are applied:
+   * - `'document'` (default): syncs `document.documentElement`.
+   * - `'wrapper'`: scopes attributes to a wrapper `<div>` (ideal for embedded previews/tests).
+   */
+  target?: 'document' | 'wrapper';
+  children: ReactNode;
+}
+
+function readStoredTheme(storageKey?: string): ThemePreference | undefined {
+  if (!storageKey || typeof window === 'undefined') return undefined;
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (raw === 'light' || raw === 'dark' || raw === 'system') return raw;
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function readSystemTheme(): ResolvedTheme {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+/**
+ * Unified root provider for Maestro applications: coordinates theme (including
+ * `'system'` + optional persistence), density, motion, text direction, `LocaleProvider`,
+ * and an optional `Toaster`.
+ */
+export function MaestroProvider({
+  theme: initialTheme = 'system',
+  storageKey,
+  density: initialDensity = 'comfortable',
+  motion: initialMotion = 'subtle',
+  reducedMotion,
+  locale,
+  messages,
+  dir: initialDir = 'ltr',
+  toaster = false,
+  target = 'document',
+  children,
+}: MaestroProviderProps) {
+  const [theme, setThemeState] = useState<ThemePreference>(
+    () => readStoredTheme(storageKey) ?? initialTheme,
+  );
+  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(readSystemTheme);
+  const [density, setDensity] = useState<Density>(initialDensity);
+  const [motion, setMotion] = useState<Motion>(initialMotion);
+  const [dir, setDir] = useState<Direction>(initialDir);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemTheme(e.matches ? 'dark' : 'light');
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const setTheme = useCallback((next: ThemePreference) => {
+    setThemeState(next);
+    if (!storageKey || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(storageKey, next);
+    } catch {
+      // Ignore quota / private-mode storage errors
+    }
+  }, [storageKey]);
+
+  const resolvedTheme: ResolvedTheme = theme === 'system' ? systemTheme : theme;
+
+  useEffect(() => {
+    if (target !== 'document' || typeof document === 'undefined') return;
+    const root = document.documentElement;
+    root.dataset.theme = resolvedTheme;
+    root.dataset.density = density;
+    root.dataset.motion = motion;
+    root.dir = dir;
+    if (reducedMotion !== undefined) {
+      root.dataset.reducedMotion = String(reducedMotion);
+    }
+  }, [target, resolvedTheme, density, motion, dir, reducedMotion]);
+
+  const ctx = useMemo<MaestroContextValue>(() => ({
+    theme,
+    resolvedTheme,
+    setTheme,
+    density,
+    setDensity,
+    motion,
+    setMotion,
+    dir,
+    setDir,
+  }), [theme, resolvedTheme, setTheme, density, motion, dir]);
+
+  const toasterNode = toaster === true
+    ? <Toaster />
+    : toaster
+      ? <Toaster {...toaster} />
+      : null;
+
+  const content = (
+    <MaestroContext.Provider value={ctx}>
+      <LocaleProvider locale={locale} messages={messages}>
+        {children}
+        {toasterNode}
+      </LocaleProvider>
+    </MaestroContext.Provider>
+  );
+
+  if (target === 'wrapper') {
+    return (
+      <div
+        data-theme={resolvedTheme}
+        data-density={density}
+        data-motion={motion}
+        data-reduced-motion={reducedMotion !== undefined ? String(reducedMotion) : undefined}
+        dir={dir}
+      >
+        {content}
+      </div>
+    );
+  }
+
+  return content;
+}
