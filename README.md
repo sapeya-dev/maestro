@@ -69,3 +69,7 @@ pnpm exec playwright test --project=chromium
 ```
 
 In CI, install browsers with `pnpm exec playwright install --with-deps` before running `pnpm test:e2e`.
+
+## License
+
+Proprietary — Copyright (c) 2026 Morse Technologies. All rights reserved. See [LICENSE](./LICENSE) and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

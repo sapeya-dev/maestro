@@ -1,12 +1,15 @@
 {
   "name": "@morse/maestro",
   "private": true,
+  "license": "UNLICENSED",
   "version": "0.1.0",
   "packageManager": "pnpm@11.22.0",
   "type": "module",
   "description": "Morse Technologies UI library: animated, accessible React atoms.",
   "files": [
-    "dist"
+    "dist",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "main": "./dist/maestro.js",
   "module": "./dist/maestro.js",

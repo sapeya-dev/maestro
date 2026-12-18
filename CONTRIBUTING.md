@@ -39,3 +39,10 @@ Use `type,scope: short imperative summary (#N)`, e.g.:
 - Accessible by default: keyboard navigation, visible `:focus-visible` ring, `>= 44px` hit targets, WCAG 2.1 AA contrast, `prefers-reduced-motion` and `data-motion` support
 - Logical CSS properties for RTL (`dir="rtl"`)
 - Colocated `*.test.tsx` covering behaviour, keyboard, reduced motion, `vitest-axe` and SSR (`renderToString`)
+
+## License & Copyright
+
+-  is proprietary software owned by Morse Technologies (, ).
+- The root  file governs all files in the repository; per-file copyright headers are not required for internal source files. When a file is distributed standalone, include:
+  
+- Keep  updated whenever a runtime dependency is added, removed, or has its licence changed.
