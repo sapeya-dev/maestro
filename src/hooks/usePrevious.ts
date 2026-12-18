@@ -1,11 +1,17 @@
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
 
-/** Value from the previous render (used to animate only real state changes, C3.10). */
+/**
+ * Tracks the value from the previous committed render using React's state-during-render pattern (#62).
+ */
 export function usePrevious<T>(value: T): T | undefined {
-  const ref = useRef<T | undefined>(undefined);
-  useEffect(() => {
-    ref.current = value;
-  }, [value]);
-  // eslint-disable-next-line react-hooks/refs
-  return ref.current;
+  const [pair, setPair] = useState<{ current: T; previous: T | undefined }>({
+    current: value,
+    previous: undefined,
+  });
+
+  if (!Object.is(pair.current, value)) {
+    setPair({ current: value, previous: pair.current });
+  }
+
+  return pair.previous;
 }
