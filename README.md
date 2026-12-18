@@ -50,3 +50,22 @@ The published CSS lowers `light-dark()`, so a nested `data-theme` works in the b
 ## Docs
 
 A docs site, changelog, and contributing guide are not in this repo yet.
+
+## Browser tests (Playwright)
+
+Browser tests run against the built showcase served by `vite preview` across Chromium, WebKit, and Firefox.
+
+Install browser binaries once:
+
+```sh
+pnpm exec playwright install chromium webkit firefox
+```
+
+Run the browser suite locally (traces are retained on failure):
+
+```sh
+pnpm test:e2e
+pnpm exec playwright test --project=chromium
+```
+
+In CI, install browsers with `pnpm exec playwright install --with-deps` before running `pnpm test:e2e`.

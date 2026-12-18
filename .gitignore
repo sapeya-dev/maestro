@@ -32,3 +32,9 @@ showcase-dist
 .claude/
 graphify-out/
 .graphifyignore
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

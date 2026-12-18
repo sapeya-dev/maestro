@@ -20,6 +20,8 @@ declare global {
   interface Window {
     /** Test hook (B3.3-10): jump every running timeline to its end state. */
     __motionDone?: () => void;
+    /** Test hook: step GSAP globalTimeline forward by `deltaMs` milliseconds. */
+    __motionAdvance?: (deltaMs: number) => void;
   }
 }
 
@@ -36,9 +38,15 @@ export function ensureMotion(): typeof gsap {
   CustomEase.create('m-fluid', '0.45,0,0.25,1');
   CustomEase.create('m-collapse-content', '0.7,0,0.84,0');
   gsap.defaults({ overwrite: 'auto', ease: 'm-out' });
-  if (import.meta.env?.MODE !== 'production') {
+  const allowTestHooks =
+    import.meta.env?.MODE !== 'production' ||
+    (typeof window !== 'undefined' && window.location.search.includes('motionTest=1'));
+  if (allowTestHooks) {
     window.__motionDone = () => {
       gsap.globalTimeline.getChildren(true, true, true).forEach((t) => t.progress(1));
+    };
+    window.__motionAdvance = (deltaMs: number) => {
+      gsap.globalTimeline.time(gsap.globalTimeline.time() + deltaMs / 1000);
     };
   }
   return gsap;
