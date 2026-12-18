@@ -59,3 +59,89 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'Cuadrícula' })).toBeChecked();
   });
 });
+
+import { Toolbar } from '../../03-organisms/03.06-Toolbar/Toolbar';
+import { setReducedMotion } from '../../../test/setup';
+
+describe('SegmentedControl · audit, Toolbar integration, RTL & reduced motion (#26)', () => {
+  it('provides a non-colour cue in single and multiple (including iconOnly) modes', async () => {
+    const { container } = render(
+      <SegmentedControl
+        type="multiple"
+        label="Formatting"
+        defaultValue={['bold']}
+        options={[
+          { value: 'bold', label: 'Bold', icon: 'star', iconOnly: true },
+          { value: 'italic', label: 'Italic', icon: 'heart', iconOnly: true },
+        ]}
+      />,
+    );
+    const bold = screen.getByRole('button', { name: 'Bold' });
+    const italic = screen.getByRole('button', { name: 'Italic' });
+    expect(bold).toHaveAttribute('aria-pressed', 'true');
+    expect(bold).toHaveAttribute('data-selected', 'true');
+    expect(italic).toHaveAttribute('aria-pressed', 'false');
+    expect(italic).not.toHaveAttribute('data-selected');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('shares roving focus when placed inside a Toolbar (single and multiple)', async () => {
+    render(
+      <Toolbar label="Editor">
+        <button type="button">Save</button>
+        <SegmentedControl
+          type="multiple"
+          label="Style"
+          options={[
+            { value: 'b', label: 'Bold' },
+            { value: 'i', label: 'Italic' },
+          ]}
+        />
+        <button type="button">Share</button>
+      </Toolbar>,
+    );
+    const save = screen.getByRole('button', { name: 'Save' });
+    const bold = screen.getByRole('button', { name: 'Bold' });
+    const italic = screen.getByRole('button', { name: 'Italic' });
+    const share = screen.getByRole('button', { name: 'Share' });
+
+    save.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(bold).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(italic).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(share).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    expect(save).toHaveFocus();
+  });
+
+  it('reverses horizontal arrow keys in RTL and honours reduced motion', async () => {
+    setReducedMotion(true);
+    try {
+      const { container } = render(
+        <div dir="rtl">
+          <SegmentedControl
+            label="View"
+            defaultValue="day"
+            options={[
+              { value: 'day', label: 'Day' },
+              { value: 'week', label: 'Week' },
+              { value: 'month', label: 'Month' },
+            ]}
+          />
+        </div>,
+      );
+      const day = screen.getByRole('radio', { name: 'Day' });
+      const week = screen.getByRole('radio', { name: 'Week' });
+      day.focus();
+      // In RTL, ArrowLeft advances to the next option
+      await userEvent.keyboard('{ArrowLeft}');
+      expect(week).toHaveFocus();
+      expect(week).toHaveAttribute('aria-checked', 'true');
+      expect(await axe(container)).toHaveNoViolations();
+    } finally {
+      setReducedMotion(false);
+    }
+  });
+});

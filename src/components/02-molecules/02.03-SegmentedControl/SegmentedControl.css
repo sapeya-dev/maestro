@@ -77,7 +77,8 @@
 
 /* Multiple: each pressed segment gets its own ground + a check that grows in (like Chip). */
 .m-seg[data-type="multiple"] .m-seg-item { border: var(--border-width) solid transparent; }
-.m-seg[data-type="multiple"] .m-seg-item[aria-pressed="true"] { border-color: var(--border-subtle); background: var(--bg-raised); }
+.m-seg[data-type="multiple"] .m-seg-item[aria-pressed="true"] { border-color: var(--border-default); background: var(--bg-raised); font-weight: var(--weight-semibold); }
+.m-seg[data-type="multiple"] .m-seg-item[data-icon-only][aria-pressed="true"]::before { content: ""; position: absolute; inset-block-end: var(--space-1); inset-inline: 28%; block-size: var(--border-width-strong); border-radius: var(--radius-full); background: currentColor; }
 .m-seg[data-type="multiple"][data-tone] .m-seg-item[aria-pressed="true"] { border-color: var(--tone-border); background: var(--tone-soft); }
 .m-seg-check {
   display: inline-grid;

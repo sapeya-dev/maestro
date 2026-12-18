@@ -83,7 +83,7 @@ function countFit(bar: HTMLElement, count: number, widths: number[]) {
 
 function onKey(event: KeyboardEvent<HTMLDivElement>) {
   const target = event.target as HTMLElement;
-  if (target.closest('input, textarea, select, [role="combobox"], [role="radiogroup"], [role="listbox"]')) return;
+  if (target.closest('input, textarea, select, [role="combobox"], [role="listbox"]')) return;
   const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
   if (event.key === 'Home' || event.key === 'End') { event.preventDefault(); focusAt(event.currentTarget, event.key === 'Home' ? 'home' : 'end'); }
   if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
@@ -108,7 +108,12 @@ function assignTab(bar: HTMLElement) {
 }
 
 function controls(bar: HTMLElement) {
-  const found = [...bar.querySelectorAll<HTMLElement>('[data-toolbar-slot]:not([hidden])')].map((slot) => slot.querySelector<HTMLElement>('button, a, input, select') ?? slot);
+  const found: HTMLElement[] = [];
+  for (const slot of bar.querySelectorAll<HTMLElement>('[data-toolbar-slot]:not([hidden])')) {
+    const inner = [...slot.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled)')];
+    if (inner.length > 0) found.push(...inner);
+    else found.push(slot);
+  }
   const more = bar.querySelector<HTMLElement>('.m-toolbar-more');
   if (more) found.push(more);
   return found;

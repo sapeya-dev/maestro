@@ -77,13 +77,18 @@ function Single({ label, options, value, defaultValue, onValueChange, disabled, 
     const at = radios.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
     const rtl = getComputedStyle(el).direction === 'rtl';
+    const inToolbar = Boolean(el.closest('[role="toolbar"]'));
     const step = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[e.key];
     let next = -1;
-    if (step) next = (at + step + radios.length) % radios.length;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = radios.length - 1;
+    if (step) {
+      const raw = at + step;
+      if (inToolbar && (raw < 0 || raw >= radios.length)) return;
+      next = (raw + radios.length) % radios.length;
+    } else if (e.key === 'Home' && !inToolbar) next = 0;
+    else if (e.key === 'End' && !inToolbar) next = radios.length - 1;
     if (next < 0) return;
     e.preventDefault();
+    e.stopPropagation();
     radios[next].focus();
     setCurrent(radios[next].dataset.value!);
   };
@@ -149,6 +154,7 @@ function Multiple({ label, options, value, defaultValue, onValueChange, disabled
             key={o.value}
             type="button"
             aria-pressed={pressed}
+            data-selected={pressed || undefined}
             aria-label={o.iconOnly ? o.label : undefined}
             disabled={disabled || o.disabled}
             data-icon-only={o.iconOnly || undefined}
