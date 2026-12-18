@@ -1,0 +1,26 @@
+# Maestro Component Usage Guide (#90)
+
+Every component follows the Maestro design contract: tokens-only styling, zero blurred drop shadows, zero gradients, `>= 44px` hit targets, RTL logical properties, `prefers-reduced-motion` / `data-motion` support, and SSR safety.
+
+## D1 — Atoms (`@morse/maestro/atoms`)
+- **`Button` / `IconButton`**: Use for actions; use `loading` for async work and `importantAction` + `onHoldFallback` for destructive confirmation. Do not use for page navigation (use `Link`).
+- **`Input` / `Textarea` / `PasswordInput` / `NumberInput`**: Always provide a visible `label` (floating label; never placeholder-only). Pair with `Field` or `Form` for errors.
+- **`Select` / `Checkbox` / `RadioGroup` / `Switch` / `Slider`**: Native/APG keyboard maps (`Arrow` keys, `Space`, `Home`/`End`).
+- **`ScrollArea` / `ScrollMeter`**: Use `ScrollArea` for scrollable panels without native scrollbars; automatically keyboard-focusable when no focusable child exists.
+- **Display & Feedback**: `Badge`, `Chip`, `Avatar`, `StatusDot`, `Progress`, `Spinner`, `Skeleton`, `Tooltip`, `Kbd`, `Divider`, `Surface`, `Text`.
+
+## D2 — Molecules (`@morse/maestro/molecules`)
+- **Navigation & Selection**: `Tabs` (arrow roving, Flip indicator), `SegmentedControl` (single/multiple), `Breadcrumbs`, `Pagination` + `LoadMore`, `Stepper`, `Accordion`.
+- **Overlays & Pickers**: `Menu`, `Popover`, `Combobox`, `DatePicker`, `DateRangePicker`, `SearchField`, `TagInput`, `OtpInput`, `FileUpload`, `Rating`.
+- **Feedback & Fluid Motion**: `Alert`, `Toaster` / `toast`, `Card`, `Field`, `GooeyActions`, `GooeyMorph`, `GooeySearch` (see `docs/GOOEY.md`).
+
+## D3 — Organisms (`@morse/maestro/organisms`)
+- **Overlays & Chrome**: `Dialog` (modal alertdialog/dialog with focus trap & Escape return), `Sheet` (draggable edge drawer), `Topbar`, `Sidebar`, `BottomNav`, `Toolbar`, `CommandPalette`.
+- **Data & Workflows**: `Table`, `Calendar`, `List` + `useVirtualList`, `ReorderList`, `Form` (top error summary + draft persistence), `DangerZone` (type-to-confirm + hold-to-action + dialog fallback), `EmptyState`, `StateBoundary`.
+
+## Component Doc Template (for new components)
+1. **When to use / When not to use**
+2. **Props** (sourced from exported TypeScript `*Props` interface)
+3. **States & Variants** (default, hover, focus-visible, active, disabled, loading, invalid, selected)
+4. **Accessibility & Keyboard Map** (roles, ARIA attributes, Tab/Arrow/Enter/Space/Escape)
+5. **Motion Level** (`subtle` / `expressive` / `none` + reduced-motion fallback)
