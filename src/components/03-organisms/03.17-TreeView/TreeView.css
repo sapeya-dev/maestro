@@ -1,0 +1,39 @@
+/* ============================================================
+   TreeView · APG tree organism (#44, tokens-only, zero shadows).
+   ============================================================ */
+.m-tree, .m-tree-group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.m-tree-group {
+  padding-inline-start: var(--space-5);
+}
+.m-tree-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.m-tree-row:hover {
+  background: var(--bg-control);
+}
+.m-tree-row[aria-selected="true"] {
+  background: var(--bg-selected);
+  color: var(--primary-11);
+}
+.m-tree-row:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.m-tree-chevron {
+  display: inline-flex;
+  inline-size: var(--space-4);
+  justify-content: center;
+  color: var(--text-muted);
+}
