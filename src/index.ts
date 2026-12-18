@@ -17,3 +17,4 @@ export * from './i18n';
 export * from './intl';
 export * from './validation';
 export * from './provider';
+export { MAESTRO_TOKENS, tokenVar, type MaestroTokenName } from './styles/tokens.generated';

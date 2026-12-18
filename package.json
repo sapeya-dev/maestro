@@ -73,7 +73,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "check:bundle": "node scripts/check-bundle.mjs",
-    "check:exports": "node scripts/check-exports.mjs"
+    "check:exports": "node scripts/check-exports.mjs",
+    "tokens:gen": "node scripts/generate-tokens.mjs",
+    "tokens:check": "node scripts/generate-tokens.mjs --check"
   },
   "peerDependencies": {
     "react": "^19.0.0",
