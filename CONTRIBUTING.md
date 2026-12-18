@@ -10,6 +10,8 @@ pnpm dev
 ## Scripts
 
 - `pnpm lint` — ESLint across `src/` and `e2e/`
+- `pnpm format` / `pnpm format:check` — Format / check code formatting with Prettier
+- `pnpm check:commit` — Validate commit messages against `type,scope: message` (opt-in local hook: `git config core.hooksPath .githooks`)
 - `pnpm typecheck` — TypeScript project build (`tsc -b`)
 - `pnpm test` — Vitest unit, a11y, contrast, tokens-only and SSR suites
 - `pnpm test:e2e` — Playwright cross-browser suite (Chromium, WebKit, reduced motion)

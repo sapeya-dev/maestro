@@ -27,6 +27,8 @@ jobs:
       # run scripts on the devEngines pin (24.15.0) instead.
       - run: pnpm install --frozen-lockfile --no-runtime
       - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm check:commit
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build

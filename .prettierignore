@@ -1,0 +1,12 @@
+dist
+showcase-dist
+storybook-static
+graphify-out
+playwright-report
+test-results
+coverage
+pnpm-lock.yaml
+.claude
+.changeset
+src/styles/tokens.dtcg.json
+src/styles/tokens.generated.ts
