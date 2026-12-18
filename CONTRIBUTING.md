@@ -42,7 +42,7 @@ Use `type,scope: short imperative summary (#N)`, e.g.:
 
 ## License & Copyright
 
--  is proprietary software owned by Morse Technologies (, ).
-- The root  file governs all files in the repository; per-file copyright headers are not required for internal source files. When a file is distributed standalone, include:
-  
-- Keep  updated whenever a runtime dependency is added, removed, or has its licence changed.
+- `@morse/maestro` is proprietary software owned by Morse Technologies (`LICENSE`, `"license": "UNLICENSED"`).
+- The root `LICENSE` file governs all files in the repository; per-file copyright headers are not required for internal source files. When a file is distributed standalone, include:
+  `// Copyright (c) 2026 Morse Technologies. All rights reserved.`
+- Keep `THIRD_PARTY_NOTICES.md` updated whenever a runtime dependency is added, removed, or has its licence changed.
