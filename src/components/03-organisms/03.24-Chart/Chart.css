@@ -1,0 +1,144 @@
+/* ============================================================
+   Chart · Pure-SVG chart primitives (bar, line, area, donut) (#45).
+   Tokens-only, zero shadows, zero gradients, reduced-motion safe.
+   ============================================================ */
+.m-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-1) solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.m-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.m-chart-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+.m-chart-summary {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+.m-chart-readout {
+  min-block-size: var(--space-5);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.m-chart-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+.m-chart-gridline {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+.m-chart-axis {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.m-chart-axis-label {
+  fill: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.m-chart-direct-label {
+  fill: var(--text-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.m-chart-series-0 { --m-series-color: var(--primary-9); }
+.m-chart-series-1 { --m-series-color: var(--teal-9); }
+.m-chart-series-2 { --m-series-color: var(--orange-9); }
+.m-chart-series-3 { --m-series-color: var(--pink-9); }
+.m-chart-series-4 { --m-series-color: var(--info-9); }
+.m-chart-series-5 { --m-series-color: var(--lime-9); }
+.m-chart-series-6 { --m-series-color: var(--warning-9); }
+.m-chart-series-7 { --m-series-color: var(--danger-9); }
+
+.m-chart-bar {
+  fill: var(--m-series-color);
+  cursor: pointer;
+  transform-origin: bottom;
+  transition: opacity var(--dur-fast) var(--ease-out);
+  animation: m-chart-enter var(--dur-normal) var(--ease-out) 1;
+}
+.m-chart-line {
+  fill: none;
+  stroke: var(--m-series-color);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.m-chart-area {
+  fill: var(--m-series-color);
+  fill-opacity: 0.18;
+  stroke: none;
+}
+.m-chart-point {
+  fill: var(--m-series-color);
+  stroke: var(--bg-surface);
+  stroke-width: 2;
+  cursor: pointer;
+}
+.m-chart-slice {
+  fill: var(--m-series-color);
+  stroke: var(--bg-surface);
+  stroke-width: 2;
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.m-chart-bar:focus-visible,
+.m-chart-point:focus-visible,
+.m-chart-slice:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.m-chart-table-wrap {
+  overflow-x: auto;
+}
+.m-chart-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.m-chart-table th,
+.m-chart-table td {
+  padding: var(--space-1) var(--space-2);
+  border-block-end: var(--border-1) solid var(--border-subtle);
+  text-align: start;
+}
+.m-chart-table td[data-numeric="true"],
+.m-chart-table th[data-numeric="true"] {
+  text-align: end;
+}
+@keyframes m-chart-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.m-chart[data-motion="none"] .m-chart-bar,
+.m-chart[data-motion="none"] .m-chart-slice {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-chart-bar,
+  .m-chart-slice {
+    animation: none;
+    transition: none;
+  }
+}
