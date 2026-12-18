@@ -57,8 +57,13 @@ test.describe('ScrollMeter and Goo cross-browser verification (#32)', () => {
     expect(await buttons.count()).toBeGreaterThan(2);
 
     await buttons.first().click();
+    const reduced = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const filterPresent = await page.locator('svg filter feColorMatrix').count();
-    expect(filterPresent).toBeGreaterThan(0);
+    if (reduced) {
+      expect(filterPresent).toBe(0);
+    } else {
+      expect(filterPresent).toBeGreaterThan(0);
+    }
 
     await settleMotion(page);
     expect(errors).toEqual([]);
