@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms/01.01-Button/Button';
 import './BulkBar.css';
@@ -27,6 +28,7 @@ export interface BulkBarProps extends Pick<DataApi, 'size' | 'density' | 'motion
  * Do not use it for a single row's menu.
  */
 export function BulkBar({ count, actions, onClear, size, density, motion = 'subtle', className }: BulkBarProps) {
+  const { t } = useLocale();
   useEffect(() => {
     if (count <= 0) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClear(); };
@@ -35,9 +37,9 @@ export function BulkBar({ count, actions, onClear, size, density, motion = 'subt
   }, [count, onClear]);
   if (count <= 0) return null;
   const ordered = [...actions.filter((action) => action.tone !== 'danger'), ...actions.filter((action) => action.tone === 'danger')];
-  const text = count === 1 ? '1 seleccionado' : `${count} seleccionados`;
+  const text = t('bulkBar.selected', { count });
   return (
-    <div className={cx('m-bulk', className)} role="region" aria-label="Acciones en lote" {...dataApi({ size, density, motion })}>
+    <div className={cx('m-bulk', className)} role="region" aria-label={t('bulkBar.label')} {...dataApi({ size, density, motion })}>
       <p className="m-bulk-count" role="status">{text}</p>
       <div className="m-bulk-actions">
         {ordered.map((action) => (

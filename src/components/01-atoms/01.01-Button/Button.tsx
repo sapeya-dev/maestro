@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useBusyGate } from '../../../hooks/useBusyGate';
 import { useHold } from '../../../hooks/useHold';
+import { useLocale } from '../../../i18n';
 import { ms, px, sec } from '../../../motion/register';
 import { useMotion } from '../../../motion/useMotion';
 import { dataApi, type DataApi, type Shape, type Status } from '../../../styles/types';
@@ -63,13 +64,13 @@ export function Button({
   loading = false,
   status = 'idle',
   onStatusEnd,
-  successLabel = 'Hecho',
-  errorLabel = 'No se pudo completar',
+  successLabel: successLabelProp,
+  errorLabel: errorLabelProp,
   importantAction = false,
   onConfirm,
   onHoldFallback,
-  holdHint = 'Mantén pulsado para confirmar',
-  confirmedLabel = 'Confirmado',
+  holdHint: holdHintProp,
+  confirmedLabel: confirmedLabelProp,
   pressed,
   block = false,
   asChild = false,
@@ -87,6 +88,11 @@ export function Button({
   ref,
   ...rest
 }: ButtonProps) {
+  const { t } = useLocale();
+  const successLabel = successLabelProp ?? t('common.done');
+  const errorLabel = errorLabelProp ?? t('button.error');
+  const holdHint = holdHintProp ?? t('button.holdHint');
+  const confirmedLabel = confirmedLabelProp ?? t('button.confirmed');
   const self = useRef<HTMLButtonElement>(null);
   const hintId = useId();
   const spinning = useBusyGate(loading);

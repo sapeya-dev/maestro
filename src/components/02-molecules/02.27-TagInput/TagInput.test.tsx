@@ -16,9 +16,9 @@ describe('TagInput', () => {
     expect(onValueChange).toHaveBeenCalledWith(['ana@morse.es']);
     await userEvent.click(field);
     await userEvent.paste('uno@morse.es, dos@morse.es');
-    expect(screen.getByRole('button', { name: 'Quitar uno@morse.es' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove uno@morse.es' })).toBeInTheDocument();
     await userEvent.type(field, 'ana@morse.es{Enter}');
-    expect(screen.getByRole('alert')).toHaveTextContent('ya está');
+    expect(screen.getByRole('alert')).toHaveTextContent('is already added');
     expect(screen.getByRole('option', { name: 'ana@morse.es' })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -30,7 +30,7 @@ describe('TagInput', () => {
     unmount();
     render(<TagInput label="Correos" defaultValue={['ana']} max={1} />);
     await userEvent.type(screen.getByRole('textbox', { name: 'Correos' }), 'otro{Enter}');
-    expect(screen.getByRole('alert')).toHaveTextContent('Máximo 1');
+    expect(screen.getByRole('alert')).toHaveTextContent('Maximum 1');
   });
 
   it('backspace removes the last chip and arrows move across them', async () => {
@@ -38,7 +38,7 @@ describe('TagInput', () => {
     const field = screen.getByRole('textbox', { name: 'Correos' });
     field.focus();
     await userEvent.keyboard('{Backspace}');
-    expect(screen.queryByRole('button', { name: 'Quitar luis' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remove luis' })).toBeNull();
     await userEvent.keyboard('{ArrowLeft}');
     expect(screen.getByRole('button', { name: 'ana' })).toHaveFocus();
   });

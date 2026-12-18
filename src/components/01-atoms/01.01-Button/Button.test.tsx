@@ -47,7 +47,7 @@ describe('Button', () => {
     const { rerender } = render(<Button>Pagar</Button>);
     rerender(<Button status="success">Pagar</Button>);
     expect(screen.getByRole('button')).toHaveAttribute('data-result', 'success');
-    expect(screen.getByText('Hecho')).toBeInTheDocument();
+    expect(screen.getByText('Done')).toBeInTheDocument();
     vi.useRealTimers();
   });
 
@@ -73,12 +73,12 @@ describe('Button', () => {
       const onHoldFallback = vi.fn();
       render(<Button importantAction tone="danger" iconStart="trash" onConfirm={onConfirm} onHoldFallback={onHoldFallback}>Eliminar proyecto</Button>);
       const btn = screen.getByRole('button', { name: /Eliminar proyecto/ });
-      expect(btn).toHaveAccessibleDescription('Mantén pulsado para confirmar');
+      expect(btn).toHaveAccessibleDescription('Hold to confirm');
       fireEvent.pointerDown(btn, { button: 0 });
       fireEvent.pointerUp(btn);
       expect(onConfirm).not.toHaveBeenCalled();
       expect(onHoldFallback).toHaveBeenCalledTimes(1);
-      expect(screen.getAllByText('Mantén pulsado para confirmar').length).toBeGreaterThan(1);
+      expect(screen.getAllByText('Hold to confirm').length).toBeGreaterThan(1);
     });
 
     it('confirms after a full keyboard hold', async () => {
@@ -92,7 +92,7 @@ describe('Button', () => {
       });
       expect(onConfirm).toHaveBeenCalledTimes(1);
       expect(btn).toHaveAttribute('data-hold', 'confirmed');
-      expect(screen.getByText('Confirmado')).toBeInTheDocument();
+      expect(screen.getByText('Confirmed')).toBeInTheDocument();
     });
   });
 });

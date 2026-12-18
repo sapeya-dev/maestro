@@ -37,7 +37,7 @@ describe('useSelection', () => {
     const { rerender } = render(<Probe ids={['a', 'b', 'c', 'd']} />);
     fireEvent.click(screen.getByRole('button', { name: 'a' }));
     fireEvent.click(screen.getByRole('button', { name: 'd' }), { shiftKey: true });
-    expect(screen.getByText('4 seleccionados')).toBeInTheDocument();
+    expect(screen.getByText('4 selected')).toBeInTheDocument();
     expect(picked()).toBe('a,b,c,d');
     rerender(<Probe ids={['e', 'f']} />);
     expect(picked()).toBe('a,b,c,d');
@@ -71,7 +71,7 @@ describe('BulkBar', () => {
     const { baseElement } = render(
       <BulkBar count={3} onClear={onClear} actions={[{ id: 'go', label: 'Archivar', onSelect: () => {} }, { id: 'del', label: 'Eliminar 3', tone: 'danger', onSelect: () => {} }]} />,
     );
-    expect(screen.getByRole('status')).toHaveTextContent('3 seleccionados');
+    expect(screen.getByRole('status')).toHaveTextContent('3 selected');
     const buttons = screen.getAllByRole('button');
     expect(buttons[0]).toHaveAccessibleName('Archivar');
     expect(buttons[buttons.length - 1]).toHaveAccessibleName(/Eliminar 3/);

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type DragEvent, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import './DropZone.css';
@@ -23,9 +24,13 @@ export interface DropZoneProps extends Omit<ComponentProps<'div'>, 'ref' | 'onCh
  * and assistive tech work the same as dropping.
  */
 export function DropZone({
-  label, hint = 'Arrastra un archivo o pulsa para elegirlo', accept = 'image/*', onFileChange, removeLabel = 'Quitar',
-  selectedText = (n) => 'Archivo seleccionado: ' + n, disabled = false, motion, className, ref, ...rest
+  label, hint: hintProp, accept = 'image/*', onFileChange, removeLabel: removeLabelProp,
+  selectedText: selectedTextProp, disabled = false, motion, className, ref, ...rest
 }: DropZoneProps) {
+  const { t } = useLocale();
+  const hint = hintProp ?? t('dropZone.hint');
+  const removeLabel = removeLabelProp ?? t('common.remove');
+  const selectedText = selectedTextProp ?? ((name: string) => t('dropZone.selected', { name }));
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);

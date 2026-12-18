@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Chip } from '../../01-atoms/01.12-Chip/Chip';
 import { filterOptions, grouped, type ComboOption } from './options';
@@ -37,9 +38,12 @@ export interface ComboboxProps extends Pick<DataApi, 'size' | 'density' | 'motio
  */
 export function Combobox({
   label, options, multiple = false, value, defaultValue, onValueChange, onSearch, searchDelay = 200,
-  creatable = false, loading = false, error, empty = 'Sin resultados', native = false, placeholder = 'Buscar',
+  creatable = false, loading = false, error, empty: emptyProp, native = false, placeholder: placeholderProp,
   size, density, motion = 'subtle', className, ref,
 }: ComboboxProps) {
+  const { t } = useLocale();
+  const empty = emptyProp ?? t('common.noResults');
+  const placeholder = placeholderProp ?? t('common.search');
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -105,9 +109,9 @@ export function Combobox({
       <span className="m-combo-label">{label}</span>
       {multiple && picked.length > 0 && (
         <div className="m-combo-chips">
-          {picked.map((item) => <Chip key={item} onRemove={() => choose({ value: item, label: item })} removeLabel={`Quitar ${item}`}>{item}</Chip>)}
-          <button type="button" className="m-combo-text m-focus" onClick={() => { if (value === undefined) setInner([]); onValueChange?.([]); }}>Quitar todo</button>
-          <button type="button" className="m-combo-text m-focus" onClick={() => { const all = options.map((option) => option.value); if (value === undefined) setInner(all); onValueChange?.(all); }}>Seleccionar todo</button>
+          {picked.map((item) => <Chip key={item} onRemove={() => choose({ value: item, label: item })} removeLabel={t('common.removeItem', { item })}>{item}</Chip>)}
+          <button type="button" className="m-combo-text m-focus" onClick={() => { if (value === undefined) setInner([]); onValueChange?.([]); }}>{t('combobox.clearAll')}</button>
+          <button type="button" className="m-combo-text m-focus" onClick={() => { const all = options.map((option) => option.value); if (value === undefined) setInner(all); onValueChange?.(all); }}>{t('combobox.selectAll')}</button>
         </div>
       )}
       <input
@@ -120,7 +124,7 @@ export function Combobox({
           style={{ blockSize: `${Math.min(withCreate.length, WINDOW) * ROW}px` }}
           onScroll={(event) => setStart(Math.floor(event.currentTarget.scrollTop / ROW))}
         >
-          {loading && <li className="m-combo-note">Cargando…</li>}
+          {loading && <li className="m-combo-note">{t('common.loadingEllipsis')}</li>}
           {error && <li className="m-combo-note" role="alert">{error}</li>}
           {!loading && !error && withCreate.length === 0 && <li className="m-combo-note">{empty}</li>}
           <li aria-hidden="true" style={{ blockSize: `${start * ROW}px` }} />

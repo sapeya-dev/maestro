@@ -72,7 +72,7 @@ describe('Topbar', () => {
     expect(screen.getByRole('link', { name: 'Maestro, inicio' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Crear' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Principal' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Navegación', hidden: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Navigation', hidden: true })).toBeNull();
     expect(container.querySelector('.m-topbar-links')).toBeNull();
     expect(container.querySelector('.m-topbar-compact')).toBeNull();
     expect(await axe(baseElement)).toHaveNoViolations();
@@ -82,8 +82,8 @@ describe('Topbar', () => {
     const nav = vi.fn();
     render(<Bar onNavigate={nav} />);
     // Wide by default (container query): the fallback exists but is display:none until narrow.
-    const btn = screen.getByRole('button', { name: 'Navegación', hidden: true });
-    expect(screen.queryByRole('button', { name: 'Navegación' })).toBeNull();
+    const btn = screen.getByRole('button', { name: 'Navigation', hidden: true });
+    expect(screen.queryByRole('button', { name: 'Navigation' })).toBeNull();
     await userEvent.click(btn);
     expect(await screen.findByRole('menuitem', { name: 'Trabajo' })).toHaveAttribute('aria-current', 'page');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Playground' }));

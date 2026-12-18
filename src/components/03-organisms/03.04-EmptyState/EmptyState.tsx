@@ -3,6 +3,7 @@ import { Button } from '../../01-atoms/01.01-Button/Button';
 import type { IconName } from '../../../icons/registry';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import { dataApi, type DataApi, type Tone } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import './EmptyState.css';
 
@@ -50,8 +51,10 @@ export interface EmptyStateProps extends Omit<ComponentProps<'section'>, 'ref' |
  */
 export function EmptyState({
   variant = 'empty', title, description, icon, action, secondary, onClear,
-  clearLabel = 'Quitar filtros', level = 2, size, density, motion = 'subtle', tone, className, ref, ...rest
+  clearLabel: clearLabelProp, level = 2, size, density, motion = 'subtle', tone, className, ref, ...rest
 }: EmptyStateProps) {
+  const { t } = useLocale();
+  const clearLabel = clearLabelProp ?? t('emptyState.clearFilters');
   const titleId = useId();
   const H = `h${level}` as 'h2';
   return (

@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode, Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Icon, type IconSource } from '../01.22-Icon/Icon';
@@ -34,6 +35,7 @@ export type ChipProps = ChipToggleProps | ChipTagProps;
 
 /** Chip (D1): a filter toggle or a removable tag. Icon first, text second; never colour alone. */
 export function Chip(props: ChipProps) {
+  const { t } = useLocale();
   if ('onRemove' in props && props.onRemove) {
     const { children, icon, tone, size, density, motion, className, disabled, onRemove, removeLabel, ref, ...rest } = props;
     return (
@@ -43,7 +45,7 @@ export function Chip(props: ChipProps) {
         <button
           type="button"
           className="m-chip-remove m-focus"
-          aria-label={removeLabel ?? `Quitar ${typeof children === 'string' ? children : ''}`.trim()}
+          aria-label={removeLabel ?? (typeof children === 'string' && children ? t('common.removeItem', { item: children }) : t('common.remove'))}
           disabled={disabled}
           onClick={onRemove}
         >

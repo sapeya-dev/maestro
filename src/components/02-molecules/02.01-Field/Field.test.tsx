@@ -73,7 +73,7 @@ describe('Field', () => {
     expect(screen.getByRole('textbox', { name: 'Dirección' })).toBeRequired();
     expect(screen.getByRole('combobox', { name: 'Provincia' })).toHaveAttribute('aria-required', 'true');
     expect(container.querySelectorAll('.m-field-required[aria-hidden="true"]')).toHaveLength(3);
-    expect(screen.getByRole('textbox', { name: /Teléfono\s*\(opcional\)/ })).not.toBeRequired();
+    expect(screen.getByRole('textbox', { name: /Teléfono\s*\(optional\)/ })).not.toBeRequired();
     expect(await axe(container)).toHaveNoViolations();
   });
 });

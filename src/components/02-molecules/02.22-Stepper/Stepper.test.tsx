@@ -16,8 +16,8 @@ describe('Stepper', () => {
     const { container } = render(<Stepper steps={steps} />);
     const current = screen.getByRole('button', { name: /Datos/ });
     expect(current).toHaveAttribute('aria-current', 'step');
-    expect(screen.getByRole('button', { name: /Cuenta/ })).toHaveTextContent('Hecho');
-    expect(screen.getByRole('button', { name: /Pago/ })).toHaveTextContent('Pendiente');
+    expect(screen.getByRole('button', { name: /Cuenta/ })).toHaveTextContent('Done');
+    expect(screen.getByRole('button', { name: /Pago/ })).toHaveTextContent('Remaining');
     expect(container.querySelector('[data-icon="check"]')).not.toBeNull();
     expect(container.querySelector('.m-stepper')).toHaveAttribute('data-motion', 'subtle');
     expect(await axe(container)).toHaveNoViolations();
@@ -42,7 +42,7 @@ describe('Stepper', () => {
     expect(pago).toHaveAttribute('aria-current', 'step');
     expect(pago).toHaveTextContent('Error');
     expect(container.querySelector('[data-icon="circle-x"]')).not.toBeNull();
-    expect(screen.getByRole('button', { name: /Cuenta/ })).toHaveTextContent('Hecho');
+    expect(screen.getByRole('button', { name: /Cuenta/ })).toHaveTextContent('Done');
   });
 
   it('lays out vertically and only scales the connector', () => {

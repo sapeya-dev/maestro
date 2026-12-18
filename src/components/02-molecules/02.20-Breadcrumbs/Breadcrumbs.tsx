@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode, Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import { Menu } from '../02.05-Menu/Menu';
@@ -32,9 +33,12 @@ export interface BreadcrumbsProps extends Omit<ComponentProps<'nav'>, 'ref'>, Pi
  * Motion level: none.
  */
 export function Breadcrumbs({
-  label = 'Migas de pan', items, renderLink, menuLabel = 'Pasos intermedios',
+  label: labelProp, items, renderLink, menuLabel: menuLabelProp,
   size, density, motion, className, ref, ...rest
 }: BreadcrumbsProps) {
+  const { t } = useLocale();
+  const label = labelProp ?? t('breadcrumbs.label');
+  const menuLabel = menuLabelProp ?? t('breadcrumbs.menu');
   if (items.length === 0) return null;
   const head = items[0];
   const tail = items[items.length - 1];

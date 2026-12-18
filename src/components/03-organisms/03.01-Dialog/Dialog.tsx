@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { ms } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
@@ -44,8 +45,10 @@ export interface DialogProps extends Pick<DataApi, 'density' | 'motion'> {
  */
 export function Dialog({
   trigger, open: openProp, defaultOpen = false, onOpenChange, title, description, children, footer,
-  tone = 'neutral', size = 'md', dismissible = true, closeLabel = 'Cerrar', density, motion, className,
+  tone = 'neutral', size = 'md', dismissible = true, closeLabel: closeLabelProp, density, motion, className,
 }: DialogProps) {
+  const { t } = useLocale();
+  const closeLabel = closeLabelProp ?? t('common.close');
   const [inner, setInner] = useState(defaultOpen);
   const open = openProp ?? inner;
   const setOpen = (next: boolean) => {

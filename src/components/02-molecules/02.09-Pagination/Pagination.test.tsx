@@ -17,21 +17,21 @@ describe('pageSlots', () => {
 describe('Pagination', () => {
   it('is a named nav, marks the current page and passes axe', async () => {
     const { container } = render(<Pagination count={12} defaultPage={6} />);
-    expect(screen.getByRole('navigation', { name: 'Paginación' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Página 6' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Page 6' })).toHaveAttribute('aria-current', 'page');
     expect(await axe(container)).toHaveNoViolations();
   });
 
   it('prev/next are always present, disabled at the ends; keyboard works', async () => {
     const onPageChange = vi.fn();
     render(<Pagination count={3} onPageChange={onPageChange} />);
-    expect(screen.getByRole('button', { name: 'Página anterior' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
     await userEvent.tab();
-    expect(screen.getByRole('button', { name: 'Página 1' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Page 1' })).toHaveFocus();
     await userEvent.tab();
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
     expect(onPageChange).toHaveBeenLastCalledWith(3);
-    expect(screen.getByRole('button', { name: 'Página siguiente' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
   });
 });

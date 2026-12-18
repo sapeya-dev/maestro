@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type Ref,
 import { joinFolder } from '../../../motion/folderJoin';
 import { useFlipIndicator } from '../../../motion/useFlipIndicator';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
@@ -59,9 +60,11 @@ export interface TopbarProps extends Pick<DataApi, 'density' | 'motion'> {
  * Motion: Flip for the folder tab, CSS for the pill hover indicator.
  */
 export function Topbar({
-  variant = 'folder', label, brand, items, current, onNavigate, endItems = [], cta, actions, joinTo, menuLabel = 'Navegación',
+  variant = 'folder', label, brand, items, current, onNavigate, endItems = [], cta, actions, joinTo, menuLabel: menuLabelProp,
   density, motion, className, ref,
 }: TopbarProps) {
+  const { t } = useLocale();
+  const menuLabel = menuLabelProp ?? t('topbar.menu');
   const list = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const hover = useRef<HTMLSpanElement>(null);

@@ -1,5 +1,6 @@
 import type { ComponentProps, Ref } from 'react';
 import type { Tone } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Slot } from '../../../utils/slot';
 import { Icon } from '../01.22-Icon/Icon';
@@ -18,7 +19,9 @@ export interface LinkProps extends Omit<ComponentProps<'a'>, 'ref'> {
 }
 
 /** Link (D1): different from text without relying on colour (underline). Visited has its own token. */
-export function Link({ external = false, externalLabel = '(se abre en una pestaña nueva)', inherit = false, tone, asChild = false, className, children, ref, ...rest }: LinkProps) {
+export function Link({ external = false, externalLabel: externalLabelProp, inherit = false, tone, asChild = false, className, children, ref, ...rest }: LinkProps) {
+  const { t } = useLocale();
+  const externalLabel = externalLabelProp ?? t('link.external');
   const props = {
     ...rest,
     className: cx('m-link', className),

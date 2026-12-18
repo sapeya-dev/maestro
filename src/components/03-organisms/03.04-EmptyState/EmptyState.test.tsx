@@ -30,7 +30,7 @@ describe('EmptyState', () => {
   it('no-results offers one clear-filters action', async () => {
     const onClear = vi.fn();
     render(<EmptyState variant="no-results" title="Ningún proyecto coincide" onClear={onClear} />);
-    const clear = screen.getByRole('button', { name: 'Quitar filtros' });
+    const clear = screen.getByRole('button', { name: 'Clear filters' });
     expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(document.querySelector('[data-icon="search"]')).not.toBeNull();
     await userEvent.tab();
@@ -46,7 +46,7 @@ describe('EmptyState', () => {
     );
     expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Buscar de nuevo' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Quitar filtros' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
   });
 
   it('error, offline and no-permission use a different icon and a tone, not colour alone', () => {

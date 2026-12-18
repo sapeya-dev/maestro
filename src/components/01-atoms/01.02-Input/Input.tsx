@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ChangeEvent, type ComponentProps, type CSSProperties, type Ref } from 'react';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi, type Shape } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
@@ -35,7 +36,7 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'ref'
 }
 
 export function Input({
-  label, required, optional = false, optionalText = 'opcional',
+  label, required, optional = false, optionalText: optionalTextProp,
   shape,
   size,
   density,
@@ -46,7 +47,7 @@ export function Input({
   iconEnd,
   showCount = true,
   clearable = false,
-  clearLabel = 'Borrar',
+  clearLabel: clearLabelProp,
   type = 'text',
   inputMode,
   id: idProp,
@@ -61,6 +62,9 @@ export function Input({
   ref,
   ...rest
 }: InputProps) {
+  const { t } = useLocale();
+  const optionalText = optionalTextProp ?? t('common.optional');
+  const clearLabel = clearLabelProp ?? t('common.clear');
   const autoId = useId();
   const id = idProp ?? autoId;
   const field = useRef<HTMLDivElement>(null);

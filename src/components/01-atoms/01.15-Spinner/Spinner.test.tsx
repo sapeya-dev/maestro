@@ -5,8 +5,8 @@ import { Spinner } from './Spinner';
 
 describe('Spinner', () => {
   it('is a status with a name and passes axe', async () => {
-    const { container } = render(<Spinner label="Cargando pagos" />);
-    expect(screen.getByRole('status')).toHaveTextContent('Cargando pagos');
+    const { container } = render(<Spinner label="Loading pagos" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading pagos');
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -14,7 +14,7 @@ describe('Spinner', () => {
     const { rerender, container } = render(<Spinner />);
     rerender(<Spinner status="success" />);
     window.__motionDone?.();
-    expect(screen.getByRole('status')).toHaveTextContent('Hecho');
+    expect(screen.getByRole('status')).toHaveTextContent('Done');
     expect(container.querySelector('.m-spinner-arc')?.getAttribute('d')).toMatch(/^M4\.5/);
   });
 

@@ -30,7 +30,7 @@ describe('Alert', () => {
   it('closes from the keyboard and stays closed when the key is remembered', async () => {
     const { unmount } = render(<Alert storageKey={KEY} motion="none">Mantenimiento el domingo.</Alert>);
     await userEvent.tab();
-    expect(screen.getByRole('button', { name: 'Cerrar' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     expect(screen.queryByRole('status')).toBeNull();
     expect(wasDismissed(KEY)).toBe(true);
@@ -41,7 +41,7 @@ describe('Alert', () => {
 
   it('leaves with a fade, then unmounts', () => {
     const { container } = render(<Alert dismissible>Nota breve.</Alert>);
-    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     const node = container.querySelector('.m-alert');
     expect(node).toHaveAttribute('data-leaving', 'true');
     fireEvent.transitionEnd(node!, { propertyName: 'opacity' });
@@ -51,7 +51,7 @@ describe('Alert', () => {
   it('reports dismissal and stays while the parent keeps it open', async () => {
     const onDismissedChange = vi.fn();
     render(<Alert dismissed={false} onDismissedChange={onDismissedChange} motion="none">Sigue aquí.</Alert>);
-    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onDismissedChange).toHaveBeenCalledWith(true);
     expect(screen.getByRole('status')).toBeInTheDocument();
   });

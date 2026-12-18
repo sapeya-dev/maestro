@@ -3,6 +3,7 @@ import { paths } from '../../../icons/registry';
 import { usePrevious } from '../../../hooks/usePrevious';
 import { sec } from '../../../motion/register';
 import { useMotion } from '../../../motion/useMotion';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi, type Status } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
@@ -25,10 +26,10 @@ export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'ref'>, DataA
 const target = (status: Status) => (status === 'success' ? paths.check : status === 'error' ? paths.x : paths.arc);
 
 export function Spinner({
-  label = 'Cargando',
+  label: labelProp,
   status = 'idle',
-  successLabel = 'Hecho',
-  errorLabel = 'Error',
+  successLabel: successLabelProp,
+  errorLabel: errorLabelProp,
   immediate = false,
   decorative = false,
   tone,
@@ -39,6 +40,10 @@ export function Spinner({
   ref,
   ...rest
 }: SpinnerProps) {
+  const { t } = useLocale();
+  const label = labelProp ?? t('common.loading');
+  const successLabel = successLabelProp ?? t('common.done');
+  const errorLabel = errorLabelProp ?? t('common.error');
   const root = useRef<HTMLSpanElement>(null);
   const prev = usePrevious(status);
 

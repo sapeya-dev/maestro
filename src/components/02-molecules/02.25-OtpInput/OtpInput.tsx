@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import './OtpInput.css';
 
@@ -31,9 +32,11 @@ export interface OtpInputProps extends Pick<DataApi, 'size' | 'density' | 'motio
  */
 export function OtpInput({
   label, length = 6, alphanumeric = false, value, defaultValue = '', onValueChange, onComplete,
-  invalid = false, error, cooldown = 0, onResend, resendLabel = 'Reenviar código', name,
+  invalid = false, error, cooldown = 0, onResend, resendLabel: resendLabelProp, name,
   size, density, motion = 'subtle', className, ref,
 }: OtpInputProps) {
+  const { t } = useLocale();
+  const resendLabel = resendLabelProp ?? t('otp.resend');
   const [code, setCode] = useControllableState(value, defaultValue, onValueChange);
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
   const left = useCooldown(cooldown);

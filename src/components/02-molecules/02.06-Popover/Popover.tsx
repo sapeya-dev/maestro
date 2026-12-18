@@ -5,6 +5,7 @@ import {
 import { cloneElement, isValidElement, useId, useState, type ReactElement, type ReactNode, type Ref } from 'react';
 import { ms, px } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
@@ -31,7 +32,9 @@ export interface PopoverProps extends Pick<DataApi, 'density' | 'motion'> {
  * not modal. Focus moves in on open, Escape and outside click close it and focus returns to
  * the trigger. Grows from its trigger (M11), closes faster (M18).
  */
-export function Popover({ trigger, title, label, children, placement = 'bottom', open: openProp, onOpenChange, closeLabel = 'Cerrar', density, motion, className }: PopoverProps) {
+export function Popover({ trigger, title, label, children, placement = 'bottom', open: openProp, onOpenChange, closeLabel: closeLabelProp, density, motion, className }: PopoverProps) {
+  const { t } = useLocale();
+  const closeLabel = closeLabelProp ?? t('common.close');
   const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
   const setOpen = (next: boolean) => {

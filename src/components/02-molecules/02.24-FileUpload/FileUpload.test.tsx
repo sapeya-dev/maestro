@@ -32,7 +32,7 @@ describe('FileUpload', () => {
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     await userEvent.upload(input, file('grande.pdf', 'application/pdf', 20));
     expect(onUpload).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('pesa demasiado');
+    expect(screen.getByRole('alert')).toHaveTextContent('is too large');
   });
 
   it('cancel aborts the upload and a later progress tick does not go backwards', async () => {

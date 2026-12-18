@@ -1,5 +1,6 @@
 import { useRef, useState, type DragEvent, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
@@ -42,6 +43,7 @@ export interface FileUploadProps extends Pick<DataApi, 'density' | 'motion'> {
  * with no upload (that is the drop zone). Motion is subtle: the bar scales on transform.
  */
 export function FileUpload({ label, hint, accept, maxSize, maxFiles = 8, onUpload, density, motion = 'subtle', className, ref }: FileUploadProps) {
+  const { t } = useLocale();
   const input = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -52,12 +54,12 @@ export function FileUpload({ label, hint, accept, maxSize, maxFiles = 8, onUploa
   const take = (list: FileList | File[]) => {
     const incoming = [...list];
     const room = maxFiles - rows.filter((row) => row.status !== 'cancelled').length;
-    if (incoming.length > room) setNotice(`Solo caben ${maxFiles} archivos. Quita alguno e inténtalo de nuevo.`);
+    if (incoming.length > room) setNotice(t('fileUpload.maxFiles', { max: maxFiles }));
     incoming.slice(0, Math.max(0, room)).forEach((file) => add(file));
   };
 
   const add = (file: File) => {
-    const problem = rejectReason(file, accept, maxSize);
+    const problem = rejectReason(file, t, accept, maxSize);
     if (problem) { setNotice(problem); return; }
     const id = `f${++seq.current}`;
     const controller = new AbortController();
@@ -65,14 +67,14 @@ export function FileUpload({ label, hint, accept, maxSize, maxFiles = 8, onUploa
     const row: Row = { id, file, progress: 0, status: 'uploading', preview, controller };
     setRows((current) => [row, ...current]);
     setNotice('');
-    void run(row, onUpload, setRows, setLive);
+    void run(row, onUpload, setRows, setLive, t);
   };
 
   const retry = (row: Row) => {
     const controller = new AbortController();
     const next = { ...row, controller, progress: 0, status: 'uploading' as const, error: undefined };
     setRows((current) => current.map((item) => item.id === row.id ? next : item));
-    void run(next, onUpload, setRows, setLive);
+    void run(next, onUpload, setRows, setLive, t);
   };
 
   return (
@@ -110,7 +112,7 @@ function FileRow({ row, onCancel, onRetry }: { row: Row; onCancel: () => void; o
   );
 }
 
-async function run(row: Row, onUpload: FileUploadProps['onUpload'], setRows: (fn: (rows: Row[]) => Row[]) => void, setLive: (text: string) => void) {
+async function run(row: Row, onUpload: FileUploadProps['onUpload'], setRows: (fn: (rows: Row[]) => Row[]) => void, setLive: (text: string) => void, t: ReturnType<typeof useLocale>['t']) {
   const onProgress = (value: number) => {
     const next = Math.max(0, Math.min(100, value));
     setRows((current) => current.map((item) => item.id === row.id && item.status === 'uploading' ? { ...item, progress: Math.max(item.progress, next) } : item));
@@ -120,10 +122,10 @@ async function run(row: Row, onUpload: FileUploadProps['onUpload'], setRows: (fn
     await onUpload(row.file, { signal: row.controller.signal, onProgress });
     if (row.controller.signal.aborted) return;
     setRows((current) => current.map((item) => item.id === row.id && item.status === 'uploading' ? { ...item, status: 'done', progress: 100 } : item));
-    setLive(`${row.file.name}, listo`);
+    setLive(`${row.file.name}, ${t('common.done')}`);
   } catch (error) {
     if (row.controller.signal.aborted) return;
-    const message = error instanceof Error ? error.message : 'No se pudo subir. Reinténtalo.';
+    const message = error instanceof Error ? error.message : t('fileUpload.failed');
     setRows((current) => current.map((item) => item.id === row.id ? { ...item, status: 'error', error: message } : item));
     setLive(`${row.file.name}, error`);
   }
@@ -138,9 +140,9 @@ function over(event: DragEvent, setDragging: (value: boolean) => void) {
   setDragging(true);
 }
 
-function rejectReason(file: File, accept?: string, maxSize?: number) {
-  if (maxSize != null && file.size > maxSize) return `${file.name} pesa demasiado. El máximo es ${Math.round(maxSize / 1000)} KB.`;
-  if (accept && !accepted(file, accept)) return `${file.name} no vale. Usa ${accept}.`;
+function rejectReason(file: File, t: ReturnType<typeof useLocale>['t'], accept?: string, maxSize?: number) {
+  if (maxSize != null && file.size > maxSize) return t('fileUpload.tooLarge', { name: file.name, maxKb: Math.round(maxSize / 1000) });
+  if (accept && !accepted(file, accept)) return t('fileUpload.wrongType', { name: file.name, accept });
   return '';
 }
 

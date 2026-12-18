@@ -1,5 +1,6 @@
 import { Children, isValidElement, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { Menu } from '../../02-molecules/02.05-Menu/Menu';
@@ -21,6 +22,7 @@ export interface ToolbarProps extends Pick<DataApi, 'size' | 'density' | 'motion
  * Do not use it for navigation (that is a bar or tabs).
  */
 export function Toolbar({ label, children, size, density, motion = 'subtle', className, ref }: ToolbarProps) {
+  const { t } = useLocale();
   const local = useRef<HTMLDivElement>(null);
   const barId = useId();
   const slots = readSlots(children);
@@ -35,9 +37,9 @@ export function Toolbar({ label, children, size, density, motion = 'subtle', cla
         : <div key={slot.key} data-toolbar-slot data-key={slot.key} hidden={hidden.has(slot.key) || undefined} className="m-toolbar-item">{slot.node}</div>)}
       {hidden.size > 0 && (
         <Menu
-          label="Más"
-          items={[...hidden].map((key) => ({ id: key, label: items.find((item) => item.key === key)?.label ?? 'Acción', onSelect: () => clickHidden(barId, key) }))}
-          trigger={<button type="button" className="m-toolbar-more m-focus">Más</button>}
+          label={t('common.more')}
+          items={[...hidden].map((key) => ({ id: key, label: items.find((item) => item.key === key)?.label ?? t('common.action'), onSelect: () => clickHidden(barId, key) }))}
+          trigger={<button type="button" className="m-toolbar-more m-focus">{t('common.more')}</button>}
         />
       )}
     </div>
@@ -133,7 +135,7 @@ function labelOf(node: ReactElement) {
   if (typeof props['aria-label'] === 'string') return props['aria-label'];
   if (typeof props.label === 'string') return props.label;
   if (typeof props.children === 'string') return props.children;
-  return 'Acción';
+  return '';
 }
 
 function clamp(value: number, length: number) {

@@ -27,7 +27,7 @@ describe('OtpInput', () => {
     expect(boxes()[1]).toHaveFocus();
     await userEvent.keyboard('{Backspace}');
     expect(boxes()[0]).toHaveFocus();
-    const resend = screen.getByRole('button', { name: /Reenviar código en 2 s/ });
+    const resend = screen.getByRole('button', { name: /Resend code en 2 s/ });
     expect(resend).toBeDisabled();
     expect(screen.getByText(/Puedes reenviar en 2 segundos/)).toBeInTheDocument();
   });

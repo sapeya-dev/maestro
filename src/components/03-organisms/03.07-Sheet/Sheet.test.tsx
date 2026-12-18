@@ -31,7 +31,7 @@ describe('Sheet', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Filtros' });
     expect(dialog).toHaveAttribute('data-side', 'bottom');
     expect(await axe(baseElement)).toHaveNoViolations();
-    await user.click(screen.getByRole('button', { name: 'Cerrar' }));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Filtros' }));
     await screen.findByRole('dialog');
@@ -47,7 +47,7 @@ describe('Sheet', () => {
       </Sheet>,
     );
     await user.click(screen.getByRole('button', { name: 'Filtros' }));
-    const handle = await screen.findByRole('button', { name: 'Arrastrar para cerrar' });
+    const handle = await screen.findByRole('button', { name: 'Drag to close' });
     drag(handle, 0, 16);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     drag(handle, 0, 220);

@@ -1,6 +1,7 @@
 import type { ComponentProps, Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import { pageSlots } from './pageSlots';
@@ -28,10 +29,15 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'ref' | 'on
  * removed, so nothing shifts). Logical chevrons flip in RTL.
  */
 export function Pagination({
-  count, page, defaultPage = 1, onPageChange, siblings = 1, label = 'Paginación',
-  previousLabel = 'Página anterior', nextLabel = 'Página siguiente', pageLabel = (p) => `Página ${p}`,
+  count, page, defaultPage = 1, onPageChange, siblings = 1, label: labelProp,
+  previousLabel: previousLabelProp, nextLabel: nextLabelProp, pageLabel: pageLabelProp,
   size, density, className, ref, ...rest
 }: PaginationProps) {
+  const { t } = useLocale();
+  const label = labelProp ?? t('pagination.label');
+  const previousLabel = previousLabelProp ?? t('pagination.previous');
+  const nextLabel = nextLabelProp ?? t('pagination.next');
+  const pageLabel = pageLabelProp ?? ((p: number) => t('pagination.page', { page: p }));
   const [current, setCurrent] = useControllableState(page, defaultPage, onPageChange);
   const go = (p: number) => p !== current && setCurrent(Math.min(count, Math.max(1, p)));
   return (

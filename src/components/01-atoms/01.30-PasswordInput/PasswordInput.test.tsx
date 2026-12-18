@@ -15,7 +15,7 @@ describe('PasswordInput', () => {
   it('toggles visibility with a real button, aria-pressed, and passes axe', async () => {
     const { container } = render(<PasswordInput label="Contraseña" />);
     const input = screen.getByLabelText('Contraseña');
-    const toggle = screen.getByRole('button', { name: 'Mostrar contraseña' });
+    const toggle = screen.getByRole('button', { name: 'Show password' });
 
     expect(input).toHaveAttribute('type', 'password');
     expect(input).toHaveAttribute('autocomplete', 'current-password');
@@ -24,7 +24,7 @@ describe('PasswordInput', () => {
     await userEvent.click(toggle);
     expect(input).toHaveAttribute('type', 'text');
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    expect(toggle).toHaveAccessibleName('Ocultar contraseña');
+    expect(toggle).toHaveAccessibleName('Hide password');
 
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -47,12 +47,12 @@ describe('PasswordInput', () => {
     expect(items).toHaveLength(2);
     expect(items[0]).not.toHaveAttribute('data-met');
     expect(items[1]).not.toHaveAttribute('data-met');
-    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('0 de 2 requisitos cumplidos');
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('0 of 2 requirements met');
 
     await userEvent.type(screen.getByLabelText('Nueva contraseña'), 'abcdefg1');
     expect(items[0]).toHaveAttribute('data-met');
     expect(items[1]).toHaveAttribute('data-met');
-    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('2 de 2 requisitos cumplidos');
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('2 of 2 requirements met');
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -60,10 +60,10 @@ describe('PasswordInput', () => {
     render(<PasswordInput label="Contraseña" />);
     const input = screen.getByLabelText('Contraseña');
     fireEvent.keyDown(input, { key: 'A', modifierCapsLock: true });
-    expect(screen.getByText('Bloq Mayús activado')).toBeInTheDocument();
+    expect(screen.getByText('Caps Lock is on')).toBeInTheDocument();
 
     fireEvent.blur(input);
-    expect(screen.queryByText('Bloq Mayús activado')).not.toBeInTheDocument();
+    expect(screen.queryByText('Caps Lock is on')).not.toBeInTheDocument();
   });
 
   it('renders an optional strength meter with visible text (not colour-only)', async () => {
@@ -71,11 +71,11 @@ describe('PasswordInput', () => {
     expect(container.querySelector('.m-pw-strength')).not.toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('Contraseña'), 'abc');
-    expect(screen.getByText('Débil')).toBeInTheDocument();
+    expect(screen.getByText('Weak')).toBeInTheDocument();
 
     await userEvent.clear(screen.getByLabelText('Contraseña'));
     await userEvent.type(screen.getByLabelText('Contraseña'), 'Str0ng!Pass123');
-    expect(screen.getByText('Fuerte')).toBeInTheDocument();
+    expect(screen.getByText('Strong')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -96,7 +96,7 @@ describe('PasswordInput', () => {
         </div>,
       );
       expect(screen.getByLabelText('Contraseña')).toHaveAttribute('aria-busy', 'true');
-      await userEvent.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
       expect(onRevealedChange).toHaveBeenCalledWith(true);
       expect(await axe(container)).toHaveNoViolations();
     } finally {

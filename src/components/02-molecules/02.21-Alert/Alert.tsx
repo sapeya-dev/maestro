@@ -2,6 +2,7 @@ import { useState, type ComponentProps, type ReactNode, type Ref, type Transitio
 import type { IconName } from '../../../icons/registry';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi, type Motion, type Tone } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
@@ -43,8 +44,10 @@ export interface AlertProps extends Omit<ComponentProps<'div'>, 'ref' | 'title'>
 export function Alert({
   tone = 'neutral', variant = 'inline', sticky = false, title, action, children,
   dismissible = false, dismissed: dismissedProp, defaultDismissed = false, onDismissedChange,
-  storageKey, closeLabel = 'Cerrar', density, motion = 'subtle', className, ref, ...rest
+  storageKey, closeLabel: closeLabelProp, density, motion = 'subtle', className, ref, ...rest
 }: AlertProps) {
+  const { t } = useLocale();
+  const closeLabel = closeLabelProp ?? t('common.close');
   const dismiss = useAlertDismiss({ dismissed: dismissedProp, defaultDismissed, onDismissedChange, storageKey, motion });
   if (dismiss.hidden) return null;
   const canClose = dismissible || storageKey != null || onDismissedChange != null;

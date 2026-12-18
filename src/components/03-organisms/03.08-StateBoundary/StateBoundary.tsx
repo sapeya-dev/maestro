@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Spinner } from '../../01-atoms/01.15-Spinner/Spinner';
 import { EmptyState, type EmptyVariant } from '../03.04-EmptyState/EmptyState';
@@ -27,14 +28,15 @@ export interface StateBoundaryProps extends Pick<DataApi, 'density' | 'motion'> 
  * Use it around a list, card, table or form. Do not use it for a button's own spinner.
  */
 export function StateBoundary({ status, preset = 'list', title, description, children, density, motion = 'subtle', className }: StateBoundaryProps) {
+  const { t } = useLocale();
   const busy = useDelayedFlag(status === 'loading', SHOW_AFTER, HOLD_FOR);
   const blocked = status === 'empty' || status === 'error' || status === 'offline' || status === 'no-permission';
   return (
     <div className={cx('m-state', className)} data-busy={busy || undefined} aria-busy={busy || undefined} {...dataApi({ density, motion })}>
-      {blocked ? <EmptyState variant={status as EmptyVariant} title={title ?? 'Nada por aquí'} description={description} /> : null}
+      {blocked ? <EmptyState variant={status as EmptyVariant} title={title ?? t('stateBoundary.empty')} description={description} /> : null}
       {!blocked && busy && !children ? <SkeletonPreset preset={preset} /> : null}
       {!blocked && children}
-      {busy && children ? <Spinner label="Cargando" immediate decorative /> : null}
+      {busy && children ? <Spinner label={t('common.loading')} immediate decorative /> : null}
       {status === 'partial' ? <p className="m-state-partial" role="status">Algunos datos no se pudieron cargar.</p> : null}
     </div>
   );

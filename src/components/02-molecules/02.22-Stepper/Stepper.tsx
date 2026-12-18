@@ -1,6 +1,7 @@
 import type { ComponentProps, Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale, type MessageKey } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import './Stepper.css';
@@ -15,8 +16,8 @@ export interface StepItem {
 
 type StepState = 'done' | 'current' | 'remaining' | 'error';
 
-const STATE_WORD: Record<StepState, string> = {
-  done: 'Hecho', current: 'Paso actual', remaining: 'Pendiente', error: 'Error',
+const STATE_KEY: Record<StepState, MessageKey> = {
+  done: 'common.done', current: 'stepper.current', remaining: 'stepper.remaining', error: 'common.error',
 };
 
 export interface StepperProps extends Omit<ComponentProps<'ol'>, 'ref'>, Pick<DataApi, 'tone' | 'size' | 'density' | 'motion'> {
@@ -42,8 +43,10 @@ export interface StepperProps extends Omit<ComponentProps<'ol'>, 'ref'>, Pick<Da
  */
 export function Stepper({
   steps, value, defaultValue, onValueChange, orientation = 'horizontal', linear = false, clickable = true,
-  label = 'Progreso', tone = 'accent', size, density, motion = 'subtle', className, ref, ...rest
+  label: labelProp, tone = 'accent', size, density, motion = 'subtle', className, ref, ...rest
 }: StepperProps) {
+  const { t } = useLocale();
+  const label = labelProp ?? t('stepper.label');
   const endowed = steps.length > 1 ? steps[1].id : steps[0]?.id;
   const [currentId, setCurrentId] = useControllableState(value, defaultValue ?? endowed, onValueChange);
   const currentIndex = Math.max(0, steps.findIndex((step) => step.id === currentId));
@@ -75,13 +78,14 @@ function stateOf(index: number, current: number, error?: boolean): StepState {
 function StepRow({ step, index, last, state, clickable, blocked, onPick }: {
   step: StepItem; index: number; last: boolean; state: StepState; clickable: boolean; blocked: boolean; onPick: () => void;
 }) {
+  const { t } = useLocale();
   const body = (
     <>
       <Mark index={index} state={state} />
       <span className="m-stepper-copy">
         <span className="m-stepper-label">{step.label}</span>
         {step.description != null && <span className="m-stepper-desc">{step.description}</span>}
-        <span className="m-sr-only">{STATE_WORD[state]}</span>
+        <span className="m-sr-only">{t(STATE_KEY[state])}</span>
       </span>
     </>
   );

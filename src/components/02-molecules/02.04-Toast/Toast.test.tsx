@@ -10,7 +10,7 @@ describe('Toaster', () => {
     const store = createToaster();
     const { container } = render(<Toaster toaster={store} />);
     act(() => void store.show({ title: 'Factura enviada', tone: 'success', duration: Infinity }));
-    expect(screen.getByRole('region', { name: /Notificaciones/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Notifications/ })).toBeInTheDocument();
     expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('Factura enviada');
     expect(await axe(container)).toHaveNoViolations();
   });

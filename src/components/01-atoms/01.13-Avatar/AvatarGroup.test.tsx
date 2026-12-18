@@ -31,7 +31,7 @@ describe('AvatarGroup', () => {
     expect(screen.getByRole('img', { name: 'Jane Cooper, Disponible' })).toHaveAttribute('data-size', 'sm');
     expect(screen.queryByRole('img', { name: 'Luis Pardo' })).toBeNull();
     await user.tab();
-    expect(screen.getByRole('button', { name: '+2 más' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: '+2 more' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
     await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Luis Pardo' })).toHaveFocus());
     await user.keyboard('{ArrowDown}');

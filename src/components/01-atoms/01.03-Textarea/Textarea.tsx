@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type Ref } from 'react';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
@@ -35,7 +36,7 @@ export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'ref' | 
  * (CSS field-sizing: content, with a measured JS fallback) or, with `fill`, takes the container's.
  */
 export function Textarea({
-  label, required, optional = false, optionalText = 'opcional',
+  label, required, optional = false, optionalText: optionalTextProp,
   size,
   density,
   motion,
@@ -57,6 +58,8 @@ export function Textarea({
   ref,
   ...rest
 }: TextareaProps) {
+  const { t } = useLocale();
+  const optionalText = optionalTextProp ?? t('common.optional');
   const autoId = useId();
   const id = idProp ?? autoId;
   const field = useRef<HTMLDivElement>(null);

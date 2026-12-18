@@ -77,7 +77,7 @@ describe('Toolbar', () => {
       </Toolbar>,
     );
     expect(screen.queryByRole('button', { name: 'Dos' })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Más' }));
+    await user.click(screen.getByRole('button', { name: 'More' }));
     await user.click(screen.getByRole('menuitem', { name: 'Dos' }));
     expect(dos).toHaveBeenCalledOnce();
   });

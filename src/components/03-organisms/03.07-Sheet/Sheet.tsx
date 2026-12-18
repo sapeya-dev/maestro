@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { ms } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
@@ -41,8 +42,10 @@ export interface SheetProps extends Pick<DataApi, 'density' | 'motion'> {
  */
 export function Sheet({
   trigger, open: openProp, defaultOpen = false, onOpenChange, title, children,
-  side = 'end', snaps = [0], closeLabel = 'Cerrar', density, motion = 'subtle', className,
+  side = 'end', snaps = [0], closeLabel: closeLabelProp, density, motion = 'subtle', className,
 }: SheetProps) {
+  const { t } = useLocale();
+  const closeLabel = closeLabelProp ?? t('common.close');
   const [inner, setInner] = useState(defaultOpen);
   const open = openProp ?? inner;
   const setOpen = (next: boolean) => {
@@ -85,7 +88,7 @@ export function Sheet({
                 {...getFloatingProps()}
               >
                 <ScrollMeter />
-                <button type="button" className="m-sheet-handle m-focus" aria-label="Arrastrar para cerrar" onPointerDown={drag.down} onPointerMove={drag.move} onPointerUp={drag.up} onClick={drag.click}>
+                <button type="button" className="m-sheet-handle m-focus" aria-label={t('sheet.dragToClose')} onPointerDown={drag.down} onPointerMove={drag.move} onPointerUp={drag.up} onClick={drag.click}>
                   <span className="m-sheet-grip" />
                 </button>
                 <h2 id={titleId} className="m-sheet-title">{title}</h2>

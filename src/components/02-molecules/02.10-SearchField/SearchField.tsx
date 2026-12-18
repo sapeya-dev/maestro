@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent,
 import { useControllableState } from '../../../hooks/useControllableState';
 import { ensureMotion, Flip, isReduced, sec } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
@@ -36,8 +37,11 @@ export interface SearchFieldProps extends Omit<ComponentProps<'input'>, 'ref' | 
  */
 export function SearchField({
   label, value, defaultValue = '', onValueChange, onSearch, collapsible = false, expanded, defaultExpanded = false,
-  onExpandedChange, clearLabel = 'Borrar búsqueda', collapseLabel = 'Contraer búsqueda', size, density, motion, className, onKeyDown, ref, ...rest
+  onExpandedChange, clearLabel: clearLabelProp, collapseLabel: collapseLabelProp, size, density, motion, className, onKeyDown, ref, ...rest
 }: SearchFieldProps) {
+  const { t } = useLocale();
+  const clearLabel = clearLabelProp ?? t('search.clear');
+  const collapseLabel = collapseLabelProp ?? t('search.collapse');
   const [text, setText] = useControllableState(value, defaultValue, onValueChange);
   const [openState, setOpen] = useControllableState(expanded, defaultExpanded, onExpandedChange);
   const open = !collapsible || openState;

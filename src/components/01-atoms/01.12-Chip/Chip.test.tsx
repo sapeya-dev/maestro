@@ -20,7 +20,7 @@ describe('Chip', () => {
   it('tag chip has a labelled remove button', async () => {
     const onRemove = vi.fn();
     const { container } = render(<Chip onRemove={onRemove}>Diseño</Chip>);
-    await userEvent.click(screen.getByRole('button', { name: 'Quitar Diseño' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Diseño' }));
     expect(onRemove).toHaveBeenCalledOnce();
     expect(await axe(container)).toHaveNoViolations();
   });

@@ -5,6 +5,7 @@ import {
 import type { IconName } from '../../../icons/registry';
 import { ms, px } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { Button } from '../../01-atoms/01.01-Button/Button';
@@ -36,9 +37,12 @@ const iconFor: Record<string, IconName> = { success: 'circle-check', danger: 'ci
  * Reduced motion: no travel, only a short fade (tokens collapse the durations).
  */
 export function Toaster({
-  toaster = defaultToaster, visible = 3, label = 'Notificaciones', hotkey = { altKey: true, key: 't' },
-  closeLabel = 'Cerrar notificación', density, motion, className, style, ref, ...rest
+  toaster = defaultToaster, visible = 3, label: labelProp, hotkey = { altKey: true, key: 't' },
+  closeLabel: closeLabelProp, density, motion, className, style, ref, ...rest
 }: ToasterProps) {
+  const { t } = useLocale();
+  const label = labelProp ?? t('toast.region');
+  const closeLabel = closeLabelProp ?? t('toast.close');
   const items = useSyncExternalStore(toaster.subscribe, toaster.getSnapshot, toaster.getSnapshot);
   const region = useRef<HTMLElement>(null);
   const [hovered, setHovered] = useState(false);

@@ -4,6 +4,7 @@ import {
 } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi, type Shape } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
@@ -72,13 +73,6 @@ export interface PasswordInputProps
   ref?: Ref<HTMLInputElement>;
 }
 
-const DEFAULT_STRENGTH_LABELS: readonly [string, string, string, string] = [
-  'Débil',
-  'Aceptable',
-  'Buena',
-  'Fuerte',
-];
-
 function defaultEvaluateStrength(
   value: string,
   labels: readonly [string, string, string, string],
@@ -92,10 +86,6 @@ function defaultEvaluateStrength(
   const scores = [1, 2, 3, 4] as const;
   const idx = Math.max(0, Math.min(3, points - 1));
   return { score: scores[idx], label: labels[idx] };
-}
-
-function defaultRulesSummary(met: number, total: number): string {
-  return `${met} de ${total} requisitos cumplidos`;
 }
 
 /**
@@ -115,7 +105,7 @@ export function PasswordInput({
   onRevealedChange,
   required,
   optional = false,
-  optionalText = 'opcional',
+  optionalText: optionalTextProp,
   shape,
   size,
   density,
@@ -127,11 +117,11 @@ export function PasswordInput({
   rules,
   showStrength = false,
   evaluateStrength,
-  showLabel = 'Mostrar contraseña',
-  hideLabel = 'Ocultar contraseña',
-  capsLockLabel = 'Bloq Mayús activado',
-  strengthLabels = DEFAULT_STRENGTH_LABELS,
-  formatRulesSummary = defaultRulesSummary,
+  showLabel: showLabelProp,
+  hideLabel: hideLabelProp,
+  capsLockLabel: capsLockLabelProp,
+  strengthLabels: strengthLabelsProp,
+  formatRulesSummary: formatRulesSummaryProp,
   autoComplete,
   id: idProp,
   disabled,
@@ -146,6 +136,18 @@ export function PasswordInput({
   'aria-describedby': ariaDescribedBy,
   ...rest
 }: PasswordInputProps) {
+  const { t } = useLocale();
+  const optionalText = optionalTextProp ?? t('common.optional');
+  const showLabel = showLabelProp ?? t('password.show');
+  const hideLabel = hideLabelProp ?? t('password.hide');
+  const capsLockLabel = capsLockLabelProp ?? t('password.capsLock');
+  const strengthLabels: readonly [string, string, string, string] = strengthLabelsProp ?? [
+    t('password.strengthWeak'),
+    t('password.strengthFair'),
+    t('password.strengthGood'),
+    t('password.strengthStrong'),
+  ];
+  const formatRulesSummary = formatRulesSummaryProp ?? ((met: number, total: number) => t('password.rulesSummary', { met, total }));
   const autoId = useId();
   const id = idProp ?? autoId;
   const rulesId = `${id}-rules`;

@@ -2,6 +2,7 @@ import { FloatingFocusManager, FloatingOverlay, FloatingPortal, useDismiss, useF
 import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type Ref } from 'react';
 import { isReduced, ms } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
@@ -21,7 +22,9 @@ export interface ImageZoomProps extends Omit<ComponentProps<'img'>, 'ref'>, Pick
  * ImageZoom · the thumbnail flies to the centre, straightening out of a 3D tilt, and flies back on close.
  * It is a real modal dialog: scroll lock, focus trapped and returned, Escape or a click outside closes.
  */
-export function ImageZoom({ alt, src, fullSrc, caption, closeLabel = 'Cerrar', motion, className, ref, ...rest }: ImageZoomProps) {
+export function ImageZoom({ alt, src, fullSrc, caption, closeLabel: closeLabelProp, motion, className, ref, ...rest }: ImageZoomProps) {
+  const { t } = useLocale();
+  const closeLabel = closeLabelProp ?? t('common.close');
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const titleId = useId();

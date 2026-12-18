@@ -2,6 +2,7 @@ import type { Ref } from 'react';
 import type { Placement } from '@floating-ui/react';
 import { Avatar } from '../../01-atoms/01.13-Avatar/Avatar';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Menu, type MenuEntry } from '../02.05-Menu/Menu';
 import './AccountMenu.css';
@@ -26,7 +27,8 @@ export interface AccountMenuProps {
  * (profile marked current, theme submenu, shortcuts, log out). Hit area ≥ 44px (B4.5).
  */
 export function AccountMenu({ name, src, detail, items, showName = false, placement = 'bottom-end', label, className, ref }: AccountMenuProps) {
-  const a11y = label ?? `Cuenta: ${name}`;
+  const { t } = useLocale();
+  const a11y = label ?? t('account.label', { name });
   return (
     <Menu
       placement={placement}

@@ -1,5 +1,6 @@
 import { Children, cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Menu } from '../../02-molecules/02.05-Menu/Menu';
 import type { AvatarProps } from './Avatar';
@@ -30,12 +31,13 @@ export function AvatarGroup({ label, max, size, density, motion = 'expressive', 
 }
 
 function Overflow({ people }: { people: Array<ReactElement<AvatarProps>> }) {
+  const { t } = useLocale();
   const count = people.length;
   return (
     <Menu
-      label={`${count} más`}
+      label={t('avatarGroup.more', { count })}
       items={people.map((person, index) => ({ id: `${person.props.name}-${index}`, label: person.props.name }))}
-      trigger={<button type="button" className="m-avatar-more m-focus" aria-label={`+${count} más`}>+{count}</button>}
+      trigger={<button type="button" className="m-avatar-more m-focus" aria-label={t('avatarGroup.moreTrigger', { count })}>+{count}</button>}
     />
   );
 }

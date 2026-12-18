@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode,
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useCoarsePointer } from '../../../hooks/useMediaQuery';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { useLocale } from '../../../i18n';
 import { ms, px } from '../../../motion/register';
 import { dataApi, type DataApi, type Shape } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -79,13 +80,16 @@ export function Select({
   iconStart,
   searchable = 'auto',
   searchThreshold = 8,
-  searchLabel = 'Buscar…',
-  emptyText = 'Sin resultados',
+  searchLabel: searchLabelProp,
+  emptyText: emptyTextProp,
   native = false,
   className,
   'aria-describedby': describedBy,
   ref,
 }: SelectProps) {
+  const { t } = useLocale();
+  const searchLabel = searchLabelProp ?? t('common.searchEllipsis');
+  const emptyText = emptyTextProp ?? t('common.noResults');
   const autoId = useId();
   const id = idProp ?? autoId;
   const listId = `${id}-listbox`;
@@ -399,7 +403,7 @@ export function Select({
                 }}
               />
               <span className="m-sr-only" role="status">
-                {open ? (items.length ? `${items.length} resultados` : emptyText) : ''}
+                {open ? (items.length ? t('select.results', { count: items.length }) : emptyText) : ''}
               </span>
             </div>
           )}

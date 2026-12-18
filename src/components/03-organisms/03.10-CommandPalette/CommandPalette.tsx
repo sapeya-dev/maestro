@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { Kbd } from '../../01-atoms/01.19-Kbd/Kbd';
 import { Button } from '../../01-atoms/01.01-Button/Button';
@@ -29,6 +30,7 @@ export interface CommandPaletteProps extends Pick<DataApi, 'density' | 'motion'>
 export function CommandPalette({
   commands = [], recent = [], scope, hotkey = true, open: openProp, defaultOpen = false, onOpenChange, density, motion = 'none', className,
 }: CommandPaletteProps) {
+  const { t } = useLocale();
   const [inner, setInner] = useState(defaultOpen);
   const open = openProp ?? inner;
   const setOpen = (next: boolean) => { if (openProp === undefined) setInner(next); onOpenChange?.(next); };
@@ -36,7 +38,7 @@ export function CommandPalette({
   const list = [...registered, ...commands];
   useHotkey(hotkey, open, setOpen);
   return (
-    <Dialog className={className} title="Comandos" motion={motion} density={density} open={open} onOpenChange={setOpen} trigger={<Button>Comandos</Button>}>
+    <Dialog className={className} title={t('commandPalette.list')} motion={motion} density={density} open={open} onOpenChange={setOpen} trigger={<Button>{t('commandPalette.list')}</Button>}>
       <Palette commands={list} recent={recent} onRun={() => setOpen(false)} />
     </Dialog>
   );
@@ -57,6 +59,7 @@ function useHotkey(hotkey: boolean, open: boolean, setOpen: (open: boolean) => v
 }
 
 function Palette({ commands, recent, onRun }: { commands: Command[]; recent: string[]; onRun: () => void }) {
+  const { t } = useLocale();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const [pending, setPending] = useState<string | null>(null);
@@ -81,9 +84,9 @@ function Palette({ commands, recent, onRun }: { commands: Command[]; recent: str
   };
   return (
     <div className="m-cmd" {...dataApi({ motion: 'none' })}>
-      <input className="m-cmd-input m-focus" role="combobox" aria-label="Buscar comandos" aria-expanded="true" aria-controls={listId} aria-autocomplete="list" aria-activedescendant={flat[active] ? optionId(flat[active].command.id) : undefined} value={query} onChange={(event) => { setQuery(event.target.value); setActive(0); }} onKeyDown={onKey} />
-      <ul id={listId} role="listbox" aria-label="Comandos" className="m-cmd-list">
-        {recentRows.length > 0 && <Group label="Recientes" rows={recentRows} active={active} flat={flat} pending={pending} onRun={run} />}
+      <input className="m-cmd-input m-focus" role="combobox" aria-label={t('commandPalette.search')} aria-expanded="true" aria-controls={listId} aria-autocomplete="list" aria-activedescendant={flat[active] ? optionId(flat[active].command.id) : undefined} value={query} onChange={(event) => { setQuery(event.target.value); setActive(0); }} onKeyDown={onKey} />
+      <ul id={listId} role="listbox" aria-label={t('commandPalette.list')} className="m-cmd-list">
+        {recentRows.length > 0 && <Group label={t('commandPalette.recent')} rows={recentRows} active={active} flat={flat} pending={pending} onRun={run} />}
         {[...groups.entries()].map(([label, rows]) => <Group key={label} label={label} rows={rows} active={active} flat={flat} pending={pending} onRun={run} />)}
       </ul>
       {flat.length === 0 && <Empty commands={commands} onRun={run} />}

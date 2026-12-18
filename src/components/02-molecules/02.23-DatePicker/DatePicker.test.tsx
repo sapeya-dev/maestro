@@ -35,9 +35,9 @@ describe('DatePicker', () => {
   it('rejects a day before min and a range preset fills both hidden values', async () => {
     render(<DatePicker label="Fecha" min={{ year: 2026, month: 3, day: 10 }} />);
     await userEvent.type(screen.getByRole('textbox', { name: 'Fecha' }), '1/3/2026');
-    expect(screen.getByRole('alert')).toHaveTextContent('Fuera del rango');
+    expect(screen.getByRole('alert')).toHaveTextContent('Outside the allowed range');
     render(<DateRangePicker label="Periodo" name="rango" sheet today={today} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Elegir Periodo' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Choose Periodo' }));
     await userEvent.click(screen.getByRole('button', { name: 'Últimos 7 días' }));
     expect(document.querySelector('input[name="rango"]')).toHaveValue('2026-03-09');
     expect(document.querySelector('input[name="rango-end"]')).toHaveValue('2026-03-15');

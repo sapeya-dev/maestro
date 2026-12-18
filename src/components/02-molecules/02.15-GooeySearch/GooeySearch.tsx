@@ -4,6 +4,7 @@ import { isReduced, sec } from '../../../motion/register';
 import { gooEnabled, gooIntensity, gooOn } from '../../../motion/goo';
 import { useMotion } from '../../../motion/useMotion';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
@@ -43,8 +44,10 @@ export interface GooeySearchProps extends Pick<DataApi, 'tone' | 'size' | 'densi
  */
 export function GooeySearch({
   label, value, defaultValue = '', onValueChange, onSearch, expanded: expandedProp, defaultExpanded = false, onExpandedChange,
-  fieldWidth = '14rem', closeLabel = 'Cerrar búsqueda', tone, size, density, motion, ref, className,
+  fieldWidth = '14rem', closeLabel: closeLabelProp, tone, size, density, motion, ref, className,
 }: GooeySearchProps) {
+  const { t } = useLocale();
+  const closeLabel = closeLabelProp ?? t('search.close');
   const [expanded, setExpanded] = useControllableState(expandedProp, defaultExpanded, onExpandedChange);
   const [text, setText] = useControllableState(value, defaultValue, onValueChange);
   const id = useId();

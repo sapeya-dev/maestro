@@ -7,7 +7,7 @@ import { Link } from './Link';
 describe('Link', () => {
   it('is a link; external adds safe rel, icon and spoken note', async () => {
     const { container } = render(<p>Lee <Link href="https://example.com" external>la guía</Link></p>);
-    const a = screen.getByRole('link', { name: /la guía.*pestaña nueva/ });
+    const a = screen.getByRole('link', { name: /la guía.*new tab/ });
     expect(a).toHaveAttribute('target', '_blank');
     expect(a).toHaveAttribute('rel', 'noopener noreferrer');
     expect(a.querySelector('svg')).not.toBeNull();

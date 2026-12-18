@@ -19,9 +19,9 @@ describe('CommandPalette', () => {
     const user = userEvent.setup();
     const perform = vi.fn();
     const { baseElement } = render(<CommandPalette commands={[{ ...commands[0]!, perform }, commands[1]!, commands[2]!]} recent={['clients']} />);
-    await user.click(screen.getByRole('button', { name: 'Comandos' }));
-    const field = await screen.findByRole('combobox', { name: 'Buscar comandos' });
-    expect(screen.getByText('Recientes')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Commands' }));
+    const field = await screen.findByRole('combobox', { name: 'Search commands' });
+    expect(screen.getByText('Recent')).toBeInTheDocument();
     await user.type(field, 'fact');
     expect(screen.getByRole('option', { name: /Nueva factura/ }).querySelector('mark')).toHaveTextContent('fact');
     await user.keyboard('{ArrowDown}{Enter}');
@@ -32,10 +32,10 @@ describe('CommandPalette', () => {
   it('opens from Mod+K, closes with Escape, and returns focus', async () => {
     const user = userEvent.setup();
     render(<CommandPalette commands={commands} />);
-    const trigger = screen.getByRole('button', { name: 'Comandos' });
+    const trigger = screen.getByRole('button', { name: 'Commands' });
     trigger.focus();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));
-    expect(await screen.findByRole('dialog', { name: 'Comandos' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Commands' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(trigger).toHaveFocus();
@@ -46,7 +46,7 @@ describe('CommandPalette', () => {
     const extra = vi.fn();
     const stop = registerCommands('page', [{ id: 'page', label: 'Página', scope: 'facturas', perform: extra }]);
     render(<CommandPalette commands={commands} scope="facturas" />);
-    await user.click(screen.getByRole('button', { name: 'Comandos' }));
+    await user.click(screen.getByRole('button', { name: 'Commands' }));
     await user.type(await screen.findByRole('combobox'), 'zzz');
     expect(screen.getByRole('status')).toHaveTextContent('Nada coincide');
     expect(screen.getByRole('button', { name: 'Nueva factura' })).toBeInTheDocument();

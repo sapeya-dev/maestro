@@ -33,11 +33,11 @@ describe('Combobox', () => {
     expect(onSearch).toHaveBeenCalledWith('Nueva', expect.any(AbortSignal));
     await userEvent.click(screen.getByRole('option', { name: 'Crear «Nueva»' }));
     expect(onValueChange).toHaveBeenCalledWith(['Nueva']);
-    expect(screen.getByRole('button', { name: 'Quitar Nueva' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Nueva' })).toBeInTheDocument();
   });
 
   it('paints only a window of a long list and can fall back to a native select', async () => {
-    const many = Array.from({ length: 40 }, (_, i) => ({ value: `v${i}`, label: `Opción ${i}` }));
+    const many = Array.from({ length: 40 }, (_, i) => ({ value: `v${i}`, label: `Option ${i}` }));
     const { rerender } = render(<Combobox label="Lista" options={many} />);
     await userEvent.click(screen.getByRole('combobox'));
     expect(screen.getAllByRole('option').length).toBeLessThan(20);

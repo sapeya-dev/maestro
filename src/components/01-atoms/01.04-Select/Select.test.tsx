@@ -83,7 +83,7 @@ describe('Select · searchable', () => {
     const trigger = screen.getByRole('combobox', { name: 'País' });
     trigger.focus();
     await userEvent.keyboard('{ArrowDown}');
-    const search = screen.getByRole('combobox', { name: /Buscar/ });
+    const search = screen.getByRole('combobox', { name: /Search/ });
     expect(search).toHaveFocus();
     await userEvent.type(search, 'esp');
     const opts = screen.getAllByRole('option');
@@ -113,7 +113,7 @@ describe('Select · searchable', () => {
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard('zzz');
     expect(screen.queryAllByRole('option')).toHaveLength(0);
-    expect(screen.getAllByText('Sin resultados').some((n) => n.classList.contains('m-select-empty'))).toBe(true);
+    expect(screen.getAllByText('No results').some((n) => n.classList.contains('m-select-empty'))).toBe(true);
     await userEvent.keyboard('{Escape}');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).toHaveFocus();
@@ -123,7 +123,7 @@ describe('Select · searchable', () => {
     render(<Select label="País" options={many} searchable={false} />);
     screen.getByRole('combobox', { name: 'País' }).focus();
     await userEvent.keyboard('{ArrowDown}');
-    expect(screen.queryByRole('combobox', { name: /Buscar/ })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: /Search/ })).toBeNull();
   });
 });
 

@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import {
@@ -42,10 +43,15 @@ export interface CalendarProps extends Pick<DataApi, 'tone' | 'size' | 'density'
  * does not slide. Motion is subtle.
  */
 export function Calendar({
-  mode = 'single', value, defaultValue, onValueChange, locale = 'es', min, max, disabledDates, events = [],
-  label = 'Calendario', today, prevLabel = 'Mes anterior', nextLabel = 'Mes siguiente',
+  mode = 'single', value, defaultValue, onValueChange, locale: localeProp, min, max, disabledDates, events = [],
+  label: labelProp, today, prevLabel: prevLabelProp, nextLabel: nextLabelProp,
   tone = 'accent', size, density, motion = 'subtle', className, ref,
 }: CalendarProps) {
+  const { locale: ctxLocale, t } = useLocale();
+  const locale = localeProp ?? ctxLocale;
+  const label = labelProp ?? t('calendar.label');
+  const prevLabel = prevLabelProp ?? t('calendar.previousMonth');
+  const nextLabel = nextLabelProp ?? t('calendar.nextMonth');
   const clock = today ?? localToday();
   const model = useCalendarModel({ mode, value, defaultValue, onValueChange, clock, locale });
   const start = weekStart(locale);

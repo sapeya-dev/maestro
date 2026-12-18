@@ -18,7 +18,7 @@ describe('AccountMenu', () => {
         ]}
       />,
     );
-    const btn = screen.getByRole('button', { name: 'Cuenta: Nefer Labrada' });
+    const btn = screen.getByRole('button', { name: 'Account: Nefer Labrada' });
     await userEvent.click(btn);
     expect(btn).toHaveAttribute('aria-expanded', 'true');
     expect(await screen.findByRole('menuitem', { name: 'Perfil' })).toHaveAttribute('aria-current', 'page');

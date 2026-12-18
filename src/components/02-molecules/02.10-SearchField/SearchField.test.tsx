@@ -21,7 +21,7 @@ describe('SearchField', () => {
     const box = screen.getByRole('searchbox');
     await userEvent.type(box, 'alas{Enter}');
     expect(onSearch).toHaveBeenCalledWith('alas');
-    await userEvent.click(screen.getByRole('button', { name: 'Borrar búsqueda' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(box).toHaveValue('');
     expect(box).toHaveFocus();
     await userEvent.type(box, 'x{Escape}');
@@ -44,7 +44,7 @@ describe('SearchField', () => {
     const onExpandedChange = vi.fn();
     render(<SearchField label="Buscar" collapsible onExpandedChange={onExpandedChange} />);
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
-    const collapse = screen.getByRole('button', { name: 'Contraer búsqueda' });
+    const collapse = screen.getByRole('button', { name: 'Collapse search' });
     expect(collapse).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(collapse);
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('SearchField', () => {
     render(<SearchField label="Buscar" collapsible />);
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
     await userEvent.type(screen.getByRole('searchbox'), 'a');
-    await userEvent.click(screen.getByRole('button', { name: 'Borrar búsqueda' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(screen.getByRole('searchbox')).toHaveValue('');
     expect(screen.getByRole('searchbox')).toHaveFocus();
   });
@@ -94,7 +94,7 @@ describe('SearchField', () => {
     render(<SearchField label="Buscar" />);
     await userEvent.type(screen.getByRole('searchbox'), 'x{Escape}');
     expect(screen.getByRole('searchbox')).toHaveValue('');
-    expect(screen.queryByRole('button', { name: 'Contraer búsqueda' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Collapse search' })).not.toBeInTheDocument();
   });
 
   it('reduced motion: same behaviour, no Flip', async () => {
@@ -103,7 +103,7 @@ describe('SearchField', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
     expect(screen.getByRole('searchbox')).toHaveFocus();
     expect(document.querySelector<HTMLElement>('.m-search')!.style.transform).toBe('');
-    await userEvent.click(screen.getByRole('button', { name: 'Contraer búsqueda' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse search' }));
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Buscar' })).toHaveFocus();
   });

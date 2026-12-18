@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Checkbox } from '../../01-atoms/01.05-Checkbox/Checkbox';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
@@ -51,6 +52,7 @@ export function Table<T>({
   label, columns, rows, getRowId, status = 'ready', title, sort: sortProp, defaultSort = null, onSortChange,
   selected, onSelectedChange, bulkActions = [], actions, density, motion = 'subtle', className,
 }: TableProps<T>) {
+  const { t } = useLocale();
   const [sort, setSort] = useState(defaultSort);
   const current = sortProp !== undefined ? sortProp : sort;
   const ids = rows.map(getRowId);
@@ -74,7 +76,7 @@ export function Table<T>({
           <thead>
             <tr>
               <th>
-                <Checkbox aria-label="Seleccionar todas" checked={allOn} indeterminate={some && !allOn} onChange={() => (allOn ? selection.clear() : selection.selectAll())} />
+                <Checkbox aria-label={t('table.selectAll')} checked={allOn} indeterminate={some && !allOn} onChange={() => (allOn ? selection.clear() : selection.selectAll())} />
               </th>
               {columns.map((column) => (
                 <th key={column.id} aria-sort={column.sortable ? (current?.id === column.id ? current.direction : 'none') : undefined} data-numeric={column.numeric || undefined}>
@@ -92,7 +94,7 @@ export function Table<T>({
               return (
                 <tr key={id} data-selected={selection.isSelected(id) || undefined}>
                   <th scope="row">
-                    <Checkbox aria-label={`Seleccionar ${labelOf(row, columns)}`} checked={selection.isSelected(id)} onChange={(event) => selection.toggle(id, event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey)} />
+                    <Checkbox aria-label={t('table.selectRow', { label: labelOf(row, columns) })} checked={selection.isSelected(id)} onChange={(event) => selection.toggle(id, event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey)} />
                   </th>
                   {columns.map((column) => <td key={column.id} data-numeric={column.numeric || undefined}>{column.cell(row)}</td>)}
                   {actions && <td className="m-table-actions">{actions(row)}</td>}

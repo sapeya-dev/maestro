@@ -13,8 +13,8 @@ describe('Calendar', () => {
     const { container } = render(
       <Calendar today={today} events={[{ date: today, label: 'Cierre' }]} />,
     );
-    expect(screen.getByRole('heading', { name: /marzo/i })).toHaveTextContent('2026');
-    expect(screen.getByRole('grid', { name: 'Calendario' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /March/i })).toHaveTextContent('2026');
+    expect(screen.getByRole('grid', { name: 'Calendar' })).toBeInTheDocument();
     const cierre = screen.getByRole('button', { name: /15, hoy, Cierre/ });
     expect(cierre.closest('[role="gridcell"]')).not.toBeNull();
     expect(screen.getByText('Cierre')).toBeInTheDocument();
@@ -41,7 +41,7 @@ describe('Calendar', () => {
     await userEvent.tab();
     await userEvent.tab();
     await userEvent.keyboard('{PageDown}');
-    expect(screen.getByRole('heading', { name: /abril/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /April/i })).toBeInTheDocument();
     expect(addMonths(today, 1).month).toBe(4);
     expect(css).toMatch(/@keyframes m-cal-in \{ from \{ opacity: 0/);
     expect(css).not.toMatch(/m-cal-in[\s\S]*translate/);

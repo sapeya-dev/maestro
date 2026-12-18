@@ -1,4 +1,5 @@
 import type { ComponentProps, Ref } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import './Label.css';
@@ -13,7 +14,10 @@ export interface LabelProps extends Omit<ComponentProps<'label'>, 'ref'>, Pick<D
 }
 
 /** Stand-alone label for controls that are not floating-label fields (sliders, groups, custom widgets). */
-export function Label({ requirement, optionalText = 'opcional', requiredText = 'obligatorio', disabled, size, tone, className, children, ref, ...rest }: LabelProps) {
+export function Label({ requirement, optionalText: optionalTextProp, requiredText: requiredTextProp, disabled, size, tone, className, children, ref, ...rest }: LabelProps) {
+  const { t } = useLocale();
+  const optionalText = optionalTextProp ?? t('common.optional');
+  const requiredText = requiredTextProp ?? t('common.required');
   return (
     <label {...rest} ref={ref} className={cx('m-label', className)} {...dataApi({ size, tone })} data-disabled={disabled || undefined}>
       {children}

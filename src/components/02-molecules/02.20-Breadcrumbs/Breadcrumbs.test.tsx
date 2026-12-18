@@ -32,14 +32,14 @@ describe('Breadcrumbs', () => {
 
   it('does not offer a collapse menu when there is no middle', () => {
     render(<Breadcrumbs items={[{ id: 'a', label: 'Inicio', href: '#' }, { id: 'b', label: 'Aquí' }]} />);
-    expect(screen.queryByRole('button', { name: 'Pasos intermedios', hidden: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Intermediate steps', hidden: true })).toBeNull();
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
   });
 
   it('puts the middle in a menu that the container query shows only when narrow', async () => {
     render(<Breadcrumbs items={trail} />);
-    expect(screen.queryByRole('button', { name: 'Pasos intermedios' })).toBeNull();
-    const btn = screen.getByRole('button', { name: 'Pasos intermedios', hidden: true });
+    expect(screen.queryByRole('button', { name: 'Intermediate steps' })).toBeNull();
+    const btn = screen.getByRole('button', { name: 'Intermediate steps', hidden: true });
     await userEvent.click(btn);
     expect(await screen.findByRole('menuitem', { name: 'Proyectos' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Fenix' })).toBeInTheDocument();

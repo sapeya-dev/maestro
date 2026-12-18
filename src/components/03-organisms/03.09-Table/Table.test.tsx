@@ -53,13 +53,13 @@ describe('Table', () => {
 
   it('selects a shift range and select-all, and says how many', () => {
     render(<Demo />);
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Luis' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Marta' }), { shiftKey: true });
-    expect(screen.getByText('3 seleccionados')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar todas' }));
-    expect(screen.queryByText('3 seleccionados')).toBeNull();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar todas' }));
-    expect(screen.getByText('3 seleccionados')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Luis' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Marta' }), { shiftKey: true });
+    expect(screen.getByText('3 selected')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+    expect(screen.queryByText('3 selected')).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+    expect(screen.getByText('3 selected')).toBeInTheDocument();
   });
 
   it('hides the rows while loading and explains an empty table', () => {

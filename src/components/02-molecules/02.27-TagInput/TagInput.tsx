@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi } from '../../../styles/types';
+import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { Chip } from '../../01-atoms/01.12-Chip/Chip';
 import { filterOptions, type ComboOption } from '../02.26-Combobox/options';
@@ -27,9 +28,11 @@ export interface TagInputProps extends Pick<DataApi, 'size' | 'density' | 'motio
  * values such as emails. Do not use it when the list is fixed (that is a combobox).
  */
 export function TagInput({
-  label, value, defaultValue = [], onValueChange, suggestions = [], max, validate, placeholder = 'Añadir',
+  label, value, defaultValue = [], onValueChange, suggestions = [], max, validate, placeholder: placeholderProp,
   size, density, motion = 'subtle', className, ref,
 }: TagInputProps) {
+  const { t } = useLocale();
+  const placeholder = placeholderProp ?? t('common.add');
   const [tags, setTags] = useControllableState(value, defaultValue, onValueChange);
   const [text, setText] = useState('');
   const [notice, setNotice] = useState('');
@@ -38,7 +41,7 @@ export function TagInput({
   const input = useRef<HTMLInputElement>(null);
   const matches = filterOptions(suggestions, text).slice(0, 6);
   const commit = (parts: string[]) => {
-    const result = foldTags(tags, parts, max, validate);
+    const result = foldTags(tags, parts, t, max, validate);
     if (result.tags !== tags) setTags(result.tags);
     setNotice(result.notice);
     setDuplicate(result.duplicate);
@@ -54,7 +57,7 @@ export function TagInput({
       <span className="m-tags-label">{label}</span>
       <div className="m-tags-box">
         {tags.map((tag, index) => (
-          <Chip key={tag} data-duplicate={duplicate.toLowerCase() === tag.toLowerCase() || undefined} onRemove={() => setTags(tags.filter((item) => item !== tag))} removeLabel={`Quitar ${tag}`}>
+          <Chip key={tag} data-duplicate={duplicate.toLowerCase() === tag.toLowerCase() || undefined} onRemove={() => setTags(tags.filter((item) => item !== tag))} removeLabel={t('common.removeItem', { item: tag })}>
             <button type="button" className="m-tags-jump" ref={(node) => { chips.current[index] = node; }} onKeyDown={(event) => jump(event, index, chips.current, input.current)}>{tag}</button>
           </Chip>
         ))}
@@ -72,7 +75,7 @@ export function TagInput({
   );
 }
 
-function foldTags(tags: string[], parts: string[], max: number | undefined, validate?: (tag: string) => string | undefined) {
+function foldTags(tags: string[], parts: string[], t: ReturnType<typeof useLocale>['t'], max: number | undefined, validate?: (tag: string) => string | undefined) {
   let next = tags;
   let notice = '';
   let duplicate = '';
@@ -80,8 +83,8 @@ function foldTags(tags: string[], parts: string[], max: number | undefined, vali
   for (const raw of parts) {
     const tag = raw.trim();
     if (!tag) continue;
-    if (next.some((item) => item.toLowerCase() === tag.toLowerCase())) { notice = `«${tag}» ya está.`; duplicate = tag; continue; }
-    if (max != null && next.length >= max) { notice = `Máximo ${max}. Quita uno para añadir otro.`; continue; }
+    if (next.some((item) => item.toLowerCase() === tag.toLowerCase())) { notice = t('tagInput.duplicate', { tag }); duplicate = tag; continue; }
+    if (max != null && next.length >= max) { notice = t('tagInput.max', { max }); continue; }
     const problem = validate?.(tag);
     if (problem) { notice = problem; continue; }
     next = [...next, tag];
