@@ -21,3 +21,4 @@ export { Carousel, type CarouselProps, type CarouselSlide } from './03.16-Carous
 export { TreeView, type TreeViewProps, type TreeNode } from './03.17-TreeView/TreeView';
 export { NotificationCenter, type NotificationCenterProps, type NotificationItem } from './03.18-NotificationCenter/NotificationCenter';
 export { SettingsPage, type SettingsPageProps, type SettingsRow } from './03.19-SettingsPage/SettingsPage';
+export { AppShell, type AppShellProps } from './03.20-AppShell/AppShell';

@@ -1,0 +1,54 @@
+/* ============================================================
+   AppShell · Responsive application shell organism (#51).
+   ============================================================ */
+.m-app-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-block-size: 100dvh;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+.m-app-shell-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border-block-end: var(--border-1) solid var(--border-default);
+}
+.m-app-shell-body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  min-block-size: 0;
+}
+.m-app-shell-sidebar {
+  inline-size: 16rem;
+  border-inline-end: var(--border-1) solid var(--border-default);
+  background: var(--bg-surface);
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+.m-app-shell-sidebar[data-collapsed="true"] {
+  display: none;
+}
+.m-app-shell-main {
+  min-inline-size: 0;
+  padding: var(--space-5);
+}
+.m-app-shell-bottom {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+  border-block-start: var(--border-1) solid var(--border-default);
+  background: var(--bg-surface);
+  padding: var(--space-2) var(--space-3);
+}
+@media (max-width: 767px) {
+  .m-app-shell-body {
+    grid-template-columns: 1fr;
+  }
+}
