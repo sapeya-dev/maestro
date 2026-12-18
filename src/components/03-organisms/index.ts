@@ -15,3 +15,5 @@ export { registerCommands, useCommands, type Command } from './03.10-CommandPale
 export { DangerZone, type DangerZoneProps } from './03.12-DangerZone/DangerZone';
 export { Form, type FormProps, type FormErrorItem } from './03.13-Form/Form';
 export { ReorderList, type ReorderListProps, type ReorderItem } from './03.14-ReorderList/ReorderList';
+export { List, type ListProps, type ListSection } from './03.15-List/List';
+export { useVirtualList, type VirtualRange } from './03.15-List/useVirtualList';

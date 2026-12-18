@@ -1,0 +1,57 @@
+/* ============================================================
+   List · feed/list organism (D3 / V10 / content-visibility).
+   Tokens-only, zero shadows, zero gradients.
+   ============================================================ */
+.m-list {
+  display: grid;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  overflow: clip;
+}
+.m-list-group {
+  display: grid;
+}
+.m-list-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-raised);
+  border-block-end: var(--border-width) solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+.m-list-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.m-list-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-width) solid var(--border-subtle);
+  color: var(--text-primary);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3rem;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.m-list-row:last-child {
+  border-block-end: 0;
+}
+.m-list-row:hover {
+  background: var(--bg-control);
+}
+.m-list-row[data-selected="true"] {
+  background: var(--bg-selected);
+}
+.m-list-row-body {
+  flex: 1;
+  min-inline-size: 0;
+}
+.m-list-empty {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--text-secondary);
+}
