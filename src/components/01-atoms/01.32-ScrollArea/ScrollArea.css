@@ -1,0 +1,37 @@
+/* ============================================================
+   ScrollArea · public consumer wrapper around ScrollMeter (D1).
+   Hides native scrollbars, shows the top scroll-meter, contains
+   overscroll, and keeps the focus ring clear of the meter.
+   ============================================================ */
+.m-scroll-area {
+  --sm-inset: var(--radius-lg);
+  --sm-pt: var(--space-3);
+  --sm-gap: 0px;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: var(--sm-pt) var(--space-4) var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.m-scroll-area::-webkit-scrollbar { display: none; }
+.m-scroll-area[data-axis="x"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.m-scroll-area:focus-visible {
+  outline: var(--focus-width) solid var(--input-border-focus);
+  outline-offset: var(--focus-offset);
+}
+.m-scroll-area[data-shape="square"] { --sm-inset: var(--radius-sm); border-radius: var(--radius-sm); }
+.m-scroll-area[data-shape="pill"] { --sm-inset: var(--radius-xl); border-radius: var(--radius-xl); }
+@media (forced-colors: active) {
+  .m-scroll-area { border-color: CanvasText; }
+  .m-scroll-area:focus-visible { outline-color: Highlight; }
+}

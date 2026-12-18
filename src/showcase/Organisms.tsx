@@ -1,5 +1,5 @@
 import { useRef, useState, type MouseEvent } from 'react';
-import { Button, IconButton, Link, Text } from '../components/01-atoms';
+import { Button, IconButton, Link, ScrollMeter, Text } from '../components/01-atoms';
 import {
   AccountMenu, Card, Menu, NotchModes, NotchPanel, NotchSlider, Tab, TabList, TabPanel, Tabs, Toaster,
 } from '../components/02-molecules';
@@ -343,6 +343,7 @@ export function AppDemo({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme
         <Sidebar label="Secciones" variant="folder" sections={sideSections} current={side} onNavigate={go(setSide)} joinTo={main}
           footer={<AccountMenu name="Nefer Labrada" detail="nefer@morse.es" showName placement="top-start" items={accountItems(theme, setTheme)} />} />
         <main ref={main} className="sc-app-main m-folder-content">
+          <ScrollMeter />
           <div className="sc-app-head">
             <Text variant="heading" as="h1">
               {folderItems.find((i) => i.id === top)?.label} · {sideSections.flatMap((x): { id: string; label: string }[] => x.items).find((i) => i.id === side)?.label}

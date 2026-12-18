@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, Badge, Button, Checkbox, IconButton, Input, Select, Text, Textarea } from '../components/01-atoms';
+import { Avatar, Badge, Button, Checkbox, IconButton, Input, ScrollArea, Select, Text, Textarea } from '../components/01-atoms';
 import {
   Accordion, Alert, Breadcrumbs, BulkBar, Card, Combobox, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, Rating, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, TagInput, Toaster, toast, useSelection,
 } from '../components/02-molecules';
@@ -432,6 +432,11 @@ function ScrollMeterSection() {
         (de derecha a izquierda en RTL) con el progreso. Se oculta si no hay desbordamiento. CSS scroll-driven (<code>animation-timeline</code>)
         con respaldo rAF; solo <code>transform: scaleX</code>.
       </Text>
+      <Row label="ScrollArea">
+        <ScrollArea label="Notas" maxHeight="10rem">
+          {Array.from({ length: 10 }, (_, i) => <Text key={i} variant="body-sm">Entrada {i + 1}: panel público con ScrollMeter integrado.</Text>)}
+        </ScrollArea>
+      </Row>
       <Row label="textarea">
         <div className="sc-scroll-meter-slot">
           <Textarea label="Crece de 2 a 5 líneas" minRows={2} maxRows={5} id="sm-textarea"
