@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { Tab, TabList, TabPanel, Tabs } from './Tabs';
 
 const meta = {
@@ -32,9 +33,16 @@ export const Line: Story = {
       <TabPanel value="audit">Recent operator actions and policy checks.</TabPanel>
     </Tabs>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const telemetryTab = canvas.getByRole('tab', { name: 'Telemetry' });
+    await userEvent.click(telemetryTab);
+    await expect(telemetryTab).toHaveAttribute('aria-selected', 'true');
+    await expect(canvas.getByText(/Live sensor throughput/i)).toBeVisible();
+  },
 };
 
-export const FolderVariant: Story = {
+export const Folder: Story = {
   args: { variant: 'folder' },
   render: Line.render,
 };

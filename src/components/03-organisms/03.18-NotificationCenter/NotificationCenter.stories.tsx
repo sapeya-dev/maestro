@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect, userEvent, within } from 'storybook/test';
 import { NotificationCenter, type NotificationCenterProps, type NotificationItem } from './NotificationCenter';
 
 const INITIAL_ITEMS: NotificationItem[] = [
@@ -54,6 +55,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Interactive: Story = {
   render: (args) => <InteractiveDemo {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const markAll = canvas.getByRole('button', { name: /Mark all/i });
+    await userEvent.click(markAll);
+    await expect(markAll).toBeDisabled();
+  },
 };
 
 export const Empty: Story = {

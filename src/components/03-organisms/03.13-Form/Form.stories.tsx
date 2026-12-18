@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { Input } from '../../01-atoms';
 import { Form } from './Form';
 
@@ -40,4 +41,11 @@ export const WithErrorSummary: Story = {
       <Input id="err-email" label="Owner email" invalid defaultValue="not-an-email" />
     </Form>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Create project' }));
+    const errLink = await canvas.findByRole('button', { name: /Project name is required/i });
+    await userEvent.click(errLink);
+    await expect(canvas.getByLabelText('Project name')).toHaveFocus();
+  },
 };

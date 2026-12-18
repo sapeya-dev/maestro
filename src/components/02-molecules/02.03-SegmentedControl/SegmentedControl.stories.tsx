@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { SegmentedControl } from './SegmentedControl';
 
 const OPTIONS = [
@@ -24,7 +25,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Single: Story = {};
+export const Single: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const monthOption = canvas.getByRole('radio', { name: 'Month' });
+    await userEvent.click(monthOption);
+    await expect(monthOption).toHaveAttribute('aria-checked', 'true');
+  },
+};
 
 export const Multiple: Story = {
   args: {
@@ -32,8 +40,4 @@ export const Multiple: Story = {
     label: 'Visible series',
     defaultValue: ['day', 'month'],
   },
-};
-
-export const Disabled: Story = {
-  args: { disabled: true },
 };

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { Button } from '../../01-atoms';
 import { Dialog } from './Dialog';
 
@@ -33,33 +34,22 @@ export const Default: Story = {
           </Button>
         </>
       )}
-    >
-      <p>All active pipelines will pause cleanly before archiving.</p>
-    </Dialog>
-  ),
-};
-
-export const DangerConfirmation: Story = {
-  args: {
-    title: 'Delete production token?',
-    description: 'Services using this token will lose access immediately.',
-    tone: 'danger',
-    dismissible: false,
-  },
-  render: (args) => (
-    <Dialog
-      {...args}
-      trigger={<Button tone="danger">Delete token</Button>}
-      footer={(close) => (
-        <>
-          <Button variant="outline" onClick={close}>
-            Cancel
-          </Button>
-          <Button tone="danger" onClick={close}>
-            Delete token
-          </Button>
-        </>
-      )}
     />
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Open dialog' }));
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+  },
+};
+
+export const Danger: Story = {
+  args: {
+    tone: 'danger',
+    title: 'Delete project?',
+    description: 'This action cannot be undone.',
+  },
+  render: Default.render,
 };

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { DataGrid, type DataGridColumn } from './DataGrid';
 
 interface DeviceRow {
@@ -42,4 +43,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Virtualized500Rows: Story = {};
+export const Virtualized500Rows: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const sortBtn = canvas.getByRole('button', { name: /FPS/i });
+    await userEvent.click(sortBtn);
+    const fpsHeader = sortBtn.closest('th');
+    await expect(fpsHeader).toHaveAttribute('aria-sort', 'ascending');
+  },
+};
