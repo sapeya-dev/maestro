@@ -1,0 +1,50 @@
+/* ============================================================
+   Carousel · scroll-snap organism (D3 / V1 / U12, tokens-only).
+   ============================================================ */
+.m-carousel {
+  display: grid;
+  gap: var(--space-3);
+}
+.m-carousel-track {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: var(--space-1);
+}
+.m-carousel-track::-webkit-scrollbar { display: none; }
+.m-carousel-slide {
+  flex: 0 0 85%;
+  scroll-snap-align: start;
+  min-inline-size: 0;
+}
+.m-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.m-carousel-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.m-carousel-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.m-carousel-dot {
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--border-default);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.m-carousel-dot[aria-current="true"] {
+  background: var(--primary-9);
+}

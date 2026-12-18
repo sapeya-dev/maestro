@@ -17,3 +17,4 @@ export { Form, type FormProps, type FormErrorItem } from './03.13-Form/Form';
 export { ReorderList, type ReorderListProps, type ReorderItem } from './03.14-ReorderList/ReorderList';
 export { List, type ListProps, type ListSection } from './03.15-List/List';
 export { useVirtualList, type VirtualRange } from './03.15-List/useVirtualList';
+export { Carousel, type CarouselProps, type CarouselSlide } from './03.16-Carousel/Carousel';
