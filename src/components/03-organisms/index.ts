@@ -24,3 +24,4 @@ export { SettingsPage, type SettingsPageProps, type SettingsRow } from './03.19-
 export { AppShell, type AppShellProps } from './03.20-AppShell/AppShell';
 export { ConsentBanner, type ConsentBannerProps, type ConsentCategory, type ConsentPreferences } from './03.21-ConsentBanner/ConsentBanner';
 export { OnboardingChecklist, OnboardingTour, type OnboardingChecklistProps, type OnboardingTask, type OnboardingTourProps, type TourStep } from './03.22-Onboarding/Onboarding';
+export { SwipeRow, PullToRefresh, type SwipeRowProps, type PullToRefreshProps } from './03.23-Gestures/Gestures';

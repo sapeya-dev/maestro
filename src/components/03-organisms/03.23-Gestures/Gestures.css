@@ -1,0 +1,44 @@
+/* ============================================================
+   Gestures · SwipeRow + PullToRefresh with button alternatives (#52).
+   ============================================================ */
+.m-swipe-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-1) solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.m-swipe-row-content {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.m-swipe-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+.m-pull-refresh {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.m-pull-refresh-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-1) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
