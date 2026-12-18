@@ -14,3 +14,4 @@ export { BottomNav, type BottomNavProps, type BottomNavItem } from './03.11-Bott
 export { registerCommands, useCommands, type Command } from './03.10-CommandPalette/store';
 export { DangerZone, type DangerZoneProps } from './03.12-DangerZone/DangerZone';
 export { Form, type FormProps, type FormErrorItem } from './03.13-Form/Form';
+export { ReorderList, type ReorderListProps, type ReorderItem } from './03.14-ReorderList/ReorderList';
