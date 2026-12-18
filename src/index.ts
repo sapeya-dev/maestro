@@ -15,3 +15,4 @@ export { gooFilter, gooIntensity, gooOn, gooTrail, gooEnabled } from './motion/g
 export { notchPath, type Edge, type NotchGeometry } from './utils/notchPath';
 export * from './i18n';
 export * from './intl';
+export * from './validation';
