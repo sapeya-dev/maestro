@@ -109,7 +109,7 @@
 .m-btn::after {
   content: "";
   position: absolute;
-  inset: min(0px, calc((var(--control) - var(--hit-target)) / 2));
+  inset: min(0px, calc((var(--control) - var(--hit-target)) / 2 - var(--border-width)));
 }
 
 /* Busy: label fades out, width stays (U1 visual stability), spinner morphs (U11) */
