@@ -12,7 +12,8 @@ export interface Crumb {
   href?: string;
 }
 
-export interface BreadcrumbsProps extends Omit<ComponentProps<'nav'>, 'ref'>, Pick<DataApi, 'size' | 'density' | 'motion'> {
+export interface BreadcrumbsProps
+  extends Omit<ComponentProps<'nav'>, 'ref'>, Pick<DataApi, 'size' | 'density' | 'motion'> {
   /** Accessible name of the nav. */
   label?: string;
   items: Crumb[];
@@ -33,8 +34,16 @@ export interface BreadcrumbsProps extends Omit<ComponentProps<'nav'>, 'ref'>, Pi
  * Motion level: none.
  */
 export function Breadcrumbs({
-  label: labelProp, items, renderLink, menuLabel: menuLabelProp,
-  size, density, motion, className, ref, ...rest
+  label: labelProp,
+  items,
+  renderLink,
+  menuLabel: menuLabelProp,
+  size,
+  density,
+  motion,
+  className,
+  ref,
+  ...rest
 }: BreadcrumbsProps) {
   const { t } = useLocale();
   const label = labelProp ?? t('breadcrumbs.label');
@@ -45,9 +54,19 @@ export function Breadcrumbs({
   const middle = items.slice(1, -1);
   const only = items.length === 1;
   return (
-    <nav {...rest} ref={ref} aria-label={label} className={cx('m-breadcrumbs', className)} {...dataApi({ size, density, motion })}>
+    <nav
+      {...rest}
+      ref={ref}
+      aria-label={label}
+      className={cx('m-breadcrumbs', className)}
+      {...dataApi({ size, density, motion })}
+    >
       <ol className="m-breadcrumbs-list">
-        {!only && <Item><CrumbAnchor item={head} renderLink={renderLink} /></Item>}
+        {!only && (
+          <Item>
+            <CrumbAnchor item={head} renderLink={renderLink} />
+          </Item>
+        )}
         {middle.length > 0 && <Collapsed middle={middle} menuLabel={menuLabel} />}
         {middle.map((item) => (
           <Item key={item.id} className="m-breadcrumbs-middle">
@@ -57,7 +76,9 @@ export function Breadcrumbs({
         ))}
         <Item>
           {!only && <Sep />}
-          <span className="m-breadcrumbs-current" aria-current="page">{tail.label}</span>
+          <span className="m-breadcrumbs-current" aria-current="page">
+            {tail.label}
+          </span>
         </Item>
       </ol>
     </nav>
@@ -75,7 +96,11 @@ function Sep() {
 function CrumbAnchor({ item, renderLink }: { item: Crumb; renderLink?: BreadcrumbsProps['renderLink'] }) {
   const props = { className: 'm-breadcrumbs-link m-focus' };
   if (renderLink) return renderLink(item, props);
-  return <a href={item.href} {...props}>{item.label}</a>;
+  return (
+    <a href={item.href} {...props}>
+      {item.label}
+    </a>
+  );
 }
 
 function Collapsed({ middle, menuLabel }: { middle: Crumb[]; menuLabel: string }) {
@@ -84,12 +109,12 @@ function Collapsed({ middle, menuLabel }: { middle: Crumb[]; menuLabel: string }
       <Sep />
       <Menu
         label={menuLabel}
-        trigger={(
+        trigger={
           <button type="button" className="m-breadcrumbs-more m-focus">
             <span className="m-sr-only">{menuLabel}</span>
             <span aria-hidden="true">…</span>
           </button>
-        )}
+        }
         items={middle.map((item) => ({
           id: item.id,
           label: item.label,

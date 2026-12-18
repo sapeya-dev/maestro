@@ -4,8 +4,19 @@ import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import {
-  addDays, addMonths, between, dayNumber, isBlocked, isRangeValue, monthGrid, monthLabel, sameDay, weekStart,
-  weekdayLabels, type CalendarDay, type CalendarRange,
+  addDays,
+  addMonths,
+  between,
+  dayNumber,
+  isBlocked,
+  isRangeValue,
+  monthGrid,
+  monthLabel,
+  sameDay,
+  weekStart,
+  weekdayLabels,
+  type CalendarDay,
+  type CalendarRange,
 } from './day';
 import './Calendar.css';
 
@@ -43,9 +54,25 @@ export interface CalendarProps extends Pick<DataApi, 'tone' | 'size' | 'density'
  * does not slide. Motion is subtle.
  */
 export function Calendar({
-  mode = 'single', value, defaultValue, onValueChange, locale: localeProp, min, max, disabledDates, events = [],
-  label: labelProp, today, prevLabel: prevLabelProp, nextLabel: nextLabelProp,
-  tone = 'accent', size, density, motion = 'subtle', className, ref,
+  mode = 'single',
+  value,
+  defaultValue,
+  onValueChange,
+  locale: localeProp,
+  min,
+  max,
+  disabledDates,
+  events = [],
+  label: labelProp,
+  today,
+  prevLabel: prevLabelProp,
+  nextLabel: nextLabelProp,
+  tone = 'accent',
+  size,
+  density,
+  motion = 'subtle',
+  className,
+  ref,
 }: CalendarProps) {
   const { locale: ctxLocale, t } = useLocale();
   const locale = localeProp ?? ctxLocale;
@@ -63,25 +90,55 @@ export function Calendar({
   return (
     <div ref={ref} className={cx('m-calendar', className)} {...dataApi({ tone, size, density, motion })}>
       <div className="m-calendar-bar">
-        <IconButton icon="chevron-left" label={prevLabel} tooltip={false} variant="ghost" size="sm" onClick={() => model.page(-1)} />
+        <IconButton
+          icon="chevron-left"
+          label={prevLabel}
+          tooltip={false}
+          variant="ghost"
+          size="sm"
+          onClick={() => model.page(-1)}
+        />
         <h2 className="m-calendar-title">{monthLabel(model.visible, locale)}</h2>
-        <IconButton icon="chevron-right" label={nextLabel} tooltip={false} variant="ghost" size="sm" onClick={() => model.page(1)} />
+        <IconButton
+          icon="chevron-right"
+          label={nextLabel}
+          tooltip={false}
+          variant="ghost"
+          size="sm"
+          onClick={() => model.page(1)}
+        />
       </div>
       <div
         key={`${model.visible.year}-${model.visible.month}`}
-        className="m-calendar-grid" role="grid" aria-label={label} onKeyDown={model.onKey}
+        className="m-calendar-grid"
+        role="grid"
+        aria-label={label}
+        onKeyDown={model.onKey}
       >
         <div role="row" className="m-calendar-week">
-          {weekdayLabels(locale, start).map((name, index) => <span key={index} role="columnheader" className="m-calendar-head">{name}</span>)}
+          {weekdayLabels(locale, start).map((name, index) => (
+            <span key={index} role="columnheader" className="m-calendar-head">
+              {name}
+            </span>
+          ))}
         </div>
         {weeks.map((week) => (
           <div key={dayNumber(week[0])} role="row" className="m-calendar-week">
             {week.map((day) => (
               <DayCell
-                key={dayNumber(day)} day={day} visible={model.visible} cursor={model.cursor} clock={clock}
-                selected={selected} range={range} previewEnd={previewEnd} events={events}
-                blocked={isBlocked(day, min, max, disabledDates)} buttonRef={sameDay(day, model.cursor) ? model.cursorRef : undefined}
-                onChoose={model.choose} onHover={model.setHover}
+                key={dayNumber(day)}
+                day={day}
+                visible={model.visible}
+                cursor={model.cursor}
+                clock={clock}
+                selected={selected}
+                range={range}
+                previewEnd={previewEnd}
+                events={events}
+                blocked={isBlocked(day, min, max, disabledDates)}
+                buttonRef={sameDay(day, model.cursor) ? model.cursorRef : undefined}
+                onChoose={model.choose}
+                onHover={model.setHover}
               />
             ))}
           </div>
@@ -96,7 +153,14 @@ function localToday(): CalendarDay {
   return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
 }
 
-function useCalendarModel({ mode, value: valueProp, defaultValue, onValueChange, clock, locale }: {
+function useCalendarModel({
+  mode,
+  value: valueProp,
+  defaultValue,
+  onValueChange,
+  clock,
+  locale,
+}: {
   mode: 'single' | 'range';
   value?: CalendarDay | CalendarRange;
   defaultValue?: CalendarDay | CalendarRange;
@@ -121,7 +185,10 @@ function useCalendarModel({ mode, value: valueProp, defaultValue, onValueChange,
     queueMicrotask(() => cursorRef.current?.focus());
   };
   const choose = (day: CalendarDay) => {
-    if (mode === 'single') { setValue(day); return; }
+    if (mode === 'single') {
+      setValue(day);
+      return;
+    }
     const range = isRangeValue(value) ? value : undefined;
     if (!range?.start || range.end) setValue({ start: day });
     else {
@@ -131,7 +198,11 @@ function useCalendarModel({ mode, value: valueProp, defaultValue, onValueChange,
   };
   const onKey = (event: KeyboardEvent) => {
     const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 }[event.key];
-    if (step) { event.preventDefault(); go(addDays(cursor, step)); return; }
+    if (step) {
+      event.preventDefault();
+      go(addDays(cursor, step));
+      return;
+    }
     if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
       const weekday = new Date(Date.UTC(cursor.year, cursor.month - 1, cursor.day)).getUTCDay();
@@ -146,32 +217,75 @@ function useCalendarModel({ mode, value: valueProp, defaultValue, onValueChange,
     }
   };
   return {
-    value, visible, cursor, hover, cursorRef, setHover, choose, onKey,
+    value,
+    visible,
+    cursor,
+    hover,
+    cursorRef,
+    setHover,
+    choose,
+    onKey,
     page: (count: number) => go(addMonths(cursor, count)),
   };
 }
 
-function DayCell({ day, visible, cursor, clock, selected, range, previewEnd, events, blocked, buttonRef, onChoose, onHover }: {
-  day: CalendarDay; visible: CalendarDay; cursor: CalendarDay; clock: CalendarDay;
-  selected?: CalendarDay; range?: CalendarRange; previewEnd?: CalendarDay; events: CalendarEvent[];
-  blocked: boolean; buttonRef?: Ref<HTMLButtonElement>; onChoose: (day: CalendarDay) => void; onHover: (day?: CalendarDay) => void;
+function DayCell({
+  day,
+  visible,
+  cursor,
+  clock,
+  selected,
+  range,
+  previewEnd,
+  events,
+  blocked,
+  buttonRef,
+  onChoose,
+  onHover,
+}: {
+  day: CalendarDay;
+  visible: CalendarDay;
+  cursor: CalendarDay;
+  clock: CalendarDay;
+  selected?: CalendarDay;
+  range?: CalendarRange;
+  previewEnd?: CalendarDay;
+  events: CalendarEvent[];
+  blocked: boolean;
+  buttonRef?: Ref<HTMLButtonElement>;
+  onChoose: (day: CalendarDay) => void;
+  onHover: (day?: CalendarDay) => void;
 }) {
   const names = events.filter((item) => sameDay(item.date, day));
   const today = sameDay(day, clock);
   const on = sameDay(day, selected) || sameDay(day, range?.start) || sameDay(day, range?.end);
   const inside = between(day, range?.start, range?.end) || between(day, range?.start, previewEnd);
-  const label = [String(day.day), today ? 'hoy' : '', names.map((item) => item.label).join(', ')].filter(Boolean).join(', ');
+  const label = [String(day.day), today ? 'hoy' : '', names.map((item) => item.label).join(', ')]
+    .filter(Boolean)
+    .join(', ');
   return (
     <div role="gridcell" aria-selected={on || undefined} aria-disabled={blocked || undefined}>
       <button
-        ref={buttonRef} type="button" className="m-calendar-day m-focus" tabIndex={sameDay(day, cursor) ? 0 : -1}
-        aria-current={today ? 'date' : undefined} aria-label={label} disabled={blocked}
-        data-outside={day.month !== visible.month || undefined} data-in-range={inside && !on || undefined}
-        data-preview={previewEnd && between(day, range?.start, previewEnd) && !on || undefined}
-        onClick={() => onChoose(day)} onMouseEnter={() => onHover(day)} onFocus={() => onHover(day)}
+        ref={buttonRef}
+        type="button"
+        className="m-calendar-day m-focus"
+        tabIndex={sameDay(day, cursor) ? 0 : -1}
+        aria-current={today ? 'date' : undefined}
+        aria-label={label}
+        disabled={blocked}
+        data-outside={day.month !== visible.month || undefined}
+        data-in-range={(inside && !on) || undefined}
+        data-preview={(previewEnd && between(day, range?.start, previewEnd) && !on) || undefined}
+        onClick={() => onChoose(day)}
+        onMouseEnter={() => onHover(day)}
+        onFocus={() => onHover(day)}
       >
         <span>{day.day}</span>
-        {names.map((item) => <span key={item.label} className="m-calendar-event">{item.label}</span>)}
+        {names.map((item) => (
+          <span key={item.label} className="m-calendar-event">
+            {item.label}
+          </span>
+        ))}
       </button>
     </div>
   );

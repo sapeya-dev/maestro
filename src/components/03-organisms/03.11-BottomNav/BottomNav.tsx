@@ -33,7 +33,17 @@ export interface BottomNavProps extends Pick<DataApi, 'tone' | 'density' | 'moti
  * a desktop sidebar. The shell that swaps the top bar for this one is still #51.
  */
 export function BottomNav({
-  label, items, value, defaultValue, onValueChange, hideOnScroll = false, tone = 'accent', density, motion = 'subtle', className, ref,
+  label,
+  items,
+  value,
+  defaultValue,
+  onValueChange,
+  hideOnScroll = false,
+  tone = 'accent',
+  density,
+  motion = 'subtle',
+  className,
+  ref,
 }: BottomNavProps) {
   const shown = items.slice(0, MAX_ITEMS);
   const [inner, setInner] = useState(defaultValue ?? shown[0]?.id);
@@ -42,11 +52,26 @@ export function BottomNav({
   useEffect(() => {
     if (items.length > MAX_ITEMS) console.warn(`BottomNav: ${items.length} items. Only ${MAX_ITEMS} are shown.`);
   }, [items.length]);
-  const pick = (id: string) => { if (value === undefined) setInner(id); onValueChange?.(id); };
+  const pick = (id: string) => {
+    if (value === undefined) setInner(id);
+    onValueChange?.(id);
+  };
   return (
-    <nav ref={ref} aria-label={label} className={cx('m-bottom-nav', className)} data-hidden={hidden || undefined} {...dataApi({ tone, density, motion })}>
+    <nav
+      ref={ref}
+      aria-label={label}
+      className={cx('m-bottom-nav', className)}
+      data-hidden={hidden || undefined}
+      {...dataApi({ tone, density, motion })}
+    >
       {shown.map((item) => (
-        <a key={item.id} href={item.href} aria-current={item.id === current ? 'page' : undefined} className="m-bottom-item m-focus" onClick={() => pick(item.id)}>
+        <a
+          key={item.id}
+          href={item.href}
+          aria-current={item.id === current ? 'page' : undefined}
+          className="m-bottom-item m-focus"
+          onClick={() => pick(item.id)}
+        >
           <Icon name={item.icon} />
           <span>{item.label}</span>
           {item.badge != null && item.badge !== 0 && <span className="m-bottom-badge">{item.badge}</span>}

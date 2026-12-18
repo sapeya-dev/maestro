@@ -1,6 +1,12 @@
 import {
-  useId, useRef, useState,
-  type ChangeEvent, type ComponentProps, type FocusEvent, type KeyboardEvent, type Ref,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentProps,
+  type FocusEvent,
+  type KeyboardEvent,
+  type Ref,
 } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
@@ -30,7 +36,8 @@ export interface PasswordStrength {
 }
 
 export interface PasswordInputProps
-  extends Omit<ComponentProps<'input'>, 'size' | 'ref' | 'placeholder' | 'type' | 'value' | 'defaultValue'>,
+  extends
+    Omit<ComponentProps<'input'>, 'size' | 'ref' | 'placeholder' | 'type' | 'value' | 'defaultValue'>,
     Omit<DataApi, 'tone'> {
   /** Floating label (E1). Required: a placeholder is never the only label. */
   label: string;
@@ -73,10 +80,7 @@ export interface PasswordInputProps
   ref?: Ref<HTMLInputElement>;
 }
 
-function defaultEvaluateStrength(
-  value: string,
-  labels: readonly [string, string, string, string],
-): PasswordStrength {
+function defaultEvaluateStrength(value: string, labels: readonly [string, string, string, string]): PasswordStrength {
   if (value.length === 0) return { score: 0, label: '' };
   let points = 0;
   if (value.length >= 8) points += 1;
@@ -147,7 +151,8 @@ export function PasswordInput({
     t('password.strengthGood'),
     t('password.strengthStrong'),
   ];
-  const formatRulesSummary = formatRulesSummaryProp ?? ((met: number, total: number) => t('password.rulesSummary', { met, total }));
+  const formatRulesSummary =
+    formatRulesSummaryProp ?? ((met: number, total: number) => t('password.rulesSummary', { met, total }));
   const autoId = useId();
   const id = idProp ?? autoId;
   const rulesId = `${id}-rules`;
@@ -158,11 +163,7 @@ export function PasswordInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const [innerValue, setInnerValue] = useState(defaultValue);
   const currentValue = valueProp ?? innerValue;
-  const [revealed, setRevealed] = useControllableState(
-    revealedProp,
-    defaultRevealed,
-    onRevealedChange,
-  );
+  const [revealed, setRevealed] = useControllableState(revealedProp, defaultRevealed, onRevealedChange);
   const [capsLock, setCapsLock] = useState(false);
 
   useFieldFeedback(fieldRef, invalid);
@@ -257,7 +258,11 @@ export function PasswordInput({
           />
           <label htmlFor={id} className="m-field-label">
             {label}
-            {required && <span className="m-field-required" aria-hidden="true">*</span>}
+            {required && (
+              <span className="m-field-required" aria-hidden="true">
+                *
+              </span>
+            )}
             {optional && !required && <span className="m-field-optional"> ({optionalText})</span>}
           </label>
         </div>

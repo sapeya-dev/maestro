@@ -43,7 +43,9 @@ export function ensureMotion(): typeof gsap {
     (typeof window !== 'undefined' && window.location.search.includes('motionTest=1'));
   if (allowTestHooks) {
     window.__motionDone = () => {
-      gsap.globalTimeline.getChildren(true, true, true).forEach((t) => { t.progress(1); });
+      gsap.globalTimeline.getChildren(true, true, true).forEach((t) => {
+        t.progress(1);
+      });
     };
     window.__motionAdvance = (deltaMs: number) => {
       gsap.globalTimeline.time(gsap.globalTimeline.time() + deltaMs / 1000);
@@ -55,7 +57,9 @@ export function ensureMotion(): typeof gsap {
 /** Bridge: CSS tokens are the single source of truth for time (B3.2). Returns seconds. */
 export function sec(token: string, el?: Element | null): number {
   if (typeof window === 'undefined') return 0;
-  const raw = getComputedStyle(el ?? document.documentElement).getPropertyValue(token).trim();
+  const raw = getComputedStyle(el ?? document.documentElement)
+    .getPropertyValue(token)
+    .trim();
   const n = parseFloat(raw);
   if (Number.isNaN(n)) return 0;
   return raw.endsWith('ms') ? n / 1000 : n;
@@ -95,7 +99,6 @@ export function isReduced(el?: Element | null): boolean {
   if (!el) return document.documentElement.dataset.reducedMotion === 'true';
   return Boolean(el.closest('[data-reduced-motion="true"], [data-motion="none"]'));
 }
-
 
 export type LazyGsapPlugin = 'Draggable' | 'InertiaPlugin' | 'SplitText';
 

@@ -37,7 +37,14 @@ export function gooFilter(blur: number): string {
   }
   const f = document.createElementNS(NS, 'filter');
   f.id = id;
-  for (const [k, v] of Object.entries({ x: '-50%', y: '-50%', width: '200%', height: '200%', 'color-interpolation-filters': 'sRGB' })) f.setAttribute(k, v);
+  for (const [k, v] of Object.entries({
+    x: '-50%',
+    y: '-50%',
+    width: '200%',
+    height: '200%',
+    'color-interpolation-filters': 'sRGB',
+  }))
+    f.setAttribute(k, v);
   const blurEl = document.createElementNS(NS, 'feGaussianBlur');
   blurEl.setAttribute('in', 'SourceGraphic');
   blurEl.setAttribute('stdDeviation', String(sd));

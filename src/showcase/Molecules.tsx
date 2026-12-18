@@ -1,7 +1,46 @@
 import { useState } from 'react';
-import { Avatar, Badge, Button, Checkbox, IconButton, Input, ScrollArea, Select, Text, Textarea } from '../components/01-atoms';
 import {
-  Accordion, Alert, Breadcrumbs, BulkBar, Card, Combobox, DatePicker, DateRangePicker, Field, FileUpload, Menu, OtpInput, Pagination, Popover, Rating, GooeyActions, GooeyMorph, GooeySearch, SearchField, SegmentedControl, Stepper, Tab, TabList, TabPanel, Tabs, TagInput, Toaster, toast, useSelection,
+  Avatar,
+  Badge,
+  Button,
+  Checkbox,
+  IconButton,
+  Input,
+  ScrollArea,
+  Select,
+  Text,
+  Textarea,
+} from '../components/01-atoms';
+import {
+  Accordion,
+  Alert,
+  Breadcrumbs,
+  BulkBar,
+  Card,
+  Combobox,
+  DatePicker,
+  DateRangePicker,
+  Field,
+  FileUpload,
+  Menu,
+  OtpInput,
+  Pagination,
+  Popover,
+  Rating,
+  GooeyActions,
+  GooeyMorph,
+  GooeySearch,
+  SearchField,
+  SegmentedControl,
+  Stepper,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  TagInput,
+  Toaster,
+  toast,
+  useSelection,
 } from '../components/02-molecules';
 import { Dialog } from '../components/03-organisms';
 import { Row, Section } from './parts';
@@ -39,7 +78,10 @@ export function Molecules() {
 function FieldSection() {
   const [email, setEmail] = useState('ana@');
   const [touched, setTouched] = useState(true);
-  const error = touched && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Falta el dominio: escribe un correo como ana@empresa.es' : undefined;
+  const error =
+    touched && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
+      ? 'Falta el dominio: escribe un correo como ana@empresa.es'
+      : undefined;
   return (
     <Section id="mol-field" title="Field (D2)">
       <div className="sc-grid">
@@ -47,13 +89,26 @@ function FieldSection() {
           <Input label="Nombre completo" />
         </Field>
         <Field hint="Te enviaremos la factura aquí" error={error} required>
-          <Input label="Correo" type="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setTouched(true)} />
+          <Input
+            label="Correo"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => setTouched(true)}
+          />
         </Field>
         <Field success="IBAN verificado">
           <Input label="IBAN" defaultValue="ES91 2100 0418 4502 0005 1332" />
         </Field>
         <Field hint="Lo usamos para calcular el IVA">
-          <Select label="País" options={[{ value: 'es', label: 'España' }, { value: 'pt', label: 'Portugal' }, { value: 'fr', label: 'Francia' }]} />
+          <Select
+            label="País"
+            options={[
+              { value: 'es', label: 'España' },
+              { value: 'pt', label: 'Portugal' },
+              { value: 'fr', label: 'Francia' },
+            ]}
+          />
         </Field>
         <Field hint="Máximo 140 caracteres">
           <Textarea label="Nota para el cliente" optional maxLength={140} />
@@ -68,17 +123,44 @@ function TabsSection() {
     <Section id="mol-tabs" title="Tabs (D2 · Flip)">
       <Tabs defaultValue="summary">
         <TabList label="Proyecto">
-          <Tab value="summary" icon="info">Resumen</Tab>
-          <Tab value="invoices" end={<Badge size="sm" tone="accent">12</Badge>}>Facturas</Tab>
-          <Tab value="people" icon="user">Equipo</Tab>
-          <Tab value="archive" disabled>Archivo</Tab>
-          <Tab value="settings" icon="settings">Ajustes del proyecto</Tab>
+          <Tab value="summary" icon="info">
+            Resumen
+          </Tab>
+          <Tab
+            value="invoices"
+            end={
+              <Badge size="sm" tone="accent">
+                12
+              </Badge>
+            }
+          >
+            Facturas
+          </Tab>
+          <Tab value="people" icon="user">
+            Equipo
+          </Tab>
+          <Tab value="archive" disabled>
+            Archivo
+          </Tab>
+          <Tab value="settings" icon="settings">
+            Ajustes del proyecto
+          </Tab>
         </TabList>
-        <TabPanel value="summary"><Text variant="body-sm">Resumen del proyecto: 3 facturas pendientes.</Text></TabPanel>
-        <TabPanel value="invoices"><Text variant="body-sm">12 facturas emitidas este trimestre.</Text></TabPanel>
-        <TabPanel value="people"><Text variant="body-sm">Ana, Luis y Marta.</Text></TabPanel>
-        <TabPanel value="archive"><Text variant="body-sm">Archivo.</Text></TabPanel>
-        <TabPanel value="settings"><Text variant="body-sm">Ajustes.</Text></TabPanel>
+        <TabPanel value="summary">
+          <Text variant="body-sm">Resumen del proyecto: 3 facturas pendientes.</Text>
+        </TabPanel>
+        <TabPanel value="invoices">
+          <Text variant="body-sm">12 facturas emitidas este trimestre.</Text>
+        </TabPanel>
+        <TabPanel value="people">
+          <Text variant="body-sm">Ana, Luis y Marta.</Text>
+        </TabPanel>
+        <TabPanel value="archive">
+          <Text variant="body-sm">Archivo.</Text>
+        </TabPanel>
+        <TabPanel value="settings">
+          <Text variant="body-sm">Ajustes.</Text>
+        </TabPanel>
       </Tabs>
       <Tabs defaultValue="a" size="sm" tone="success">
         <TabList label="Estado">
@@ -95,16 +177,57 @@ function SegmentedSection() {
   return (
     <Section id="mol-segmented" title="SegmentedControl (D2)">
       <Row label="single">
-        <SegmentedControl label="Periodo" defaultValue="week" options={[{ value: 'day', label: 'Día' }, { value: 'week', label: 'Semana' }, { value: 'month', label: 'Mes' }, { value: 'year', label: 'Año' }]} />
-        <SegmentedControl label="Vista" size="sm" options={[{ value: 'grid', label: 'Cuadrícula', icon: 'star', iconOnly: true }, { value: 'list', label: 'Lista', icon: 'user', iconOnly: true }, { value: 'cal', label: 'Calendario', icon: 'clock', iconOnly: true }]} />
-        <SegmentedControl label="Tema" size="lg" motion="expressive" defaultValue="light" options={[{ value: 'light', label: 'Claro', icon: 'sun' }, { value: 'dark', label: 'Oscuro', icon: 'moon' }]} />
+        <SegmentedControl
+          label="Periodo"
+          defaultValue="week"
+          options={[
+            { value: 'day', label: 'Día' },
+            { value: 'week', label: 'Semana' },
+            { value: 'month', label: 'Mes' },
+            { value: 'year', label: 'Año' },
+          ]}
+        />
+        <SegmentedControl
+          label="Vista"
+          size="sm"
+          options={[
+            { value: 'grid', label: 'Cuadrícula', icon: 'star', iconOnly: true },
+            { value: 'list', label: 'Lista', icon: 'user', iconOnly: true },
+            { value: 'cal', label: 'Calendario', icon: 'clock', iconOnly: true },
+          ]}
+        />
+        <SegmentedControl
+          label="Tema"
+          size="lg"
+          motion="expressive"
+          defaultValue="light"
+          options={[
+            { value: 'light', label: 'Claro', icon: 'sun' },
+            { value: 'dark', label: 'Oscuro', icon: 'moon' },
+          ]}
+        />
       </Row>
       <Row label="multiple">
-        <SegmentedControl type="multiple" label="Días laborables" defaultValue={['l', 'x']} options={['L', 'M', 'X', 'J', 'V'].map((d) => ({ value: d.toLowerCase(), label: d }))} />
+        <SegmentedControl
+          type="multiple"
+          label="Días laborables"
+          defaultValue={['l', 'x']}
+          options={['L', 'M', 'X', 'J', 'V'].map((d) => ({ value: d.toLowerCase(), label: d }))}
+        />
       </Row>
       <Row label="block">
         <div style={{ inlineSize: '100%', maxInlineSize: '28rem' }}>
-          <SegmentedControl block label="Plan" tone="accent" defaultValue="pro" options={[{ value: 'free', label: 'Gratis' }, { value: 'pro', label: 'Pro' }, { value: 'team', label: 'Equipo' }]} />
+          <SegmentedControl
+            block
+            label="Plan"
+            tone="accent"
+            defaultValue="pro"
+            options={[
+              { value: 'free', label: 'Gratis' },
+              { value: 'pro', label: 'Pro' },
+              { value: 'team', label: 'Equipo' },
+            ]}
+          />
         </div>
       </Row>
     </Section>
@@ -115,11 +238,37 @@ function ToastSection() {
   return (
     <Section id="mol-toast" title="Toast · Toaster (U19)">
       <Row label="trigger">
-        <Button variant="soft" onClick={() => toast('Borrador guardado')}>Neutral</Button>
-        <Button variant="soft" tone="success" onClick={() => toast.success('Factura enviada', { description: 'Ana recibirá un correo con el PDF.' })}>Éxito</Button>
-        <Button variant="soft" tone="warning" onClick={() => toast('Factura archivada', { action: { label: 'Deshacer', onClick: () => toast.info('Factura restaurada') } })}>Con deshacer</Button>
-        <Button variant="soft" tone="danger" onClick={() => toast.error('No se pudo sincronizar', { description: 'Lo reintentaremos en 1 minuto.' })}>Error</Button>
-        <Button variant="ghost" onClick={() => toast.dismiss()}>Cerrar todas</Button>
+        <Button variant="soft" onClick={() => toast('Borrador guardado')}>
+          Neutral
+        </Button>
+        <Button
+          variant="soft"
+          tone="success"
+          onClick={() => toast.success('Factura enviada', { description: 'Ana recibirá un correo con el PDF.' })}
+        >
+          Éxito
+        </Button>
+        <Button
+          variant="soft"
+          tone="warning"
+          onClick={() =>
+            toast('Factura archivada', {
+              action: { label: 'Deshacer', onClick: () => toast.info('Factura restaurada') },
+            })
+          }
+        >
+          Con deshacer
+        </Button>
+        <Button
+          variant="soft"
+          tone="danger"
+          onClick={() => toast.error('No se pudo sincronizar', { description: 'Lo reintentaremos en 1 minuto.' })}
+        >
+          Error
+        </Button>
+        <Button variant="ghost" onClick={() => toast.dismiss()}>
+          Cerrar todas
+        </Button>
       </Row>
     </Section>
   );
@@ -129,12 +278,20 @@ function AlertSection() {
   return (
     <Section id="mol-alert" title="Aviso">
       <Row label="En línea">
-        <Alert tone="success" title="Factura enviada">El cliente la recibirá en unos minutos.</Alert>
-        <Alert tone="warning" dismissible title="Queda 1 día">La factura vence mañana.</Alert>
-        <Alert tone="danger" title="No se envió" action={<Button size="sm">Reintentar</Button>}>Revisa el correo del cliente.</Alert>
+        <Alert tone="success" title="Factura enviada">
+          El cliente la recibirá en unos minutos.
+        </Alert>
+        <Alert tone="warning" dismissible title="Queda 1 día">
+          La factura vence mañana.
+        </Alert>
+        <Alert tone="danger" title="No se envió" action={<Button size="sm">Reintentar</Button>}>
+          Revisa el correo del cliente.
+        </Alert>
       </Row>
       <Row label="Banner">
-        <Alert variant="banner" tone="info">Mantenimiento el domingo de 02:00 a 04:00.</Alert>
+        <Alert variant="banner" tone="info">
+          Mantenimiento el domingo de 02:00 a 04:00.
+        </Alert>
       </Row>
     </Section>
   );
@@ -145,7 +302,11 @@ function MenuSection() {
     <Section id="mol-menu" title="Menu · Popover (D2)">
       <Row label="menu">
         <Menu
-          trigger={<Button variant="outline" iconEnd="chevron-down">Acciones</Button>}
+          trigger={
+            <Button variant="outline" iconEnd="chevron-down">
+              Acciones
+            </Button>
+          }
           items={[
             { id: 'edit', label: 'Editar', icon: 'settings', shortcut: ['mod', 'E'], onSelect: () => toast('Editar') },
             { id: 'dup', label: 'Duplicar', icon: 'copy', shortcut: ['mod', 'D'], onSelect: () => toast('Duplicada') },
@@ -158,11 +319,21 @@ function MenuSection() {
         <Menu
           placement="bottom-end"
           trigger={<IconButton icon="settings" label="Más opciones" variant="ghost" />}
-          items={[{ id: 'a', label: 'Exportar CSV', icon: 'external' }, { id: 'b', label: 'Imprimir', icon: 'copy' }]}
+          items={[
+            { id: 'a', label: 'Exportar CSV', icon: 'external' },
+            { id: 'b', label: 'Imprimir', icon: 'copy' },
+          ]}
         />
       </Row>
       <Row label="popover">
-        <Popover trigger={<Button variant="soft" iconStart="info">Detalles del IVA</Button>} title="IVA 21 %">
+        <Popover
+          trigger={
+            <Button variant="soft" iconStart="info">
+              Detalles del IVA
+            </Button>
+          }
+          title="IVA 21 %"
+        >
           Tipo general en España. Las facturas a clientes de la UE con NIF-IVA van con inversión del sujeto pasivo.
         </Popover>
       </Row>
@@ -181,22 +352,49 @@ function DialogSection() {
           dismissible={false}
           footer={(close) => (
             <>
-              <Button variant="ghost" onClick={close}>Cancelar</Button>
-              <Button onClick={() => { close(); toast.success('Proyecto renombrado'); }}>Guardar nombre</Button>
+              <Button variant="ghost" onClick={close}>
+                Cancelar
+              </Button>
+              <Button
+                onClick={() => {
+                  close();
+                  toast.success('Proyecto renombrado');
+                }}
+              >
+                Guardar nombre
+              </Button>
             </>
           )}
         >
-          <Field hint="Entre 3 y 40 caracteres"><Input label="Nombre" defaultValue="Alas del Norte" /></Field>
+          <Field hint="Entre 3 y 40 caracteres">
+            <Input label="Nombre" defaultValue="Alas del Norte" />
+          </Field>
         </Dialog>
         <Dialog
           tone="danger"
-          trigger={<Button tone="danger" variant="soft" iconStart="trash">Eliminar proyecto</Button>}
+          trigger={
+            <Button tone="danger" variant="soft" iconStart="trash">
+              Eliminar proyecto
+            </Button>
+          }
           title="¿Eliminar el proyecto?"
           description="Se borrarán 42 facturas y su historial. No se puede deshacer."
           footer={(close) => (
             <>
-              <Button variant="ghost" onClick={close}>Cancelar</Button>
-              <Button tone="danger" importantAction iconStart="trash" onConfirm={() => { close(); toast.error('Proyecto eliminado'); }}>Mantén para eliminar</Button>
+              <Button variant="ghost" onClick={close}>
+                Cancelar
+              </Button>
+              <Button
+                tone="danger"
+                importantAction
+                iconStart="trash"
+                onConfirm={() => {
+                  close();
+                  toast.error('Proyecto eliminado');
+                }}
+              >
+                Mantén para eliminar
+              </Button>
             </>
           )}
         />
@@ -214,10 +412,26 @@ function CardSection() {
           eyebrow="Proyecto · Industria"
           title="Alas del Norte"
           description="12 facturas este trimestre, 3 pendientes de cobro."
-          footer={<><Badge tone="warning" icon="clock">3 pendientes</Badge><Avatar size="sm" name="Ana Pérez" /></>}
+          footer={
+            <>
+              <Badge tone="warning" icon="clock">
+                3 pendientes
+              </Badge>
+              <Avatar size="sm" name="Ana Pérez" />
+            </>
+          }
           actions={<IconButton icon="star" label="Marcar como favorito" variant="ghost" size="sm" />}
         />
-        <Card eyebrow="Resumen" title="Cobrado en diciembre" description="18.420 € · +12 % frente a noviembre." footer={<Badge tone="success" icon="check">Al día</Badge>} />
+        <Card
+          eyebrow="Resumen"
+          title="Cobrado en diciembre"
+          description="18.420 € · +12 % frente a noviembre."
+          footer={
+            <Badge tone="success" icon="check">
+              Al día
+            </Badge>
+          }
+        />
         <Card tone="info" title="Novedad" description="Ya puedes exportar a Facturae 3.2.2." />
       </div>
     </Section>
@@ -231,9 +445,21 @@ function AccordionSection() {
         type="single"
         defaultOpen={['a']}
         items={[
-          { id: 'a', title: '¿Cómo emito una factura?', content: 'Desde Proyectos → Facturas → Nueva. El número se asigna al emitirla.' },
-          { id: 'b', title: '¿Puedo anular una factura emitida?', content: 'Sí, con una factura rectificativa. La original se conserva.' },
-          { id: 'c', title: '¿Qué pasa con las facturas a la UE?', content: 'Si el cliente tiene NIF-IVA, se aplica inversión del sujeto pasivo.' },
+          {
+            id: 'a',
+            title: '¿Cómo emito una factura?',
+            content: 'Desde Proyectos → Facturas → Nueva. El número se asigna al emitirla.',
+          },
+          {
+            id: 'b',
+            title: '¿Puedo anular una factura emitida?',
+            content: 'Sí, con una factura rectificativa. La original se conserva.',
+          },
+          {
+            id: 'c',
+            title: '¿Qué pasa con las facturas a la UE?',
+            content: 'Si el cliente tiene NIF-IVA, se aplica inversión del sujeto pasivo.',
+          },
           { id: 'd', title: 'Integración bancaria (próximamente)', content: '—', disabled: true },
         ]}
       />
@@ -250,7 +476,9 @@ function BreadcrumbsSection() {
   ];
   return (
     <Section id="mol-breadcrumbs" title="Breadcrumbs (D2)">
-      <Row label="Ruta"><Breadcrumbs items={items} /></Row>
+      <Row label="Ruta">
+        <Breadcrumbs items={items} />
+      </Row>
       <div className="sc-narrow">
         <Text variant="caption">Estrecho: el medio pasa a un menú.</Text>
         <Breadcrumbs items={items} />
@@ -285,7 +513,11 @@ function DateSection() {
         <DatePicker label="Fecha de la factura" name="fecha" today={today} />
       </Row>
       <Row label="Rango">
-        <DateRangePicker label="Periodo" today={today} defaultValue={{ start: { year: 2026, month: 3, day: 9 }, end: today }} />
+        <DateRangePicker
+          label="Periodo"
+          today={today}
+          defaultValue={{ start: { year: 2026, month: 3, day: 9 }, end: today }}
+        />
       </Row>
     </Section>
   );
@@ -298,7 +530,9 @@ function UploadSection() {
         label="Suelta las facturas"
         hint="PDF o imagen, hasta 2 MB."
         accept="image/*,.pdf"
-        onUpload={async (_file, { onProgress }) => { onProgress(100); }}
+        onUpload={async (_file, { onProgress }) => {
+          onProgress(100);
+        }}
       />
     </Section>
   );
@@ -333,7 +567,11 @@ function ComboSection() {
 function TagSection() {
   return (
     <Section id="mol-tags" title="Etiquetas">
-      <TagInput label="Correos" defaultValue={['ana@morse.es']} suggestions={[{ value: 'luis', label: 'luis@morse.es' }]} />
+      <TagInput
+        label="Correos"
+        defaultValue={['ana@morse.es']}
+        suggestions={[{ value: 'luis', label: 'luis@morse.es' }]}
+      />
     </Section>
   );
 }
@@ -341,9 +579,15 @@ function TagSection() {
 function RatingSection() {
   return (
     <Section id="mol-rating" title="Valoración">
-      <Row label="Editable"><Rating label="Nota" defaultValue={3} /></Row>
-      <Row label="Mitades"><Rating label="Nota con mitades" half defaultValue={2.5} /></Row>
-      <Row label="Lectura"><Rating label="Nota media" readOnly value={4} /></Row>
+      <Row label="Editable">
+        <Rating label="Nota" defaultValue={3} />
+      </Row>
+      <Row label="Mitades">
+        <Rating label="Nota con mitades" half defaultValue={2.5} />
+      </Row>
+      <Row label="Lectura">
+        <Rating label="Nota media" readOnly value={4} />
+      </Row>
     </Section>
   );
 }
@@ -355,7 +599,12 @@ function BulkSection() {
     <Section id="mol-bulk" title="Selección">
       <Row label="Filas">
         {people.map((name) => (
-          <Checkbox key={name} label={name} checked={selection.isSelected(name)} onCheckedChange={() => selection.toggle(name, false)} />
+          <Checkbox
+            key={name}
+            label={name}
+            checked={selection.isSelected(name)}
+            onCheckedChange={() => selection.toggle(name, false)}
+          />
         ))}
       </Row>
       <BulkBar
@@ -373,8 +622,12 @@ function BulkSection() {
 function PaginationSection() {
   return (
     <Section id="mol-pagination" title="Pagination (D2)">
-      <Row label="20 páginas"><Pagination count={20} defaultPage={7} /></Row>
-      <Row label="5 · sm"><Pagination count={5} size="sm" /></Row>
+      <Row label="20 páginas">
+        <Pagination count={20} defaultPage={7} />
+      </Row>
+      <Row label="5 · sm">
+        <Pagination count={5} size="sm" />
+      </Row>
     </Section>
   );
 }
@@ -382,8 +635,12 @@ function PaginationSection() {
 function SearchSection() {
   return (
     <Section id="mol-search" title="SearchField (D2 · Flip)">
-      <Row label="field"><SearchField label="Buscar facturas" defaultValue="alas" onSearch={(v) => toast(`Buscando «${v}»`)} /></Row>
-      <Row label="collapsible"><SearchField label="Buscar clientes" collapsible /></Row>
+      <Row label="field">
+        <SearchField label="Buscar facturas" defaultValue="alas" onSearch={(v) => toast(`Buscando «${v}»`)} />
+      </Row>
+      <Row label="collapsible">
+        <SearchField label="Buscar clientes" collapsible />
+      </Row>
     </Section>
   );
 }
@@ -406,60 +663,125 @@ function GooeySection() {
         <Text variant="body-sm">Última acción: {last}</Text>
       </Row>
       <Row label="GooeyMorph">
-        <GooeyMorph label="Vista" defaultValue="list" options={[{ value: 'list', label: 'Lista' }, { value: 'board', label: 'Tablero' }, { value: 'cal', label: 'Calendario' }]} />
-        <GooeyMorph label="Vista expresiva" motion="expressive" defaultValue="day" options={[{ value: 'day', label: 'Día' }, { value: 'week', label: 'Semana' }, { value: 'month', label: 'Mes' }]} />
+        <GooeyMorph
+          label="Vista"
+          defaultValue="list"
+          options={[
+            { value: 'list', label: 'Lista' },
+            { value: 'board', label: 'Tablero' },
+            { value: 'cal', label: 'Calendario' },
+          ]}
+        />
+        <GooeyMorph
+          label="Vista expresiva"
+          motion="expressive"
+          defaultValue="day"
+          options={[
+            { value: 'day', label: 'Día' },
+            { value: 'week', label: 'Semana' },
+            { value: 'month', label: 'Mes' },
+          ]}
+        />
       </Row>
       <Row label="GooeySearch">
-        <div className="sc-gooey-search-slot"><GooeySearch label="Buscar facturas" /></div>
-        <div className="sc-gooey-search-slot"><GooeySearch label="Buscar clientes" motion="expressive" /></div>
+        <div className="sc-gooey-search-slot">
+          <GooeySearch label="Buscar facturas" />
+        </div>
+        <div className="sc-gooey-search-slot">
+          <GooeySearch label="Buscar clientes" motion="expressive" />
+        </div>
       </Row>
       <Text variant="body-sm">
-        Solo las formas (blobs) pasan por el filtro goo; iconos y textos están en una capa encima, nítidos. El filtro se activa únicamente
-        durante el movimiento y se apaga con movimiento reducido o data-motion="none".
+        Solo las formas (blobs) pasan por el filtro goo; iconos y textos están en una capa encima, nítidos. El filtro se
+        activa únicamente durante el movimiento y se apaga con movimiento reducido o data-motion="none".
       </Text>
     </Section>
   );
 }
 
-const manyItems = Array.from({ length: 24 }, (_, i) => ({ id: `m${i}`, label: `Cliente ${String(i + 1).padStart(2, '0')}`, icon: 'user' as const }));
-const manyTabs = ['Resumen', 'Facturas', 'Presupuestos', 'Clientes', 'Proveedores', 'Informes', 'Impuestos', 'Bancos', 'Ajustes', 'Archivo'];
+const manyItems = Array.from({ length: 24 }, (_, i) => ({
+  id: `m${i}`,
+  label: `Cliente ${String(i + 1).padStart(2, '0')}`,
+  icon: 'user' as const,
+}));
+const manyTabs = [
+  'Resumen',
+  'Facturas',
+  'Presupuestos',
+  'Clientes',
+  'Proveedores',
+  'Informes',
+  'Impuestos',
+  'Bancos',
+  'Ajustes',
+  'Archivo',
+];
 
 function ScrollMeterSection() {
   return (
     <Section id="mol-scroll-meter" title="ScrollMeter · el scroll es una barra fina arriba">
       <Text variant="body-sm" tone="secondary">
-        Sin barras nativas: cada contenedor con scroll muestra una barra fina en su borde superior que se llena de izquierda a derecha
-        (de derecha a izquierda en RTL) con el progreso. Se oculta si no hay desbordamiento. CSS scroll-driven (<code>animation-timeline</code>)
-        con respaldo rAF; solo <code>transform: scaleX</code>.
+        Sin barras nativas: cada contenedor con scroll muestra una barra fina en su borde superior que se llena de
+        izquierda a derecha (de derecha a izquierda en RTL) con el progreso. Se oculta si no hay desbordamiento. CSS
+        scroll-driven (<code>animation-timeline</code>) con respaldo rAF; solo <code>transform: scaleX</code>.
       </Text>
       <Row label="ScrollArea">
         <ScrollArea label="Notas" maxHeight="10rem">
-          {Array.from({ length: 10 }, (_, i) => <Text key={i} variant="body-sm">Entrada {i + 1}: panel público con ScrollMeter integrado.</Text>)}
+          {Array.from({ length: 10 }, (_, i) => (
+            <Text key={i} variant="body-sm">
+              Entrada {i + 1}: panel público con ScrollMeter integrado.
+            </Text>
+          ))}
         </ScrollArea>
       </Row>
       <Row label="textarea">
         <div className="sc-scroll-meter-slot">
-          <Textarea label="Crece de 2 a 5 líneas" minRows={2} maxRows={5} id="sm-textarea"
-            defaultValue={'Línea 1\nLínea 2\nLínea 3\nLínea 4\nLínea 5\nLínea 6\nLínea 7\nLínea 8\nLínea 9\nLínea 10'} />
+          <Textarea
+            label="Crece de 2 a 5 líneas"
+            minRows={2}
+            maxRows={5}
+            id="sm-textarea"
+            defaultValue={'Línea 1\nLínea 2\nLínea 3\nLínea 4\nLínea 5\nLínea 6\nLínea 7\nLínea 8\nLínea 9\nLínea 10'}
+          />
         </div>
       </Row>
       <Row label="menu · dialog">
-        <Menu trigger={<Button variant="outline" iconEnd="chevron-down" data-sm="menu">Muchos clientes</Button>} items={manyItems} />
+        <Menu
+          trigger={
+            <Button variant="outline" iconEnd="chevron-down" data-sm="menu">
+              Muchos clientes
+            </Button>
+          }
+          items={manyItems}
+        />
         <Dialog
-          trigger={<Button variant="outline" data-sm="dialog">Condiciones largas</Button>}
+          trigger={
+            <Button variant="outline" data-sm="dialog">
+              Condiciones largas
+            </Button>
+          }
           title="Condiciones del servicio"
           description="Desplázate: la barra superior marca cuánto llevas leído."
           footer={(close) => <Button onClick={close}>Entendido</Button>}
         >
           {Array.from({ length: 26 }, (_, i) => (
-            <Text key={i} variant="body-sm">{i + 1}. Cláusula de ejemplo: las facturas se emiten dentro de los cinco días hábiles siguientes a la prestación del servicio.</Text>
+            <Text key={i} variant="body-sm">
+              {i + 1}. Cláusula de ejemplo: las facturas se emiten dentro de los cinco días hábiles siguientes a la
+              prestación del servicio.
+            </Text>
           ))}
         </Dialog>
       </Row>
       <Row label="tabs (scroll horizontal)">
         <div className="sc-scroll-meter-tabs">
           <Tabs defaultValue="Resumen">
-            <TabList label="Secciones">{manyTabs.map((t) => <Tab key={t} value={t}>{t}</Tab>)}</TabList>
+            <TabList label="Secciones">
+              {manyTabs.map((t) => (
+                <Tab key={t} value={t}>
+                  {t}
+                </Tab>
+              ))}
+            </TabList>
           </Tabs>
         </div>
       </Row>

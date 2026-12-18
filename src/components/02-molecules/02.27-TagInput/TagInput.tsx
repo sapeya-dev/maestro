@@ -28,8 +28,19 @@ export interface TagInputProps extends Pick<DataApi, 'size' | 'density' | 'motio
  * values such as emails. Do not use it when the list is fixed (that is a combobox).
  */
 export function TagInput({
-  label, value, defaultValue = [], onValueChange, suggestions = [], max, validate, placeholder: placeholderProp,
-  size, density, motion = 'subtle', className, ref,
+  label,
+  value,
+  defaultValue = [],
+  onValueChange,
+  suggestions = [],
+  max,
+  validate,
+  placeholder: placeholderProp,
+  size,
+  density,
+  motion = 'subtle',
+  className,
+  ref,
 }: TagInputProps) {
   const { t } = useLocale();
   const placeholder = placeholderProp ?? t('common.add');
@@ -48,7 +59,10 @@ export function TagInput({
     return result.added;
   };
   const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter' || event.key === ',') { event.preventDefault(); if (commit([text])) setText(''); }
+    if (event.key === 'Enter' || event.key === ',') {
+      event.preventDefault();
+      if (commit([text])) setText('');
+    }
     if (event.key === 'Backspace' && text === '' && tags.length) setTags(tags.slice(0, -1));
     if (event.key === 'ArrowLeft' && text === '' && tags.length) chips.current[tags.length - 1]?.focus();
   };
@@ -57,25 +71,70 @@ export function TagInput({
       <span className="m-tags-label">{label}</span>
       <div className="m-tags-box">
         {tags.map((tag, index) => (
-          <Chip key={tag} data-duplicate={duplicate.toLowerCase() === tag.toLowerCase() || undefined} onRemove={() => setTags(tags.filter((item) => item !== tag))} removeLabel={t('common.removeItem', { item: tag })}>
-            <button type="button" className="m-tags-jump" ref={(node) => { chips.current[index] = node; }} onKeyDown={(event) => jump(event, index, chips.current, input.current)}>{tag}</button>
+          <Chip
+            key={tag}
+            data-duplicate={duplicate.toLowerCase() === tag.toLowerCase() || undefined}
+            onRemove={() => setTags(tags.filter((item) => item !== tag))}
+            removeLabel={t('common.removeItem', { item: tag })}
+          >
+            <button
+              type="button"
+              className="m-tags-jump"
+              ref={(node) => {
+                chips.current[index] = node;
+              }}
+              onKeyDown={(event) => jump(event, index, chips.current, input.current)}
+            >
+              {tag}
+            </button>
           </Chip>
         ))}
-        <input ref={input} className="m-tags-input" aria-label={label} placeholder={placeholder} value={text}
-          onChange={(event) => setText(event.target.value)} onKeyDown={onKey} onPaste={(event) => { event.preventDefault(); commit(event.clipboardData.getData('text').split(/[,;\n]/)); setText(''); }}
+        <input
+          ref={input}
+          className="m-tags-input"
+          aria-label={label}
+          placeholder={placeholder}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={onKey}
+          onPaste={(event) => {
+            event.preventDefault();
+            commit(event.clipboardData.getData('text').split(/[,;\n]/));
+            setText('');
+          }}
         />
       </div>
-      <p className="m-tags-notice" role={notice ? 'alert' : undefined}>{notice}</p>
+      <p className="m-tags-notice" role={notice ? 'alert' : undefined}>
+        {notice}
+      </p>
       {matches.length > 0 && text && (
         <ul className="m-tags-suggest" role="listbox" aria-label={label}>
-          {matches.map((option) => <li key={option.value} role="option" aria-selected={false} onMouseDown={(event) => { event.preventDefault(); if (commit([option.label])) setText(''); }}>{option.label}</li>)}
+          {matches.map((option) => (
+            <li
+              key={option.value}
+              role="option"
+              aria-selected={false}
+              onMouseDown={(event) => {
+                event.preventDefault();
+                if (commit([option.label])) setText('');
+              }}
+            >
+              {option.label}
+            </li>
+          ))}
         </ul>
       )}
     </div>
   );
 }
 
-function foldTags(tags: string[], parts: string[], t: ReturnType<typeof useLocale>['t'], max: number | undefined, validate?: (tag: string) => string | undefined) {
+function foldTags(
+  tags: string[],
+  parts: string[],
+  t: ReturnType<typeof useLocale>['t'],
+  max: number | undefined,
+  validate?: (tag: string) => string | undefined,
+) {
   let next = tags;
   let notice = '';
   let duplicate = '';
@@ -83,10 +142,20 @@ function foldTags(tags: string[], parts: string[], t: ReturnType<typeof useLocal
   for (const raw of parts) {
     const tag = raw.trim();
     if (!tag) continue;
-    if (next.some((item) => item.toLowerCase() === tag.toLowerCase())) { notice = t('tagInput.duplicate', { tag }); duplicate = tag; continue; }
-    if (max != null && next.length >= max) { notice = t('tagInput.max', { max }); continue; }
+    if (next.some((item) => item.toLowerCase() === tag.toLowerCase())) {
+      notice = t('tagInput.duplicate', { tag });
+      duplicate = tag;
+      continue;
+    }
+    if (max != null && next.length >= max) {
+      notice = t('tagInput.max', { max });
+      continue;
+    }
     const problem = validate?.(tag);
-    if (problem) { notice = problem; continue; }
+    if (problem) {
+      notice = problem;
+      continue;
+    }
     next = [...next, tag];
     notice = '';
     duplicate = '';
@@ -95,7 +164,12 @@ function foldTags(tags: string[], parts: string[], t: ReturnType<typeof useLocal
   return { tags: next, notice, duplicate, added };
 }
 
-function jump(event: KeyboardEvent<HTMLButtonElement>, index: number, chips: Array<HTMLButtonElement | null>, input: HTMLInputElement | null) {
+function jump(
+  event: KeyboardEvent<HTMLButtonElement>,
+  index: number,
+  chips: Array<HTMLButtonElement | null>,
+  input: HTMLInputElement | null,
+) {
   if (event.key === 'ArrowLeft') chips[index - 1]?.focus();
   if (event.key === 'ArrowRight') (chips[index + 1] ?? input)?.focus();
 }

@@ -80,7 +80,9 @@ describe('Input', () => {
   it('clearable: the button appears with text, empties the value, keeps a hidden dissolving ghost and refocuses', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    const { container } = render(<Input label="Buscar" clearable defaultValue="hola mundo bonito" onChange={onChange} />);
+    const { container } = render(
+      <Input label="Buscar" clearable defaultValue="hola mundo bonito" onChange={onChange} />,
+    );
     const input = screen.getByLabelText('Buscar') as HTMLInputElement;
     await user.click(screen.getByRole('button', { name: 'Clear' }));
     expect(input.value).toBe('');

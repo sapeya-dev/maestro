@@ -24,8 +24,17 @@ export interface DropZoneProps extends Omit<ComponentProps<'div'>, 'ref' | 'onCh
  * and assistive tech work the same as dropping.
  */
 export function DropZone({
-  label, hint: hintProp, accept = 'image/*', onFileChange, removeLabel: removeLabelProp,
-  selectedText: selectedTextProp, disabled = false, motion, className, ref, ...rest
+  label,
+  hint: hintProp,
+  accept = 'image/*',
+  onFileChange,
+  removeLabel: removeLabelProp,
+  selectedText: selectedTextProp,
+  disabled = false,
+  motion,
+  className,
+  ref,
+  ...rest
 }: DropZoneProps) {
   const { t } = useLocale();
   const hint = hintProp ?? t('dropZone.hint');
@@ -39,18 +48,30 @@ export function DropZone({
   const file = state?.file ?? null;
   const url = state?.url ?? null;
   const urlRef = useRef<string | null>(null);
-  useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL?.(urlRef.current); }, []);
+  useEffect(
+    () => () => {
+      if (urlRef.current) URL.revokeObjectURL?.(urlRef.current);
+    },
+    [],
+  );
 
   const take = (f: File | null) => {
     if (urlRef.current) URL.revokeObjectURL?.(urlRef.current);
-    const u = f && f.type.startsWith('image/') && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(f) : null;
+    const u =
+      f && f.type.startsWith('image/') && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(f) : null;
     urlRef.current = u;
     setState(f ? { file: f, url: u } : null);
     if (f) setDropped((n) => n + 1);
     onFileChange?.(f);
   };
-  const over = (e: DragEvent) => { if (disabled) return; e.preventDefault(); setDragging(true); };
-  const leave = (e: DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); };
+  const over = (e: DragEvent) => {
+    if (disabled) return;
+    e.preventDefault();
+    setDragging(true);
+  };
+  const leave = (e: DragEvent) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+  };
   const drop = (e: DragEvent) => {
     e.preventDefault();
     setDragging(false);
@@ -60,10 +81,21 @@ export function DropZone({
   };
 
   return (
-    <div {...rest} ref={ref} className={cx('m-dropzone', className)} {...dataApi({ motion })}
-      data-dragging={dragging || undefined} data-filled={file ? '' : undefined} data-disabled={disabled || undefined}
-      data-drop={dropped % 2 === 0 ? 'a' : 'b'} data-landed={dropped > 0 || undefined}
-      onDragEnter={over} onDragOver={over} onDragLeave={leave} onDrop={drop}>
+    <div
+      {...rest}
+      ref={ref}
+      className={cx('m-dropzone', className)}
+      {...dataApi({ motion })}
+      data-dragging={dragging || undefined}
+      data-filled={file ? '' : undefined}
+      data-disabled={disabled || undefined}
+      data-drop={dropped % 2 === 0 ? 'a' : 'b'}
+      data-landed={dropped > 0 || undefined}
+      onDragEnter={over}
+      onDragOver={over}
+      onDragLeave={leave}
+      onDrop={drop}
+    >
       <label htmlFor={id} className="m-dropzone-label">
         <span className="m-dropzone-prompt">
           <Icon name="upload" size="lg" className="m-dropzone-icon" />
@@ -77,15 +109,31 @@ export function DropZone({
           </span>
         )}
       </label>
-      <input ref={input} id={id} type="file" accept={accept} className="m-dropzone-input" disabled={disabled}
-        onChange={(e) => take(e.target.files?.[0] ?? null)} />
+      <input
+        ref={input}
+        id={id}
+        type="file"
+        accept={accept}
+        className="m-dropzone-input"
+        disabled={disabled}
+        onChange={(e) => take(e.target.files?.[0] ?? null)}
+      />
       {file && (
-        <button type="button" className="m-dropzone-remove" aria-label={removeLabel + ': ' + file.name}
-          onClick={() => { if (input.current) input.current.value = ''; take(null); }}>
+        <button
+          type="button"
+          className="m-dropzone-remove"
+          aria-label={removeLabel + ': ' + file.name}
+          onClick={() => {
+            if (input.current) input.current.value = '';
+            take(null);
+          }}
+        >
           <Icon name="x" size="sm" />
         </button>
       )}
-      <span className="m-sr-only" role="status">{file ? selectedText(file.name) : ''}</span>
+      <span className="m-sr-only" role="status">
+        {file ? selectedText(file.name) : ''}
+      </span>
     </div>
   );
 }

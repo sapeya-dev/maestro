@@ -17,10 +17,14 @@ export interface StepItem {
 type StepState = 'done' | 'current' | 'remaining' | 'error';
 
 const STATE_KEY: Record<StepState, MessageKey> = {
-  done: 'common.done', current: 'stepper.current', remaining: 'stepper.remaining', error: 'common.error',
+  done: 'common.done',
+  current: 'stepper.current',
+  remaining: 'stepper.remaining',
+  error: 'common.error',
 };
 
-export interface StepperProps extends Omit<ComponentProps<'ol'>, 'ref'>, Pick<DataApi, 'tone' | 'size' | 'density' | 'motion'> {
+export interface StepperProps
+  extends Omit<ComponentProps<'ol'>, 'ref'>, Pick<DataApi, 'tone' | 'size' | 'density' | 'motion'> {
   steps: StepItem[];
   /** Current step. Omitted: the second step, so the first is already done (V7). */
   value?: string;
@@ -42,25 +46,49 @@ export interface StepperProps extends Omit<ComponentProps<'ol'>, 'ref'>, Pick<Da
  * transform only. Hover, press and focus live on the step button.
  */
 export function Stepper({
-  steps, value, defaultValue, onValueChange, orientation = 'horizontal', linear = false, clickable = true,
-  label: labelProp, tone = 'accent', size, density, motion = 'subtle', className, ref, ...rest
+  steps,
+  value,
+  defaultValue,
+  onValueChange,
+  orientation = 'horizontal',
+  linear = false,
+  clickable = true,
+  label: labelProp,
+  tone = 'accent',
+  size,
+  density,
+  motion = 'subtle',
+  className,
+  ref,
+  ...rest
 }: StepperProps) {
   const { t } = useLocale();
   const label = labelProp ?? t('stepper.label');
   const endowed = steps.length > 1 ? steps[1].id : steps[0]?.id;
   const [currentId, setCurrentId] = useControllableState(value, defaultValue ?? endowed, onValueChange);
-  const currentIndex = Math.max(0, steps.findIndex((step) => step.id === currentId));
+  const currentIndex = Math.max(
+    0,
+    steps.findIndex((step) => step.id === currentId),
+  );
   if (steps.length === 0) return null;
   return (
     <ol
-      {...rest} ref={ref} aria-label={label} className={cx('m-stepper', className)} data-orientation={orientation}
+      {...rest}
+      ref={ref}
+      aria-label={label}
+      className={cx('m-stepper', className)}
+      data-orientation={orientation}
       {...dataApi({ tone, size, density, motion })}
     >
       {steps.map((step, index) => (
         <StepRow
-          key={step.id} step={step} index={index} last={index === steps.length - 1}
+          key={step.id}
+          step={step}
+          index={index}
+          last={index === steps.length - 1}
           state={stateOf(index, currentIndex, step.error)}
-          clickable={clickable} blocked={linear && index > currentIndex}
+          clickable={clickable}
+          blocked={linear && index > currentIndex}
           onPick={() => setCurrentId(step.id)}
         />
       ))}
@@ -75,8 +103,22 @@ function stateOf(index: number, current: number, error?: boolean): StepState {
   return 'remaining';
 }
 
-function StepRow({ step, index, last, state, clickable, blocked, onPick }: {
-  step: StepItem; index: number; last: boolean; state: StepState; clickable: boolean; blocked: boolean; onPick: () => void;
+function StepRow({
+  step,
+  index,
+  last,
+  state,
+  clickable,
+  blocked,
+  onPick,
+}: {
+  step: StepItem;
+  index: number;
+  last: boolean;
+  state: StepState;
+  clickable: boolean;
+  blocked: boolean;
+  onPick: () => void;
 }) {
   const { t } = useLocale();
   const body = (
@@ -93,13 +135,26 @@ function StepRow({ step, index, last, state, clickable, blocked, onPick }: {
     <li className="m-stepper-step" data-state={state}>
       {clickable ? (
         <button
-          type="button" className="m-stepper-hit m-focus" aria-current={state === 'current' || state === 'error' ? 'step' : undefined}
-          aria-disabled={blocked || undefined} onClick={() => { if (!blocked) onPick(); }}
-        >{body}</button>
+          type="button"
+          className="m-stepper-hit m-focus"
+          aria-current={state === 'current' || state === 'error' ? 'step' : undefined}
+          aria-disabled={blocked || undefined}
+          onClick={() => {
+            if (!blocked) onPick();
+          }}
+        >
+          {body}
+        </button>
       ) : (
-        <div className="m-stepper-hit" aria-current={state === 'current' ? 'step' : undefined}>{body}</div>
+        <div className="m-stepper-hit" aria-current={state === 'current' ? 'step' : undefined}>
+          {body}
+        </div>
       )}
-      {!last && <span className="m-stepper-track" aria-hidden="true"><span className="m-stepper-fill" /></span>}
+      {!last && (
+        <span className="m-stepper-track" aria-hidden="true">
+          <span className="m-stepper-fill" />
+        </span>
+      )}
     </li>
   );
 }

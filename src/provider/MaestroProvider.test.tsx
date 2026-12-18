@@ -11,8 +11,12 @@ function Probe() {
   return (
     <div>
       <span data-testid="state">{`${theme}|${resolvedTheme}|${density}|${motion}|${dir}|${t('common.close')}`}</span>
-      <button type="button" onClick={() => setTheme('dark')}>Go dark</button>
-      <button type="button" onClick={() => setDensity('compact')}>Compact</button>
+      <button type="button" onClick={() => setTheme('dark')}>
+        Go dark
+      </button>
+      <button type="button" onClick={() => setDensity('compact')}>
+        Compact
+      </button>
     </div>
   );
 }

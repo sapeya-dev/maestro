@@ -10,9 +10,7 @@ const today = { year: 2026, month: 3, day: 15 };
 
 describe('Calendar', () => {
   it('shows March 2026, marks today, and names an event, axe', async () => {
-    const { container } = render(
-      <Calendar today={today} events={[{ date: today, label: 'Cierre' }]} />,
-    );
+    const { container } = render(<Calendar today={today} events={[{ date: today, label: 'Cierre' }]} />);
     expect(screen.getByRole('heading', { name: /March/i })).toHaveTextContent('2026');
     expect(screen.getByRole('grid', { name: 'Calendar' })).toBeInTheDocument();
     const cierre = screen.getByRole('button', { name: /15, hoy, Cierre/ });
@@ -51,7 +49,9 @@ describe('Calendar', () => {
 
   it('previews a range, then commits it, and refuses a day before min', async () => {
     const onValueChange = vi.fn();
-    render(<Calendar mode="range" today={today} min={{ year: 2026, month: 3, day: 10 }} onValueChange={onValueChange} />);
+    render(
+      <Calendar mode="range" today={today} min={{ year: 2026, month: 3, day: 10 }} onValueChange={onValueChange} />,
+    );
     const early = screen.getAllByRole('button', { name: '5' }).find((button) => button.hasAttribute('disabled'))!;
     expect(early).toBeDisabled();
     await userEvent.click(early);

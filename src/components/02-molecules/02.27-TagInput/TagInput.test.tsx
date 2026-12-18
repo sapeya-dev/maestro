@@ -9,7 +9,11 @@ describe('TagInput', () => {
   it('adds on Enter, splits a paste, and rejects a duplicate, axe', async () => {
     const onValueChange = vi.fn();
     const { container } = render(
-      <TagInput label="Correos" onValueChange={onValueChange} suggestions={[{ value: 'ana', label: 'ana@morse.es' }]} />,
+      <TagInput
+        label="Correos"
+        onValueChange={onValueChange}
+        suggestions={[{ value: 'ana', label: 'ana@morse.es' }]}
+      />,
     );
     const field = screen.getByRole('textbox', { name: 'Correos' });
     await userEvent.type(field, 'ana@morse.es{Enter}');
@@ -24,7 +28,9 @@ describe('TagInput', () => {
   });
 
   it('stops at the max and reports a failed check', async () => {
-    const { unmount } = render(<TagInput label="Correos" validate={(tag) => (tag.includes('@') ? undefined : 'Falta el @')} />);
+    const { unmount } = render(
+      <TagInput label="Correos" validate={(tag) => (tag.includes('@') ? undefined : 'Falta el @')} />,
+    );
     await userEvent.type(screen.getByRole('textbox', { name: 'Correos' }), 'ana{Enter}');
     expect(screen.getByRole('alert')).toHaveTextContent('Falta el @');
     unmount();

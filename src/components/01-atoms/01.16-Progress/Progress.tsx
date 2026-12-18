@@ -25,8 +25,21 @@ export interface ProgressProps extends Omit<ComponentProps<'div'>, 'ref'>, DataA
  * a check when complete (M19 peak-end, E10). Indeterminate slides; reduced motion breathes.
  */
 export function Progress({
-  label, value, max = 100, monotonic = true, format = 'percent', estimate, hideLabel = false,
-  tone, size, density, motion, className, style, ref, ...rest
+  label,
+  value,
+  max = 100,
+  monotonic = true,
+  format = 'percent',
+  estimate,
+  hideLabel = false,
+  tone,
+  size,
+  density,
+  motion,
+  className,
+  style,
+  ref,
+  ...rest
 }: ProgressProps) {
   const [highest, setHighest] = useState(0);
   const determinate = value !== undefined;

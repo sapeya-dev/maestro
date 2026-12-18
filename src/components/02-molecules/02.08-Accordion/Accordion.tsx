@@ -11,7 +11,8 @@ export interface AccordionItem {
   disabled?: boolean;
 }
 
-export interface AccordionProps extends Omit<ComponentProps<'div'>, 'ref' | 'onToggle'>, Pick<DataApi, 'density' | 'size'> {
+export interface AccordionProps
+  extends Omit<ComponentProps<'div'>, 'ref' | 'onToggle'>, Pick<DataApi, 'density' | 'size'> {
   items: AccordionItem[];
   /** single: opening one closes the others (native exclusive <details name>). */
   type?: 'single' | 'multiple';
@@ -28,7 +29,18 @@ export interface AccordionProps extends Omit<ComponentProps<'div'>, 'ref' | 'onT
  * Height animates with `interpolate-size` + ::details-content (CSS first, B3.1); browsers
  * without it open instantly. The chevron turns, so state is not colour alone.
  */
-export function Accordion({ items, type = 'multiple', defaultOpen = [], level = 3, onToggle, density, size, className, ref, ...rest }: AccordionProps) {
+export function Accordion({
+  items,
+  type = 'multiple',
+  defaultOpen = [],
+  level = 3,
+  onToggle,
+  density,
+  size,
+  className,
+  ref,
+  ...rest
+}: AccordionProps) {
   const name = useId();
   const H = `h${level}` as 'h3';
   return (

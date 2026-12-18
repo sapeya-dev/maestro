@@ -1,12 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { LocaleContext, type LocaleContextValue } from './context';
 import { formatMessage } from './format';
-import {
-  builtinCatalogs,
-  enMessages,
-  type MaestroMessages,
-  type MessageCatalog,
-} from './messages';
+import { builtinCatalogs, enMessages, type MaestroMessages, type MessageCatalog } from './messages';
 
 export interface LocaleProviderProps {
   /** BCP 47 locale tag (e.g. "en", "es", "es-ES"). Defaults to "en". */

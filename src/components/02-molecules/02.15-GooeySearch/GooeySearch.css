@@ -1,28 +1,45 @@
 /* GooeySearch (molecule) · the round search button stays put; the input buds out of its inline-end
    side as a liquid blob (goo neck that stretches, thins and snaps), then swells into a pill next to
    it. Goo layer = shapes only, filtered while moving; controls layer = button, input, icons, crisp. */
-@property --bud-l { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --bud-r { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --bud-sq { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --bud-l {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --bud-r {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --bud-sq {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
 .m-gooey-search {
   --gooey-size: var(--control-lg);
   --gooey-gap: var(--space-2);
   --gooey-fill: var(--bg-control);
   --gooey-ink: var(--text-primary);
   /* A big blur on purpose: the neck must be visible. Scaled by the motion level in motion/goo. */
-  --goo-blur: calc(var(--gooey-size) * .5);
+  --goo-blur: calc(var(--gooey-size) * 0.5);
   position: relative;
   display: inline-block;
   inline-size: var(--gooey-size);
   block-size: var(--gooey-size);
   vertical-align: middle;
 }
-.m-gooey-search[data-size="sm"] { --gooey-size: var(--control-md); }
-.m-gooey-search[data-size="lg"] { --gooey-size: var(--control-xl); }
+.m-gooey-search[data-size='sm'] {
+  --gooey-size: var(--control-md);
+}
+.m-gooey-search[data-size='lg'] {
+  --gooey-size: var(--control-xl);
+}
 
 /* Both layers span button + gap + pill, starting at the button; the root keeps the button's size so
    neighbours never move. */
-.m-gooey-search-layer, .m-gooey-search-controls {
+.m-gooey-search-layer,
+.m-gooey-search-controls {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
@@ -43,14 +60,26 @@
   position: absolute;
   inset: 0;
   background: var(--gooey-fill);
-  clip-path: inset(calc(var(--bud-sq) * 1px) calc(100% - var(--bud-r) * 1px) calc(var(--bud-sq) * 1px) calc(var(--bud-l) * 1px) round var(--radius-full));
+  clip-path: inset(
+    calc(var(--bud-sq) * 1px) calc(100% - var(--bud-r) * 1px) calc(var(--bud-sq) * 1px) calc(var(--bud-l) * 1px) round
+      var(--radius-full)
+  );
 }
-.m-gooey-search-bud:dir(rtl), [dir="rtl"] .m-gooey-search-bud {
-  clip-path: inset(calc(var(--bud-sq) * 1px) calc(var(--bud-l) * 1px) calc(var(--bud-sq) * 1px) calc(100% - var(--bud-r) * 1px) round var(--radius-full));
+.m-gooey-search-bud:dir(rtl),
+[dir='rtl'] .m-gooey-search-bud {
+  clip-path: inset(
+    calc(var(--bud-sq) * 1px) calc(var(--bud-l) * 1px) calc(var(--bud-sq) * 1px) calc(100% - var(--bud-r) * 1px) round
+      var(--radius-full)
+  );
 }
 
-.m-gooey-search-controls { display: flex; align-items: center; gap: var(--gooey-gap); }
-.m-gooey-search-button, .m-gooey-search-close {
+.m-gooey-search-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--gooey-gap);
+}
+.m-gooey-search-button,
+.m-gooey-search-close {
   flex: none;
   display: grid;
   place-items: center;
@@ -63,7 +92,12 @@
   color: var(--gooey-ink);
   cursor: pointer;
 }
-.m-gooey-search-close { inline-size: calc(var(--gooey-size) * .8); block-size: calc(var(--gooey-size) * .8); margin-inline-end: calc(var(--gooey-size) * .1); color: var(--text-secondary); }
+.m-gooey-search-close {
+  inline-size: calc(var(--gooey-size) * 0.8);
+  block-size: calc(var(--gooey-size) * 0.8);
+  margin-inline-end: calc(var(--gooey-size) * 0.1);
+  color: var(--text-secondary);
+}
 .m-gooey-search-field {
   flex: 1;
   min-inline-size: 0;
@@ -74,7 +108,9 @@
   border-radius: var(--radius-full);
   opacity: 0;
 }
-.m-gooey-search:not([data-expanded]) .m-gooey-search-field { pointer-events: none; }
+.m-gooey-search:not([data-expanded]) .m-gooey-search-field {
+  pointer-events: none;
+}
 .m-gooey-search-input {
   flex: 1;
   min-inline-size: 0;
@@ -87,14 +123,34 @@
   font-size: var(--text-md);
   outline: none;
 }
-.m-gooey-search-input::-webkit-search-cancel-button { display: none; }
-.m-gooey-search-input::placeholder { color: var(--text-muted); }
-.m-gooey-search-button:focus-visible, .m-gooey-search-close:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset-inset); }
-.m-gooey-search-button:focus-visible { outline-offset: var(--focus-offset); }
+.m-gooey-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+.m-gooey-search-input::placeholder {
+  color: var(--text-muted);
+}
+.m-gooey-search-button:focus-visible,
+.m-gooey-search-close:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset-inset);
+}
+.m-gooey-search-button:focus-visible {
+  outline-offset: var(--focus-offset);
+}
 /* The ring follows the whole pill (not a ring around the bare input). */
-.m-gooey-search-input:focus-visible { outline: none; }
-.m-gooey-search-field:has(.m-gooey-search-input:focus-visible) { outline: var(--focus-width) solid var(--focus-ring); outline-offset: calc(var(--focus-width) * -1); }
+.m-gooey-search-input:focus-visible {
+  outline: none;
+}
+.m-gooey-search-field:has(.m-gooey-search-input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: calc(var(--focus-width) * -1);
+}
 @media (forced-colors: active) {
-  .m-gooey-search-base, .m-gooey-search-bud { background: ButtonFace; }
-  .m-gooey-search-field { border: 1px solid ButtonText; }
+  .m-gooey-search-base,
+  .m-gooey-search-bud {
+    background: ButtonFace;
+  }
+  .m-gooey-search-field {
+    border: 1px solid ButtonText;
+  }
 }

@@ -9,7 +9,8 @@ import { pageSlots } from './pageSlots';
 import { useRememberedPageSize, type PageSizeStorage } from './useRememberedPageSize';
 import './Pagination.css';
 
-export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'ref' | 'onChange'>, Pick<DataApi, 'size' | 'density' | 'motion'> {
+export interface PaginationProps
+  extends Omit<ComponentProps<'nav'>, 'ref' | 'onChange'>, Pick<DataApi, 'size' | 'density' | 'motion'> {
   /** Total number of pages (≥ 1). */
   count: number;
   page?: number;
@@ -113,7 +114,13 @@ export function Pagination({
   const rangeEnd = hasRange ? Math.min(totalItems, current * activePageSize) : 0;
 
   return (
-    <nav {...rest} ref={ref} aria-label={label} className={cx('m-pagination', className)} {...dataApi({ size, density, motion })}>
+    <nav
+      {...rest}
+      ref={ref}
+      aria-label={label}
+      className={cx('m-pagination', className)}
+      {...dataApi({ size, density, motion })}
+    >
       <div className="m-pagination-bar">
         {hasRange && (
           <p className="m-pagination-summary">
@@ -126,7 +133,13 @@ export function Pagination({
         )}
         <ul className="m-pagination-list">
           <li>
-            <button type="button" className="m-pagination-item m-pagination-step m-focus" aria-label={previousLabel} disabled={current <= 1} onClick={() => go(current - 1)}>
+            <button
+              type="button"
+              className="m-pagination-item m-pagination-step m-focus"
+              aria-label={previousLabel}
+              disabled={current <= 1}
+              onClick={() => go(current - 1)}
+            >
               <Icon name="chevron-left" size="sm" className="m-pagination-chevron" />
             </button>
           </li>
@@ -144,11 +157,19 @@ export function Pagination({
                 </button>
               </li>
             ) : (
-              <li key={s} className="m-pagination-gap" aria-hidden="true">…</li>
+              <li key={s} className="m-pagination-gap" aria-hidden="true">
+                …
+              </li>
             ),
           )}
           <li>
-            <button type="button" className="m-pagination-item m-pagination-step m-focus" aria-label={nextLabel} disabled={current >= count} onClick={() => go(current + 1)}>
+            <button
+              type="button"
+              className="m-pagination-item m-pagination-step m-focus"
+              aria-label={nextLabel}
+              disabled={current >= count}
+              onClick={() => go(current + 1)}
+            >
               <Icon name="chevron-right" size="sm" className="m-pagination-chevron" />
             </button>
           </li>
@@ -164,7 +185,9 @@ export function Pagination({
               onChange={(event) => handlePageSizeChange(Number(event.target.value))}
             >
               {pageSizes.map((opt) => (
-                <option key={opt} value={opt}>{formatNumber(opt, locale)}</option>
+                <option key={opt} value={opt}>
+                  {formatNumber(opt, locale)}
+                </option>
               ))}
             </select>
           </label>
@@ -172,7 +195,9 @@ export function Pagination({
 
         {showJumpTo && (
           <form className="m-pagination-control" onSubmit={handleJump}>
-            <label className="m-pagination-control-label" htmlFor={`${baseId}-jump`}>{jumpToLabel}</label>
+            <label className="m-pagination-control-label" htmlFor={`${baseId}-jump`}>
+              {jumpToLabel}
+            </label>
             <input
               id={`${baseId}-jump`}
               type="text"

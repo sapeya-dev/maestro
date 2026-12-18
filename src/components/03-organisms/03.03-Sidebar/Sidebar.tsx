@@ -1,5 +1,15 @@
 import { ScrollMeter } from '../../01-atoms/01.26-ScrollMeter/ScrollMeter';
-import { useId, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import {
+  useId,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from 'react';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { useFlipIndicator } from '../../../motion/useFlipIndicator';
 import { joinFolder } from '../../../motion/folderJoin';
@@ -77,9 +87,24 @@ const read = (key: string | null | undefined, fallback: boolean) => {
  * folder tab moves with Flip; reduced motion jumps.
  */
 export function Sidebar({
-  label, sections, current, onNavigate, variant = 'bar', header, footer, collapsible = true,
-  collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, storageKey = 'maestro.sidebar',
-  collapseQuery = '(max-width: 48rem)', joinTo, density, motion, className, ref,
+  label,
+  sections,
+  current,
+  onNavigate,
+  variant = 'bar',
+  header,
+  footer,
+  collapsible = true,
+  collapsed: collapsedProp,
+  defaultCollapsed = false,
+  onCollapsedChange,
+  storageKey = 'maestro.sidebar',
+  collapseQuery = '(max-width: 48rem)',
+  joinTo,
+  density,
+  motion,
+  className,
+  ref,
 }: SidebarProps) {
   const id = useId();
   const [inner, setInner] = useState(() => read(storageKey, defaultCollapsed));
@@ -95,17 +120,27 @@ export function Sidebar({
       return;
     }
     if (collapsedProp === undefined) setInner(next);
-    if (storageKey && typeof localStorage !== 'undefined') localStorage.setItem(storageKey, next ? 'collapsed' : 'expanded');
+    if (storageKey && typeof localStorage !== 'undefined')
+      localStorage.setItem(storageKey, next ? 'collapsed' : 'expanded');
     onCollapsedChange?.(next);
   };
   let order = 0; // reading order of rows: drives the top-to-bottom stagger when expanding
 
   const body = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
-  const [openSections, setOpenSections] = useState(() => new Set(sections.filter((s) => s.defaultOpen !== false).map((s) => s.id)));
+  const [openSections, setOpenSections] = useState(
+    () => new Set(sections.filter((s) => s.defaultOpen !== false).map((s) => s.id)),
+  );
   // Re-place when the current item, the rail or a folded section changes what is visible.
   const join = (animate: boolean) => variant === 'folder' && joinTo && joinFolder(bar.current, joinTo.current, animate);
-  const replace = useFlipIndicator(body, bar, '[aria-current="page"]', `${current}|${[...openSections].join()}`, 'y', join);
+  const replace = useFlipIndicator(
+    body,
+    bar,
+    '[aria-current="page"]',
+    `${current}|${[...openSections].join()}`,
+    'y',
+    join,
+  );
   // Passive effect: the panel is usually a later sibling, its ref is attached after our layout effects.
   useEffect(() => {
     const panel = joinTo?.current;
@@ -131,7 +166,9 @@ export function Sidebar({
         }}
       >
         <Icon name={it.icon} size="md" className="m-sidebar-icon" />
-        <span className="m-sidebar-text" data-text={it.label}>{it.label}</span>
+        <span className="m-sidebar-text" data-text={it.label}>
+          {it.label}
+        </span>
         {it.end != null && <span className="m-sidebar-end">{it.end}</span>}
       </a>
     );
@@ -139,7 +176,14 @@ export function Sidebar({
       <li key={it.id}>
         {/* Always wrapped (same element tree in both states, so the label transitions run);
             the tooltip only speaks in the rail, where the label is clipped. */}
-        <Tooltip content={it.label} placement="right" describe={false} open={collapsed && !it.disabled ? undefined : false}>{a}</Tooltip>
+        <Tooltip
+          content={it.label}
+          placement="right"
+          describe={false}
+          open={collapsed && !it.disabled ? undefined : false}
+        >
+          {a}
+        </Tooltip>
       </li>
     );
   };
@@ -192,12 +236,21 @@ export function Sidebar({
             />
           ) : (
             <section key={s.id} className="m-sidebar-section" aria-labelledby={s.label ? `${id}-${s.id}` : undefined}>
-              {s.label && <h2 id={`${id}-${s.id}`} className="m-sidebar-heading" style={{ '--i': order++ } as CSSProperties}>{s.label}</h2>}
+              {s.label && (
+                <h2 id={`${id}-${s.id}`} className="m-sidebar-heading" style={{ '--i': order++ } as CSSProperties}>
+                  {s.label}
+                </h2>
+              )}
               {list(s)}
             </section>
           ),
         )}
-        <span ref={bar} className={cx('m-sidebar-current', variant === 'folder' && 'm-folder-shape')} data-orient="vertical" aria-hidden="true" />
+        <span
+          ref={bar}
+          className={cx('m-sidebar-current', variant === 'folder' && 'm-folder-shape')}
+          data-orient="vertical"
+          aria-hidden="true"
+        />
       </div>
       {footer && <div className="m-sidebar-footer">{footer}</div>}
     </nav>

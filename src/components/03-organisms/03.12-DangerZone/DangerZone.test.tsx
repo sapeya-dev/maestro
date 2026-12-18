@@ -62,12 +62,7 @@ describe('DangerZone', () => {
 
   it('renders cleanly during SSR', () => {
     const html = renderToString(
-      <DangerZone
-        title="Delete key"
-        description="Irreversible."
-        actionLabel="Delete"
-        onConfirm={() => undefined}
-      />,
+      <DangerZone title="Delete key" description="Irreversible." actionLabel="Delete" onConfirm={() => undefined} />,
     );
     expect(html).toContain('m-danger-zone');
   });

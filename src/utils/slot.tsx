@@ -8,7 +8,11 @@ type AnyProps = Record<string, unknown> & { className?: string; style?: object; 
  * asChild support (B7): renders the single child element and merges our props into it
  * (class names joined, handlers chained, refs merged), so a router link can look like a Button.
  */
-export function Slot({ children, ref, ...props }: HTMLAttributes<HTMLElement> & { children?: ReactNode; ref?: Ref<HTMLElement> }) {
+export function Slot({
+  children,
+  ref,
+  ...props
+}: HTMLAttributes<HTMLElement> & { children?: ReactNode; ref?: Ref<HTMLElement> }) {
   const child = Children.only(children);
   if (!isValidElement<AnyProps>(child)) return null;
   const childProps = child.props;

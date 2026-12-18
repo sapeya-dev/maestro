@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import palette from './palette.css?raw';
 
-const sheets = import.meta.glob('../**/*.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const sheets = import.meta.glob('../**/*.css', { query: '?raw', import: 'default', eager: true }) as Record<
+  string,
+  string
+>;
 
 /** Colour custom properties. Widths, durations and radii are not colours. */
-const COLOR_NAME = /^--(?:base|primary|danger|warning|success|info|accent|orange|lime|teal|pink|bg|tone|table|scrollbar|diff|syntax|chart|input|status|state|focus-ring|shadow-color|badge|rating|folder-rail|folder-bg|scroll-meter-track|scroll-meter-fill|stripe-line|stripe-ground|border-subtle|border-default|border-strong|border-disabled|border-focus|text-(?:strong|primary|secondary|muted|disabled|inverse|tooltip|link))(?:-|$)/;
-const COLOR_VALUE = /light-dark\s*\(|#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|\b(?:CanvasText|Canvas|Highlight|GrayText|LinkText)\b/;
+const COLOR_NAME =
+  /^--(?:base|primary|danger|warning|success|info|accent|orange|lime|teal|pink|bg|tone|table|scrollbar|diff|syntax|chart|input|status|state|focus-ring|shadow-color|badge|rating|folder-rail|folder-bg|scroll-meter-track|scroll-meter-fill|stripe-line|stripe-ground|border-subtle|border-default|border-strong|border-disabled|border-focus|text-(?:strong|primary|secondary|muted|disabled|inverse|tooltip|link))(?:-|$)/;
+const COLOR_VALUE =
+  /light-dark\s*\(|#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|\b(?:CanvasText|Canvas|Highlight|GrayText|LinkText)\b/;
 
 function rootOnlyColourTokens(css: string): string[] {
   const src = css.replace(/\/\*[\s\S]*?\*\//g, '');

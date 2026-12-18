@@ -7,7 +7,13 @@ import { Surface } from './Surface';
 
 describe('Surface', () => {
   it('nested surfaces get radius = outer − padding (− border when bordered), never 0 (E7)', () => {
-    const { container } = render(<Surface padding="md"><Surface data-testid="in" padding="sm">x</Surface></Surface>);
+    const { container } = render(
+      <Surface padding="md">
+        <Surface data-testid="in" padding="sm">
+          x
+        </Surface>
+      </Surface>,
+    );
     const inner = screen.getByTestId('in');
     const outer = container.firstElementChild as HTMLElement;
     expect(outer.style.getPropertyValue('--surface-radius')).toBe('var(--radius-2xl)');
@@ -18,7 +24,11 @@ describe('Surface', () => {
     expect(r).toBe(cssPx('var(--radius-2xl)') - cssPx('var(--space-4)')); // 24 − 16 = 8
   });
   it('a bordered variant subtracts its real border width', () => {
-    const { container } = render(<Surface variant="outline" padding="md"><Surface data-testid="in">x</Surface></Surface>);
+    const { container } = render(
+      <Surface variant="outline" padding="md">
+        <Surface data-testid="in">x</Surface>
+      </Surface>,
+    );
     const outer = container.firstElementChild as HTMLElement;
     expect(outer.style.getPropertyValue('--border-w')).toBe('var(--border-width)');
     const r = cssPx(screen.getByTestId('in').style.getPropertyValue('--surface-radius'));
@@ -29,24 +39,38 @@ describe('Surface', () => {
     expect(cssPx('var(--radius-min)')).toBeGreaterThan(0);
   });
   it('the CSS uses the same formula (Surface panel, Menu item, Select option, Segmented, Notch)', async () => {
-    const files = import.meta.glob('../../**/*.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    const files = import.meta.glob('../../**/*.css', { query: '?raw', import: 'default', eager: true }) as Record<
+      string,
+      string
+    >;
     const all = Object.entries(files).filter(([k]) => /Surface|Menu|Select|Segmented|NotchPanel/.test(k));
     expect(all.length).toBeGreaterThanOrEqual(5);
     for (const [k, css] of all) {
       expect(css, k).not.toMatch(/max\(0px,\s*calc/);
     }
     const menu = all.find(([k]) => k.includes('Menu.css'))![1];
-    expect(menu).toMatch(/max\(calc\(var\(--menu-radius\) - var\(--menu-pad\) - var\(--border-width\)\), var\(--radius-min\)\)/);
+    expect(menu).toMatch(
+      /max\(calc\(var\(--menu-radius\) - var\(--menu-pad\) - var\(--border-width\)\), var\(--radius-min\)\)/,
+    );
   });
   it('danger zone has icon + title, not stripes alone (E2)', async () => {
-    const { container } = render(<Surface as="section" aria-label="Zona peligrosa" danger="full" dangerTitle="Eliminar cuenta"><p>Esto no se puede deshacer.</p></Surface>);
+    const { container } = render(
+      <Surface as="section" aria-label="Zona peligrosa" danger="full" dangerTitle="Eliminar cuenta">
+        <p>Esto no se puede deshacer.</p>
+      </Surface>,
+    );
     const s = screen.getByRole('region', { name: 'Zona peligrosa' });
     expect(s).toHaveAttribute('data-danger', 'full');
     expect(s.querySelector('.m-surface-danger-title svg')).not.toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });
   it('stripes are solid SVG pattern shapes, no gradient (E2)', () => {
-    const { container } = render(<><Surface danger="full">a</Surface><Surface danger="band">b</Surface></>);
+    const { container } = render(
+      <>
+        <Surface danger="full">a</Surface>
+        <Surface danger="band">b</Surface>
+      </>,
+    );
     const stripes = container.querySelectorAll('svg.m-surface-stripes');
     expect(stripes).toHaveLength(2);
     stripes.forEach((svg) => {

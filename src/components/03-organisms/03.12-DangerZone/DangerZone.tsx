@@ -80,14 +80,14 @@ export function DangerZone({
   }, [actionLabel]);
 
   return (
-    <Surface
-      tone="danger"
-      className={cx('m-danger-zone', className)}
-      {...dataApi({ density, motion })}
-    >
+    <Surface tone="danger" className={cx('m-danger-zone', className)} {...dataApi({ density, motion })}>
       <div className="m-danger-zone-head">
-        <Text as="h3" variant="heading">{title}</Text>
-        <Text variant="body-sm" color="secondary">{description}</Text>
+        <Text as="h3" variant="heading">
+          {title}
+        </Text>
+        <Text variant="body-sm" color="secondary">
+          {description}
+        </Text>
       </div>
 
       {confirmText !== undefined && (
@@ -117,21 +117,12 @@ export function DangerZone({
             >
               {actionLabel}
             </Button>
-            <Button
-              variant="ghost"
-              disabled={!unlocked || busy}
-              onClick={openFallbackDialog}
-            >
+            <Button variant="ghost" disabled={!unlocked || busy} onClick={openFallbackDialog}>
               {dialogTriggerLabel}
             </Button>
           </>
         ) : (
-          <Button
-            tone="danger"
-            disabled={!unlocked || busy}
-            loading={busy}
-            onClick={openFallbackDialog}
-          >
+          <Button tone="danger" disabled={!unlocked || busy} loading={busy} onClick={openFallbackDialog}>
             {actionLabel}
           </Button>
         )}
@@ -145,7 +136,9 @@ export function DangerZone({
         description={description}
         footer={(close) => (
           <>
-            <Button variant="ghost" onClick={close} disabled={busy}>{cancelLabel}</Button>
+            <Button variant="ghost" onClick={close} disabled={busy}>
+              {cancelLabel}
+            </Button>
             <Button tone="danger" loading={busy} onClick={() => void executeConfirm()}>
               {actionLabel}
             </Button>

@@ -1,7 +1,17 @@
 /* IconButton · square (aspect-ratio 1), centred glyph stack (E8, E9) */
-.m-iconbtn { aspect-ratio: 1; padding: 0; min-inline-size: var(--control); }
-.m-iconbtn .m-btn-label { display: grid; place-items: center; }
-.m-iconbtn-stack { display: grid; place-items: center; }
+.m-iconbtn {
+  aspect-ratio: 1;
+  padding: 0;
+  min-inline-size: var(--control);
+}
+.m-iconbtn .m-btn-label {
+  display: grid;
+  place-items: center;
+}
+.m-iconbtn-stack {
+  display: grid;
+  place-items: center;
+}
 .m-iconbtn-stack > .m-iconbtn-glyph {
   grid-area: 1 / 1;
   opacity: 0;
@@ -21,8 +31,25 @@
     scale var(--dur-base) var(--ease-spring),
     rotate var(--dur-base) var(--ease-out);
 }
-.m-iconbtn[data-motion="none"] .m-iconbtn-glyph { rotate: 0deg; scale: 1; }
-.m-iconbtn[data-glyph="success"] { --btn-bg: var(--success-3); --btn-bg-hover: var(--success-4); --btn-fg: var(--success-11); }
-.m-iconbtn[data-glyph="error"]   { --btn-bg: var(--danger-3);  --btn-bg-hover: var(--danger-4);  --btn-fg: var(--danger-11); }
-.m-iconbtn[data-size="sm"] .m-icon { --icon-size: var(--icon-sm); --icon-stroke: var(--icon-stroke-sm); }
-.m-iconbtn[data-size="lg"] .m-icon { --icon-size: var(--icon-lg); --icon-stroke: var(--icon-stroke-lg); }
+.m-iconbtn[data-motion='none'] .m-iconbtn-glyph {
+  rotate: 0deg;
+  scale: 1;
+}
+.m-iconbtn[data-glyph='success'] {
+  --btn-bg: var(--success-3);
+  --btn-bg-hover: var(--success-4);
+  --btn-fg: var(--success-11);
+}
+.m-iconbtn[data-glyph='error'] {
+  --btn-bg: var(--danger-3);
+  --btn-bg-hover: var(--danger-4);
+  --btn-fg: var(--danger-11);
+}
+.m-iconbtn[data-size='sm'] .m-icon {
+  --icon-size: var(--icon-sm);
+  --icon-stroke: var(--icon-stroke-sm);
+}
+.m-iconbtn[data-size='lg'] .m-icon {
+  --icon-size: var(--icon-lg);
+  --icon-stroke: var(--icon-stroke-lg);
+}

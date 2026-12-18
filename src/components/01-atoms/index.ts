@@ -28,7 +28,13 @@ export { AnimatedNumber, type AnimatedNumberProps } from './01.27-AnimatedNumber
 export { TextSwap, type TextSwapProps } from './01.28-TextSwap/TextSwap';
 export { TextReveal, type TextRevealProps } from './01.29-TextReveal/TextReveal';
 export { AvatarGroup, type AvatarGroupProps } from './01.13-Avatar/AvatarGroup';
-export { PasswordInput, type PasswordInputProps, type PasswordRule, type PasswordStrength, type PasswordStrengthScore } from './01.30-PasswordInput/PasswordInput';
+export {
+  PasswordInput,
+  type PasswordInputProps,
+  type PasswordRule,
+  type PasswordStrength,
+  type PasswordStrengthScore,
+} from './01.30-PasswordInput/PasswordInput';
 export { NumberInput, type NumberInputProps, type NumberInputVariant } from './01.31-NumberInput/NumberInput';
 export { MASK_PATTERNS, maskValue, type MaskPreset } from './01.31-NumberInput/mask';
 export { ScrollArea, type ScrollAreaProps } from './01.32-ScrollArea/ScrollArea';

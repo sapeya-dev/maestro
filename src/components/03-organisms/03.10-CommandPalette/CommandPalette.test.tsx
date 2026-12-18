@@ -12,13 +12,17 @@ const commands: Command[] = [
   { id: 'settings', label: 'Ajustes', group: 'Ir', perform: vi.fn() },
 ];
 
-afterEach(() => { registerCommands('test', []); });
+afterEach(() => {
+  registerCommands('test', []);
+});
 
 describe('CommandPalette', () => {
   it('filters with a fuzzy mark, moves with arrows, and runs the command, axe', async () => {
     const user = userEvent.setup();
     const perform = vi.fn();
-    const { baseElement } = render(<CommandPalette commands={[{ ...commands[0]!, perform }, commands[1]!, commands[2]!]} recent={['clients']} />);
+    const { baseElement } = render(
+      <CommandPalette commands={[{ ...commands[0]!, perform }, commands[1]!, commands[2]!]} recent={['clients']} />,
+    );
     await user.click(screen.getByRole('button', { name: 'Commands' }));
     const field = await screen.findByRole('combobox', { name: 'Search commands' });
     expect(screen.getByText('Recent')).toBeInTheDocument();

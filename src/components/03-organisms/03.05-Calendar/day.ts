@@ -30,7 +30,7 @@ export function addDays(day: CalendarDay, count: number) {
 export function addMonths(day: CalendarDay, count: number): CalendarDay {
   const index = day.year * 12 + (day.month - 1) + count;
   const year = Math.floor(index / 12);
-  const month = (index % 12 + 12) % 12 + 1;
+  const month = (((index % 12) + 12) % 12) + 1;
   const last = fromUtc(Date.UTC(year, month, 0)).day;
   return { year, month, day: Math.min(day.day, last) };
 }
@@ -51,8 +51,9 @@ export function monthGrid(visible: CalendarDay, start: number): CalendarDay[] {
 }
 
 export function monthLabel(day: CalendarDay, locale: string) {
-  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
-    .format(new Date(Date.UTC(day.year, day.month - 1, 1)));
+  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(day.year, day.month - 1, 1)),
+  );
 }
 
 export function weekdayLabels(locale: string, start: number) {

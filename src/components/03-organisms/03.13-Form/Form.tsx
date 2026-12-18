@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms/01.01-Button/Button';
@@ -12,7 +21,8 @@ export interface FormErrorItem {
   readonly message: string;
 }
 
-export interface FormProps extends Omit<ComponentProps<'form'>, 'onSubmit' | 'ref'>, Pick<DataApi, 'density' | 'motion'> {
+export interface FormProps
+  extends Omit<ComponentProps<'form'>, 'onSubmit' | 'ref'>, Pick<DataApi, 'density' | 'motion'> {
   /** Validation errors to display in the top error summary after a failed submit attempt. */
   errors?: ReadonlyArray<FormErrorItem>;
   /** Heading for the top error summary. */
@@ -93,35 +103,38 @@ export function Form({
     }
   }, []);
 
-  const handleSubmit = useCallback(async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (submittingRef.current) return;
-    setAttempted(true);
+  const handleSubmit = useCallback(
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (submittingRef.current) return;
+      setAttempted(true);
 
-    if (errors.length > 0) {
-      queueMicrotask(() => summaryRef.current?.focus());
-      return;
-    }
-
-    submittingRef.current = true;
-    setSubmitting(true);
-    try {
-      const result = await onSubmit(event);
-      if (result !== false && draftKey && typeof window !== 'undefined') {
-        try {
-          window.localStorage.removeItem(draftKey);
-        } catch {
-          // Ignore storage errors
-        }
-      }
-      if (result === false) {
+      if (errors.length > 0) {
         queueMicrotask(() => summaryRef.current?.focus());
+        return;
       }
-    } finally {
-      submittingRef.current = false;
-      setSubmitting(false);
-    }
-  }, [errors.length, onSubmit, draftKey]);
+
+      submittingRef.current = true;
+      setSubmitting(true);
+      try {
+        const result = await onSubmit(event);
+        if (result !== false && draftKey && typeof window !== 'undefined') {
+          try {
+            window.localStorage.removeItem(draftKey);
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        if (result === false) {
+          queueMicrotask(() => summaryRef.current?.focus());
+        }
+      } finally {
+        submittingRef.current = false;
+        setSubmitting(false);
+      }
+    },
+    [errors.length, onSubmit, draftKey],
+  );
 
   const showSummary = attempted && errors.length > 0;
 
@@ -148,11 +161,7 @@ export function Form({
           <ul className="m-form-summary-list">
             {errors.map((err) => (
               <li key={err.fieldId}>
-                <button
-                  type="button"
-                  className="m-form-summary-link"
-                  onClick={() => focusField(err.fieldId)}
-                >
+                <button type="button" className="m-form-summary-link" onClick={() => focusField(err.fieldId)}>
                   {err.message}
                 </button>
               </li>

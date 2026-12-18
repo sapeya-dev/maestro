@@ -15,7 +15,13 @@ describe('sheet release', () => {
     expect(settle(80, 0, 400, [0, 100])).toBe(100);
     expect(resisted(-40)).toBeCloseTo(-14);
     expect(resisted(40)).toBe(40);
-    expect(releaseVelocity([{ at: 0, t: 0 }, { at: 20, t: 50 }, { at: 80, t: 100 }])).toBeCloseTo(1.2);
+    expect(
+      releaseVelocity([
+        { at: 0, t: 0 },
+        { at: 20, t: 50 },
+        { at: 80, t: 100 },
+      ]),
+    ).toBeCloseTo(1.2);
   });
 });
 

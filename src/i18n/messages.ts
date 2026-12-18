@@ -309,7 +309,8 @@ export const esMessages: Readonly<MaestroMessages> = {
   'stepper.current': 'Paso actual',
   'stepper.remaining': 'Pendiente',
 
-  'fileUpload.maxFiles': 'Solo {max, plural, one {cabe # archivo} other {caben # archivos}}. Quita alguno e inténtalo de nuevo.',
+  'fileUpload.maxFiles':
+    'Solo {max, plural, one {cabe # archivo} other {caben # archivos}}. Quita alguno e inténtalo de nuevo.',
   'fileUpload.failed': 'No se pudo subir. Reinténtalo.',
   'fileUpload.tooLarge': '{name} pesa demasiado. El máximo es {maxKb} KB.',
   'fileUpload.wrongType': '{name} no vale. Usa {accept}.',

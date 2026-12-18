@@ -25,10 +25,7 @@ export interface IntlHelpers {
     options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>,
   ) => string;
   readonly percent: (value: number, options?: Omit<Intl.NumberFormatOptions, 'style'>) => string;
-  readonly compactNumber: (
-    value: number,
-    options?: Omit<Intl.NumberFormatOptions, 'notation'>,
-  ) => CompactNumberParts;
+  readonly compactNumber: (value: number, options?: Omit<Intl.NumberFormatOptions, 'notation'>) => CompactNumberParts;
   readonly date: (value: Date | number | string, options?: Intl.DateTimeFormatOptions) => string;
   readonly list: (items: readonly string[], options?: Intl.ListFormatOptions) => string;
   readonly relativeTime: (target: Date | number | string, options?: RelativeTimeOptions) => string;
@@ -76,10 +73,7 @@ export interface UseRelativeTimeOptions extends Omit<RelativeTimeOptions, 'now'>
  * Formats a relative timestamp and optionally refreshes it on a timer while mounted.
  * Pass `initialNow` for deterministic SSR output without hydration mismatches.
  */
-export function useRelativeTime(
-  target: Date | number | string,
-  options: UseRelativeTimeOptions = {},
-): string {
+export function useRelativeTime(target: Date | number | string, options: UseRelativeTimeOptions = {}): string {
   const { locale: override, initialNow, live = true, intervalMs = 30_000, ...rtfOptions } = options;
   const { locale: contextLocale } = useLocale();
   const locale = override ?? contextLocale;

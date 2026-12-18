@@ -27,16 +27,24 @@ export function notchPath(edge: Edge, g: NotchGeometry, boxAcross: number): stri
   const v0 = g.maxFillet - f;
   const map = (u: number, v: number): [number, number] => {
     switch (edge) {
-      case 'left': return [u, v];
-      case 'right': return [boxAcross - u, v];
-      case 'top': return [v, u];
-      case 'bottom': return [v, boxAcross - u];
+      case 'left':
+        return [u, v];
+      case 'right':
+        return [boxAcross - u, v];
+      case 'top':
+        return [v, u];
+      case 'bottom':
+        return [v, boxAcross - u];
     }
   };
   const mirrored = edge === 'right' || edge === 'top';
   const sw = (s: 0 | 1) => (mirrored ? 1 - s : s);
-  const P = (u: number, v: number) => map(u, v).map((n) => +n.toFixed(2)).join(' ');
-  const A = (r: number, s: 0 | 1, u: number, v: number) => `A ${+r.toFixed(2)} ${+r.toFixed(2)} 0 0 ${sw(s)} ${P(u, v)}`;
+  const P = (u: number, v: number) =>
+    map(u, v)
+      .map((n) => +n.toFixed(2))
+      .join(' ');
+  const A = (r: number, s: 0 | 1, u: number, v: number) =>
+    `A ${+r.toFixed(2)} ${+r.toFixed(2)} 0 0 ${sw(s)} ${P(u, v)}`;
   if (W <= 0.01) return `M ${P(0, v0)} L ${P(0, v0 + 2 * f + H)} Z`;
   return [
     `M ${P(0, v0)}`,

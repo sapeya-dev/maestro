@@ -18,8 +18,18 @@ function Demo({ dismissible, onConfirm = () => {} }: { dismissible?: boolean; on
         dismissible={dismissible}
         footer={(close) => (
           <>
-            <Button variant="ghost" onClick={close}>Cancelar</Button>
-            <Button tone="danger" onClick={() => { onConfirm(); close(); }}>Eliminar proyecto</Button>
+            <Button variant="ghost" onClick={close}>
+              Cancelar
+            </Button>
+            <Button
+              tone="danger"
+              onClick={() => {
+                onConfirm();
+                close();
+              }}
+            >
+              Eliminar proyecto
+            </Button>
           </>
         )}
       />
@@ -50,12 +60,20 @@ describe('Dialog', () => {
     // Floating UI's guards send focus back in (in jsdom one tick later).
     for (let i = 0; i < 6; i++) {
       await userEvent.tab();
-      await waitFor(() => expect(dlg.contains(document.activeElement) || document.activeElement?.hasAttribute('data-floating-ui-focus-guard')).toBe(true));
+      await waitFor(() =>
+        expect(
+          dlg.contains(document.activeElement) || document.activeElement?.hasAttribute('data-floating-ui-focus-guard'),
+        ).toBe(true),
+      );
     }
     // Background: inert where supported, aria-hidden as the fallback (jsdom has no inert).
     const before = screen.getByText('Antes');
     expect(before.hasAttribute('inert') || before.getAttribute('aria-hidden') === 'true').toBe(true);
-    expect(document.body.style.overflow === 'hidden' || document.documentElement.style.overflow === 'hidden' || document.body.hasAttribute('data-floating-ui-scroll-lock')).toBe(true);
+    expect(
+      document.body.style.overflow === 'hidden' ||
+        document.documentElement.style.overflow === 'hidden' ||
+        document.body.hasAttribute('data-floating-ui-scroll-lock'),
+    ).toBe(true);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
     expect(screen.getByRole('button', { name: 'Eliminar proyecto' })).toHaveFocus();

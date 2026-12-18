@@ -28,7 +28,17 @@ describe('Combobox', () => {
   it('keeps several chips, creates a missing value, and cancels a stale search', async () => {
     const onSearch = vi.fn();
     const onValueChange = vi.fn();
-    render(<Combobox label="Etiquetas" options={options} multiple creatable searchDelay={0} onSearch={onSearch} onValueChange={onValueChange} />);
+    render(
+      <Combobox
+        label="Etiquetas"
+        options={options}
+        multiple
+        creatable
+        searchDelay={0}
+        onSearch={onSearch}
+        onValueChange={onValueChange}
+      />,
+    );
     await userEvent.type(screen.getByRole('combobox'), 'Nueva');
     expect(onSearch).toHaveBeenCalledWith('Nueva', expect.any(AbortSignal));
     await userEvent.click(screen.getByRole('option', { name: 'Crear «Nueva»' }));

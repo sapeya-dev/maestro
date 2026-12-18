@@ -18,8 +18,12 @@ describe('goo', () => {
   it('is off under reduced motion, data-motion="none" and data-goo="off"', () => {
     const { container } = render(
       <div>
-        <div data-motion="none"><span id="a" /></div>
-        <div data-goo="off"><span id="b" /></div>
+        <div data-motion="none">
+          <span id="a" />
+        </div>
+        <div data-goo="off">
+          <span id="b" />
+        </div>
         <span id="c" />
       </div>,
     );
@@ -33,8 +37,12 @@ describe('goo', () => {
   it('subtle (default) is half intensity, expressive is full', () => {
     const { container } = render(
       <div>
-        <div data-motion="subtle"><span id="s" /></div>
-        <div data-motion="expressive"><span id="e" /></div>
+        <div data-motion="subtle">
+          <span id="s" />
+        </div>
+        <div data-motion="expressive">
+          <span id="e" />
+        </div>
       </div>,
     );
     expect(gooIntensity(container.querySelector('#s')!)).toBe(0.5);
@@ -42,7 +50,11 @@ describe('goo', () => {
   });
 
   it('a trail leaves a ghost and filters the layer only while it runs; none when reduced', () => {
-    const { container } = render(<span className="m-goo-layer"><span className="blob" /></span>);
+    const { container } = render(
+      <span className="m-goo-layer">
+        <span className="blob" />
+      </span>,
+    );
     const layer = container.querySelector<HTMLElement>('.m-goo-layer')!;
     gooTrail(layer, { blob: layer.querySelector('.blob')!, from: { x: 0, y: 0, w: 10, h: 10 } });
     expect(layer.dataset.goo).toBe('on');
@@ -53,5 +65,4 @@ describe('goo', () => {
     gooTrail(layer, { blob: layer.querySelector('.blob')!, from: { x: 0, y: 0, w: 10, h: 10 } });
     expect(layer.dataset.goo).toBeUndefined();
   });
-
 });

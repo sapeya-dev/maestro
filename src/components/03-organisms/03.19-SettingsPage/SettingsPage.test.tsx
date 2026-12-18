@@ -25,7 +25,11 @@ describe('SettingsPage (#49)', () => {
         basics={basics}
         advanced={advanced}
         savedMessage="Saved"
-        dangerZone={<Button tone="danger" size="sm">Delete workspace</Button>}
+        dangerZone={
+          <Button tone="danger" size="sm">
+            Delete workspace
+          </Button>
+        }
       />,
     );
 

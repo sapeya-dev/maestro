@@ -72,7 +72,11 @@ export function Checkbox({
       } else if (prev === 'off') {
         gsap.set(path, { morphSVG: shape(visual) });
         gsap.fromTo(path, { drawSVG: '0%' }, { drawSVG: '100%', duration: sec('--dur-base'), ease: 'm-out' });
-        gsap.fromTo(box, { scale: 1 }, { scale: num('--pop-scale', box), duration: sec('--dur-fast'), yoyo: true, repeat: 1, ease: 'm-out' });
+        gsap.fromTo(
+          box,
+          { scale: 1 },
+          { scale: num('--pop-scale', box), duration: sec('--dur-fast'), yoyo: true, repeat: 1, ease: 'm-out' },
+        );
       } else {
         gsap.to(path, { morphSVG: shape(visual), drawSVG: '100%', duration: sec('--dur-base'), ease: 'm-in-out' });
       }

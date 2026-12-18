@@ -1,10 +1,35 @@
 /* TextReveal · each line clipped by its own box, rising with --dur-expand-stagger x 2 between lines. */
-.m-reveal { display: inline-flex; flex-direction: column; }
-.m-reveal-line { display: block; overflow: clip; overflow-clip-margin: .15em; }
-.m-reveal-inner { display: block;
+.m-reveal {
+  display: inline-flex;
+  flex-direction: column;
+}
+.m-reveal-line {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.15em;
+}
+.m-reveal-inner {
+  display: block;
   animation: m-reveal-rise var(--dur-expand) var(--ease-out) both;
-  animation-delay: calc(var(--i) * var(--dur-expand-stagger) * 2); }
-.m-reveal[data-motion="expressive"] .m-reveal-inner, [data-motion="expressive"] .m-reveal-inner { animation-duration: var(--dur-expand-fluid); }
-@keyframes m-reveal-rise { from { translate: 0 105%; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .m-reveal-inner { animation: none; } }
-[data-reduced-motion="true"] .m-reveal-inner, [data-motion="none"] .m-reveal-inner, .m-reveal[data-motion="none"] .m-reveal-inner { animation: none; }
+  animation-delay: calc(var(--i) * var(--dur-expand-stagger) * 2);
+}
+.m-reveal[data-motion='expressive'] .m-reveal-inner,
+[data-motion='expressive'] .m-reveal-inner {
+  animation-duration: var(--dur-expand-fluid);
+}
+@keyframes m-reveal-rise {
+  from {
+    translate: 0 105%;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-reveal-inner {
+    animation: none;
+  }
+}
+[data-reduced-motion='true'] .m-reveal-inner,
+[data-motion='none'] .m-reveal-inner,
+.m-reveal[data-motion='none'] .m-reveal-inner {
+  animation: none;
+}

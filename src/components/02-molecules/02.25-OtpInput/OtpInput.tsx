@@ -31,9 +31,24 @@ export interface OtpInputProps extends Pick<DataApi, 'size' | 'density' | 'motio
  * flashes the border instead. Motion is expressive only on that error.
  */
 export function OtpInput({
-  label, length = 6, alphanumeric = false, value, defaultValue = '', onValueChange, onComplete,
-  invalid = false, error, cooldown = 0, onResend, resendLabel: resendLabelProp, name,
-  size, density, motion = 'subtle', className, ref,
+  label,
+  length = 6,
+  alphanumeric = false,
+  value,
+  defaultValue = '',
+  onValueChange,
+  onComplete,
+  invalid = false,
+  error,
+  cooldown = 0,
+  onResend,
+  resendLabel: resendLabelProp,
+  name,
+  size,
+  density,
+  motion = 'subtle',
+  className,
+  ref,
 }: OtpInputProps) {
   const { t } = useLocale();
   const resendLabel = resendLabelProp ?? t('otp.resend');
@@ -48,14 +63,33 @@ export function OtpInput({
     return clean;
   };
   return (
-    <div ref={ref} className={cx('m-otp', className)} data-invalid={invalid || undefined} {...dataApi({ size, density, motion })}>
-      <span className="m-otp-label" id={name ? `${name}-label` : undefined}>{label}</span>
-      <div className="m-otp-boxes" role="group" aria-labelledby={name ? `${name}-label` : undefined} aria-label={name ? undefined : label}>
+    <div
+      ref={ref}
+      className={cx('m-otp', className)}
+      data-invalid={invalid || undefined}
+      {...dataApi({ size, density, motion })}
+    >
+      <span className="m-otp-label" id={name ? `${name}-label` : undefined}>
+        {label}
+      </span>
+      <div
+        className="m-otp-boxes"
+        role="group"
+        aria-labelledby={name ? `${name}-label` : undefined}
+        aria-label={name ? undefined : label}
+      >
         {chars.map((char, index) => (
           <input
-            key={index} ref={(node) => { boxes.current[index] = node; }} className="m-otp-box m-focus"
-            inputMode={alphanumeric ? 'text' : 'numeric'} autoComplete={index === 0 ? 'one-time-code' : 'off'}
-            aria-label={`${label}, ${index + 1} de ${length}`} maxLength={length} value={char}
+            key={index}
+            ref={(node) => {
+              boxes.current[index] = node;
+            }}
+            className="m-otp-box m-focus"
+            inputMode={alphanumeric ? 'text' : 'numeric'}
+            autoComplete={index === 0 ? 'one-time-code' : 'off'}
+            aria-label={`${label}, ${index + 1} de ${length}`}
+            maxLength={length}
+            value={char}
             onChange={(event) => {
               const clean = write(code.slice(0, index) + event.target.value + code.slice(index + 1));
               boxes.current[Math.min(clean.length, length - 1)]?.focus();
@@ -65,14 +99,18 @@ export function OtpInput({
           />
         ))}
       </div>
-      <p className="m-otp-error" role={error ? 'alert' : undefined}>{error}</p>
+      <p className="m-otp-error" role={error ? 'alert' : undefined}>
+        {error}
+      </p>
       {name && <input type="hidden" name={name} value={code} />}
       {onResend && (
         <button type="button" className="m-otp-resend m-focus" disabled={left > 0} onClick={onResend}>
           {left > 0 ? `${resendLabel} en ${left} s` : resendLabel}
         </button>
       )}
-      <p className="m-sr-only" aria-live="polite">{left > 0 ? `Puedes reenviar en ${left} segundos` : ''}</p>
+      <p className="m-sr-only" aria-live="polite">
+        {left > 0 ? `Puedes reenviar en ${left} segundos` : ''}
+      </p>
     </div>
   );
 }
@@ -88,7 +126,13 @@ function backspace(event: KeyboardEvent<HTMLInputElement>, index: number, boxes:
   boxes[Math.max(0, index - 1)]?.focus();
 }
 
-function paste(event: ClipboardEvent<HTMLInputElement>, index: number, write: (value: string) => string, boxes: Array<HTMLInputElement | null>, length: number) {
+function paste(
+  event: ClipboardEvent<HTMLInputElement>,
+  index: number,
+  write: (value: string) => string,
+  boxes: Array<HTMLInputElement | null>,
+  length: number,
+) {
   event.preventDefault();
   const clean = write(event.clipboardData.getData('text'));
   boxes[Math.min(index + clean.length, length - 1)]?.focus();
@@ -99,7 +143,10 @@ function useCooldown(seconds: number) {
   if (clock.seconds !== seconds) setClock({ seconds, left: seconds });
   useEffect(() => {
     if (seconds <= 0) return;
-    const timer = setInterval(() => setClock((current) => ({ ...current, left: current.left > 0 ? current.left - 1 : 0 })), 1000);
+    const timer = setInterval(
+      () => setClock((current) => ({ ...current, left: current.left > 0 ? current.left - 1 : 0 })),
+      1000,
+    );
     return () => clearInterval(timer);
   }, [seconds]);
   return clock.left;

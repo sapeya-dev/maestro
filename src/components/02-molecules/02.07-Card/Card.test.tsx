@@ -9,7 +9,17 @@ describe('Card', () => {
   it('clickable card is one real link named by its title; actions stay separate; passes axe', async () => {
     const onArchive = vi.fn();
     const { container } = render(
-      <Card href="/proyectos/alas" title="Alas del Norte" eyebrow="Proyecto" description="12 facturas · 3 pendientes" actions={<Button size="sm" onClick={onArchive}>Archivar</Button>} />,
+      <Card
+        href="/proyectos/alas"
+        title="Alas del Norte"
+        eyebrow="Proyecto"
+        description="12 facturas · 3 pendientes"
+        actions={
+          <Button size="sm" onClick={onArchive}>
+            Archivar
+          </Button>
+        }
+      />,
     );
     const link = screen.getByRole('link', { name: 'Alas del Norte' });
     expect(link).toHaveAttribute('href', '/proyectos/alas');

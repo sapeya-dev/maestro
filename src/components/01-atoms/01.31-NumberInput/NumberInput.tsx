@@ -1,6 +1,12 @@
 import {
-  useId, useRef, useState,
-  type ChangeEvent, type ComponentProps, type FocusEvent, type KeyboardEvent, type Ref,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentProps,
+  type FocusEvent,
+  type KeyboardEvent,
+  type Ref,
 } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
@@ -17,7 +23,8 @@ import './NumberInput.css';
 export type NumberInputVariant = 'decimal' | 'currency' | 'percent';
 
 export interface NumberInputProps
-  extends Omit<
+  extends
+    Omit<
       ComponentProps<'input'>,
       'size' | 'ref' | 'placeholder' | 'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step'
     >,
@@ -143,11 +150,7 @@ export function NumberInput({
   const fieldRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const [numeric, setNumeric] = useControllableState<number | null>(
-    valueProp,
-    defaultValue,
-    onValueChange,
-  );
+  const [numeric, setNumeric] = useControllableState<number | null>(valueProp, defaultValue, onValueChange);
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState('');
 
@@ -270,11 +273,19 @@ export function NumberInput({
         />
         <label htmlFor={id} className="m-field-label">
           {label}
-          {required && <span className="m-field-required" aria-hidden="true">*</span>}
+          {required && (
+            <span className="m-field-required" aria-hidden="true">
+              *
+            </span>
+          )}
           {optional && !required && <span className="m-field-optional"> ({optionalText})</span>}
         </label>
       </div>
-      {unit && <span className="m-num-unit" aria-hidden="true">{unit}</span>}
+      {unit && (
+        <span className="m-num-unit" aria-hidden="true">
+          {unit}
+        </span>
+      )}
       {loading && <Spinner size="sm" decorative />}
       {!loading && statusIcon && <Icon name={statusIcon} size="sm" className="m-field-icon m-field-status" />}
       {showSteppers && (

@@ -94,7 +94,11 @@ export function Select({
   const id = idProp ?? autoId;
   const listId = `${id}-listbox`;
   const labelId = `${id}-label`;
-  const [value, setValue] = useControllableState<string | null>(valueProp, defaultValue, (v) => v !== null && onValueChange?.(v));
+  const [value, setValue] = useControllableState<string | null>(
+    valueProp,
+    defaultValue,
+    (v) => v !== null && onValueChange?.(v),
+  );
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const field = useRef<HTMLDivElement>(null);
@@ -107,7 +111,12 @@ export function Select({
   const withSearch = searchable === 'auto' ? options.length >= searchThreshold : searchable;
   useFieldFeedback(field, invalid);
 
-  const { refs: { setReference, setFloating }, elements, floatingStyles, placement } = useFloating({
+  const {
+    refs: { setReference, setFloating },
+    elements,
+    floatingStyles,
+    placement,
+  } = useFloating({
     open,
     placement: 'bottom-start',
     whileElementsMounted: autoUpdate,
@@ -211,7 +220,9 @@ export function Select({
     t.at = now;
     const query = t.text.toLowerCase();
     const start = open ? active : selectedIndex;
-    const order = [...options.keys()].map((k) => (k + Math.max(start, 0) + (query.length === 1 ? 1 : 0)) % options.length);
+    const order = [...options.keys()].map(
+      (k) => (k + Math.max(start, 0) + (query.length === 1 ? 1 : 0)) % options.length,
+    );
     const hit = order.find((i) => enabled(i) && options[i].label.toLowerCase().startsWith(query));
     if (hit !== undefined) openAt(hit);
   };
@@ -220,16 +231,33 @@ export function Select({
   const onOpenKey = (e: KeyboardEvent<HTMLElement>, editable: boolean) => {
     const k = e.key;
     switch (k) {
-      case 'ArrowDown': e.preventDefault(); setActive((a) => step(a, 1)); return true;
+      case 'ArrowDown':
+        e.preventDefault();
+        setActive((a) => step(a, 1));
+        return true;
       case 'ArrowUp':
         e.preventDefault();
         if (e.altKey) choose(active);
         else setActive((a) => step(a, -1));
         return true;
-      case 'Home': if (editable) return false; e.preventDefault(); setActive(first()); return true;
-      case 'End': if (editable) return false; e.preventDefault(); setActive(lastIdx()); return true;
-      case 'PageDown': e.preventDefault(); setActive((a) => step(a, 1, PAGE)); return true;
-      case 'PageUp': e.preventDefault(); setActive((a) => step(a, -1, PAGE)); return true;
+      case 'Home':
+        if (editable) return false;
+        e.preventDefault();
+        setActive(first());
+        return true;
+      case 'End':
+        if (editable) return false;
+        e.preventDefault();
+        setActive(lastIdx());
+        return true;
+      case 'PageDown':
+        e.preventDefault();
+        setActive((a) => step(a, 1, PAGE));
+        return true;
+      case 'PageUp':
+        e.preventDefault();
+        setActive((a) => step(a, -1, PAGE));
+        return true;
       case 'Enter':
         e.preventDefault();
         if (active >= 0) choose(active);
@@ -237,10 +265,17 @@ export function Select({
       case ' ':
         if (editable) return false;
         e.preventDefault();
-        if (performance.now() - typed.current.at < ms('--dur-hold') && typed.current.text) { typeahead(' '); return true; }
+        if (performance.now() - typed.current.at < ms('--dur-hold') && typed.current.text) {
+          typeahead(' ');
+          return true;
+        }
         if (active >= 0) choose(active);
         return true;
-      case 'Escape': e.preventDefault(); close(); trigger.current?.focus(); return true;
+      case 'Escape':
+        e.preventDefault();
+        close();
+        trigger.current?.focus();
+        return true;
       case 'Tab':
         // Tab from the search input: close, and let focus continue from the trigger.
         if (editable) trigger.current?.focus();
@@ -255,11 +290,22 @@ export function Select({
     if (disabled) return;
     const k = e.key;
     if (!open) {
-      if (k === 'ArrowDown' || k === 'Enter' || k === ' ') { e.preventDefault(); openAt(selectedIndex >= 0 ? selectedIndex : first()); }
-      else if (k === 'ArrowUp') { e.preventDefault(); openAt(selectedIndex >= 0 ? selectedIndex : lastIdx()); }
-      else if (k === 'Home') { e.preventDefault(); openAt(first()); }
-      else if (k === 'End') { e.preventDefault(); openAt(lastIdx()); }
-      else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); typeahead(k); }
+      if (k === 'ArrowDown' || k === 'Enter' || k === ' ') {
+        e.preventDefault();
+        openAt(selectedIndex >= 0 ? selectedIndex : first());
+      } else if (k === 'ArrowUp') {
+        e.preventDefault();
+        openAt(selectedIndex >= 0 ? selectedIndex : lastIdx());
+      } else if (k === 'Home') {
+        e.preventDefault();
+        openAt(first());
+      } else if (k === 'End') {
+        e.preventDefault();
+        openAt(lastIdx());
+      } else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        typeahead(k);
+      }
       return;
     }
     if (onOpenKey(e, false)) return;
@@ -300,12 +346,18 @@ export function Select({
           >
             {!selected && <option value="" disabled hidden />}
             {options.map((o) => (
-              <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
+              <option key={o.value} value={o.value} disabled={o.disabled}>
+                {o.label}
+              </option>
             ))}
           </select>
           <span id={labelId} className="m-field-label">
             {label}
-            {required && <span className="m-field-required" aria-hidden="true">*</span>}
+            {required && (
+              <span className="m-field-required" aria-hidden="true">
+                *
+              </span>
+            )}
           </span>
         </div>
         <Icon name="chevron-down" className="m-field-icon m-select-chevron" />
@@ -360,7 +412,11 @@ export function Select({
         </button>
         <span id={labelId} className="m-field-label">
           {label}
-          {required && <span className="m-field-required" aria-hidden="true">*</span>}
+          {required && (
+            <span className="m-field-required" aria-hidden="true">
+              *
+            </span>
+          )}
         </span>
       </div>
       <Icon name="chevron-down" className="m-field-icon m-select-chevron" />
@@ -407,7 +463,14 @@ export function Select({
               </span>
             </div>
           )}
-          <ul ref={optionsRef} id={listId} role="listbox" aria-labelledby={labelId} tabIndex={-1} className="m-select-options">
+          <ul
+            ref={optionsRef}
+            id={listId}
+            role="listbox"
+            aria-labelledby={labelId}
+            tabIndex={-1}
+            className="m-select-options"
+          >
             {items.map((i) => {
               const o = options[i];
               return (
@@ -433,7 +496,9 @@ export function Select({
               );
             })}
             {items.length === 0 && (
-              <li role="presentation" aria-hidden="true" className="m-select-empty">{emptyText}</li>
+              <li role="presentation" aria-hidden="true" className="m-select-empty">
+                {emptyText}
+              </li>
             )}
           </ul>
           {withSearch && <ScrollMeter target={optionsRef} />}
@@ -450,7 +515,11 @@ function Highlight({ text, ranges }: { text: string; ranges: [number, number][] 
   let at = 0;
   for (const [a, b] of ranges) {
     if (a > at) out.push(text.slice(at, a));
-    out.push(<mark key={a} className="m-select-mark">{text.slice(a, b)}</mark>);
+    out.push(
+      <mark key={a} className="m-select-mark">
+        {text.slice(a, b)}
+      </mark>,
+    );
     at = b;
   }
   if (at < text.length) out.push(text.slice(at));

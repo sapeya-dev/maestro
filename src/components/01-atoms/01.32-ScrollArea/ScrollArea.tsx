@@ -10,8 +10,7 @@ const FOCUSABLE_SELECTOR =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 export interface ScrollAreaProps
-  extends Omit<ComponentProps<'div'>, 'ref'>,
-    Pick<DataApi, 'size' | 'density' | 'motion'> {
+  extends Omit<ComponentProps<'div'>, 'ref'>, Pick<DataApi, 'size' | 'density' | 'motion'> {
   /** Scroll axis tracked by the top meter. Defaults to `'y'`. */
   axis?: MeterAxis;
   /** Accessible name for the scrollable region (recommended when focusable). */

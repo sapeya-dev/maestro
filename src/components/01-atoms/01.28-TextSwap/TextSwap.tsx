@@ -11,7 +11,11 @@ export interface TextSwapProps extends Omit<ComponentProps<'span'>, 'ref' | 'chi
   ref?: Ref<HTMLSpanElement>;
 }
 
-interface Layer { id: number; text: string; out: boolean }
+interface Layer {
+  id: number;
+  text: string;
+  out: boolean;
+}
 
 /** TextSwap · state text crossfades with a short rise and blur (transitions inventory: text states swap). */
 export function TextSwap({ value, live = false, size, density, motion, className, ref, ...rest }: TextSwapProps) {
@@ -26,11 +30,21 @@ export function TextSwap({ value, live = false, size, density, motion, className
   }
   const drop = (id: number) => setLayers((ls) => ls.filter((l) => !(l.out && l.id === id)));
   return (
-    <span {...rest} ref={ref} className={cx('m-swap', className)} {...dataApi({ size, density, motion })}
-      aria-live={live ? 'polite' : rest['aria-live']}>
+    <span
+      {...rest}
+      ref={ref}
+      className={cx('m-swap', className)}
+      {...dataApi({ size, density, motion })}
+      aria-live={live ? 'polite' : rest['aria-live']}
+    >
       {layers.map((l) => (
-        <span key={l.id} className="m-swap-layer" data-out={l.out || undefined} aria-hidden={l.out || undefined}
-          onAnimationEnd={l.out ? () => drop(l.id) : undefined}>
+        <span
+          key={l.id}
+          className="m-swap-layer"
+          data-out={l.out || undefined}
+          aria-hidden={l.out || undefined}
+          onAnimationEnd={l.out ? () => drop(l.id) : undefined}
+        >
           {l.text}
         </span>
       ))}

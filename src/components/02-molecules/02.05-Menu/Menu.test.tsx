@@ -71,11 +71,20 @@ const account = (fns: Record<string, (v?: string) => void> = {}): MenuEntry[] =>
   { id: 'profile', label: 'Perfil', icon: 'user', current: true },
   { id: 'settings', label: 'Ajustes', icon: 'settings' },
   {
-    id: 'theme', label: 'Tema', icon: 'moon', items: [
-      { type: 'group', id: 'g', label: 'Apariencia', selection: 'single', items: [
-        { id: 'light', label: 'Claro', checked: true, onSelect: () => fns.theme?.('light') },
-        { id: 'dark', label: 'Oscuro', onSelect: () => fns.theme?.('dark') },
-      ] },
+    id: 'theme',
+    label: 'Tema',
+    icon: 'moon',
+    items: [
+      {
+        type: 'group',
+        id: 'g',
+        label: 'Apariencia',
+        selection: 'single',
+        items: [
+          { id: 'light', label: 'Claro', checked: true, onSelect: () => fns.theme?.('light') },
+          { id: 'dark', label: 'Oscuro', onSelect: () => fns.theme?.('dark') },
+        ],
+      },
     ],
   },
   { type: 'separator', id: 's' },
@@ -133,7 +142,11 @@ describe('Menu · submenus, groups, current', () => {
   });
 
   it('mirrors → / ← in RTL', async () => {
-    render(<div dir="rtl"><Menu trigger={<Button>Cuenta</Button>} items={account()} /></div>);
+    render(
+      <div dir="rtl">
+        <Menu trigger={<Button>Cuenta</Button>} items={account()} />
+      </div>,
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Cuenta' }));
     const theme = await screen.findByRole('menuitem', { name: 'Tema' });
     theme.focus();

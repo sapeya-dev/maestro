@@ -33,7 +33,11 @@ describe('SegmentedControl', () => {
   });
 
   it('mirrors arrows in RTL', async () => {
-    render(<div dir="rtl"><SegmentedControl label="Periodo" options={options} /></div>);
+    render(
+      <div dir="rtl">
+        <SegmentedControl label="Periodo" options={options} />
+      </div>,
+    );
     await userEvent.tab();
     await userEvent.keyboard('{ArrowLeft}');
     expect(screen.getByRole('radio', { name: 'Semana' })).toBeChecked();
@@ -42,7 +46,15 @@ describe('SegmentedControl', () => {
   it('multiple uses toggle buttons, each reachable, explicit pressed state', async () => {
     const onValueChange = vi.fn();
     const { container } = render(
-      <SegmentedControl type="multiple" label="Días" options={[{ value: 'l', label: 'L' }, { value: 'm', label: 'M' }]} onValueChange={onValueChange} />,
+      <SegmentedControl
+        type="multiple"
+        label="Días"
+        options={[
+          { value: 'l', label: 'L' },
+          { value: 'm', label: 'M' },
+        ]}
+        onValueChange={onValueChange}
+      />,
     );
     expect(screen.getByRole('group', { name: 'Días' })).toBeInTheDocument();
     await userEvent.tab();
@@ -55,7 +67,15 @@ describe('SegmentedControl', () => {
   });
 
   it('icon-only segments are named', () => {
-    render(<SegmentedControl label="Vista" options={[{ value: 'g', label: 'Cuadrícula', icon: 'star', iconOnly: true }, { value: 'l', label: 'Lista', icon: 'user', iconOnly: true }]} />);
+    render(
+      <SegmentedControl
+        label="Vista"
+        options={[
+          { value: 'g', label: 'Cuadrícula', icon: 'star', iconOnly: true },
+          { value: 'l', label: 'Lista', icon: 'user', iconOnly: true },
+        ]}
+      />,
+    );
     expect(screen.getByRole('radio', { name: 'Cuadrícula' })).toBeChecked();
   });
 });

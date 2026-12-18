@@ -27,17 +27,41 @@ export interface StateBoundaryProps extends Pick<DataApi, 'density' | 'motion'> 
  * previous children in place. Empty, error, offline and no-permission use EmptyState.
  * Use it around a list, card, table or form. Do not use it for a button's own spinner.
  */
-export function StateBoundary({ status, preset = 'list', title, description, children, density, motion = 'subtle', className }: StateBoundaryProps) {
+export function StateBoundary({
+  status,
+  preset = 'list',
+  title,
+  description,
+  children,
+  density,
+  motion = 'subtle',
+  className,
+}: StateBoundaryProps) {
   const { t } = useLocale();
   const busy = useDelayedFlag(status === 'loading', SHOW_AFTER, HOLD_FOR);
   const blocked = status === 'empty' || status === 'error' || status === 'offline' || status === 'no-permission';
   return (
-    <div className={cx('m-state', className)} data-busy={busy || undefined} aria-busy={busy || undefined} {...dataApi({ density, motion })}>
-      {blocked ? <EmptyState variant={status as EmptyVariant} title={title ?? t('stateBoundary.empty')} description={description} /> : null}
+    <div
+      className={cx('m-state', className)}
+      data-busy={busy || undefined}
+      aria-busy={busy || undefined}
+      {...dataApi({ density, motion })}
+    >
+      {blocked ? (
+        <EmptyState
+          variant={status as EmptyVariant}
+          title={title ?? t('stateBoundary.empty')}
+          description={description}
+        />
+      ) : null}
       {!blocked && busy && !children ? <SkeletonPreset preset={preset} /> : null}
       {!blocked && children}
       {busy && children ? <Spinner label={t('common.loading')} immediate decorative /> : null}
-      {status === 'partial' ? <p className="m-state-partial" role="status">Algunos datos no se pudieron cargar.</p> : null}
+      {status === 'partial' ? (
+        <p className="m-state-partial" role="status">
+          Algunos datos no se pudieron cargar.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -47,12 +71,18 @@ function useDelayedFlag(active: boolean, delay: number, hold: number) {
   const since = useRef<number | null>(null);
   useEffect(() => {
     if (active) {
-      const id = window.setTimeout(() => { since.current = Date.now(); setOn(true); }, delay);
+      const id = window.setTimeout(() => {
+        since.current = Date.now();
+        setOn(true);
+      }, delay);
       return () => window.clearTimeout(id);
     }
     if (since.current == null) return;
     const wait = Math.max(0, hold - (Date.now() - since.current));
-    const id = window.setTimeout(() => { since.current = null; setOn(false); }, wait);
+    const id = window.setTimeout(() => {
+      since.current = null;
+      setOn(false);
+    }, wait);
     return () => window.clearTimeout(id);
   }, [active, delay, hold]);
   return on;

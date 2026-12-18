@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 import { openShowcase } from './helpers.js';
 
 test.describe('44px hit-target and focus-visible audit (#78)', () => {
-  test('maintains >= 44px effective hit area (element, ::before or ::after) on buttons and icon buttons', async ({ page }) => {
+  test('maintains >= 44px effective hit area (element, ::before or ::after) on buttons and icon buttons', async ({
+    page,
+  }) => {
     await openShowcase(page);
 
     const small = await page.locator('#button .m-btn, #iconbutton .m-icon-btn').evaluateAll((els) => {
@@ -22,7 +24,9 @@ test.describe('44px hit-target and focus-visible audit (#78)', () => {
         }
 
         if (hitW < 43.5 || hitH < 43.5) {
-          issues.push(`${el.className} ("${el.textContent?.trim() || el.getAttribute('aria-label')}"): ${hitW.toFixed(1)}x${hitH.toFixed(1)}px`);
+          issues.push(
+            `${el.className} ("${el.textContent?.trim() || el.getAttribute('aria-label')}"): ${hitW.toFixed(1)}x${hitH.toFixed(1)}px`,
+          );
         }
       }
       return issues;

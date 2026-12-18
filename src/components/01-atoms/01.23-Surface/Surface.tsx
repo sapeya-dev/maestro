@@ -1,4 +1,14 @@
-import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from 'react';
+import {
+  createContext,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { dataApi, type CSSVars, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { nestedRadius } from '../../../utils/nestedRadius';
@@ -28,8 +38,19 @@ export interface SurfaceProps extends Omit<ComponentProps<'div'>, 'ref'>, Pick<D
  * inner = outer − border − padding (E7), never a hand-picked number.
  */
 export function Surface({
-  as = 'div', variant = 'solid', padding = 'md', danger, dangerTitle, notchBadge, density, tone,
-  className, style, children, ref, ...rest
+  as = 'div',
+  variant = 'solid',
+  padding = 'md',
+  danger,
+  dangerTitle,
+  notchBadge,
+  density,
+  tone,
+  className,
+  style,
+  children,
+  ref,
+  ...rest
 }: SurfaceProps) {
   const parent = useContext(NestedRadius);
   const Tag = as as 'div';
@@ -39,7 +60,13 @@ export function Surface({
   const pad = danger === 'full' ? 'var(--stripe-frame)' : padToken[padding];
   const bw = variant === 'outline' || danger ? 'var(--border-width)' : '0px';
   const inner = nestedRadius(radius, pad, bw);
-  const vars: CSSVars = { ...style, '--surface-radius': radius, '--surface-pad': pad, '--surface-bw': bw, '--border-w': bw };
+  const vars: CSSVars = {
+    ...style,
+    '--surface-radius': radius,
+    '--surface-pad': pad,
+    '--surface-bw': bw,
+    '--border-w': bw,
+  };
 
   const body =
     danger === 'full' ? (
@@ -124,7 +151,13 @@ function DangerStripes() {
   }, []);
 
   return (
-    <svg ref={svg} className="m-surface-stripes" aria-hidden="true" focusable="false" data-paused={visible ? undefined : ''}>
+    <svg
+      ref={svg}
+      className="m-surface-stripes"
+      aria-hidden="true"
+      focusable="false"
+      data-paused={visible ? undefined : ''}
+    >
       <defs>
         <pattern id={id} patternUnits="userSpaceOnUse" patternTransform="rotate(45)" width={tile} height={tile}>
           <rect className="m-surface-stripes-fill" width={tile} height={tile} />

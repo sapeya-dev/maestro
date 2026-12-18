@@ -31,19 +31,39 @@ export function BulkBar({ count, actions, onClear, size, density, motion = 'subt
   const { t } = useLocale();
   useEffect(() => {
     if (count <= 0) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClear(); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClear();
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [count, onClear]);
   if (count <= 0) return null;
-  const ordered = [...actions.filter((action) => action.tone !== 'danger'), ...actions.filter((action) => action.tone === 'danger')];
+  const ordered = [
+    ...actions.filter((action) => action.tone !== 'danger'),
+    ...actions.filter((action) => action.tone === 'danger'),
+  ];
   const text = t('bulkBar.selected', { count });
   return (
-    <div className={cx('m-bulk', className)} role="region" aria-label={t('bulkBar.label')} {...dataApi({ size, density, motion })}>
-      <p className="m-bulk-count" role="status">{text}</p>
+    <div
+      className={cx('m-bulk', className)}
+      role="region"
+      aria-label={t('bulkBar.label')}
+      {...dataApi({ size, density, motion })}
+    >
+      <p className="m-bulk-count" role="status">
+        {text}
+      </p>
       <div className="m-bulk-actions">
         {ordered.map((action) => (
-          <Button key={action.id} type="button" variant={action.tone === 'danger' ? 'outline' : 'solid'} tone={action.tone === 'danger' ? 'danger' : 'accent'} importantAction={action.tone === 'danger'} onClick={action.tone === 'danger' ? undefined : action.onSelect} onConfirm={action.tone === 'danger' ? action.onSelect : undefined}>
+          <Button
+            key={action.id}
+            type="button"
+            variant={action.tone === 'danger' ? 'outline' : 'solid'}
+            tone={action.tone === 'danger' ? 'danger' : 'accent'}
+            importantAction={action.tone === 'danger'}
+            onClick={action.tone === 'danger' ? undefined : action.onSelect}
+            onConfirm={action.tone === 'danger' ? action.onSelect : undefined}
+          >
             {action.label}
           </Button>
         ))}

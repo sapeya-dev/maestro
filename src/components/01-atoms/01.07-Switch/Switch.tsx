@@ -66,7 +66,11 @@ export function Switch({
   );
 
   return (
-    <span className={cx('m-switch-wrap', className)} {...dataApi({ tone, size, density, motion })} data-disabled={disabled || undefined}>
+    <span
+      className={cx('m-switch-wrap', className)}
+      {...dataApi({ tone, size, density, motion })}
+      data-disabled={disabled || undefined}
+    >
       <button
         {...rest}
         ref={mergeRefs(ref, root)}

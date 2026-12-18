@@ -13,7 +13,13 @@ describe('NumberInput', () => {
     const onValueChange = vi.fn();
     const { container } = render(
       <LocaleProvider locale="en-US">
-        <NumberInput label="Amount" variant="currency" currency="USD" defaultValue={1234.5} onValueChange={onValueChange} />
+        <NumberInput
+          label="Amount"
+          variant="currency"
+          currency="USD"
+          defaultValue={1234.5}
+          onValueChange={onValueChange}
+        />
       </LocaleProvider>,
     );
     const input = screen.getByRole('spinbutton', { name: 'Amount' });

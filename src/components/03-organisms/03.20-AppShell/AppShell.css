@@ -32,7 +32,7 @@
   padding: var(--space-3);
   overflow-y: auto;
 }
-.m-app-shell-sidebar[data-collapsed="true"] {
+.m-app-shell-sidebar[data-collapsed='true'] {
   display: none;
 }
 .m-app-shell-main {

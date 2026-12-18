@@ -44,7 +44,10 @@ describe('FileUpload', () => {
       return new Promise<void>(() => {});
     });
     render(<FileUpload label="Subir" onUpload={onUpload} />);
-    await userEvent.upload(document.querySelector('input[type="file"]') as HTMLInputElement, file('nota.txt', 'text/plain'));
+    await userEvent.upload(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      file('nota.txt', 'text/plain'),
+    );
     expect(await screen.findByText('40%')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar nota.txt' }));
     expect(signal?.aborted).toBe(true);

@@ -1,7 +1,15 @@
 import { FloatingFocusManager, useDismiss, useFloating, useInteractions, useRole } from '@floating-ui/react';
 import {
-  cloneElement, isValidElement, useId, useLayoutEffect, useRef, useState,
-  type CSSProperties, type ReactElement, type ReactNode, type Ref,
+  cloneElement,
+  isValidElement,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
 } from 'react';
 import { isReduced, px, sec } from '../../../motion/register';
 import { useMotion } from '../../../motion/useMotion';
@@ -43,8 +51,19 @@ export interface NotchPanelProps extends Pick<DataApi, 'density' | 'motion'> {
  * Escape / outside click close it and focus returns to the trigger.
  */
 export function NotchPanel({
-  side = 'end', at = '50%', open: openProp, defaultOpen = false, onOpenChange, trigger, label, caption,
-  variant = 'inverse', density, motion, children, className,
+  side = 'end',
+  at = '50%',
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  trigger,
+  label,
+  caption,
+  variant = 'inverse',
+  density,
+  motion,
+  children,
+  className,
 }: NotchPanelProps) {
   const [inner, setInner] = useState(defaultOpen);
   const open = openProp ?? inner;
@@ -64,8 +83,14 @@ export function NotchPanel({
   const edge: Edge = side === 'start' ? (rtl ? 'right' : 'left') : side === 'end' ? (rtl ? 'left' : 'right') : side;
   const vertical = edge === 'left' || edge === 'right';
 
-  const { refs: { setReference, setFloating }, context } = useFloating({ open, onOpenChange: setOpen });
-  const { getReferenceProps, getFloatingProps } = useInteractions([useDismiss(context), useRole(context, { role: 'dialog' })]);
+  const {
+    refs: { setReference, setFloating },
+    context,
+  } = useFloating({ open, onOpenChange: setOpen });
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    useDismiss(context),
+    useRole(context, { role: 'dialog' }),
+  ]);
 
   // Direction of the container decides what start / end mean.
   useLayoutEffect(() => {
@@ -109,19 +134,44 @@ export function NotchPanel({
         gsap.set(el, { opacity: 1 });
         gsap.set(kids, { opacity: 0, [vertical ? 'x' : 'y']: shift });
         const tl = gsap.timeline();
-        tl.to(state, { depth: across, duration: sec('--dur-expand-fluid', el), ease: 'm-fluid', onUpdate: () => draw(state.depth) });
-        tl.to(kids, { opacity: 1, x: 0, y: 0, duration: sec('--dur-expand-content', el), ease: 'm-out', stagger: sec('--dur-expand-stagger', el) }, sec('--dur-expand-stagger', el));
+        tl.to(state, {
+          depth: across,
+          duration: sec('--dur-expand-fluid', el),
+          ease: 'm-fluid',
+          onUpdate: () => draw(state.depth),
+        });
+        tl.to(
+          kids,
+          {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            duration: sec('--dur-expand-content', el),
+            ease: 'm-out',
+            stagger: sec('--dur-expand-stagger', el),
+          },
+          sec('--dur-expand-stagger', el),
+        );
         return;
       }
       // Close: faster, ease-in, content first then the shape (M18).
       const done = () => setPresent(false);
       if (reduce || isReduced(el)) {
-        gsap.to(el, { opacity: 0, duration: sec('--dur-collapse-content', el), ease: 'm-collapse-content', onComplete: done });
+        gsap.to(el, {
+          opacity: 0,
+          duration: sec('--dur-collapse-content', el),
+          ease: 'm-collapse-content',
+          onComplete: done,
+        });
         return;
       }
       const tl = gsap.timeline({ onComplete: done });
       tl.to(kids, { opacity: 0, duration: sec('--dur-collapse-content', el), ease: 'm-collapse-content' });
-      tl.to(state, { depth: 0, duration: sec('--dur-collapse-fluid', el), ease: 'm-fluid', onUpdate: () => draw(state.depth) }, '<');
+      tl.to(
+        state,
+        { depth: 0, duration: sec('--dur-collapse-fluid', el), ease: 'm-fluid', onUpdate: () => draw(state.depth) },
+        '<',
+      );
     },
     [open, present, edge],
   );
@@ -158,7 +208,11 @@ export function NotchPanel({
             <div ref={body} className="m-notch-body">
               {children}
             </div>
-            {caption != null && <span className="m-notch-caption" aria-hidden="true">{caption}</span>}
+            {caption != null && (
+              <span className="m-notch-caption" aria-hidden="true">
+                {caption}
+              </span>
+            )}
           </div>
         </FloatingFocusManager>
       )}

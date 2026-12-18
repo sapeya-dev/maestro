@@ -26,9 +26,9 @@ export interface IconProps extends Omit<ComponentProps<'svg'>, 'name' | 'ref'> {
  */
 export function Icon({ name, label, size, tone, className, ref, ...rest }: IconProps): ReactElement {
   const named = typeof name === 'string';
-  const Glyph = named ? extraIcons[name] ?? icons[name as IconName] : name;
+  const Glyph = named ? (extraIcons[name] ?? icons[name as IconName]) : name;
   if (!Glyph) throw new Error(`Unknown icon "${name}"`);
-  const key = named ? name as IconName : undefined;
+  const key = named ? (name as IconName) : undefined;
   return (
     <Glyph
       {...rest}

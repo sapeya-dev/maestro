@@ -1,13 +1,44 @@
 import { ScrollMeter } from '../../01-atoms/01.26-ScrollMeter/ScrollMeter';
 import {
-  autoUpdate, flip, FloatingFocusManager, FloatingList, FloatingNode, FloatingPortal, FloatingTree, offset,
-  safePolygon, shift, size as sizeMw, useClick, useDismiss, useFloating, useFloatingNodeId,
-  useFloatingParentNodeId, useFloatingTree, useHover, useInteractions, useListItem, useListNavigation,
-  useMergeRefs, useRole, useTransitionStatus, useTypeahead, type Placement,
+  autoUpdate,
+  flip,
+  FloatingFocusManager,
+  FloatingList,
+  FloatingNode,
+  FloatingPortal,
+  FloatingTree,
+  offset,
+  safePolygon,
+  shift,
+  size as sizeMw,
+  useClick,
+  useDismiss,
+  useFloating,
+  useFloatingNodeId,
+  useFloatingParentNodeId,
+  useFloatingTree,
+  useHover,
+  useInteractions,
+  useListItem,
+  useListNavigation,
+  useMergeRefs,
+  useRole,
+  useTransitionStatus,
+  useTypeahead,
+  type Placement,
 } from '@floating-ui/react';
 import {
-  cloneElement, createContext, isValidElement, use, useEffect, useId, useRef, useState,
-  type HTMLProps, type ReactElement, type Ref,
+  cloneElement,
+  createContext,
+  isValidElement,
+  use,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type HTMLProps,
+  type ReactElement,
+  type Ref,
 } from 'react';
 import { ms, px } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
@@ -94,7 +125,19 @@ interface PanelProps extends Omit<MenuProps, 'trigger'> {
   parentItem?: MenuAction;
 }
 
-function MenuPanel({ trigger, parentItem, items, label, placement = 'bottom-start', open: openProp, onOpenChange, size, density, motion, className }: PanelProps) {
+function MenuPanel({
+  trigger,
+  parentItem,
+  items,
+  label,
+  placement = 'bottom-start',
+  open: openProp,
+  onOpenChange,
+  size,
+  density,
+  motion,
+  className,
+}: PanelProps) {
   const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
   const setOpen = (next: boolean) => {
@@ -114,7 +157,13 @@ function MenuPanel({ trigger, parentItem, items, label, placement = 'bottom-star
   const rtl = nested ? parent.rtl : rootRtl;
   const item = useListItem({ label: nested && !parentItem.disabled ? parentItem.label : null });
 
-  const { refs: { setReference, setFloating }, elements: els, floatingStyles, context, placement: side } = useFloating({
+  const {
+    refs: { setReference, setFloating },
+    elements: els,
+    floatingStyles,
+    context,
+    placement: side,
+  } = useFloating({
     nodeId,
     open,
     onOpenChange: (next) => {
@@ -144,17 +193,27 @@ function MenuPanel({ trigger, parentItem, items, label, placement = 'bottom-star
     useClick(context, { toggle: !nested, ignoreMouse: nested }),
     useRole(context, { role: 'menu' }),
     useDismiss(context, { bubbles: { escapeKey: false, outsidePress: true } }),
-    useListNavigation(context, { listRef: elements, activeIndex: active, nested, onNavigate: setActive, loop: true, rtl }),
+    useListNavigation(context, {
+      listRef: elements,
+      activeIndex: active,
+      nested,
+      onNavigate: setActive,
+      loop: true,
+      rtl,
+    }),
     useTypeahead(context, { listRef: labels, activeIndex: active, onMatch: open ? setActive : undefined }),
   ]);
-  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-expand'), close: ms('--dur-collapse') } });
+  const { isMounted, status } = useTransitionStatus(context, {
+    duration: { open: ms('--dur-expand'), close: ms('--dur-collapse') },
+  });
 
   // Selecting anywhere closes the whole tree; opening a submenu closes its siblings.
   useEffect(() => {
     if (!tree) return;
     const onClick = () => setOpen(false);
     const onSub = (e: { nodeId: string; parentId: string | null }) => {
-      if (e.nodeId !== nodeId && e.parentId === tree.nodesRef.current.find((n) => n.id === nodeId)?.parentId) setOpen(false);
+      if (e.nodeId !== nodeId && e.parentId === tree.nodesRef.current.find((n) => n.id === nodeId)?.parentId)
+        setOpen(false);
     };
     tree.events.on('click', onClick);
     tree.events.on('menuopen', onSub);
@@ -164,7 +223,11 @@ function MenuPanel({ trigger, parentItem, items, label, placement = 'bottom-star
     };
   });
   useEffect(() => {
-    if (open && tree) tree.events.emit('menuopen', { nodeId, parentId: tree.nodesRef.current.find((n) => n.id === nodeId)?.parentId ?? null });
+    if (open && tree)
+      tree.events.emit('menuopen', {
+        nodeId,
+        parentId: tree.nodesRef.current.find((n) => n.id === nodeId)?.parentId ?? null,
+      });
   }, [open, tree, nodeId]);
 
   const itemRef = useMergeRefs([setReference, item.ref]);
@@ -202,7 +265,12 @@ function MenuPanel({ trigger, parentItem, items, label, placement = 'bottom-star
         <FloatingList elementsRef={elements} labelsRef={labels}>
           {isMounted && (
             <FloatingPortal preserveTabOrder={!nested}>
-              <FloatingFocusManager context={context} modal={false} initialFocus={nested ? -1 : 0} returnFocus={!nested}>
+              <FloatingFocusManager
+                context={context}
+                modal={false}
+                initialFocus={nested ? -1 : 0}
+                returnFocus={!nested}
+              >
                 <div
                   ref={setFloating}
                   style={floatingStyles}
@@ -240,7 +308,9 @@ function Group({ group }: { group: MenuGroup }) {
   const id = useId();
   return (
     <div role="group" aria-labelledby={id} className="m-menu-group">
-      <div id={id} role="presentation" className="m-menu-group-label">{group.label}</div>
+      <div id={id} role="presentation" className="m-menu-group-label">
+        {group.label}
+      </div>
       <Entries items={group.items} selection={group.selection} />
     </div>
   );
@@ -281,7 +351,11 @@ function ItemBody({ item, submenu, checkable }: { item: MenuAction; submenu?: bo
   const lead = checkable ? (item.checked ? 'check' : undefined) : item.icon;
   return (
     <>
-      {lead ? <Icon name={lead} size="sm" className="m-menu-icon" /> : <span className="m-menu-icon" aria-hidden="true" />}
+      {lead ? (
+        <Icon name={lead} size="sm" className="m-menu-icon" />
+      ) : (
+        <span className="m-menu-icon" aria-hidden="true" />
+      )}
       <span className="m-menu-label">{item.label}</span>
       {item.shortcut && (
         <span className="m-menu-shortcut" aria-hidden="true">

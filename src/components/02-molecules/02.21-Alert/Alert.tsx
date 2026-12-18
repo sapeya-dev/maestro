@@ -12,12 +12,18 @@ import './Alert.css';
 export type AlertVariant = 'inline' | 'banner';
 
 const TONE_ICON: Record<Tone, IconName> = {
-  neutral: 'info', accent: 'sparkles', success: 'circle-check', warning: 'warning', danger: 'circle-x', info: 'info',
+  neutral: 'info',
+  accent: 'sparkles',
+  success: 'circle-check',
+  warning: 'warning',
+  danger: 'circle-x',
+  info: 'info',
 };
 
 const liveRole = (tone: Tone): 'alert' | 'status' => (tone === 'danger' || tone === 'warning' ? 'alert' : 'status');
 
-export interface AlertProps extends Omit<ComponentProps<'div'>, 'ref' | 'title'>, Pick<DataApi, 'tone' | 'density' | 'motion'> {
+export interface AlertProps
+  extends Omit<ComponentProps<'div'>, 'ref' | 'title'>, Pick<DataApi, 'tone' | 'density' | 'motion'> {
   variant?: AlertVariant;
   /** Banner only: stays at the top of the scroll parent. */
   sticky?: boolean;
@@ -42,20 +48,46 @@ export interface AlertProps extends Omit<ComponentProps<'div'>, 'ref' | 'title'>
  * Dismissal can be controlled, or remembered with `storageKey` / `wasDismissed`.
  */
 export function Alert({
-  tone = 'neutral', variant = 'inline', sticky = false, title, action, children,
-  dismissible = false, dismissed: dismissedProp, defaultDismissed = false, onDismissedChange,
-  storageKey, closeLabel: closeLabelProp, density, motion = 'subtle', className, ref, ...rest
+  tone = 'neutral',
+  variant = 'inline',
+  sticky = false,
+  title,
+  action,
+  children,
+  dismissible = false,
+  dismissed: dismissedProp,
+  defaultDismissed = false,
+  onDismissedChange,
+  storageKey,
+  closeLabel: closeLabelProp,
+  density,
+  motion = 'subtle',
+  className,
+  ref,
+  ...rest
 }: AlertProps) {
   const { t } = useLocale();
   const closeLabel = closeLabelProp ?? t('common.close');
-  const dismiss = useAlertDismiss({ dismissed: dismissedProp, defaultDismissed, onDismissedChange, storageKey, motion });
+  const dismiss = useAlertDismiss({
+    dismissed: dismissedProp,
+    defaultDismissed,
+    onDismissedChange,
+    storageKey,
+    motion,
+  });
   if (dismiss.hidden) return null;
   const canClose = dismissible || storageKey != null || onDismissedChange != null;
   return (
     <div
-      {...rest} ref={ref} role={liveRole(tone)} className={cx('m-alert', className)}
-      data-variant={variant} data-sticky={sticky || undefined} data-leaving={dismiss.leaving || undefined}
-      onTransitionEnd={dismiss.done} {...dataApi({ tone, density, motion })}
+      {...rest}
+      ref={ref}
+      role={liveRole(tone)}
+      className={cx('m-alert', className)}
+      data-variant={variant}
+      data-sticky={sticky || undefined}
+      data-leaving={dismiss.leaving || undefined}
+      onTransitionEnd={dismiss.done}
+      {...dataApi({ tone, density, motion })}
     >
       <Icon name={TONE_ICON[tone]} />
       <div className="m-alert-copy">
@@ -63,14 +95,25 @@ export function Alert({
         <div className="m-alert-text">{children}</div>
       </div>
       {action}
-      {canClose && <IconButton icon="x" label={closeLabel} tooltip={false} variant="ghost" size="sm" onClick={dismiss.close} />}
+      {canClose && (
+        <IconButton icon="x" label={closeLabel} tooltip={false} variant="ghost" size="sm" onClick={dismiss.close} />
+      )}
     </div>
   );
 }
 
-function useAlertDismiss({ dismissed: dismissedProp, defaultDismissed, onDismissedChange, storageKey, motion }: {
-  dismissed?: boolean; defaultDismissed: boolean; onDismissedChange?: (dismissed: boolean) => void;
-  storageKey?: string; motion: Motion;
+function useAlertDismiss({
+  dismissed: dismissedProp,
+  defaultDismissed,
+  onDismissedChange,
+  storageKey,
+  motion,
+}: {
+  dismissed?: boolean;
+  defaultDismissed: boolean;
+  onDismissedChange?: (dismissed: boolean) => void;
+  storageKey?: string;
+  motion: Motion;
 }) {
   const [dismissed, setDismissed] = useControllableState(
     dismissedProp,

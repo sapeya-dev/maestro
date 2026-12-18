@@ -7,7 +7,15 @@ import { Button } from './Button';
 describe('Button', () => {
   it('renders a named button with the B7 data API and no axe violations', async () => {
     const { container } = render(
-      <Button tone="accent" size="lg" density="compact" motion="expressive" variant="soft" shape="rounded" iconStart="plus">
+      <Button
+        tone="accent"
+        size="lg"
+        density="compact"
+        motion="expressive"
+        variant="soft"
+        shape="rounded"
+        iconStart="plus"
+      >
         Añadir
       </Button>,
     );
@@ -35,7 +43,11 @@ describe('Button', () => {
 
   it('blocks double submit while loading and marks aria-busy', async () => {
     const onClick = vi.fn();
-    render(<Button loading onClick={onClick}>Enviar</Button>);
+    render(
+      <Button loading onClick={onClick}>
+        Enviar
+      </Button>,
+    );
     const btn = screen.getByRole('button', { name: 'Enviar' });
     expect(btn).toHaveAttribute('aria-busy', 'true');
     await userEvent.click(btn);
@@ -71,7 +83,11 @@ describe('Button', () => {
     it('has a hold hint, does not confirm on a short click and offers the fallback', async () => {
       const onConfirm = vi.fn();
       const onHoldFallback = vi.fn();
-      render(<Button importantAction tone="danger" iconStart="trash" onConfirm={onConfirm} onHoldFallback={onHoldFallback}>Eliminar proyecto</Button>);
+      render(
+        <Button importantAction tone="danger" iconStart="trash" onConfirm={onConfirm} onHoldFallback={onHoldFallback}>
+          Eliminar proyecto
+        </Button>,
+      );
       const btn = screen.getByRole('button', { name: /Eliminar proyecto/ });
       expect(btn).toHaveAccessibleDescription('Hold to confirm');
       fireEvent.pointerDown(btn, { button: 0 });
@@ -83,7 +99,11 @@ describe('Button', () => {
 
     it('confirms after a full keyboard hold', async () => {
       const onConfirm = vi.fn();
-      render(<Button importantAction onConfirm={onConfirm}>Eliminar</Button>);
+      render(
+        <Button importantAction onConfirm={onConfirm}>
+          Eliminar
+        </Button>,
+      );
       const btn = screen.getByRole('button');
       fireEvent.keyDown(btn, { key: 'Enter' });
       expect(btn).toHaveAttribute('data-hold', 'holding');

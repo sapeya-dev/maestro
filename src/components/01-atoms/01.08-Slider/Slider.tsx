@@ -1,4 +1,13 @@
-import { useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from 'react';
+import {
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type Ref,
+} from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type CSSVars, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -60,7 +69,8 @@ export function Slider({
   const track = useRef<HTMLDivElement>(null);
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
   const sorted = stops && stops.length ? [...stops].sort((a, b) => a - b) : undefined;
-  const nearest = (v: number) => (sorted ? sorted.reduce((best, s) => (Math.abs(s - v) < Math.abs(best - v) ? s : best), sorted[0]) : v);
+  const nearest = (v: number) =>
+    sorted ? sorted.reduce((best, s) => (Math.abs(s - v) < Math.abs(best - v) ? s : best), sorted[0]) : v;
   const pct = max === min ? 0 : ((value - min) / (max - min)) * 100;
 
   const fromPointer = (clientX: number) => {
@@ -77,8 +87,12 @@ export function Slider({
     const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
     const big = pageStep ?? step * 10;
     const keys: Record<string, number> = {
-      ArrowRight: rtl ? -step : step, ArrowUp: step, ArrowLeft: rtl ? step : -step, ArrowDown: -step,
-      PageUp: big, PageDown: -big,
+      ArrowRight: rtl ? -step : step,
+      ArrowUp: step,
+      ArrowLeft: rtl ? step : -step,
+      ArrowDown: -step,
+      PageUp: big,
+      PageDown: -big,
     };
     let next: number | undefined;
     if (sorted) {
@@ -119,8 +133,12 @@ export function Slider({
       style={vars}
     >
       <div className="m-slider-head">
-        <span id={labelId} className="m-slider-label">{label}</span>
-        <output className="m-slider-value" aria-hidden="true">{format(value)}</output>
+        <span id={labelId} className="m-slider-label">
+          {label}
+        </span>
+        <output className="m-slider-value" aria-hidden="true">
+          {format(value)}
+        </output>
       </div>
       <div
         ref={track}
@@ -142,7 +160,12 @@ export function Slider({
       >
         <span className="m-slider-fill" aria-hidden="true" />
         {sorted?.map((st) => (
-          <span key={st} className="m-slider-stop" aria-hidden="true" style={{ '--s': max === min ? 0 : (st - min) / (max - min) } as CSSProperties} />
+          <span
+            key={st}
+            className="m-slider-stop"
+            aria-hidden="true"
+            style={{ '--s': max === min ? 0 : (st - min) / (max - min) } as CSSProperties}
+          />
         ))}
         <div
           role="slider"
@@ -157,7 +180,9 @@ export function Slider({
           aria-orientation="horizontal"
           onKeyDown={onKeyDown}
         >
-          <span className="m-slider-bubble" aria-hidden="true">{format(value)}</span>
+          <span className="m-slider-bubble" aria-hidden="true">
+            {format(value)}
+          </span>
         </div>
       </div>
       {name && <input type="hidden" name={name} value={value} />}

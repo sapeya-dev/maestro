@@ -58,10 +58,13 @@ export function RangeSlider({
   const [low, high] = current;
   const groupId = useId();
 
-  const update = useCallback((next: readonly [number, number]) => {
-    if (controlled === undefined) setUncontrolled(next);
-    onChange?.(next);
-  }, [controlled, onChange]);
+  const update = useCallback(
+    (next: readonly [number, number]) => {
+      if (controlled === undefined) setUncontrolled(next);
+      onChange?.(next);
+    },
+    [controlled, onChange],
+  );
 
   const handleLow = (raw: number) => {
     const nextLow = clamp(raw, min, high - minGap);

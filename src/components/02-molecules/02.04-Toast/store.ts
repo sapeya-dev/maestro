@@ -9,13 +9,7 @@ export interface ToastAction {
 
 export type ToastTone = Extract<Tone, 'neutral' | 'success' | 'warning' | 'danger' | 'info'>;
 export type ToastPriority = 'normal' | 'high';
-export type ToastPosition =
-  | 'top-start'
-  | 'top-center'
-  | 'top-end'
-  | 'bottom-start'
-  | 'bottom-center'
-  | 'bottom-end';
+export type ToastPosition = 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
 export interface ToastOptions {
   title: ReactNode;
@@ -138,9 +132,7 @@ export function createToaster(config: CreateToasterOptions = {}) {
         createdAt: Date.now(),
       };
       const exists = items.some((t) => t.id === id);
-      const next = exists
-        ? items.map((t) => (t.id === id ? record : t))
-        : [record, ...items];
+      const next = exists ? items.map((t) => (t.id === id ? record : t)) : [record, ...items];
       items = enforceQueueLimit(sortByPriority(next), maxQueue);
       emit();
       return id;
@@ -156,7 +148,7 @@ export function createToaster(config: CreateToasterOptions = {}) {
           ...t,
           ...patch,
           leaving: false,
-          duration: persistent ? Infinity : patch.duration ?? t.duration,
+          duration: persistent ? Infinity : (patch.duration ?? t.duration),
         };
       });
       if (!found) return false;
@@ -185,11 +177,7 @@ export function createToaster(config: CreateToasterOptions = {}) {
      * Tracks a promise with V13 spinner-delay rules: fast promises skip the loading toast;
      * slower promises show a loading toast and update it in place on resolve or reject.
      */
-    promise<T>(
-      work: Promise<T>,
-      messages: ToastPromiseMessages<T>,
-      opts: ToastPromiseOptions = {},
-    ): Promise<T> {
+    promise<T>(work: Promise<T>, messages: ToastPromiseMessages<T>, opts: ToastPromiseOptions = {}): Promise<T> {
       const { delayMs, ...toastOpts } = opts;
       const id = toastOpts.id ?? `t${++seq}`;
       let shown = false;
@@ -288,11 +276,15 @@ type ToastFn = ((title: ReactNode, opts?: Omit<ToastOptions, 'title'>) => string
 export const toast: ToastFn = Object.assign(
   (title: ReactNode, opts?: Omit<ToastOptions, 'title'>) => defaultToaster.show({ ...opts, title }),
   {
-    success: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'tone'>) => defaultToaster.show({ ...opts, title, tone: 'success' }),
-    error: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'tone'>) => defaultToaster.show({ ...opts, title, tone: 'danger' }),
-    warning: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'tone'>) => defaultToaster.show({ ...opts, title, tone: 'warning' }),
-    info: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'tone'>) => defaultToaster.show({ ...opts, title, tone: 'info' }),
-    promise: <T,>(work: Promise<T>, messages: ToastPromiseMessages<T>, opts?: ToastPromiseOptions) =>
+    success: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'tone'>) =>
+      defaultToaster.show({ ...opts, title, tone: 'success' }),
+    error: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'tone'>) =>
+      defaultToaster.show({ ...opts, title, tone: 'danger' }),
+    warning: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'tone'>) =>
+      defaultToaster.show({ ...opts, title, tone: 'warning' }),
+    info: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'tone'>) =>
+      defaultToaster.show({ ...opts, title, tone: 'info' }),
+    promise: <T>(work: Promise<T>, messages: ToastPromiseMessages<T>, opts?: ToastPromiseOptions) =>
       defaultToaster.promise(work, messages, opts),
     update: (id: string, patch: Partial<Omit<ToastOptions, 'id'>>) => defaultToaster.update(id, patch),
     dismiss: (id?: string) => defaultToaster.dismiss(id),

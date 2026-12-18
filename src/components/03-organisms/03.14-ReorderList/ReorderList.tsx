@@ -49,24 +49,30 @@ export function ReorderList<T extends ReorderItem>({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
-  const commitMove = useCallback((from: number, to: number) => {
-    if (from === to || to < 0 || to >= items.length) return;
-    const item = items[from];
-    const next = moveItem(items, from, to);
-    onReorder(next);
-    setAnnouncement(`${item.label} moved to position ${to + 1} of ${items.length}`);
-  }, [items, onReorder]);
+  const commitMove = useCallback(
+    (from: number, to: number) => {
+      if (from === to || to < 0 || to >= items.length) return;
+      const item = items[from];
+      const next = moveItem(items, from, to);
+      onReorder(next);
+      setAnnouncement(`${item.label} moved to position ${to + 1} of ${items.length}`);
+    },
+    [items, onReorder],
+  );
 
-  const handleKeyDown = useCallback((index: number, event: KeyboardEvent<HTMLLIElement>) => {
-    if (!event.altKey) return;
-    if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      commitMove(index, index - 1);
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      commitMove(index, index + 1);
-    }
-  }, [commitMove]);
+  const handleKeyDown = useCallback(
+    (index: number, event: KeyboardEvent<HTMLLIElement>) => {
+      if (!event.altKey) return;
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        commitMove(index, index - 1);
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        commitMove(index, index + 1);
+      }
+    },
+    [commitMove],
+  );
 
   return (
     <div {...dataApi({ density, motion })}>

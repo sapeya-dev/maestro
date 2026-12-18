@@ -15,7 +15,13 @@ export type MeterAxis = 'y' | 'x';
 let uid = 0;
 
 export function supportsScrollTimeline(): boolean {
-  return typeof window !== 'undefined' && 'ScrollTimeline' in window && typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline: scroll()');
+  return (
+    typeof window !== 'undefined' &&
+    'ScrollTimeline' in window &&
+    typeof CSS !== 'undefined' &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('animation-timeline: scroll()')
+  );
 }
 
 export interface MeterOptions {
@@ -24,7 +30,11 @@ export interface MeterOptions {
   overlay: boolean;
 }
 
-export function attachScrollMeter(scroller: HTMLElement, meter: HTMLElement, { axis, overlay }: MeterOptions): () => void {
+export function attachScrollMeter(
+  scroller: HTMLElement,
+  meter: HTMLElement,
+  { axis, overlay }: MeterOptions,
+): () => void {
   const fill = meter.firstElementChild as HTMLElement | null;
   const css = supportsScrollTimeline();
   const host = meter.parentElement;
@@ -63,7 +73,11 @@ export function attachScrollMeter(scroller: HTMLElement, meter: HTMLElement, { a
     window.clearTimeout(idle);
     idle = window.setTimeout(() => delete meter.dataset.scrolling, 700);
     if (css) return update(); // visibility only; the bar is driven by the timeline
-    if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); });
+    if (!frame)
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
   };
 
   update();
@@ -76,7 +90,13 @@ export function attachScrollMeter(scroller: HTMLElement, meter: HTMLElement, { a
     for (const child of Array.from(scroller.children)) if (child !== meter) ro?.observe(child);
   };
   watch();
-  const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(() => { watch(); update(); }) : null;
+  const mo =
+    typeof MutationObserver !== 'undefined'
+      ? new MutationObserver(() => {
+          watch();
+          update();
+        })
+      : null;
   mo?.observe(scroller, { childList: true, subtree: true, characterData: true });
 
   return () => {

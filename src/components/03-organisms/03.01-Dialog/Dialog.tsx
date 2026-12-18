@@ -1,11 +1,24 @@
 import { ScrollMeter } from '../../01-atoms/01.26-ScrollMeter/ScrollMeter';
 import {
-  FloatingFocusManager, FloatingOverlay, FloatingPortal,
-  useDismiss, useFloating, useInteractions, useRole, useTransitionStatus,
+  FloatingFocusManager,
+  FloatingOverlay,
+  FloatingPortal,
+  useDismiss,
+  useFloating,
+  useInteractions,
+  useRole,
+  useTransitionStatus,
 } from '@floating-ui/react';
 import {
-  cloneElement, isValidElement, useId, useLayoutEffect, useRef, useState,
-  type ReactElement, type ReactNode, type Ref,
+  cloneElement,
+  isValidElement,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
 } from 'react';
 import { ms } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
@@ -44,8 +57,21 @@ export interface DialogProps extends Pick<DataApi, 'density' | 'motion'> {
  * trigger (M11) and closes faster than it opens (M18); without motion it only fades.
  */
 export function Dialog({
-  trigger, open: openProp, defaultOpen = false, onOpenChange, title, description, children, footer,
-  tone = 'neutral', size = 'md', dismissible = true, closeLabel: closeLabelProp, density, motion, className,
+  trigger,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  tone = 'neutral',
+  size = 'md',
+  dismissible = true,
+  closeLabel: closeLabelProp,
+  density,
+  motion,
+  className,
 }: DialogProps) {
   const { t } = useLocale();
   const closeLabel = closeLabelProp ?? t('common.close');
@@ -59,12 +85,18 @@ export function Dialog({
   const titleId = useId();
   const descId = useId();
   const panel = useRef<HTMLDivElement>(null);
-  const { refs: { setReference, setFloating }, elements, context } = useFloating({ open, onOpenChange: setOpen });
+  const {
+    refs: { setReference, setFloating },
+    elements,
+    context,
+  } = useFloating({ open, onOpenChange: setOpen });
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useDismiss(context, { outsidePress: dismissible, outsidePressEvent: 'mousedown' }),
     useRole(context, { role: tone === 'danger' ? 'alertdialog' : 'dialog' }),
   ]);
-  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-expand'), close: ms('--dur-collapse') } });
+  const { isMounted, status } = useTransitionStatus(context, {
+    duration: { open: ms('--dur-expand'), close: ms('--dur-collapse') },
+  });
 
   // M11: scale from the trigger. The origin is the trigger's centre in the panel's own box.
   useLayoutEffect(() => {
@@ -80,13 +112,14 @@ export function Dialog({
     el.style.setProperty('--dialog-origin', `${a.left + a.width / 2 - b.left}px ${a.top + a.height / 2 - b.top}px`);
   }, [status, elements.domReference]);
 
-  const opener = trigger && isValidElement(trigger)
-    ? cloneElement(trigger, {
-        ref: mergeRefs(trigger.props.ref, setReference as Ref<HTMLElement>),
-        ...getReferenceProps({ onClick: () => setOpen(true) }),
-        'aria-haspopup': 'dialog',
-      } as Record<string, unknown>)
-    : null;
+  const opener =
+    trigger && isValidElement(trigger)
+      ? cloneElement(trigger, {
+          ref: mergeRefs(trigger.props.ref, setReference as Ref<HTMLElement>),
+          ...getReferenceProps({ onClick: () => setOpen(true) }),
+          'aria-haspopup': 'dialog',
+        } as Record<string, unknown>)
+      : null;
   const run = (n: ReactNode | ((c: () => void) => ReactNode)) => (typeof n === 'function' ? n(close) : n);
 
   return (
@@ -117,12 +150,24 @@ export function Dialog({
                     <span>{title}</span>
                   </h2>
                 </header>
-                {description != null && <p id={descId} className="m-dialog-description">{description}</p>}
+                {description != null && (
+                  <p id={descId} className="m-dialog-description">
+                    {description}
+                  </p>
+                )}
                 {children != null && <div className="m-dialog-body">{run(children)}</div>}
                 {footer != null && <footer className="m-dialog-footer">{run(footer)}</footer>}
                 {/* Last in the DOM, top-end on screen: focus lands on the first real control
                     (or Cancel in a danger dialog) instead of the close button (C6). */}
-                <IconButton icon="x" label={closeLabel} size="sm" variant="ghost" tooltip={false} className="m-dialog-close" onClick={close} />
+                <IconButton
+                  icon="x"
+                  label={closeLabel}
+                  size="sm"
+                  variant="ghost"
+                  tooltip={false}
+                  className="m-dialog-close"
+                  onClick={close}
+                />
               </Surface>
             </FloatingFocusManager>
           </FloatingOverlay>

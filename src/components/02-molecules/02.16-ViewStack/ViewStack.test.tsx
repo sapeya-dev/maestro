@@ -5,8 +5,12 @@ import { View, ViewStack } from './ViewStack';
 
 const ui = (active: string, direction?: 'forward' | 'back') => (
   <ViewStack active={active} direction={direction}>
-    <View id="a" aria-label="Lista"><button>Abrir</button></View>
-    <View id="b" aria-label="Detalle"><p>Detalle</p></View>
+    <View id="a" aria-label="Lista">
+      <button>Abrir</button>
+    </View>
+    <View id="b" aria-label="Detalle">
+      <p>Detalle</p>
+    </View>
   </ViewStack>
 );
 

@@ -13,6 +13,7 @@ labels: bug
 ## Actual Behaviour
 
 ## Browser / Theme / Motion / Dir
+
 - Browser:
 - Theme (light/dark/forced-colors):
 - Motion (default/reduced):

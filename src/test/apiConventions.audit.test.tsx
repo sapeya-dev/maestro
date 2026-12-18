@@ -10,10 +10,18 @@ describe('variants, B5 states, density and B7 API conventions audit (#57, #58, #
   it('#57: propagates variant, size and tone data attributes on core components', () => {
     const { container } = render(
       <div>
-        <Button variant="soft" size="lg" tone="accent">Action</Button>
-        <Badge variant="outline" size="sm" tone="success">OK</Badge>
-        <Chip size="md" tone="warning">Tag</Chip>
-        <Alert tone="danger" title="Error">Failed</Alert>
+        <Button variant="soft" size="lg" tone="accent">
+          Action
+        </Button>
+        <Badge variant="outline" size="sm" tone="success">
+          OK
+        </Badge>
+        <Chip size="md" tone="warning">
+          Tag
+        </Chip>
+        <Alert tone="danger" title="Error">
+          Failed
+        </Alert>
         <Surface tone="info">Panel</Surface>
       </div>,
     );
@@ -79,7 +87,10 @@ describe('variants, B5 states, density and B7 API conventions audit (#57, #58, #
         <SegmentedControl
           label="Mode"
           defaultValue="a"
-          options={[{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }]}
+          options={[
+            { value: 'a', label: 'Alpha' },
+            { value: 'b', label: 'Beta' },
+          ]}
         />
       </div>,
     );

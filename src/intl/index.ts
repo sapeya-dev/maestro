@@ -12,10 +12,5 @@ export {
   type CompactNumberParts,
   type RelativeTimeOptions,
 } from './formatters';
-export {
-  useIntl,
-  useRelativeTime,
-  type IntlHelpers,
-  type UseRelativeTimeOptions,
-} from './useIntl';
+export { useIntl, useRelativeTime, type IntlHelpers, type UseRelativeTimeOptions } from './useIntl';
 export { CompactNumber, type CompactNumberProps } from './CompactNumber';

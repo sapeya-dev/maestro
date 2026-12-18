@@ -2,10 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const SOURCES = [
-  path.join(ROOT, 'src/styles/palette.css'),
-  path.join(ROOT, 'src/styles/tokens.css'),
-];
+const SOURCES = [path.join(ROOT, 'src/styles/palette.css'), path.join(ROOT, 'src/styles/tokens.css')];
 const OUT_TS = path.join(ROOT, 'src/styles/tokens.generated.ts');
 const OUT_JSON = path.join(ROOT, 'src/styles/tokens.dtcg.json');
 
@@ -26,8 +23,20 @@ function inferType(name, value) {
   if (name.startsWith('--dur-') || /^\d+(?:\.\d+)?m?s$/.test(value)) return 'duration';
   if (name.startsWith('--ease-') || value.startsWith('cubic-bezier')) return 'cubicBezier';
   if (name.startsWith('--z-')) return 'number';
-  if (name.startsWith('--space-') || name.startsWith('--radius-') || name.startsWith('--measure-') || name.startsWith('--fs-')) return 'dimension';
-  if (value.startsWith('#') || value.startsWith('light-dark(') || value.startsWith('rgb(') || value.startsWith('color-mix(')) return 'color';
+  if (
+    name.startsWith('--space-') ||
+    name.startsWith('--radius-') ||
+    name.startsWith('--measure-') ||
+    name.startsWith('--fs-')
+  )
+    return 'dimension';
+  if (
+    value.startsWith('#') ||
+    value.startsWith('light-dark(') ||
+    value.startsWith('rgb(') ||
+    value.startsWith('color-mix(')
+  )
+    return 'color';
   return 'other';
 }
 

@@ -75,9 +75,7 @@ export function MaestroProvider({
   target = 'document',
   children,
 }: MaestroProviderProps) {
-  const [theme, setThemeState] = useState<ThemePreference>(
-    () => readStoredTheme(storageKey) ?? initialTheme,
-  );
+  const [theme, setThemeState] = useState<ThemePreference>(() => readStoredTheme(storageKey) ?? initialTheme);
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(readSystemTheme);
   const [density, setDensity] = useState<Density>(initialDensity);
   const [motion, setMotion] = useState<Motion>(initialMotion);
@@ -91,15 +89,18 @@ export function MaestroProvider({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  const setTheme = useCallback((next: ThemePreference) => {
-    setThemeState(next);
-    if (!storageKey || typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(storageKey, next);
-    } catch {
-      // Ignore quota / private-mode storage errors
-    }
-  }, [storageKey]);
+  const setTheme = useCallback(
+    (next: ThemePreference) => {
+      setThemeState(next);
+      if (!storageKey || typeof window === 'undefined') return;
+      try {
+        window.localStorage.setItem(storageKey, next);
+      } catch {
+        // Ignore quota / private-mode storage errors
+      }
+    },
+    [storageKey],
+  );
 
   const resolvedTheme: ResolvedTheme = theme === 'system' ? systemTheme : theme;
 
@@ -115,23 +116,22 @@ export function MaestroProvider({
     }
   }, [target, resolvedTheme, density, motion, dir, reducedMotion]);
 
-  const ctx = useMemo<MaestroContextValue>(() => ({
-    theme,
-    resolvedTheme,
-    setTheme,
-    density,
-    setDensity,
-    motion,
-    setMotion,
-    dir,
-    setDir,
-  }), [theme, resolvedTheme, setTheme, density, motion, dir]);
+  const ctx = useMemo<MaestroContextValue>(
+    () => ({
+      theme,
+      resolvedTheme,
+      setTheme,
+      density,
+      setDensity,
+      motion,
+      setMotion,
+      dir,
+      setDir,
+    }),
+    [theme, resolvedTheme, setTheme, density, motion, dir],
+  );
 
-  const toasterNode = toaster === true
-    ? <Toaster />
-    : toaster
-      ? <Toaster {...toaster} />
-      : null;
+  const toasterNode = toaster === true ? <Toaster /> : toaster ? <Toaster {...toaster} /> : null;
 
   const content = (
     <MaestroContext.Provider value={ctx}>

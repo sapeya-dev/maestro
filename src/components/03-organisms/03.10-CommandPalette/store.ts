@@ -25,11 +25,18 @@ function publish() {
 export function registerCommands(source: string, items: Command[]) {
   sources.set(source, items);
   publish();
-  return () => { sources.delete(source); publish(); };
+  return () => {
+    sources.delete(source);
+    publish();
+  };
 }
 
 export function useCommands(scope?: string) {
-  return useSyncExternalStore(subscribe, () => snapshot(scope), () => snapshot(scope));
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot(scope),
+    () => snapshot(scope),
+  );
 }
 
 function subscribe(listener: () => void) {

@@ -28,13 +28,23 @@ describe('BottomNav', () => {
 
   it('warns and keeps five when there are more, and hides while scrolling down', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const extra = [...items, { id: 'a', label: 'A', icon: 'plus' as const, href: '#a' }, { id: 'b', label: 'B', icon: 'plus' as const, href: '#b' }];
+    const extra = [
+      ...items,
+      { id: 'a', label: 'A', icon: 'plus' as const, href: '#a' },
+      { id: 'b', label: 'B', icon: 'plus' as const, href: '#b' },
+    ];
     render(<BottomNav label="Principal" items={extra} hideOnScroll />);
     expect(screen.getAllByRole('link')).toHaveLength(5);
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
-    act(() => { setScroll(0); window.dispatchEvent(new Event('scroll')); });
-    act(() => { setScroll(80); window.dispatchEvent(new Event('scroll')); });
+    act(() => {
+      setScroll(0);
+      window.dispatchEvent(new Event('scroll'));
+    });
+    act(() => {
+      setScroll(80);
+      window.dispatchEvent(new Event('scroll'));
+    });
     expect(screen.getByRole('navigation')).toHaveAttribute('data-hidden', 'true');
   });
 

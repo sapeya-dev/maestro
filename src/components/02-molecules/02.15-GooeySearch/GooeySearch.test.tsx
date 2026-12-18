@@ -52,7 +52,12 @@ describe('GooeySearch', () => {
 
   it('closes on blur when empty, stays open when it has text', async () => {
     const user = userEvent.setup();
-    render(<><GooeySearch label="Buscar" /><button type="button">fuera</button></>);
+    render(
+      <>
+        <GooeySearch label="Buscar" />
+        <button type="button">fuera</button>
+      </>,
+    );
     const btn = screen.getByRole('button', { name: 'Buscar' });
     await user.click(btn);
     await user.click(screen.getByRole('button', { name: 'fuera' }));
@@ -70,7 +75,9 @@ describe('GooeySearch', () => {
     expect([...layer.children].map((c) => c.className)).toEqual(['m-gooey-search-base', 'm-gooey-search-bud']);
     expect(layer.textContent).toBe('');
     expect(container.querySelector('.m-gooey-search-controls')!.querySelector('input, svg')).not.toBeNull();
-    const css = (import.meta.glob('./GooeySearch.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)['./GooeySearch.css'];
+    const css = (
+      import.meta.glob('./GooeySearch.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+    )['./GooeySearch.css'];
     expect(css).toMatch(/clip-path: inset\(/);
     expect(css).not.toMatch(/gradient|box-shadow/);
   });

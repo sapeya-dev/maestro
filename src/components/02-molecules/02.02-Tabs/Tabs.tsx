@@ -1,7 +1,17 @@
 import { ScrollMeter } from '../../01-atoms/01.26-ScrollMeter/ScrollMeter';
 import {
-  createContext, use, useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
-  type ComponentProps, type KeyboardEvent, type ReactNode, type Ref,
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
 } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { Flip, isReduced, sec } from '../../../motion/register';
@@ -50,7 +60,21 @@ export interface TabsProps extends Omit<ComponentProps<'div'>, 'ref' | 'defaultV
  * (V8: switching tabs does not move through space). The indicator slides between tabs with
  * GSAP Flip (B3: Flip is a GSAP job), interruptible, and jumps under reduced motion.
  */
-export function Tabs({ value, defaultValue, onValueChange, activation = 'auto', variant = 'line', tone, size, density, motion, className, children, ref, ...rest }: TabsProps) {
+export function Tabs({
+  value,
+  defaultValue,
+  onValueChange,
+  activation = 'auto',
+  variant = 'line',
+  tone,
+  size,
+  density,
+  motion,
+  className,
+  children,
+  ref,
+  ...rest
+}: TabsProps) {
   const base = useId();
   const [current, select] = useControllableState(value, defaultValue, onValueChange);
   const [panels, setPanels] = useState<ReadonlySet<string>>(() => new Set());
@@ -72,7 +96,13 @@ export function Tabs({ value, defaultValue, onValueChange, activation = 'auto', 
   }, []);
   return (
     <Ctx value={{ value: current, select, base, activation, variant, panels, registerPanel }}>
-      <div {...rest} ref={ref} className={cx('m-tabs', className)} data-variant={variant} {...dataApi({ tone, size, density, motion })}>
+      <div
+        {...rest}
+        ref={ref}
+        className={cx('m-tabs', className)}
+        data-variant={variant}
+        {...dataApi({ tone, size, density, motion })}
+      >
         {children}
       </div>
     </Ctx>
@@ -156,9 +186,20 @@ export function TabList({ label, className, children, onKeyDown, ref, ...rest }:
 
   return (
     <>
-      <div {...rest} ref={mergeRefs(ref, list)} role="tablist" aria-label={label} className={cx('m-tablist', className)} onKeyDown={onKey}>
+      <div
+        {...rest}
+        ref={mergeRefs(ref, list)}
+        role="tablist"
+        aria-label={label}
+        className={cx('m-tablist', className)}
+        onKeyDown={onKey}
+      >
         {children}
-        <span ref={bar} className={cx('m-tabs-indicator', variant === 'folder' && 'm-folder-shape')} aria-hidden="true" />
+        <span
+          ref={bar}
+          className={cx('m-tabs-indicator', variant === 'folder' && 'm-folder-shape')}
+          aria-hidden="true"
+        />
       </div>
       {/* A sibling (a tablist only holds tabs): follows the list's horizontal scroll. */}
       <ScrollMeter target={list} axis="x" />
@@ -175,7 +216,7 @@ export interface TabProps extends Omit<ComponentProps<'button'>, 'ref' | 'value'
 }
 
 export function Tab({ value, icon, end, className, children, onClick, ref, ...rest }: TabProps) {
-  const { value: current, select, base , panels } = useTabs();
+  const { value: current, select, base, panels } = useTabs();
   const selected = current === value;
   return (
     <button
@@ -195,7 +236,9 @@ export function Tab({ value, icon, end, className, children, onClick, ref, ...re
       }}
     >
       {icon && <Icon name={icon} size="sm" className="m-tab-icon" />}
-      <span className="m-tab-text" data-text={typeof children === 'string' ? children : undefined}>{children}</span>
+      <span className="m-tab-text" data-text={typeof children === 'string' ? children : undefined}>
+        {children}
+      </span>
       {end}
     </button>
   );

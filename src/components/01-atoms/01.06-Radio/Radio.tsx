@@ -49,7 +49,11 @@ export function RadioGroup({
   ...rest
 }: RadioGroupProps) {
   const autoName = useId();
-  const [value, setValue] = useControllableState<string | null>(valueProp, defaultValue, (v) => v !== null && onValueChange?.(v));
+  const [value, setValue] = useControllableState<string | null>(
+    valueProp,
+    defaultValue,
+    (v) => v !== null && onValueChange?.(v),
+  );
   return (
     <fieldset
       {...rest}
@@ -61,7 +65,9 @@ export function RadioGroup({
     >
       <legend className={cx('m-radio-legend', hideLegend && 'm-sr-only')}>{legend}</legend>
       <div className="m-radio-items">
-        <RadioGroupContext.Provider value={{ name: nameProp ?? autoName, value, setValue: (v) => setValue(v), disabled, invalid }}>
+        <RadioGroupContext.Provider
+          value={{ name: nameProp ?? autoName, value, setValue: (v) => setValue(v), disabled, invalid }}
+        >
           {children}
         </RadioGroupContext.Provider>
       </div>
@@ -76,7 +82,20 @@ export interface RadioProps extends Omit<ComponentProps<'input'>, 'type' | 'size
 }
 
 /** Own radio (E5): real input underneath, the dot springs in (M1-like, subtle). */
-export function Radio({ value, label, tone, size, density, motion, disabled, className, onChange, checked, ref, ...rest }: RadioProps) {
+export function Radio({
+  value,
+  label,
+  tone,
+  size,
+  density,
+  motion,
+  disabled,
+  className,
+  onChange,
+  checked,
+  ref,
+  ...rest
+}: RadioProps) {
   const group = useContext(RadioGroupContext);
   const isChecked = group ? group.value === value : checked;
   const isDisabled = disabled || group?.disabled;

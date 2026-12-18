@@ -68,18 +68,21 @@ export function ConsentBanner({
   const [draft, setDraft] = useState<ConsentPreferences>(() => saved ?? buildDefaults(categories, false));
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const persist = useCallback((next: ConsentPreferences) => {
-    setSaved(next);
-    setDraft(next);
-    if (storageKey && typeof window !== 'undefined') {
-      try {
-        window.localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {
-        // Ignore storage quota / private mode failures
+  const persist = useCallback(
+    (next: ConsentPreferences) => {
+      setSaved(next);
+      setDraft(next);
+      if (storageKey && typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(storageKey, JSON.stringify(next));
+        } catch {
+          // Ignore storage quota / private mode failures
+        }
       }
-    }
-    onSave?.(next);
-  }, [storageKey, onSave]);
+      onSave?.(next);
+    },
+    [storageKey, onSave],
+  );
 
   const handleAcceptAll = () => {
     persist(buildDefaults(categories, true));
@@ -103,11 +106,7 @@ export function ConsentBanner({
           Cookie preferences
         </Button>
       ) : (
-        <section
-          aria-label={title}
-          className={cx('m-consent', className)}
-          {...dataApi({ density, motion })}
-        >
+        <section aria-label={title} className={cx('m-consent', className)} {...dataApi({ density, motion })}>
           <div className="m-consent-copy">
             <h2 className="m-consent-title">{title}</h2>
             <p className="m-consent-desc">{description}</p>

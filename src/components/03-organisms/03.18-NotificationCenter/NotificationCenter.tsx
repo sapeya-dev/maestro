@@ -63,11 +63,7 @@ export function NotificationCenter({
   }, [items]);
 
   return (
-    <section
-      aria-label={title}
-      className={cx('m-notif-center', className)}
-      {...dataApi({ density, motion })}
-    >
+    <section aria-label={title} className={cx('m-notif-center', className)} {...dataApi({ density, motion })}>
       <header className="m-notif-head">
         <div className="m-notif-title-wrap">
           <h2 className="m-notif-title">{title}</h2>

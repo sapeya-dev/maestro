@@ -21,7 +21,10 @@ export interface TableColumn<T> {
   cell: (row: T) => ReactNode;
 }
 
-export interface TableSort { id: string; direction: 'ascending' | 'descending' }
+export interface TableSort {
+  id: string;
+  direction: 'ascending' | 'descending';
+}
 
 export interface TableProps<T> extends Pick<DataApi, 'density' | 'motion'> {
   /** Names the table. */
@@ -49,8 +52,22 @@ export interface TableProps<T> extends Pick<DataApi, 'density' | 'motion'> {
  * Use it for a set of records. Do not use it for a short definition list.
  */
 export function Table<T>({
-  label, columns, rows, getRowId, status = 'ready', title, sort: sortProp, defaultSort = null, onSortChange,
-  selected, onSelectedChange, bulkActions = [], actions, density, motion = 'subtle', className,
+  label,
+  columns,
+  rows,
+  getRowId,
+  status = 'ready',
+  title,
+  sort: sortProp,
+  defaultSort = null,
+  onSortChange,
+  selected,
+  onSelectedChange,
+  bulkActions = [],
+  actions,
+  density,
+  motion = 'subtle',
+  className,
 }: TableProps<T>) {
   const { t } = useLocale();
   const [sort, setSort] = useState(defaultSort);
@@ -76,16 +93,36 @@ export function Table<T>({
           <thead>
             <tr>
               <th>
-                <Checkbox aria-label={t('table.selectAll')} checked={allOn} indeterminate={some && !allOn} onChange={() => (allOn ? selection.clear() : selection.selectAll())} />
+                <Checkbox
+                  aria-label={t('table.selectAll')}
+                  checked={allOn}
+                  indeterminate={some && !allOn}
+                  onChange={() => (allOn ? selection.clear() : selection.selectAll())}
+                />
               </th>
               {columns.map((column) => (
-                <th key={column.id} aria-sort={column.sortable ? (current?.id === column.id ? current.direction : 'none') : undefined} data-numeric={column.numeric || undefined}>
-                  {column.sortable
-                    ? <button type="button" className="m-table-sort m-focus" onClick={() => pick(column.id)}>{heading(column)}{current?.id === column.id && <Icon name={current.direction === 'ascending' ? 'chevron-up' : 'chevron-down'} />}</button>
-                    : heading(column)}
+                <th
+                  key={column.id}
+                  aria-sort={column.sortable ? (current?.id === column.id ? current.direction : 'none') : undefined}
+                  data-numeric={column.numeric || undefined}
+                >
+                  {column.sortable ? (
+                    <button type="button" className="m-table-sort m-focus" onClick={() => pick(column.id)}>
+                      {heading(column)}
+                      {current?.id === column.id && (
+                        <Icon name={current.direction === 'ascending' ? 'chevron-up' : 'chevron-down'} />
+                      )}
+                    </button>
+                  ) : (
+                    heading(column)
+                  )}
                 </th>
               ))}
-              {actions && <th><span className="m-sr-only">Acciones</span></th>}
+              {actions && (
+                <th>
+                  <span className="m-sr-only">Acciones</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -94,9 +131,19 @@ export function Table<T>({
               return (
                 <tr key={id} data-selected={selection.isSelected(id) || undefined}>
                   <th scope="row">
-                    <Checkbox aria-label={t('table.selectRow', { label: labelOf(row, columns) })} checked={selection.isSelected(id)} onChange={(event) => selection.toggle(id, event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey)} />
+                    <Checkbox
+                      aria-label={t('table.selectRow', { label: labelOf(row, columns) })}
+                      checked={selection.isSelected(id)}
+                      onChange={(event) =>
+                        selection.toggle(id, event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey)
+                      }
+                    />
                   </th>
-                  {columns.map((column) => <td key={column.id} data-numeric={column.numeric || undefined}>{column.cell(row)}</td>)}
+                  {columns.map((column) => (
+                    <td key={column.id} data-numeric={column.numeric || undefined}>
+                      {column.cell(row)}
+                    </td>
+                  ))}
                   {actions && <td className="m-table-actions">{actions(row)}</td>}
                 </tr>
               );
@@ -110,7 +157,12 @@ export function Table<T>({
 }
 
 function heading<T>(column: TableColumn<T>) {
-  return <>{column.header}{column.unit ? <span className="m-table-unit"> {column.unit}</span> : null}</>;
+  return (
+    <>
+      {column.header}
+      {column.unit ? <span className="m-table-unit"> {column.unit}</span> : null}
+    </>
+  );
 }
 
 function labelOf<T>(row: T, columns: Array<TableColumn<T>>) {

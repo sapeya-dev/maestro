@@ -54,14 +54,17 @@ export function OnboardingChecklist({
     () => new Set(persisted?.doneIds ?? tasks.filter((t) => t.done).map((t) => t.id)),
   );
 
-  const save = useCallback((nextDismissed: boolean, nextDone: Set<string>) => {
-    if (!storageKey || typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ dismissed: nextDismissed, doneIds: [...nextDone] }));
-    } catch {
-      // Ignore storage failures
-    }
-  }, [storageKey]);
+  const save = useCallback(
+    (nextDismissed: boolean, nextDone: Set<string>) => {
+      if (!storageKey || typeof window === 'undefined') return;
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify({ dismissed: nextDismissed, doneIds: [...nextDone] }));
+      } catch {
+        // Ignore storage failures
+      }
+    },
+    [storageKey],
+  );
 
   const toggleTask = (id: string) => {
     setDoneIds((prev) => {
@@ -94,11 +97,7 @@ export function OnboardingChecklist({
   }
 
   return (
-    <section
-      aria-label={title}
-      className={cx('m-onboarding', className)}
-      {...dataApi({ density, motion })}
-    >
+    <section aria-label={title} className={cx('m-onboarding', className)} {...dataApi({ density, motion })}>
       <header className="m-onboarding-head">
         <h2 className="m-onboarding-title">
           {title} ({completed}/{tasks.length})
@@ -138,11 +137,7 @@ export function OnboardingChecklist({
           return (
             <li key={task.id} className="m-onboarding-item" data-done={String(isDone)}>
               <label>
-                <input
-                  type="checkbox"
-                  checked={isDone}
-                  onChange={() => toggleTask(task.id)}
-                />
+                <input type="checkbox" checked={isDone} onChange={() => toggleTask(task.id)} />
                 <span>{task.label}</span>
               </label>
               {task.durationLabel && <span className="m-tour-step-count">{task.durationLabel}</span>}

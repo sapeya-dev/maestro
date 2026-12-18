@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from 'react';
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms';
@@ -115,16 +107,10 @@ export function DataGrid<T>({
     const extras = columns.filter((c) => !colOrder.includes(c.id));
     const all = [...known, ...extras];
     // Pinned columns appear first
-    return [
-      ...all.filter((c) => pinnedCols.has(c.id)),
-      ...all.filter((c) => !pinnedCols.has(c.id)),
-    ];
+    return [...all.filter((c) => pinnedCols.has(c.id)), ...all.filter((c) => !pinnedCols.has(c.id))];
   }, [colOrder, colMap, columns, pinnedCols]);
 
-  const visibleCols = useMemo(
-    () => orderedCols.filter((c) => !hiddenCols.has(c.id)),
-    [orderedCols, hiddenCols],
-  );
+  const visibleCols = useMemo(() => orderedCols.filter((c) => !hiddenCols.has(c.id)), [orderedCols, hiddenCols]);
 
   const processedRows = useMemo(() => {
     if (mode === 'server') return rows;
@@ -284,12 +270,7 @@ export function DataGrid<T>({
         <span className="m-datagrid-meta">
           {rowCountTotal.toLocaleString()} rows · {visibleCols.length}/{columns.length} columns
         </span>
-        <Button
-          variant="outline"
-          size="sm"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-        >
+        <Button variant="outline" size="sm" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
           Columns
         </Button>
       </div>
@@ -364,17 +345,9 @@ export function DataGrid<T>({
                     style={{ inlineSize: w }}
                   >
                     {col.sortable ? (
-                      <button
-                        type="button"
-                        className="m-datagrid-sort-btn"
-                        onClick={() => setSort(col.id)}
-                      >
+                      <button type="button" className="m-datagrid-sort-btn" onClick={() => setSort(col.id)}>
                         <span>{col.header}</span>
-                        {isSorted && (
-                          <span aria-hidden="true">
-                            {sort.direction === 'ascending' ? '▲' : '▼'}
-                          </span>
-                        )}
+                        {isSorted && <span aria-hidden="true">{sort.direction === 'ascending' ? '▲' : '▼'}</span>}
                       </button>
                     ) : (
                       <span>{col.header}</span>
@@ -470,9 +443,7 @@ export function DataGrid<T>({
                               className="m-datagrid-edit-input"
                               aria-label={`Edit ${col.header}`}
                               value={editing.draft}
-                              onChange={(e) =>
-                                setEditing({ ...editing, draft: e.currentTarget.value })
-                              }
+                              onChange={(e) => setEditing({ ...editing, draft: e.currentTarget.value })}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
                                   onCellEdit?.(rowId, col.id, editing.draft);
@@ -508,20 +479,10 @@ export function DataGrid<T>({
             Page {page} of {totalPages}
           </span>
           <div className="m-datagrid-pager">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => onPageChange(page - 1)}
-            >
+            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
               Previous
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= totalPages}
-              onClick={() => onPageChange(page + 1)}
-            >
+            <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
               Next
             </Button>
           </div>

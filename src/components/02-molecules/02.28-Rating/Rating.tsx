@@ -25,15 +25,37 @@ export interface RatingProps extends Pick<DataApi, 'tone' | 'size' | 'density' |
  * give or read. Do not use it for a progress bar.
  */
 export function Rating({
-  label, max = 5, value, defaultValue = 0, onValueChange, half = false, readOnly = false, icon = 'star',
-  tone = 'warning', size, density, motion = 'expressive', className, ref,
+  label,
+  max = 5,
+  value,
+  defaultValue = 0,
+  onValueChange,
+  half = false,
+  readOnly = false,
+  icon = 'star',
+  tone = 'warning',
+  size,
+  density,
+  motion = 'expressive',
+  className,
+  ref,
 }: RatingProps) {
   const [current, setCurrent] = useControllableState(value, defaultValue, onValueChange);
   const text = `${current} de ${max}`;
   if (readOnly) {
     return (
-      <div ref={ref} className={cx('m-rating', className)} role="slider" aria-label={label} aria-readonly="true"
-        aria-valuemin={0} aria-valuemax={max} aria-valuenow={current} aria-valuetext={text} tabIndex={0} {...dataApi({ tone, size, density, motion })}
+      <div
+        ref={ref}
+        className={cx('m-rating', className)}
+        role="slider"
+        aria-label={label}
+        aria-readonly="true"
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={current}
+        aria-valuetext={text}
+        tabIndex={0}
+        {...dataApi({ tone, size, density, motion })}
       >
         <Stars max={max} current={current} icon={icon} />
       </div>
@@ -42,17 +64,51 @@ export function Rating({
   const pick = (next: number) => setCurrent(next);
   const onKey = (event: KeyboardEvent) => {
     const step = half ? 0.5 : 1;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') { event.preventDefault(); pick(Math.min(max, current + step)); }
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') { event.preventDefault(); pick(Math.max(0, current - step)); }
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      pick(Math.min(max, current + step));
+    }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      pick(Math.max(0, current - step));
+    }
   };
   return (
-    <div ref={ref} className={cx('m-rating', className)} role="radiogroup" aria-label={label} onKeyDown={onKey} {...dataApi({ tone, size, density, motion })}>
+    <div
+      ref={ref}
+      className={cx('m-rating', className)}
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={onKey}
+      {...dataApi({ tone, size, density, motion })}
+    >
       {Array.from({ length: max }, (_, index) => {
         const whole = index + 1;
         return (
-          <span key={whole} className="m-rating-item" data-on={current >= whole || undefined} data-half={half && current === whole - 0.5 || undefined}>
-            {half && <button type="button" role="radio" className="m-rating-hit m-focus" aria-label={`${whole - 0.5} de ${max}`} aria-checked={current === whole - 0.5} onClick={() => pick(whole - 0.5)} />}
-            <button type="button" role="radio" className="m-rating-hit m-focus" aria-label={`${whole} de ${max}`} aria-checked={current === whole} onClick={() => pick(whole)}>
+          <span
+            key={whole}
+            className="m-rating-item"
+            data-on={current >= whole || undefined}
+            data-half={(half && current === whole - 0.5) || undefined}
+          >
+            {half && (
+              <button
+                type="button"
+                role="radio"
+                className="m-rating-hit m-focus"
+                aria-label={`${whole - 0.5} de ${max}`}
+                aria-checked={current === whole - 0.5}
+                onClick={() => pick(whole - 0.5)}
+              />
+            )}
+            <button
+              type="button"
+              role="radio"
+              className="m-rating-hit m-focus"
+              aria-label={`${whole} de ${max}`}
+              aria-checked={current === whole}
+              onClick={() => pick(whole)}
+            >
               <Icon name={icon} />
             </button>
           </span>
@@ -66,7 +122,13 @@ function Stars({ max, current, icon }: { max: number; current: number; icon: Ico
   return (
     <>
       {Array.from({ length: max }, (_, index) => (
-        <span key={index} className="m-rating-item" data-on={current >= index + 1 || undefined} data-half={current === index + 0.5 || undefined} aria-hidden="true">
+        <span
+          key={index}
+          className="m-rating-item"
+          data-on={current >= index + 1 || undefined}
+          data-half={current === index + 0.5 || undefined}
+          aria-hidden="true"
+        >
           <Icon name={icon} />
         </span>
       ))}

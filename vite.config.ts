@@ -4,7 +4,14 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
-const external = [/^react($|\/)/, /^react-dom($|\/)/, /^gsap($|\/)/, /^@gsap\/react/, /^lucide-react/, /^@floating-ui\//];
+const external = [
+  /^react($|\/)/,
+  /^react-dom($|\/)/,
+  /^gsap($|\/)/,
+  /^@gsap\/react/,
+  /^lucide-react/,
+  /^@floating-ui\//,
+];
 
 // `vite build --mode lib` builds the package (dist/); the default build is the Showcase app.
 export default defineConfig(({ mode }) => ({

@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 import { openShowcase } from './helpers.js';
 
 test.describe('Keyboard-only interaction audit (#74)', () => {
-  test('navigates Tabs, SegmentedControl, Slider and Dialog using keyboard alone with focus return', async ({ page }) => {
+  test('navigates Tabs, SegmentedControl, Slider and Dialog using keyboard alone with focus return', async ({
+    page,
+  }) => {
     await openShowcase(page);
 
     // 1. Tabs: ArrowRight / End / Home

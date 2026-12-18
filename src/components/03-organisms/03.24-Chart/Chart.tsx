@@ -101,10 +101,7 @@ export function Chart({
 
   const fmt = (n: number) => formatNumber(n, locale, numberOptions);
 
-  const categories = useMemo(
-    () => cappedSeries[0]?.data.map((d) => d.label) ?? [],
-    [cappedSeries],
-  );
+  const categories = useMemo(() => cappedSeries[0]?.data.map((d) => d.label) ?? [], [cappedSeries]);
 
   const { minVal, maxVal, ticks } = useMemo(() => {
     const all = cappedSeries.flatMap((s) => s.data.map((d) => d.value));
@@ -221,9 +218,7 @@ export function Chart({
             const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
             const zeroY = yFor(0);
             const areaPath =
-              pts.length > 0
-                ? `${linePath} L ${pts[pts.length - 1]!.x} ${zeroY} L ${pts[0]!.x} ${zeroY} Z`
-                : '';
+              pts.length > 0 ? `${linePath} L ${pts[pts.length - 1]!.x} ${zeroY} L ${pts[0]!.x} ${zeroY} Z` : '';
             const lastPt = pts[pts.length - 1];
             return (
               <g key={s.id} className={`m-chart-series-${sIdx}`}>
@@ -253,11 +248,7 @@ export function Chart({
                   );
                 })}
                 {lastPt && (
-                  <text
-                    x={Math.min(VIEW_W - 4, lastPt.x + 8)}
-                    y={lastPt.y + 4}
-                    className="m-chart-direct-label"
-                  >
+                  <text x={Math.min(VIEW_W - 4, lastPt.x + 8)} y={lastPt.y + 4} className="m-chart-direct-label">
                     {s.name}
                   </text>
                 )}
@@ -334,12 +325,7 @@ export function Chart({
           <figcaption className="m-chart-title">{title}</figcaption>
           {summary && <p className="m-chart-summary">{summary}</p>}
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-expanded={showTable}
-          onClick={() => setShowTable((v) => !v)}
-        >
+        <Button variant="ghost" size="sm" aria-expanded={showTable} onClick={() => setShowTable((v) => !v)}>
           {showTable ? 'Hide data table' : 'View data table'}
         </Button>
       </div>

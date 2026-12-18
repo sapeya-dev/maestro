@@ -7,7 +7,9 @@ import { ImageZoom } from './ImageZoom';
 describe('ImageZoom', () => {
   it('opens a named modal with the full image and a caption, closes with Escape and returns focus', async () => {
     const user = userEvent.setup();
-    const { container } = render(<ImageZoom src="/a-small.jpg" fullSrc="/a.jpg" alt="Atardecer en Riazor" caption="Riazor, 19:40" />);
+    const { container } = render(
+      <ImageZoom src="/a-small.jpg" fullSrc="/a.jpg" alt="Atardecer en Riazor" caption="Riazor, 19:40" />,
+    );
     const trigger = screen.getByRole('button', { name: 'Atardecer en Riazor' });
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     expect(await axe(container)).toHaveNoViolations();

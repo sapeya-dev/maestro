@@ -1,6 +1,17 @@
 import {
-  autoUpdate, flip, FloatingFocusManager, FloatingPortal, offset, shift,
-  useClick, useDismiss, useFloating, useInteractions, useRole, useTransitionStatus, type Placement,
+  autoUpdate,
+  flip,
+  FloatingFocusManager,
+  FloatingPortal,
+  offset,
+  shift,
+  useClick,
+  useDismiss,
+  useFloating,
+  useInteractions,
+  useRole,
+  useTransitionStatus,
+  type Placement,
 } from '@floating-ui/react';
 import { cloneElement, isValidElement, useId, useState, type ReactElement, type ReactNode, type Ref } from 'react';
 import { ms, px } from '../../../motion/register';
@@ -32,7 +43,19 @@ export interface PopoverProps extends Pick<DataApi, 'density' | 'motion'> {
  * not modal. Focus moves in on open, Escape and outside click close it and focus returns to
  * the trigger. Grows from its trigger (M11), closes faster (M18).
  */
-export function Popover({ trigger, title, label, children, placement = 'bottom', open: openProp, onOpenChange, closeLabel: closeLabelProp, density, motion, className }: PopoverProps) {
+export function Popover({
+  trigger,
+  title,
+  label,
+  children,
+  placement = 'bottom',
+  open: openProp,
+  onOpenChange,
+  closeLabel: closeLabelProp,
+  density,
+  motion,
+  className,
+}: PopoverProps) {
   const { t } = useLocale();
   const closeLabel = closeLabelProp ?? t('common.close');
   const [inner, setInner] = useState(false);
@@ -42,15 +65,30 @@ export function Popover({ trigger, title, label, children, placement = 'bottom',
     onOpenChange?.(next);
   };
   const titleId = useId();
-  const { refs: { setReference, setFloating }, floatingStyles, context, placement: side } = useFloating({
+  const {
+    refs: { setReference, setFloating },
+    floatingStyles,
+    context,
+    placement: side,
+  } = useFloating({
     open,
     onOpenChange: setOpen,
     placement,
     whileElementsMounted: autoUpdate,
-    middleware: [offset(() => px('--space-2')), flip({ padding: px('--space-2') }), shift({ padding: px('--space-2') })],
+    middleware: [
+      offset(() => px('--space-2')),
+      flip({ padding: px('--space-2') }),
+      shift({ padding: px('--space-2') }),
+    ],
   });
-  const { getReferenceProps, getFloatingProps } = useInteractions([useClick(context), useDismiss(context), useRole(context, { role: 'dialog' })]);
-  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-expand'), close: ms('--dur-collapse') } });
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    useClick(context),
+    useDismiss(context),
+    useRole(context, { role: 'dialog' }),
+  ]);
+  const { isMounted, status } = useTransitionStatus(context, {
+    duration: { open: ms('--dur-expand'), close: ms('--dur-collapse') },
+  });
 
   if (!isValidElement(trigger)) return null;
   const button = cloneElement(trigger, {
@@ -79,8 +117,20 @@ export function Popover({ trigger, title, label, children, placement = 'bottom',
               {...getFloatingProps()}
             >
               <div className="m-popover-head">
-                {title != null && <h2 id={titleId} className="m-popover-title">{title}</h2>}
-                <IconButton icon="x" label={closeLabel} size="sm" variant="ghost" tooltip={false} className="m-popover-close" onClick={close} />
+                {title != null && (
+                  <h2 id={titleId} className="m-popover-title">
+                    {title}
+                  </h2>
+                )}
+                <IconButton
+                  icon="x"
+                  label={closeLabel}
+                  size="sm"
+                  variant="ghost"
+                  tooltip={false}
+                  className="m-popover-close"
+                  onClick={close}
+                />
               </div>
               <div className="m-popover-body">{typeof children === 'function' ? children(close) : children}</div>
             </div>

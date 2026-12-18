@@ -49,7 +49,23 @@ export function SegmentedControl(props: SegmentedControlProps) {
   return props.type === 'multiple' ? <Multiple {...props} /> : <Single {...props} />;
 }
 
-function Single({ label, options, value, defaultValue, onValueChange, disabled, block, tone, size, density, motion, className, ref, type = 'single', ...rest }: SegmentedSingleProps) {
+function Single({
+  label,
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  disabled,
+  block,
+  tone,
+  size,
+  density,
+  motion,
+  className,
+  ref,
+  type = 'single',
+  ...rest
+}: SegmentedSingleProps) {
   const [current, setCurrent] = useControllableState(value, defaultValue ?? options[0]?.value ?? '', onValueChange);
   const root = useRef<HTMLDivElement>(null);
 
@@ -93,7 +109,9 @@ function Single({ label, options, value, defaultValue, onValueChange, disabled, 
     setCurrent(radios[next].dataset.value!);
   };
 
-  const focusable = options.some((o) => o.value === current && !o.disabled && !disabled) ? current : options.find((o) => !o.disabled)?.value;
+  const focusable = options.some((o) => o.value === current && !o.disabled && !disabled)
+    ? current
+    : options.find((o) => !o.disabled)?.value;
 
   return (
     <div
@@ -126,7 +144,11 @@ function Single({ label, options, value, defaultValue, onValueChange, disabled, 
             onClick={() => setCurrent(o.value)}
           >
             {o.icon && <Icon name={o.icon} size="sm" className="m-seg-icon" />}
-            {!o.iconOnly && <span className="m-seg-text" data-text={o.label}>{o.label}</span>}
+            {!o.iconOnly && (
+              <span className="m-seg-text" data-text={o.label}>
+                {o.label}
+              </span>
+            )}
           </button>
         );
       })}
@@ -134,7 +156,23 @@ function Single({ label, options, value, defaultValue, onValueChange, disabled, 
   );
 }
 
-function Multiple({ label, options, value, defaultValue, onValueChange, disabled, block, tone, size, density, motion, className, ref, type, ...rest }: SegmentedMultipleProps) {
+function Multiple({
+  label,
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  disabled,
+  block,
+  tone,
+  size,
+  density,
+  motion,
+  className,
+  ref,
+  type,
+  ...rest
+}: SegmentedMultipleProps) {
   const [current, setCurrent] = useControllableState(value, defaultValue ?? [], onValueChange);
   return (
     <div
@@ -167,7 +205,11 @@ function Multiple({ label, options, value, defaultValue, onValueChange, disabled
               </span>
             )}
             {o.icon && <Icon name={o.icon} size="sm" className="m-seg-icon" />}
-            {!o.iconOnly && <span className="m-seg-text" data-text={o.label}>{o.label}</span>}
+            {!o.iconOnly && (
+              <span className="m-seg-text" data-text={o.label}>
+                {o.label}
+              </span>
+            )}
           </button>
         );
       })}

@@ -73,26 +73,33 @@ export function useForm<TValues extends Record<string, unknown>>({
     return nextErrors;
   }, []);
 
-  const setFieldValue = useCallback(<K extends keyof TValues>(name: K, value: TValues[K]) => {
-    const next = { ...valuesRef.current, [name]: value };
-    valuesRef.current = next;
-    setValues(next);
-    const shouldValidateLive = mode === 'change' || (mode === 'blur-then-live' && (touched[name] || Boolean(errors[name])));
-    if (shouldValidateLive && schemaRef.current) {
-      void Promise.resolve(schemaRef.current(next)).then((allErrors) => {
-        setErrors((prev) => ({ ...prev, [name]: allErrors[name] }));
-      });
-    }
-  }, [mode, touched, errors]);
+  const setFieldValue = useCallback(
+    <K extends keyof TValues>(name: K, value: TValues[K]) => {
+      const next = { ...valuesRef.current, [name]: value };
+      valuesRef.current = next;
+      setValues(next);
+      const shouldValidateLive =
+        mode === 'change' || (mode === 'blur-then-live' && (touched[name] || Boolean(errors[name])));
+      if (shouldValidateLive && schemaRef.current) {
+        void Promise.resolve(schemaRef.current(next)).then((allErrors) => {
+          setErrors((prev) => ({ ...prev, [name]: allErrors[name] }));
+        });
+      }
+    },
+    [mode, touched, errors],
+  );
 
-  const setFieldBlur = useCallback(<K extends keyof TValues>(name: K) => {
-    setTouched((prev) => ({ ...prev, [name]: true }));
-    if (mode !== 'submit' && schemaRef.current) {
-      void Promise.resolve(schemaRef.current(valuesRef.current)).then((allErrors) => {
-        setErrors((prev) => ({ ...prev, [name]: allErrors[name] }));
-      });
-    }
-  }, [mode]);
+  const setFieldBlur = useCallback(
+    <K extends keyof TValues>(name: K) => {
+      setTouched((prev) => ({ ...prev, [name]: true }));
+      if (mode !== 'submit' && schemaRef.current) {
+        void Promise.resolve(schemaRef.current(valuesRef.current)).then((allErrors) => {
+          setErrors((prev) => ({ ...prev, [name]: allErrors[name] }));
+        });
+      }
+    },
+    [mode],
+  );
 
   const setFieldError = useCallback(<K extends keyof TValues>(name: K, message: string | undefined) => {
     setErrors((prev) => ({ ...prev, [name]: message }));
@@ -126,19 +133,20 @@ export function useForm<TValues extends Record<string, unknown>>({
     [validate, formRef],
   );
 
-  const reset = useCallback((nextInitial?: TValues) => {
-    const target = nextInitial ?? baseline;
-    setBaseline(target);
-    valuesRef.current = target;
-    setValues(target);
-    setErrors({});
-    setTouched({});
-    setSubmitting(false);
-  }, [baseline]);
-
-  const dirty = (Object.keys(values) as Array<keyof TValues>).some(
-    (key) => !Object.is(values[key], baseline[key]),
+  const reset = useCallback(
+    (nextInitial?: TValues) => {
+      const target = nextInitial ?? baseline;
+      setBaseline(target);
+      valuesRef.current = target;
+      setValues(target);
+      setErrors({});
+      setTouched({});
+      setSubmitting(false);
+    },
+    [baseline],
   );
+
+  const dirty = (Object.keys(values) as Array<keyof TValues>).some((key) => !Object.is(values[key], baseline[key]));
 
   return {
     values,

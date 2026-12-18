@@ -42,7 +42,18 @@ export interface FileUploadProps extends Pick<DataApi, 'density' | 'motion'> {
  * Use when a file has to leave the browser. Do not use it for a single image preview
  * with no upload (that is the drop zone). Motion is subtle: the bar scales on transform.
  */
-export function FileUpload({ label, hint, accept, maxSize, maxFiles = 8, onUpload, density, motion = 'subtle', className, ref }: FileUploadProps) {
+export function FileUpload({
+  label,
+  hint,
+  accept,
+  maxSize,
+  maxFiles = 8,
+  onUpload,
+  density,
+  motion = 'subtle',
+  className,
+  ref,
+}: FileUploadProps) {
   const { t } = useLocale();
   const input = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<Row[]>([]);
@@ -60,7 +71,10 @@ export function FileUpload({ label, hint, accept, maxSize, maxFiles = 8, onUploa
 
   const add = (file: File) => {
     const problem = rejectReason(file, t, accept, maxSize);
-    if (problem) { setNotice(problem); return; }
+    if (problem) {
+      setNotice(problem);
+      return;
+    }
     const id = `f${++seq.current}`;
     const controller = new AbortController();
     const preview = file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined;
@@ -73,28 +87,61 @@ export function FileUpload({ label, hint, accept, maxSize, maxFiles = 8, onUploa
   const retry = (row: Row) => {
     const controller = new AbortController();
     const next = { ...row, controller, progress: 0, status: 'uploading' as const, error: undefined };
-    setRows((current) => current.map((item) => item.id === row.id ? next : item));
+    setRows((current) => current.map((item) => (item.id === row.id ? next : item)));
     void run(next, onUpload, setRows, setLive, t);
   };
 
   return (
     <div
-      ref={ref} className={cx('m-upload', className)} data-dragging={dragging || undefined}
+      ref={ref}
+      className={cx('m-upload', className)}
+      data-dragging={dragging || undefined}
       {...dataApi({ density, motion })}
-      onDragOver={(event) => over(event, setDragging)} onDragLeave={() => setDragging(false)}
-      onDrop={(event) => { event.preventDefault(); setDragging(false); if (event.dataTransfer.files.length) take(event.dataTransfer.files); }}
+      onDragOver={(event) => over(event, setDragging)}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragging(false);
+        if (event.dataTransfer.files.length) take(event.dataTransfer.files);
+      }}
     >
       <label className="m-upload-label">
         <Icon name="upload" />
         <span>{label}</span>
         {hint && <span className="m-upload-hint">{hint}</span>}
-        <input ref={input} className="m-upload-input" type="file" accept={accept} multiple onChange={(event) => { if (event.target.files) take(event.target.files); event.target.value = ''; }} />
+        <input
+          ref={input}
+          className="m-upload-input"
+          type="file"
+          accept={accept}
+          multiple
+          onChange={(event) => {
+            if (event.target.files) take(event.target.files);
+            event.target.value = '';
+          }}
+        />
       </label>
-      {notice && <p className="m-upload-notice" role="alert">{notice}</p>}
+      {notice && (
+        <p className="m-upload-notice" role="alert">
+          {notice}
+        </p>
+      )}
       <ul className="m-upload-list">
-        {rows.map((row) => <FileRow key={row.id} row={row} onCancel={() => { row.controller.abort(); mark(setRows, row.id, { status: 'cancelled' }); }} onRetry={() => retry(row)} />)}
+        {rows.map((row) => (
+          <FileRow
+            key={row.id}
+            row={row}
+            onCancel={() => {
+              row.controller.abort();
+              mark(setRows, row.id, { status: 'cancelled' });
+            }}
+            onRetry={() => retry(row)}
+          />
+        ))}
       </ul>
-      <p className="m-sr-only" aria-live="polite">{live}</p>
+      <p className="m-sr-only" aria-live="polite">
+        {live}
+      </p>
     </div>
   );
 }
@@ -104,35 +151,65 @@ function FileRow({ row, onCancel, onRetry }: { row: Row; onCancel: () => void; o
     <li className="m-upload-row" data-status={row.status}>
       {row.preview ? <img className="m-upload-preview" src={row.preview} alt="" /> : <Icon name="folder" />}
       <span className="m-upload-name">{row.file.name}</span>
-      <span className="m-upload-meta">{row.status === 'error' ? row.error : row.status === 'done' ? 'Listo' : row.status === 'cancelled' ? 'Cancelado' : `${row.progress}%`}</span>
-      <span className="m-upload-track" aria-hidden="true"><span className="m-upload-fill" style={{ transform: `scaleX(${row.progress / 100})` }} /></span>
-      {row.status === 'uploading' && <IconButton icon="x" label={`Cancelar ${row.file.name}`} tooltip={false} size="sm" onClick={onCancel} />}
-      {row.status === 'error' && <IconButton icon="play" label={`Reintentar ${row.file.name}`} tooltip={false} size="sm" onClick={onRetry} />}
+      <span className="m-upload-meta">
+        {row.status === 'error'
+          ? row.error
+          : row.status === 'done'
+            ? 'Listo'
+            : row.status === 'cancelled'
+              ? 'Cancelado'
+              : `${row.progress}%`}
+      </span>
+      <span className="m-upload-track" aria-hidden="true">
+        <span className="m-upload-fill" style={{ transform: `scaleX(${row.progress / 100})` }} />
+      </span>
+      {row.status === 'uploading' && (
+        <IconButton icon="x" label={`Cancelar ${row.file.name}`} tooltip={false} size="sm" onClick={onCancel} />
+      )}
+      {row.status === 'error' && (
+        <IconButton icon="play" label={`Reintentar ${row.file.name}`} tooltip={false} size="sm" onClick={onRetry} />
+      )}
     </li>
   );
 }
 
-async function run(row: Row, onUpload: FileUploadProps['onUpload'], setRows: (fn: (rows: Row[]) => Row[]) => void, setLive: (text: string) => void, t: ReturnType<typeof useLocale>['t']) {
+async function run(
+  row: Row,
+  onUpload: FileUploadProps['onUpload'],
+  setRows: (fn: (rows: Row[]) => Row[]) => void,
+  setLive: (text: string) => void,
+  t: ReturnType<typeof useLocale>['t'],
+) {
   const onProgress = (value: number) => {
     const next = Math.max(0, Math.min(100, value));
-    setRows((current) => current.map((item) => item.id === row.id && item.status === 'uploading' ? { ...item, progress: Math.max(item.progress, next) } : item));
+    setRows((current) =>
+      current.map((item) =>
+        item.id === row.id && item.status === 'uploading' ? { ...item, progress: Math.max(item.progress, next) } : item,
+      ),
+    );
     setLive(`${row.file.name}, ${Math.round(next)}%`);
   };
   try {
     await onUpload(row.file, { signal: row.controller.signal, onProgress });
     if (row.controller.signal.aborted) return;
-    setRows((current) => current.map((item) => item.id === row.id && item.status === 'uploading' ? { ...item, status: 'done', progress: 100 } : item));
+    setRows((current) =>
+      current.map((item) =>
+        item.id === row.id && item.status === 'uploading' ? { ...item, status: 'done', progress: 100 } : item,
+      ),
+    );
     setLive(`${row.file.name}, ${t('common.done')}`);
   } catch (error) {
     if (row.controller.signal.aborted) return;
     const message = error instanceof Error ? error.message : t('fileUpload.failed');
-    setRows((current) => current.map((item) => item.id === row.id ? { ...item, status: 'error', error: message } : item));
+    setRows((current) =>
+      current.map((item) => (item.id === row.id ? { ...item, status: 'error', error: message } : item)),
+    );
     setLive(`${row.file.name}, error`);
   }
 }
 
 function mark(setRows: (fn: (rows: Row[]) => Row[]) => void, id: string, patch: Partial<Row>) {
-  setRows((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item));
+  setRows((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)));
 }
 
 function over(event: DragEvent, setDragging: (value: boolean) => void) {
@@ -141,7 +218,8 @@ function over(event: DragEvent, setDragging: (value: boolean) => void) {
 }
 
 function rejectReason(file: File, t: ReturnType<typeof useLocale>['t'], accept?: string, maxSize?: number) {
-  if (maxSize != null && file.size > maxSize) return t('fileUpload.tooLarge', { name: file.name, maxKb: Math.round(maxSize / 1000) });
+  if (maxSize != null && file.size > maxSize)
+    return t('fileUpload.tooLarge', { name: file.name, maxKb: Math.round(maxSize / 1000) });
   if (accept && !accepted(file, accept)) return t('fileUpload.wrongType', { name: file.name, accept });
   return '';
 }

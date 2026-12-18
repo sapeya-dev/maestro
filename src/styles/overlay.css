@@ -19,27 +19,96 @@
 }
 /* Keyframes, not transitions: the overlay mounts inside a portal already in its final state, so a
    transition has no "from" to run; an animation always plays from its first keyframe. */
-.m-overlay[data-status="initial"] { opacity: 0; clip-path: var(--overlay-from); }
-.m-overlay[data-status="open"] { animation: m-overlay-in var(--dur-expand) var(--ease-expand) both; }
-.m-overlay[data-status="close"] { animation: m-overlay-out var(--dur-collapse) var(--ease-collapse) both; }
+.m-overlay[data-status='initial'] {
+  opacity: 0;
+  clip-path: var(--overlay-from);
+}
+.m-overlay[data-status='open'] {
+  animation: m-overlay-in var(--dur-expand) var(--ease-expand) both;
+}
+.m-overlay[data-status='close'] {
+  animation: m-overlay-out var(--dur-collapse) var(--ease-collapse) both;
+}
 @keyframes m-overlay-in {
-  from { opacity: 0; clip-path: var(--overlay-from); }
-  60% { opacity: 1; }
-  to { opacity: 1; clip-path: inset(0 0 0 0 round var(--overlay-radius)); }
+  from {
+    opacity: 0;
+    clip-path: var(--overlay-from);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round var(--overlay-radius));
+  }
 }
 @keyframes m-overlay-out {
-  from { opacity: 1; clip-path: inset(0 0 0 0 round var(--overlay-radius)); }
-  40% { opacity: 1; }
-  to { opacity: 0; clip-path: var(--overlay-from); }
+  from {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round var(--overlay-radius));
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    clip-path: var(--overlay-from);
+  }
 }
 /* Flipped above its trigger: unrolls upwards from the bottom edge instead. */
-.m-overlay[data-side="top"] { --overlay-origin: bottom center; --overlay-from: inset(100% 0 0 0 round var(--overlay-radius)); }
+.m-overlay[data-side='top'] {
+  --overlay-origin: bottom center;
+  --overlay-from: inset(100% 0 0 0 round var(--overlay-radius));
+}
 /* Reduced motion / motion none: a plain fade, no clip, no scale. */
-@keyframes m-overlay-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes m-overlay-fade-out { from { opacity: 1; } to { opacity: 0; } }
-[data-motion="none"] .m-overlay, .m-overlay[data-motion="none"] { clip-path: none; }
-@media (prefers-reduced-motion: reduce) { .m-overlay { clip-path: none !important; } .m-overlay[data-status="open"] { animation-name: m-overlay-fade-in; } .m-overlay[data-status="close"] { animation-name: m-overlay-fade-out; } }
-[data-reduced-motion="true"] .m-overlay, [data-motion="none"] .m-overlay, .m-overlay[data-motion="none"] { clip-path: none !important; }
-[data-reduced-motion="true"] .m-overlay[data-status="open"], [data-motion="none"] .m-overlay[data-status="open"], .m-overlay[data-motion="none"][data-status="open"] { animation-name: m-overlay-fade-in; }
-[data-reduced-motion="true"] .m-overlay[data-status="close"], [data-motion="none"] .m-overlay[data-status="close"], .m-overlay[data-motion="none"][data-status="close"] { animation-name: m-overlay-fade-out; }
-@media (forced-colors: active) { .m-overlay { border-color: CanvasText; } }
+@keyframes m-overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes m-overlay-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+[data-motion='none'] .m-overlay,
+.m-overlay[data-motion='none'] {
+  clip-path: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-overlay {
+    clip-path: none !important;
+  }
+  .m-overlay[data-status='open'] {
+    animation-name: m-overlay-fade-in;
+  }
+  .m-overlay[data-status='close'] {
+    animation-name: m-overlay-fade-out;
+  }
+}
+[data-reduced-motion='true'] .m-overlay,
+[data-motion='none'] .m-overlay,
+.m-overlay[data-motion='none'] {
+  clip-path: none !important;
+}
+[data-reduced-motion='true'] .m-overlay[data-status='open'],
+[data-motion='none'] .m-overlay[data-status='open'],
+.m-overlay[data-motion='none'][data-status='open'] {
+  animation-name: m-overlay-fade-in;
+}
+[data-reduced-motion='true'] .m-overlay[data-status='close'],
+[data-motion='none'] .m-overlay[data-status='close'],
+.m-overlay[data-motion='none'][data-status='close'] {
+  animation-name: m-overlay-fade-out;
+}
+@media (forced-colors: active) {
+  .m-overlay {
+    border-color: CanvasText;
+  }
+}

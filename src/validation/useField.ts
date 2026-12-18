@@ -49,9 +49,12 @@ export function useField<T>({
     validatorsRef.current = validators;
   }, [validators]);
 
-  useEffect(() => () => {
-    abortRef.current?.abort();
-  }, []);
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+    },
+    [],
+  );
 
   const validate = useCallback(async (candidate?: T): Promise<string | undefined> => {
     abortRef.current?.abort();
@@ -89,14 +92,17 @@ export function useField<T>({
     }
   }, []);
 
-  const onChange = useCallback((next: T) => {
-    setValue(next);
-    valueRef.current = next;
-    const shouldValidateLive = mode === 'change' || (mode === 'blur-then-live' && (touched || error !== undefined));
-    if (shouldValidateLive) {
-      void validate(next);
-    }
-  }, [mode, touched, error, validate]);
+  const onChange = useCallback(
+    (next: T) => {
+      setValue(next);
+      valueRef.current = next;
+      const shouldValidateLive = mode === 'change' || (mode === 'blur-then-live' && (touched || error !== undefined));
+      if (shouldValidateLive) {
+        void validate(next);
+      }
+    },
+    [mode, touched, error, validate],
+  );
 
   const onBlur = useCallback(() => {
     setTouched(true);
@@ -105,17 +111,20 @@ export function useField<T>({
     }
   }, [mode, validate]);
 
-  const reset = useCallback((nextInitial?: T) => {
-    abortRef.current?.abort();
-    runIdRef.current += 1;
-    const target = nextInitial !== undefined ? nextInitial : baseline;
-    setBaseline(target);
-    valueRef.current = target;
-    setValue(target);
-    setError(undefined);
-    setTouched(false);
-    setValidating(false);
-  }, [baseline]);
+  const reset = useCallback(
+    (nextInitial?: T) => {
+      abortRef.current?.abort();
+      runIdRef.current += 1;
+      const target = nextInitial !== undefined ? nextInitial : baseline;
+      setBaseline(target);
+      valueRef.current = target;
+      setValue(target);
+      setError(undefined);
+      setTouched(false);
+      setValidating(false);
+    },
+    [baseline],
+  );
 
   return {
     value,

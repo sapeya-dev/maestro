@@ -62,7 +62,12 @@ describe('GooeyActions', () => {
   });
 
   it('nothing sits over the main button: the list layer ignores the pointer, only open actions take it', () => {
-    const css = (import.meta.glob('./GooeyActions.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)['./GooeyActions.css'];
+    const css = (
+      import.meta.glob('./GooeyActions.css', { query: '?raw', import: 'default', eager: true }) as Record<
+        string,
+        string
+      >
+    )['./GooeyActions.css'];
     expect(css).toMatch(/\.m-gooey-list \{ pointer-events: none; \}/);
     expect(css).toMatch(/\.m-gooey-actions\[data-open\] \.m-gooey-action \{ pointer-events: auto; \}/);
     expect(css).toMatch(/\.m-gooey-main \{ z-index: 2; \}/);

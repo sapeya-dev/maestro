@@ -26,7 +26,17 @@ export interface AccountMenuProps {
  * Account menu (topbar avatar, sidebar footer): a round avatar button that opens the Menu
  * (profile marked current, theme submenu, shortcuts, log out). Hit area ≥ 44px (B4.5).
  */
-export function AccountMenu({ name, src, detail, items, showName = false, placement = 'bottom-end', label, className, ref }: AccountMenuProps) {
+export function AccountMenu({
+  name,
+  src,
+  detail,
+  items,
+  showName = false,
+  placement = 'bottom-end',
+  label,
+  className,
+  ref,
+}: AccountMenuProps) {
   const { t } = useLocale();
   const a11y = label ?? t('account.label', { name });
   return (
@@ -35,7 +45,13 @@ export function AccountMenu({ name, src, detail, items, showName = false, placem
       label={a11y}
       items={items}
       trigger={
-        <button ref={ref} type="button" className={cx('m-account', 'm-focus', className)} data-show-name={showName || undefined} aria-label={a11y}>
+        <button
+          ref={ref}
+          type="button"
+          className={cx('m-account', 'm-focus', className)}
+          data-show-name={showName || undefined}
+          aria-label={a11y}
+        >
           <Avatar name={name} src={src} size="sm" aria-hidden="true" />
           {showName && (
             <span className="m-account-text">

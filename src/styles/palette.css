@@ -7,28 +7,40 @@
 :root {
   color-scheme: light dark;
 }
-[data-theme="light"] { color-scheme: light; }
-[data-theme="dark"]  { color-scheme: dark; }
+[data-theme='light'] {
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}
 
 /* Nested [data-theme] recomputes these colours. light-dark() resolves on the element that
    declares the custom property; on :root alone a nested theme inherits the already-used value.
    Portals (Menu, Popover, Tooltip, Dialog, Select) render in body and keep the root theme until #61. */
-:root, [data-theme] {
-
+:root,
+[data-theme] {
   /* ── Constantes ── */
   --white: #ffffff;
   --black: #000000;
-  --black-a1: rgb(0 0 0 / .05);  --black-a2: rgb(0 0 0 / .10);
-  --black-a3: rgb(0 0 0 / .15);  --black-a4: rgb(0 0 0 / .20);
-  --black-a5: rgb(0 0 0 / .30);  --black-a6: rgb(0 0 0 / .40);
-  --black-a7: rgb(0 0 0 / .60);  --black-a8: rgb(0 0 0 / .80);
-  --white-a1: rgb(255 255 255 / .05); --white-a2: rgb(255 255 255 / .10);
-  --white-a3: rgb(255 255 255 / .15); --white-a4: rgb(255 255 255 / .20);
-  --white-a5: rgb(255 255 255 / .30); --white-a6: rgb(255 255 255 / .40);
-  --white-a7: rgb(255 255 255 / .60); --white-a8: rgb(255 255 255 / .80);
+  --black-a1: rgb(0 0 0 / 0.05);
+  --black-a2: rgb(0 0 0 / 0.1);
+  --black-a3: rgb(0 0 0 / 0.15);
+  --black-a4: rgb(0 0 0 / 0.2);
+  --black-a5: rgb(0 0 0 / 0.3);
+  --black-a6: rgb(0 0 0 / 0.4);
+  --black-a7: rgb(0 0 0 / 0.6);
+  --black-a8: rgb(0 0 0 / 0.8);
+  --white-a1: rgb(255 255 255 / 0.05);
+  --white-a2: rgb(255 255 255 / 0.1);
+  --white-a3: rgb(255 255 255 / 0.15);
+  --white-a4: rgb(255 255 255 / 0.2);
+  --white-a5: rgb(255 255 255 / 0.3);
+  --white-a6: rgb(255 255 255 / 0.4);
+  --white-a7: rgb(255 255 255 / 0.6);
+  --white-a8: rgb(255 255 255 / 0.8);
 
   /* ── BASE — Neutros ── */
-  --base-0:  light-dark(#ffffff, #000000);
+  --base-0: light-dark(#ffffff, #000000);
   --base-1: light-dark(#fcfcfc, #0f0f0f);
   --base-2: light-dark(#f6f6f6, #161616);
   --base-3: light-dark(#f0f0f0, #1d1d1d);
@@ -193,70 +205,70 @@
   --pink-contrast: #ffffff;
 
   /* ── Capa semántica: fondos ── */
-  --bg-inset:        var(--base-0);
-  --bg-page:         var(--base-1);
-  --bg-surface:      var(--base-2);
-  --bg-raised:       light-dark(var(--base-0), var(--base-3));
-  --bg-control:      var(--base-3);
-  --bg-control-hover:  var(--base-4);
+  --bg-inset: var(--base-0);
+  --bg-page: var(--base-1);
+  --bg-surface: var(--base-2);
+  --bg-raised: light-dark(var(--base-0), var(--base-3));
+  --bg-control: var(--base-3);
+  --bg-control-hover: var(--base-4);
   --bg-control-active: var(--base-5);
-  --bg-selected:     var(--primary-3);
+  --bg-selected: var(--primary-3);
   --bg-selected-hover: var(--primary-4);
-  --bg-disabled:     var(--base-3);
-  --bg-zebra:        var(--base-2);
-  --bg-skeleton:     var(--base-3);
+  --bg-disabled: var(--base-3);
+  --bg-zebra: var(--base-2);
+  --bg-skeleton: var(--base-3);
   --bg-skeleton-shine: var(--base-4);
-  --bg-scrim:        light-dark(rgb(15 15 15 / .45), rgb(0 0 0 / .65));
-  --bg-glass:        light-dark(rgb(252 252 252 / .72), rgb(15 15 15 / .72));
-  --bg-tooltip:      light-dark(var(--base-12), var(--base-4));
-  --bg-mark:         color-mix(in oklab, var(--warning-9) 35%, transparent);
-  --bg-selection:    color-mix(in oklab, var(--primary-9) 40%, transparent);
+  --bg-scrim: light-dark(rgb(15 15 15 / 0.45), rgb(0 0 0 / 0.65));
+  --bg-glass: light-dark(rgb(252 252 252 / 0.72), rgb(15 15 15 / 0.72));
+  --bg-tooltip: light-dark(var(--base-12), var(--base-4));
+  --bg-mark: color-mix(in oklab, var(--warning-9) 35%, transparent);
+  --bg-selection: color-mix(in oklab, var(--primary-9) 40%, transparent);
 
   /* ── Capa semántica: texto ── */
-  --text-strong:     var(--base-12);
-  --text-primary:    var(--base-11);
-  --text-secondary:  var(--base-10);
-  --text-muted:      var(--base-9);
-  --text-disabled:   var(--base-8);
-  --text-inverse:    var(--base-1);
-  --text-tooltip:    light-dark(var(--base-1), var(--base-12));
-  --text-link:         var(--primary-11);
-  --text-link-hover:   var(--primary-12);
+  --text-strong: var(--base-12);
+  --text-primary: var(--base-11);
+  --text-secondary: var(--base-10);
+  --text-muted: var(--base-9);
+  --text-disabled: var(--base-8);
+  --text-inverse: var(--base-1);
+  --text-tooltip: light-dark(var(--base-1), var(--base-12));
+  --text-link: var(--primary-11);
+  --text-link-hover: var(--primary-12);
   --text-link-visited: var(--accent-11);
 
   /* ── Capa semántica: bordes y foco ── */
-  --border-subtle:   var(--base-6);
-  --border-default:  var(--base-7);
-  --border-strong:   var(--base-8);
+  --border-subtle: var(--base-6);
+  --border-default: var(--base-7);
+  --border-strong: var(--base-8);
   --border-disabled: var(--base-5);
-  --border-focus:    var(--primary-10);
-  --focus-ring:      var(--primary-10);
+  --border-focus: var(--primary-10);
+  --focus-ring: var(--primary-10);
   --focus-ring-danger: var(--danger-10);
   --focus-ring-offset: var(--bg-page);
 
   /* ── Capa semántica: formularios ── */
-  --input-bg:           var(--bg-inset);
-  --input-border:       var(--border-strong);
+  --input-bg: var(--bg-inset);
+  --input-border: var(--border-strong);
   --input-border-hover: var(--base-9);
   --input-border-focus: var(--primary-9);
   --input-border-error: var(--danger-9);
   --input-border-valid: var(--success-9);
-  --input-placeholder:  var(--text-muted);
+  --input-placeholder: var(--text-muted);
 
   /* ── Capa semántica: estados ── */
-  --state-hover:    light-dark(rgb(0 0 0 / .04), rgb(255 255 255 / .06));
-  --state-pressed:  light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .10));
-  --state-focus:    light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .10));
-  --state-dragged:  light-dark(rgb(0 0 0 / .12), rgb(255 255 255 / .14));
-  --opacity-disabled: .45;
+  --state-hover: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06));
+  --state-pressed: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  --state-focus: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  --state-dragged: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.14));
+  --opacity-disabled: 0.45;
 
   /* ── Estado / presencia ── */
-  --status-online:  var(--success-9);
-  --status-away:    var(--warning-9);
-  --status-busy:    var(--danger-9);
+  --status-online: var(--success-9);
+  --status-away: var(--warning-9);
+  --status-busy: var(--danger-9);
   --status-offline: var(--base-9);
   --badge-notification: var(--danger-9);
-  --rating-star:    var(--warning-9);
+  --rating-star: var(--warning-9);
   --rating-star-empty: var(--base-6);
 
   /* ── Sombras — SIN dropshadows ── */
@@ -282,10 +294,10 @@
   --gradient-fade-page: none;
 
   /* ── Tablas ── */
-  --table-header-bg:  var(--base-2);
-  --table-row-hover:  var(--base-3);
+  --table-header-bg: var(--base-2);
+  --table-row-hover: var(--base-3);
   --table-row-selected: var(--primary-3);
-  --table-divider:    var(--border-subtle);
+  --table-divider: var(--border-subtle);
 
   /* ── Scrollbar ── */
   --scrollbar-track: transparent;
@@ -293,41 +305,57 @@
   --scrollbar-thumb-hover: var(--base-8);
 
   /* ── Diff ── */
-  --diff-add-bg:    color-mix(in oklab, var(--success-9) 18%, transparent);
+  --diff-add-bg: color-mix(in oklab, var(--success-9) 18%, transparent);
   --diff-add-gutter: var(--success-5);
-  --diff-del-bg:    color-mix(in oklab, var(--danger-9) 18%, transparent);
+  --diff-del-bg: color-mix(in oklab, var(--danger-9) 18%, transparent);
   --diff-del-gutter: var(--danger-5);
 
   /* ── Sintaxis de código ── */
-  --syntax-bg:        var(--bg-inset);
-  --syntax-text:      var(--base-11);
-  --syntax-comment:   var(--base-9);
+  --syntax-bg: var(--bg-inset);
+  --syntax-text: var(--base-11);
+  --syntax-comment: var(--base-9);
   --syntax-punctuation: var(--base-10);
-  --syntax-keyword:   var(--accent-11);
-  --syntax-function:  var(--primary-11);
-  --syntax-string:    var(--success-11);
-  --syntax-number:    var(--orange-11);
-  --syntax-constant:  var(--pink-11);
-  --syntax-type:      var(--teal-11);
-  --syntax-tag:       var(--danger-11);
+  --syntax-keyword: var(--accent-11);
+  --syntax-function: var(--primary-11);
+  --syntax-string: var(--success-11);
+  --syntax-number: var(--orange-11);
+  --syntax-constant: var(--pink-11);
+  --syntax-type: var(--teal-11);
+  --syntax-tag: var(--danger-11);
   --syntax-attribute: var(--warning-11);
-  --syntax-regex:     var(--lime-11);
-  --syntax-operator:  var(--info-11);
+  --syntax-regex: var(--lime-11);
+  --syntax-operator: var(--info-11);
 
   /* ── Visualización de datos ── */
-  --chart-1: var(--primary-9);  --chart-2: var(--orange-9);
-  --chart-3: var(--success-9);  --chart-4: var(--accent-9);
-  --chart-5: var(--warning-9);  --chart-6: var(--info-9);
-  --chart-7: var(--pink-9);     --chart-8: var(--lime-9);
-  --chart-9: var(--danger-9);   --chart-10: var(--teal-9);
+  --chart-1: var(--primary-9);
+  --chart-2: var(--orange-9);
+  --chart-3: var(--success-9);
+  --chart-4: var(--accent-9);
+  --chart-5: var(--warning-9);
+  --chart-6: var(--info-9);
+  --chart-7: var(--pink-9);
+  --chart-8: var(--lime-9);
+  --chart-9: var(--danger-9);
+  --chart-10: var(--teal-9);
   --chart-other: var(--base-9);
-  --chart-grid: var(--base-5);  --chart-axis: var(--base-8);  --chart-label: var(--text-secondary);
-  --chart-seq-1: var(--primary-3); --chart-seq-2: var(--primary-4); --chart-seq-3: var(--primary-5);
-  --chart-seq-4: var(--primary-6); --chart-seq-5: var(--primary-7); --chart-seq-6: var(--primary-8);
-  --chart-seq-7: var(--primary-9); --chart-seq-8: var(--primary-10);
-  --chart-div-neg-3: var(--danger-9);  --chart-div-neg-2: var(--danger-7);  --chart-div-neg-1: var(--danger-5);
-  --chart-div-mid:   var(--base-5);
-  --chart-div-pos-1: var(--primary-5); --chart-div-pos-2: var(--primary-7); --chart-div-pos-3: var(--primary-9);
+  --chart-grid: var(--base-5);
+  --chart-axis: var(--base-8);
+  --chart-label: var(--text-secondary);
+  --chart-seq-1: var(--primary-3);
+  --chart-seq-2: var(--primary-4);
+  --chart-seq-3: var(--primary-5);
+  --chart-seq-4: var(--primary-6);
+  --chart-seq-5: var(--primary-7);
+  --chart-seq-6: var(--primary-8);
+  --chart-seq-7: var(--primary-9);
+  --chart-seq-8: var(--primary-10);
+  --chart-div-neg-3: var(--danger-9);
+  --chart-div-neg-2: var(--danger-7);
+  --chart-div-neg-1: var(--danger-5);
+  --chart-div-mid: var(--base-5);
+  --chart-div-pos-1: var(--primary-5);
+  --chart-div-pos-2: var(--primary-7);
+  --chart-div-pos-3: var(--primary-9);
 }
 
 /* Low specificity: a theme island repaints inherited ink, and any author rule still wins. */
@@ -338,7 +366,8 @@
 
 /* ── High-contrast preference (C9 / #71) ── */
 @media (prefers-contrast: more) {
-  :root, [data-theme] {
+  :root,
+  [data-theme] {
     --text-primary: var(--base-12);
     --text-secondary: var(--base-11);
     --text-muted: var(--base-10);
@@ -353,7 +382,8 @@
 
 /* ── Forced colors / Windows High Contrast (C9 / #71) ── */
 @media (forced-colors: active) {
-  :root, [data-theme] {
+  :root,
+  [data-theme] {
     --bg-inset: Canvas;
     --bg-page: Canvas;
     --bg-surface: Canvas;
@@ -375,7 +405,17 @@
     --input-border-focus: Highlight;
   }
 
-  :where(button, a, input, select, textarea, [role="button"], [role="tab"], [role="menuitem"], [tabindex]):focus-visible {
+  :where(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [tabindex]
+  ):focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }

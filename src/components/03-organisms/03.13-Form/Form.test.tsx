@@ -42,15 +42,15 @@ describe('Form', () => {
   it('prevents double submission while async submit is pending and clears draft on success', async () => {
     const user = userEvent.setup();
     let resolveSubmit: (() => void) | undefined;
-    const onSubmit = vi.fn(() => new Promise<void>((r) => { resolveSubmit = r; }));
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<void>((r) => {
+          resolveSubmit = r;
+        }),
+    );
 
     render(
-      <Form
-        submitLabel="Create"
-        draftKey="maestro-form-draft"
-        draftValue={{ name: 'Atlas' }}
-        onSubmit={onSubmit}
-      >
+      <Form submitLabel="Create" draftKey="maestro-form-draft" draftValue={{ name: 'Atlas' }} onSubmit={onSubmit}>
         <Input id="f-name" label="Name" defaultValue="Atlas" />
       </Form>,
     );

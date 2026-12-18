@@ -45,7 +45,9 @@ describe('Pagination extras & LoadMore (#23)', () => {
     const store = new Map<string, string>();
     const storage = {
       getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => { store.set(k, v); },
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
     };
     const onPageChange = vi.fn();
     const onPageSizeChange = vi.fn();

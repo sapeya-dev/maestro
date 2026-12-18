@@ -35,7 +35,19 @@ export interface GooeyMorphProps extends Pick<DataApi, 'tone' | 'size' | 'densit
  * The filter is on only during the move. Reduced motion / data-motion="none": the drop jumps, no goo.
  * Keyboard: radiogroup pattern, one tab stop, ← → (mirrored in RTL) Home End.
  */
-export function GooeyMorph({ label, options, value, defaultValue, onValueChange, tone, size, density, motion, ref, className }: GooeyMorphProps) {
+export function GooeyMorph({
+  label,
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  tone,
+  size,
+  density,
+  motion,
+  ref,
+  className,
+}: GooeyMorphProps) {
   const [current, setCurrent] = useControllableState(value, defaultValue ?? options[0]?.value ?? '', onValueChange);
   const root = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -80,17 +92,36 @@ export function GooeyMorph({ label, options, value, defaultValue, onValueChange,
         ghost.classList.add('m-gooey-drop-ghost');
         goo.append(ghost);
         gsap.set(ghost, { x: from.x, y: from.y, width: from.w, height: from.h });
-        gsap.to(ghost, { scale: 0.2, opacity: 0, duration: d * 0.8, ease: 'm-fluid', onComplete: () => ghost.remove() });
+        gsap.to(ghost, {
+          scale: 0.2,
+          opacity: 0,
+          duration: d * 0.8,
+          ease: 'm-fluid',
+          onComplete: () => ghost.remove(),
+        });
       }
       // New drop: leaves the old place stretched along the travel axis (anticipation), then moves
       // to the target and settles; the goo joins it to the shrinking ghost with a neck.
       const horiz = !from || Math.abs(to.x - from.x) >= Math.abs(to.y - from.y);
       const tl = gsap.timeline({
-        onComplete: () => { moving.current = false; goo.querySelectorAll('.m-gooey-drop-ghost').forEach((g) => g.remove()); off?.(); },
+        onComplete: () => {
+          moving.current = false;
+          goo.querySelectorAll('.m-gooey-drop-ghost').forEach((g) => g.remove());
+          off?.();
+        },
       });
       const start = from ?? to;
       tl.set(drop, { x: start.x, y: start.y, width: start.w, height: start.h, opacity: 1, scale: 1 });
-      tl.to(drop, { [horiz ? 'scaleX' : 'scaleY']: 1.25, [horiz ? 'scaleY' : 'scaleX']: 0.85, duration: d * 0.25, ease: 'm-fluid' }, 0);
+      tl.to(
+        drop,
+        {
+          [horiz ? 'scaleX' : 'scaleY']: 1.25,
+          [horiz ? 'scaleY' : 'scaleX']: 0.85,
+          duration: d * 0.25,
+          ease: 'm-fluid',
+        },
+        0,
+      );
       tl.to(drop, { x: to.x, y: to.y, width: to.w, height: to.h, duration: d * 0.6, ease: 'm-fluid' }, d * 0.15);
       tl.to(drop, { scaleX: 1, scaleY: 1, duration: d * 0.35, ease: 'm-fluid' }, d * 0.65);
     },
@@ -127,7 +158,9 @@ export function GooeyMorph({ label, options, value, defaultValue, onValueChange,
     radios[next].focus();
     setCurrent(radios[next].dataset.value!);
   };
-  const focusable = options.some((o) => o.value === current && !o.disabled) ? current : options.find((o) => !o.disabled)?.value;
+  const focusable = options.some((o) => o.value === current && !o.disabled)
+    ? current
+    : options.find((o) => !o.disabled)?.value;
 
   return (
     <div

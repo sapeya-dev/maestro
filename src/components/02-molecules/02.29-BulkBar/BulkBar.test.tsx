@@ -11,10 +11,21 @@ function Probe({ ids }: { ids: string[] }) {
   return (
     <div>
       {ids.map((id) => (
-        <button key={id} type="button" aria-pressed={selection.isSelected(id)} onClick={(event) => selection.toggle(id, event.shiftKey)}>{id}</button>
+        <button
+          key={id}
+          type="button"
+          aria-pressed={selection.isSelected(id)}
+          onClick={(event) => selection.toggle(id, event.shiftKey)}
+        >
+          {id}
+        </button>
       ))}
-      <button type="button" onClick={selection.selectAll}>Todas</button>
-      <button type="button" onClick={selection.clear}>Ninguna</button>
+      <button type="button" onClick={selection.selectAll}>
+        Todas
+      </button>
+      <button type="button" onClick={selection.clear}>
+        Ninguna
+      </button>
       <output>{selection.selected.join(',')}</output>
       <BulkBar
         count={selection.selected.length}
@@ -52,8 +63,12 @@ describe('useSelection', () => {
       const selection = useSelection({ ids: ['a', 'b'], mode: 'single' });
       return (
         <>
-          <button type="button" onClick={() => selection.toggle('a', false)}>a</button>
-          <button type="button" onClick={() => selection.toggle('b', false)}>b</button>
+          <button type="button" onClick={() => selection.toggle('a', false)}>
+            a
+          </button>
+          <button type="button" onClick={() => selection.toggle('b', false)}>
+            b
+          </button>
           <output>{selection.selected.join(',')}</output>
         </>
       );
@@ -69,7 +84,14 @@ describe('BulkBar', () => {
   it('announces the count, puts the destructive action last, and Escape clears, axe', async () => {
     const onClear = vi.fn();
     const { baseElement } = render(
-      <BulkBar count={3} onClear={onClear} actions={[{ id: 'go', label: 'Archivar', onSelect: () => {} }, { id: 'del', label: 'Eliminar 3', tone: 'danger', onSelect: () => {} }]} />,
+      <BulkBar
+        count={3}
+        onClear={onClear}
+        actions={[
+          { id: 'go', label: 'Archivar', onSelect: () => {} },
+          { id: 'del', label: 'Eliminar 3', tone: 'danger', onSelect: () => {} },
+        ]}
+      />,
     );
     expect(screen.getByRole('status')).toHaveTextContent('3 selected');
     const buttons = screen.getAllByRole('button');

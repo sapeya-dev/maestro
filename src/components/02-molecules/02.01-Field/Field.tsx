@@ -1,4 +1,12 @@
-import { cloneElement, isValidElement, useId, type ComponentProps, type ReactElement, type ReactNode, type Ref } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useId,
+  type ComponentProps,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { FieldMessage } from '../../01-atoms/01.10-FieldMessage/FieldMessage';
@@ -39,7 +47,18 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'ref' | 'childre
  * The line is a polite live region, so a new error is read without moving focus.
  */
 export function Field({
-  children, hint, error, success, required, disabled, reserve = true, size, density, className, ref, ...rest
+  children,
+  hint,
+  error,
+  success,
+  required,
+  disabled,
+  reserve = true,
+  size,
+  density,
+  className,
+  ref,
+  ...rest
 }: FieldProps) {
   const auto = useId();
   if (!isValidElement(children)) return null;

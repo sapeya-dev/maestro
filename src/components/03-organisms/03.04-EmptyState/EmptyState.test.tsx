@@ -42,7 +42,12 @@ describe('EmptyState', () => {
   it('keeps a single primary when an action is already passed', () => {
     const onClear = vi.fn();
     render(
-      <EmptyState variant="no-results" title="Sin coincidencias" onClear={onClear} action={<Button>Buscar de nuevo</Button>} />,
+      <EmptyState
+        variant="no-results"
+        title="Sin coincidencias"
+        onClear={onClear}
+        action={<Button>Buscar de nuevo</Button>}
+      />,
     );
     expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Buscar de nuevo' })).toBeInTheDocument();
@@ -63,9 +68,7 @@ describe('EmptyState', () => {
   });
 
   it('replaces the default glyph and accepts density, size and a heading level', () => {
-    render(
-      <EmptyState title="Vacío" level={3} density="compact" size="sm" icon={<span data-slot="art" />} />,
-    );
+    render(<EmptyState title="Vacío" level={3} density="compact" size="sm" icon={<span data-slot="art" />} />);
     const root = document.querySelector('.m-empty')!;
     expect(root.querySelector('[data-icon]')).toBeNull();
     expect(root.querySelector('[data-slot="art"]')).not.toBeNull();
@@ -75,7 +78,11 @@ describe('EmptyState', () => {
   });
 
   it('stays readable in RTL and drops the entrance when motion is reduced', () => {
-    render(<div dir="rtl"><EmptyState title="فارغ" action={<Button>إنشاء</Button>} /></div>);
+    render(
+      <div dir="rtl">
+        <EmptyState title="فارغ" action={<Button>إنشاء</Button>} />
+      </div>,
+    );
     expect(screen.getByRole('heading', { name: 'فارغ' })).toBeInTheDocument();
     expect(css).toMatch(/padding-inline|margin-inline/);
     expect(css).not.toMatch(/margin-left|padding-left|margin-right|padding-right/);

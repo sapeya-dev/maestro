@@ -30,7 +30,9 @@ describe('AccountMenu', () => {
   });
 
   it('showName keeps the visible name inside the accessible name (2.5.3)', () => {
-    render(<AccountMenu name="Nefer Labrada" detail="nefer@morse.es" showName items={[{ id: 'p', label: 'Perfil' }]} />);
+    render(
+      <AccountMenu name="Nefer Labrada" detail="nefer@morse.es" showName items={[{ id: 'p', label: 'Perfil' }]} />,
+    );
     const btn = screen.getByRole('button', { name: /Nefer Labrada/ });
     expect(btn).toHaveTextContent('nefer@morse.es');
   });

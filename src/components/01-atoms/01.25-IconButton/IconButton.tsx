@@ -6,7 +6,10 @@ import { Icon, type IconSource } from '../01.22-Icon/Icon';
 import { Tooltip } from '../01.20-Tooltip/Tooltip';
 import './IconButton.css';
 
-export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'iconStart' | 'iconEnd' | 'aria-label' | 'asChild'> {
+export interface IconButtonProps extends Omit<
+  ButtonProps,
+  'children' | 'iconStart' | 'iconEnd' | 'aria-label' | 'asChild'
+> {
   icon: IconSource;
   /** Required (V5 poka-yoke): an icon-only button always has an accessible name. */
   label: string;
@@ -36,7 +39,8 @@ export function IconButton({
   ref,
   ...rest
 }: IconButtonProps) {
-  const active = status === 'success' ? 'success' : status === 'error' ? 'error' : pressed && iconPressed ? 'pressed' : 'base';
+  const active =
+    status === 'success' ? 'success' : status === 'error' ? 'error' : pressed && iconPressed ? 'pressed' : 'base';
   const button = (
     <Button
       {...rest}
@@ -49,7 +53,9 @@ export function IconButton({
     >
       <span className="m-iconbtn-stack" aria-hidden="true">
         <Icon name={icon} className="m-iconbtn-glyph" data-active={active === 'base' || undefined} />
-        {iconPressed && <Icon name={iconPressed} className="m-iconbtn-glyph" data-active={active === 'pressed' || undefined} />}
+        {iconPressed && (
+          <Icon name={iconPressed} className="m-iconbtn-glyph" data-active={active === 'pressed' || undefined} />
+        )}
         <Icon name="check" className="m-iconbtn-glyph" data-active={active === 'success' || undefined} />
         <Icon name="x" className="m-iconbtn-glyph" data-active={active === 'error' || undefined} />
       </span>

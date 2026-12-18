@@ -6,7 +6,14 @@ import { Link } from './Link';
 
 describe('Link', () => {
   it('is a link; external adds safe rel, icon and spoken note', async () => {
-    const { container } = render(<p>Lee <Link href="https://example.com" external>la guía</Link></p>);
+    const { container } = render(
+      <p>
+        Lee{' '}
+        <Link href="https://example.com" external>
+          la guía
+        </Link>
+      </p>,
+    );
     const a = screen.getByRole('link', { name: /la guía.*new tab/ });
     expect(a).toHaveAttribute('target', '_blank');
     expect(a).toHaveAttribute('rel', 'noopener noreferrer');
@@ -14,7 +21,11 @@ describe('Link', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
   it('asChild styles the child element', () => {
-    render(<Link asChild><a href="/x">Ir</a></Link>);
+    render(
+      <Link asChild>
+        <a href="/x">Ir</a>
+      </Link>,
+    );
     expect(screen.getByRole('link', { name: 'Ir' })).toHaveClass('m-link');
   });
   it('is reachable by keyboard', async () => {

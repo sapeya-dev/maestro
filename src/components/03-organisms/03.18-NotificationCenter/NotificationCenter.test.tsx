@@ -17,12 +17,7 @@ describe('NotificationCenter (#46)', () => {
     const onMarkAllRead = vi.fn();
 
     const { container } = render(
-      <NotificationCenter
-        items={sample}
-        unreadCount={120}
-        onMarkRead={onMarkRead}
-        onMarkAllRead={onMarkAllRead}
-      />,
+      <NotificationCenter items={sample} unreadCount={120} onMarkRead={onMarkRead} onMarkAllRead={onMarkAllRead} />,
     );
 
     expect(screen.getByText('99+')).toBeInTheDocument();

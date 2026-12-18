@@ -25,18 +25,61 @@
     scale var(--dur-fast) var(--ease-out);
 }
 /* B4.5: icon side (leading icon or the visible check) gets .125em less padding; logical, so RTL follows. */
-.m-chip:is(:has(> .m-chip-icon), [data-selected]) { padding-inline-start: calc(var(--chip-pad) - var(--icon-side-trim)); }
-.m-chip-icon { display: block; flex: none; }
-.m-chip[data-size="sm"] { --chip-h: var(--control-xs); --chip-pad: var(--space-2); font-size: var(--text-xs); line-height: var(--lh-xs); }
-.m-chip[data-size="lg"] { --chip-h: var(--control-md); --chip-pad: var(--space-4); font-size: var(--text-md); line-height: var(--lh-md); }
-.m-chip[data-kind="toggle"] { cursor: pointer; }
-.m-chip[data-kind="toggle"]::after { content: ""; position: absolute; inset: min(0px, calc((var(--chip-h) - var(--hit-target)) / 2)) 0; }
-@media (hover: hover) { .m-chip[data-kind="toggle"]:hover:not(:disabled) { background: var(--bg-control-hover); } }
-.m-chip[data-kind="toggle"]:active:not(:disabled) { scale: var(--press-scale); }
-.m-chip[data-selected] { border-color: var(--tone-border); background: var(--tone-soft); color: var(--tone-text); }
-.m-chip:not([data-tone])[data-selected] { border-color: var(--primary-7); background: var(--primary-3); color: var(--primary-11); }
-@media (hover: hover) { .m-chip[data-selected]:hover:not(:disabled) { background: var(--tone-soft-hover); } }
-.m-chip:disabled, .m-chip[data-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.m-chip:is(:has(> .m-chip-icon), [data-selected]) {
+  padding-inline-start: calc(var(--chip-pad) - var(--icon-side-trim));
+}
+.m-chip-icon {
+  display: block;
+  flex: none;
+}
+.m-chip[data-size='sm'] {
+  --chip-h: var(--control-xs);
+  --chip-pad: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+.m-chip[data-size='lg'] {
+  --chip-h: var(--control-md);
+  --chip-pad: var(--space-4);
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+}
+.m-chip[data-kind='toggle'] {
+  cursor: pointer;
+}
+.m-chip[data-kind='toggle']::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((var(--chip-h) - var(--hit-target)) / 2)) 0;
+}
+@media (hover: hover) {
+  .m-chip[data-kind='toggle']:hover:not(:disabled) {
+    background: var(--bg-control-hover);
+  }
+}
+.m-chip[data-kind='toggle']:active:not(:disabled) {
+  scale: var(--press-scale);
+}
+.m-chip[data-selected] {
+  border-color: var(--tone-border);
+  background: var(--tone-soft);
+  color: var(--tone-text);
+}
+.m-chip:not([data-tone])[data-selected] {
+  border-color: var(--primary-7);
+  background: var(--primary-3);
+  color: var(--primary-11);
+}
+@media (hover: hover) {
+  .m-chip[data-selected]:hover:not(:disabled) {
+    background: var(--tone-soft-hover);
+  }
+}
+.m-chip:disabled,
+.m-chip[data-disabled] {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
 
 /* The check takes no space when hidden and grows in (interpolate-size where supported) */
 .m-chip-check {
@@ -46,7 +89,7 @@
   margin-inline-end: calc(-1 * var(--icon-gap));
   overflow: hidden;
   opacity: 0;
-  scale: .4;
+  scale: 0.4;
   transition:
     inline-size var(--dur-fast) var(--ease-in),
     margin var(--dur-fast) var(--ease-in),
@@ -65,7 +108,13 @@
     scale var(--dur-base) var(--ease-spring);
 }
 
-.m-chip[data-kind="tag"] { gap: var(--space-1); padding-inline-end: var(--space-1); background: var(--tone-soft); border-color: transparent; color: var(--tone-text); }
+.m-chip[data-kind='tag'] {
+  gap: var(--space-1);
+  padding-inline-end: var(--space-1);
+  background: var(--tone-soft);
+  border-color: transparent;
+  color: var(--tone-text);
+}
 .m-chip-remove {
   will-change: transform; /* own compositor layer: press scale never re-rasterizes the label */
   position: relative;
@@ -79,8 +128,20 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out);
 }
-.m-chip-remove::after { content: ""; position: absolute; inset: calc((var(--chip-h) - var(--space-2) - var(--hit-target)) / 2); }
-@media (hover: hover) { .m-chip-remove:hover { background: var(--tone-soft-hover); } }
-.m-chip-remove:active { scale: var(--press-scale); }
+.m-chip-remove::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--chip-h) - var(--space-2) - var(--hit-target)) / 2);
+}
+@media (hover: hover) {
+  .m-chip-remove:hover {
+    background: var(--tone-soft-hover);
+  }
+}
+.m-chip-remove:active {
+  scale: var(--press-scale);
+}

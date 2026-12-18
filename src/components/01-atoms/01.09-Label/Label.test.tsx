@@ -5,7 +5,14 @@ import { Label } from './Label';
 
 describe('Label', () => {
   it('names its control and speaks the required mark', async () => {
-    const { container } = render(<><Label htmlFor="n" requirement="required">Nombre</Label><input id="n" /></>);
+    const { container } = render(
+      <>
+        <Label htmlFor="n" requirement="required">
+          Nombre
+        </Label>
+        <input id="n" />
+      </>,
+    );
     expect(screen.getByRole('textbox', { name: /Nombre.*required/ })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });

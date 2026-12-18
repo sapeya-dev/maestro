@@ -4,7 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { email, fromSafeParse, minLength, required, useField, useForm, type SafeParseLike } from './index';
 
-function FieldHarness({ asyncCheck }: { asyncCheck?: (v: string, signal: AbortSignal) => Promise<string | undefined> }) {
+function FieldHarness({
+  asyncCheck,
+}: {
+  asyncCheck?: (v: string, signal: AbortSignal) => Promise<string | undefined>;
+}) {
   const field = useField({
     initialValue: '',
     validators: [

@@ -27,11 +27,7 @@ function toTimestamp(input: Date | number | string): number {
 }
 
 /** Formats a number using `Intl.NumberFormat`. */
-export function formatNumber(
-  value: number,
-  locale = 'en',
-  options?: Intl.NumberFormatOptions,
-): string {
+export function formatNumber(value: number, locale = 'en', options?: Intl.NumberFormatOptions): string {
   return new Intl.NumberFormat(locale, options).format(value);
 }
 
@@ -50,11 +46,7 @@ export function formatCurrency(
 }
 
 /** Formats a ratio (0..1) as a percentage using `Intl.NumberFormat`. */
-export function formatPercent(
-  value: number,
-  locale = 'en',
-  options?: Omit<Intl.NumberFormatOptions, 'style'>,
-): string {
+export function formatPercent(value: number, locale = 'en', options?: Omit<Intl.NumberFormatOptions, 'style'>): string {
   return new Intl.NumberFormat(locale, {
     ...options,
     style: 'percent',
@@ -80,21 +72,13 @@ export function formatCompactNumber(
 }
 
 /** Formats a date or timestamp using `Intl.DateTimeFormat`. Pass `timeZone` for SSR determinism. */
-export function formatDate(
-  value: Date | number | string,
-  locale = 'en',
-  options?: Intl.DateTimeFormatOptions,
-): string {
+export function formatDate(value: Date | number | string, locale = 'en', options?: Intl.DateTimeFormatOptions): string {
   const date = value instanceof Date ? value : new Date(value);
   return new Intl.DateTimeFormat(locale, options).format(date);
 }
 
 /** Formats a list of strings using `Intl.ListFormat`. */
-export function formatList(
-  items: readonly string[],
-  locale = 'en',
-  options?: Intl.ListFormatOptions,
-): string {
+export function formatList(items: readonly string[], locale = 'en', options?: Intl.ListFormatOptions): string {
   return new Intl.ListFormat(locale, options).format(items);
 }
 
@@ -129,12 +113,7 @@ export function createCollator(
 }
 
 /** Compares two strings with a locale-aware collator. */
-export function compareText(
-  a: string,
-  b: string,
-  locale = 'en',
-  options?: Intl.CollatorOptions,
-): number {
+export function compareText(a: string, b: string, locale = 'en', options?: Intl.CollatorOptions): number {
   return createCollator(locale, options).compare(a, b);
 }
 
@@ -147,9 +126,7 @@ export function parseLocaleNumber(raw: string, locale = 'en'): number | null {
   const group = parts.find((p) => p.type === 'group')?.value ?? '';
   const decimal = parts.find((p) => p.type === 'decimal')?.value ?? '.';
 
-  let normalized = trimmed
-    .replace(/[\u00A0\u202F\s]/g, '')
-    .replace(/[\u2212]/g, '-');
+  let normalized = trimmed.replace(/[\u00A0\u202F\s]/g, '').replace(/[\u2212]/g, '-');
   if (group) {
     const cleanGroup = group.replace(/[\u00A0\u202F\s]/g, '');
     if (cleanGroup) normalized = normalized.split(cleanGroup).join('');

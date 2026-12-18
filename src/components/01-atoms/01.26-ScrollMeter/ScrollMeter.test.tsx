@@ -13,8 +13,18 @@ const css = cssRaw.replace(/\/\*[\s\S]*?\*\//g, '');
 
 // jsdom has no layout: geometry comes from data attributes through prototype getters.
 const num = (el: HTMLElement, k: string) => Number(el.dataset[k] ?? 0);
-Object.defineProperty(HTMLElement.prototype, 'scrollHeight', { configurable: true, get() { return num(this as HTMLElement, 'sh'); } });
-Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get() { return num(this as HTMLElement, 'ch'); } });
+Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
+  configurable: true,
+  get() {
+    return num(this as HTMLElement, 'sh');
+  },
+});
+Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+  configurable: true,
+  get() {
+    return num(this as HTMLElement, 'ch');
+  },
+});
 const raf = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 
 function Sticky({ size, view }: { size: number; view: number }) {
@@ -42,9 +52,16 @@ describe('ScrollMeter', () => {
     const fill = meter.firstElementChild as HTMLElement;
     expect(meter.getAttribute('aria-hidden')).toBe('true');
     expect(meter.dataset.driver).toBe('js');
-    for (const [top, expected] of [[0, 0], [150, 0.5], [300, 1]] as const) {
+    for (const [top, expected] of [
+      [0, 0],
+      [150, 0.5],
+      [300, 1],
+    ] as const) {
       scroller.scrollTop = top;
-      await act(async () => { scroller.dispatchEvent(new Event('scroll')); await raf(); });
+      await act(async () => {
+        scroller.dispatchEvent(new Event('scroll'));
+        await raf();
+      });
       expect(fill.style.transform).toBe(`scaleX(${expected})`);
     }
   });
@@ -69,7 +86,14 @@ describe('ScrollMeter', () => {
   });
 
   it('Tabs get a horizontal meter driven by the tablist scroll', () => {
-    const { container } = render(<Tabs defaultValue="a"><TabList label="t"><Tab value="a">A</Tab><Tab value="b">B</Tab></TabList></Tabs>);
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabList label="t">
+          <Tab value="a">A</Tab>
+          <Tab value="b">B</Tab>
+        </TabList>
+      </Tabs>,
+    );
     const meter = container.querySelector<HTMLElement>('.m-scroll-meter')!;
     expect(meter.dataset.axis).toBe('x');
     expect(meter.dataset.mode).toBe('overlay');
@@ -77,7 +101,15 @@ describe('ScrollMeter', () => {
   });
 
   it('hides native scrollbars on every scroll container and animates only transform', () => {
-    for (const sel of ['.m-textarea .m-field-control', '.m-menu', '.m-select-list', '.m-select-options', '.m-dialog', '.m-sidebar-body', '.m-tablist']) {
+    for (const sel of [
+      '.m-textarea .m-field-control',
+      '.m-menu',
+      '.m-select-list',
+      '.m-select-options',
+      '.m-dialog',
+      '.m-sidebar-body',
+      '.m-tablist',
+    ]) {
       expect(scrollCss).toContain(sel);
     }
     expect(scrollCss).toMatch(/scrollbar-width:\s*none/);

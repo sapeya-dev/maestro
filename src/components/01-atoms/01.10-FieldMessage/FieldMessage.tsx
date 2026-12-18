@@ -15,14 +15,26 @@ export interface FieldMessageProps extends Omit<ComponentProps<'p'>, 'ref'> {
 }
 
 const iconFor: Record<NonNullable<FieldMessageProps['tone']>, IconName> = {
-  neutral: 'info', info: 'info', danger: 'warning', success: 'circle-check', warning: 'warning',
+  neutral: 'info',
+  info: 'info',
+  danger: 'warning',
+  success: 'circle-check',
+  warning: 'warning',
 };
 
 /**
  * Hint or error under a field. Icon first, then text (E10): meaning is never colour alone.
  * Errors say what failed and how to fix it (B10) and are announced politely.
  */
-export function FieldMessage({ id, tone = 'neutral', reserve = true, className, children, ref, ...rest }: FieldMessageProps) {
+export function FieldMessage({
+  id,
+  tone = 'neutral',
+  reserve = true,
+  className,
+  children,
+  ref,
+  ...rest
+}: FieldMessageProps) {
   const empty = children == null || children === '';
   return (
     <p

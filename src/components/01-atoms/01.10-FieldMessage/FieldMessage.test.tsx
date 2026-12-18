@@ -5,7 +5,14 @@ import { FieldMessage } from './FieldMessage';
 
 describe('FieldMessage', () => {
   it('describes a field, has an icon and is polite for errors', async () => {
-    const { container } = render(<><input aria-label="Email" aria-describedby="e" /><FieldMessage id="e" tone="danger">Falta la @. Escribe nombre@dominio.com</FieldMessage></>);
+    const { container } = render(
+      <>
+        <input aria-label="Email" aria-describedby="e" />
+        <FieldMessage id="e" tone="danger">
+          Falta la @. Escribe nombre@dominio.com
+        </FieldMessage>
+      </>,
+    );
     expect(screen.getByRole('textbox')).toHaveAccessibleDescription(/Falta la @/);
     const msg = container.querySelector('#e')!;
     expect(msg).toHaveAttribute('aria-live', 'polite');

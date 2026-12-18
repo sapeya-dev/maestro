@@ -12,9 +12,16 @@ import './Input.css';
 type InputMode = ComponentProps<'input'>['inputMode'];
 
 /** C4.2: the type picks the right mobile keyboard and autocomplete hint. */
-const inputModeByType: Partial<Record<string, InputMode>> = { email: 'email', tel: 'tel', url: 'url', number: 'decimal', search: 'search' };
+const inputModeByType: Partial<Record<string, InputMode>> = {
+  email: 'email',
+  tel: 'tel',
+  url: 'url',
+  number: 'decimal',
+  search: 'search',
+};
 
-export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'ref' | 'placeholder'>, Omit<DataApi, 'tone'> {
+export interface InputProps
+  extends Omit<ComponentProps<'input'>, 'size' | 'ref' | 'placeholder'>, Omit<DataApi, 'tone'> {
   /** Floating label (E1). Required: a placeholder is never the only label. */
   label: string;
   /** Shown as "(opcional)" in the label (C4.7: mark the rarer case; `required` shows "*"). */
@@ -40,7 +47,10 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'ref'
 }
 
 export function Input({
-  label, required, optional = false, optionalText: optionalTextProp,
+  label,
+  required,
+  optional = false,
+  optionalText: optionalTextProp,
   shape,
   size,
   density,
@@ -135,8 +145,14 @@ export function Input({
         {ghost && (
           <span className="m-field-ghost" aria-hidden="true">
             {ghost.map((w, i) => (
-              <span key={i} className="m-field-ghost-word" style={{ '--i': i } as CSSProperties}
-                onAnimationEnd={i === ghost.length - 1 ? () => setGhost(null) : undefined}>{w}</span>
+              <span
+                key={i}
+                className="m-field-ghost-word"
+                style={{ '--i': i } as CSSProperties}
+                onAnimationEnd={i === ghost.length - 1 ? () => setGhost(null) : undefined}
+              >
+                {w}
+              </span>
             ))}
           </span>
         )}
@@ -144,7 +160,11 @@ export function Input({
           {label}
           {/* Visible mark; the native `required` already tells assistive tech, so the star is
               hidden from it (no double "obligatorio"). Shape + text, never colour alone. */}
-          {required && <span className="m-field-required" aria-hidden="true">*</span>}
+          {required && (
+            <span className="m-field-required" aria-hidden="true">
+              *
+            </span>
+          )}
           {optional && !required && <span className="m-field-optional"> ({optionalText})</span>}
         </label>
       </div>

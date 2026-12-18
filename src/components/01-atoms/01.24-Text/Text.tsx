@@ -3,10 +3,19 @@ import type { Tone } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import './Text.css';
 
-export type TextVariant = 'display' | 'title' | 'heading' | 'body' | 'body-sm' | 'caption' | 'overline' | 'label' | 'code';
+export type TextVariant =
+  'display' | 'title' | 'heading' | 'body' | 'body-sm' | 'caption' | 'overline' | 'label' | 'code';
 
 const defaultTag: Record<TextVariant, ElementType> = {
-  display: 'h1', title: 'h2', heading: 'h3', body: 'p', 'body-sm': 'p', caption: 'span', overline: 'span', label: 'span', code: 'code',
+  display: 'h1',
+  title: 'h2',
+  heading: 'h3',
+  body: 'p',
+  'body-sm': 'p',
+  caption: 'span',
+  overline: 'span',
+  label: 'span',
+  code: 'code',
 };
 
 export interface TextProps extends Omit<ComponentProps<'p'>, 'ref'> {
@@ -23,7 +32,18 @@ export interface TextProps extends Omit<ComponentProps<'p'>, 'ref'> {
 }
 
 /** Typography on the token scale (C7). */
-export function Text({ variant = 'body', as, tone, weight, tabular, truncate, align, className, ref, ...rest }: TextProps) {
+export function Text({
+  variant = 'body',
+  as,
+  tone,
+  weight,
+  tabular,
+  truncate,
+  align,
+  className,
+  ref,
+  ...rest
+}: TextProps) {
   const Tag = (as ?? defaultTag[variant]) as 'p';
   return (
     <Tag

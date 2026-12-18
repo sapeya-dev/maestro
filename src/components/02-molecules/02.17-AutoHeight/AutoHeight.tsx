@@ -26,13 +26,24 @@ export function AutoHeight({ motion, className, style, children, ref, ...rest }:
     if (typeof ResizeObserver === 'undefined') return () => cancelAnimationFrame(frame);
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => { ro.disconnect(); cancelAnimationFrame(frame); };
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (
-    <div {...rest} ref={ref} className={cx('m-autoheight', className)} {...dataApi({ motion })} data-ready={ready || undefined}
-      style={{ ...style, '--h': height == null ? 'auto' : height + 'px' } as CSSProperties}>
-      <div ref={inner} className="m-autoheight-inner">{children}</div>
+    <div
+      {...rest}
+      ref={ref}
+      className={cx('m-autoheight', className)}
+      {...dataApi({ motion })}
+      data-ready={ready || undefined}
+      style={{ ...style, '--h': height == null ? 'auto' : height + 'px' } as CSSProperties}
+    >
+      <div ref={inner} className="m-autoheight-inner">
+        {children}
+      </div>
     </div>
   );
 }

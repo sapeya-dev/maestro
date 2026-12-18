@@ -60,8 +60,21 @@ export interface TopbarProps extends Pick<DataApi, 'density' | 'motion'> {
  * Motion: Flip for the folder tab, CSS for the pill hover indicator.
  */
 export function Topbar({
-  variant = 'folder', label, brand, items, current, onNavigate, endItems = [], cta, actions, joinTo, menuLabel: menuLabelProp,
-  density, motion, className, ref,
+  variant = 'folder',
+  label,
+  brand,
+  items,
+  current,
+  onNavigate,
+  endItems = [],
+  cta,
+  actions,
+  joinTo,
+  menuLabel: menuLabelProp,
+  density,
+  motion,
+  className,
+  ref,
 }: TopbarProps) {
   const { t } = useLocale();
   const menuLabel = menuLabelProp ?? t('topbar.menu');
@@ -120,7 +133,9 @@ export function Topbar({
         onFocus={(e) => variant === 'pill' && point(e.currentTarget, it.id)}
       >
         {it.icon && <Icon name={it.icon} size="sm" />}
-        <span className="m-topbar-text" data-text={it.label}>{it.label}</span>
+        <span className="m-topbar-text" data-text={it.label}>
+          {it.label}
+        </span>
       </a>
     </li>
   );
@@ -132,38 +147,44 @@ export function Topbar({
         <a href={brand.href} className="m-topbar-brand m-focus" aria-label={brand.label}>
           {brand.logo ?? <Icon name={brand.icon ?? 'compass'} size="md" />}
         </a>
-        {all.length > 0 && <nav aria-label={label} className="m-topbar-nav">
-          <div
-            ref={list}
-            className="m-topbar-track"
-            onPointerLeave={() => setHovered(null)}
-            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHovered(null)}
-            data-hovering={hovered != null || undefined}
-          >
-            <ul className="m-topbar-links">
-              {items.map(link)}
-              {endItems.length > 0 && <li className="m-topbar-divider" aria-hidden="true" />}
-              {endItems.map(link)}
-            </ul>
-            <span ref={bar} className={cx('m-topbar-current', variant === 'folder' && 'm-folder-shape')} aria-hidden="true" />
-            {variant === 'pill' && <span ref={hover} className="m-topbar-hover" aria-hidden="true" />}
-          </div>
-          <div className="m-topbar-compact">
-            <Menu
-              placement="bottom-start"
-              label={label}
-              trigger={<IconButton icon="menu" label={menuLabel} variant="ghost" />}
-              items={all.map((it) => ({
-                id: it.id,
-                label: it.label,
-                icon: it.icon,
-                disabled: it.disabled,
-                current: it.id === current,
-                onSelect: () => (onNavigate ? onNavigate(it.id) : window.location.assign(it.href)),
-              }))}
-            />
-          </div>
-        </nav>}
+        {all.length > 0 && (
+          <nav aria-label={label} className="m-topbar-nav">
+            <div
+              ref={list}
+              className="m-topbar-track"
+              onPointerLeave={() => setHovered(null)}
+              onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHovered(null)}
+              data-hovering={hovered != null || undefined}
+            >
+              <ul className="m-topbar-links">
+                {items.map(link)}
+                {endItems.length > 0 && <li className="m-topbar-divider" aria-hidden="true" />}
+                {endItems.map(link)}
+              </ul>
+              <span
+                ref={bar}
+                className={cx('m-topbar-current', variant === 'folder' && 'm-folder-shape')}
+                aria-hidden="true"
+              />
+              {variant === 'pill' && <span ref={hover} className="m-topbar-hover" aria-hidden="true" />}
+            </div>
+            <div className="m-topbar-compact">
+              <Menu
+                placement="bottom-start"
+                label={label}
+                trigger={<IconButton icon="menu" label={menuLabel} variant="ghost" />}
+                items={all.map((it) => ({
+                  id: it.id,
+                  label: it.label,
+                  icon: it.icon,
+                  disabled: it.disabled,
+                  current: it.id === current,
+                  onSelect: () => (onNavigate ? onNavigate(it.id) : window.location.assign(it.href)),
+                }))}
+              />
+            </div>
+          </nav>
+        )}
         {(cta || actions) && (
           <div className="m-topbar-end">
             {cta && (

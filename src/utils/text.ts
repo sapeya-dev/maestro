@@ -1,5 +1,9 @@
 /** Lowercase and strip accents so "espana" finds "España". */
-export const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+export const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
 
 /** Index ranges of `query` inside `text` (accent- and case-insensitive), for highlighting. */
 export function matchRanges(text: string, query: string): [number, number][] {

@@ -9,14 +9,14 @@ describe('Gooey molecules v1 public API contract (#63)', () => {
   it('exports GooeyActions, GooeyMorph and GooeySearch from root and renders cleanly during SSR', () => {
     const html = renderToString(
       <div>
-        <GooeyActions
-          label="Quick create"
-          actions={[{ id: 'new', label: 'New doc', icon: 'plus' }]}
-        />
+        <GooeyActions label="Quick create" actions={[{ id: 'new', label: 'New doc', icon: 'plus' }]} />
         <GooeyMorph
           label="View mode"
           defaultValue="a"
-          options={[{ value: 'a', label: 'List' }, { value: 'b', label: 'Grid' }]}
+          options={[
+            { value: 'a', label: 'List' },
+            { value: 'b', label: 'Grid' },
+          ]}
         />
         <GooeySearch label="Search" />
       </div>,
@@ -32,14 +32,14 @@ describe('Gooey molecules v1 public API contract (#63)', () => {
       const user = userEvent.setup();
       const { container } = render(
         <div>
-          <GooeyActions
-            label="Actions"
-            actions={[{ id: 'a1', label: 'Upload', icon: 'upload' }]}
-          />
+          <GooeyActions label="Actions" actions={[{ id: 'a1', label: 'Upload', icon: 'upload' }]} />
           <GooeyMorph
             label="Mode"
             defaultValue="list"
-            options={[{ value: 'list', label: 'List' }, { value: 'grid', label: 'Grid' }]}
+            options={[
+              { value: 'list', label: 'List' },
+              { value: 'grid', label: 'Grid' },
+            ]}
           />
         </div>,
       );

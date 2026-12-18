@@ -1,4 +1,13 @@
-import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { useBusyGate } from '../../../hooks/useBusyGate';
 import { useHold } from '../../../hooks/useHold';
 import { useLocale } from '../../../i18n';
@@ -49,7 +58,11 @@ function renderIcon(icon: IconSource | ReactNode, side: 'start' | 'end', hold: b
   if (icon == null || icon === false) return null;
   if (hold && icon === 'trash') return <HoldTrash />;
   if (isSource(icon)) return <Icon name={icon} className={`m-btn-icon m-btn-icon-${side}`} />;
-  return <span className={`m-btn-icon m-btn-icon-${side}`} aria-hidden="true">{icon}</span>;
+  return (
+    <span className={`m-btn-icon m-btn-icon-${side}`} aria-hidden="true">
+      {icon}
+    </span>
+  );
 }
 
 export function Button({
@@ -111,10 +124,13 @@ export function Button({
   // …and shows for --dur-success-hold, then the button returns to its label.
   useEffect(() => {
     if (result === 'idle') return;
-    const t = window.setTimeout(() => {
-      setResult('idle');
-      onStatusEnd?.();
-    }, ms('--dur-success-hold', self.current));
+    const t = window.setTimeout(
+      () => {
+        setResult('idle');
+        onStatusEnd?.();
+      },
+      ms('--dur-success-hold', self.current),
+    );
     return () => window.clearTimeout(t);
   }, [result]); // eslint-disable-line react-hooks/exhaustive-deps
 

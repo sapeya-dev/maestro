@@ -9,12 +9,23 @@
   border-radius: var(--surface-radius);
   background: var(--bg-surface);
   color: var(--text-primary);
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
 }
-.m-surface[data-variant="raised"]  { background: var(--bg-raised); }
-.m-surface[data-variant="outline"] { background: transparent; }
-.m-surface[data-variant="inset"]   { background: var(--bg-inset); }
-.m-surface[data-tone]:not([data-danger]) { background: var(--tone-subtle); border-color: var(--tone-border); }
+.m-surface[data-variant='raised'] {
+  background: var(--bg-raised);
+}
+.m-surface[data-variant='outline'] {
+  background: transparent;
+}
+.m-surface[data-variant='inset'] {
+  background: var(--bg-inset);
+}
+.m-surface[data-tone]:not([data-danger]) {
+  background: var(--tone-subtle);
+  border-color: var(--tone-border);
+}
 
 /* E2 Variant 1 (default): diagonal stripes across the whole zone, content on a solid panel.
    E2 Variant 2: a stripe band on top (dense settings pages).
@@ -30,7 +41,10 @@
 
    RTL: neither the diagonal nor the drift is mirrored (physical left/translate). Hazard stripes
    are a graphic convention; mirroring would make the two locales look like different states. */
-.m-surface[data-danger] { border-color: var(--danger-7); overflow: hidden; }
+.m-surface[data-danger] {
+  border-color: var(--danger-7);
+  overflow: hidden;
+}
 .m-surface-stripes {
   --stripe-a: var(--stripe-line);
   --stripe-b: var(--stripe-ground);
@@ -45,24 +59,48 @@
   background: var(--stripe-b);
   animation: m-stripes-drift var(--dur-stripes) linear infinite;
 }
-@keyframes m-stripes-drift { from { translate: 0 0; } to { translate: var(--stripe-period) 0; } }
+@keyframes m-stripes-drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--stripe-period) 0;
+  }
+}
 .m-surface-stripes[data-paused],
-.m-surface[data-danger]:is(:hover, :focus-within) > .m-surface-stripes { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .m-surface-stripes { animation: none; } }
-[data-reduced-motion="true"] .m-surface-stripes,
-[data-motion="none"] .m-surface-stripes { animation: none; }
+.m-surface[data-danger]:is(:hover, :focus-within) > .m-surface-stripes {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-surface-stripes {
+    animation: none;
+  }
+}
+[data-reduced-motion='true'] .m-surface-stripes,
+[data-motion='none'] .m-surface-stripes {
+  animation: none;
+}
 
-.m-surface-stripes-fill { fill: var(--stripe-b); }
-.m-surface-stripes-line { fill: var(--stripe-a); }
-.m-surface[data-danger="full"] > :not(.m-surface-stripes) { position: relative; z-index: 1; }
+.m-surface-stripes-fill {
+  fill: var(--stripe-b);
+}
+.m-surface-stripes-line {
+  fill: var(--stripe-a);
+}
+.m-surface[data-danger='full'] > :not(.m-surface-stripes) {
+  position: relative;
+  z-index: 1;
+}
 /* Nested radius (E7): inner = max(outer − frame − border, --radius-min). Never a hand-picked number. */
 .m-surface-panel {
   padding: var(--space-4);
   border-radius: max(calc(var(--surface-radius) - var(--surface-pad) - var(--border-w, 0px)), var(--radius-min));
   background: var(--bg-surface);
 }
-.m-surface[data-danger="band"] { padding-block-start: calc(var(--surface-pad) + var(--stripe-band-height)); }
-.m-surface[data-danger="band"] .m-surface-stripes {
+.m-surface[data-danger='band'] {
+  padding-block-start: calc(var(--surface-pad) + var(--stripe-band-height));
+}
+.m-surface[data-danger='band'] .m-surface-stripes {
   bottom: auto;
   height: var(--stripe-band-height);
 }
@@ -76,19 +114,29 @@
   line-height: var(--lh-sm);
   font-weight: var(--weight-semibold);
 }
-@media (forced-colors: active) { .m-surface[data-danger] { border: var(--border-width) solid CanvasText; } }
+@media (forced-colors: active) {
+  .m-surface[data-danger] {
+    border: var(--border-width) solid CanvasText;
+  }
+}
 
 /* E11: notch for a badge stacked on the top-start corner. All from one measure (--check). */
 .m-surface[data-notch] {
-  --check: var(--icon-lg);                         /* badge diameter */
-  --gap: var(--space-1);                           /* badge to border */
-  --r: calc(var(--check) / 2 + var(--gap));        /* notch radius */
-  --c: calc(var(--r) * 1.41421356);                /* a rounded diamond corner's arc centre sits at (c, c) */
+  --check: var(--icon-lg); /* badge diameter */
+  --gap: var(--space-1); /* badge to border */
+  --r: calc(var(--check) / 2 + var(--gap)); /* notch radius */
+  --c: calc(var(--r) * 1.41421356); /* a rounded diamond corner's arc centre sits at (c, c) */
   border: var(--border-width) solid var(--border-default);
-  border-shape: polygon(round var(--r),
-    0 var(--c), var(--c) calc(var(--c) * 2),
-    calc(var(--c) * 2) var(--c), var(--c) 0,
-    100% 0, 100% 100%, 0 100%);
+  border-shape: polygon(
+    round var(--r),
+    0 var(--c),
+    var(--c) calc(var(--c) * 2),
+    calc(var(--c) * 2) var(--c),
+    var(--c) 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
   padding-inline-start: calc(var(--c) * 2);
 }
 .m-surface-notch-badge {
@@ -104,11 +152,21 @@
 @supports not (border-shape: circle(50%)) {
   .m-surface[data-notch] {
     border-radius: var(--surface-radius);
-    mask: radial-gradient(circle at var(--c) var(--c), transparent var(--r), var(--black) calc(var(--r) + var(--space-px)));
+    mask: radial-gradient(
+      circle at var(--c) var(--c),
+      transparent var(--r),
+      var(--black) calc(var(--r) + var(--space-px))
+    );
   }
   .m-surface[data-notch]:dir(rtl) {
-    mask: radial-gradient(circle at calc(100% - var(--c)) var(--c), transparent var(--r), var(--black) calc(var(--r) + var(--space-px)));
+    mask: radial-gradient(
+      circle at calc(100% - var(--c)) var(--c),
+      transparent var(--r),
+      var(--black) calc(var(--r) + var(--space-px))
+    );
   }
   /* The badge is inside the masked box: lift it out of the cut-out */
-  .m-surface-notch-badge { z-index: var(--z-raised); }
+  .m-surface-notch-badge {
+    z-index: var(--z-raised);
+  }
 }

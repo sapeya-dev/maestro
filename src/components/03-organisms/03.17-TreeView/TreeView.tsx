@@ -80,54 +80,61 @@ export function TreeView({
     });
   }, []);
 
-  const selectNode = useCallback((id: string) => {
-    if (controlledSelected === undefined) setUncontrolledSelected(id);
-    onSelect?.(id);
-  }, [controlledSelected, onSelect]);
+  const selectNode = useCallback(
+    (id: string) => {
+      if (controlledSelected === undefined) setUncontrolledSelected(id);
+      onSelect?.(id);
+    },
+    [controlledSelected, onSelect],
+  );
 
-  const handleKeyDown = useCallback((entry: FlatEntry, event: KeyboardEvent<HTMLDivElement>) => {
-    const idx = visible.findIndex((v) => v.node.id === entry.node.id);
-    if (idx < 0) return;
+  const handleKeyDown = useCallback(
+    (entry: FlatEntry, event: KeyboardEvent<HTMLDivElement>) => {
+      const idx = visible.findIndex((v) => v.node.id === entry.node.id);
+      if (idx < 0) return;
 
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      const next = visible[idx + 1];
-      if (next) focusNode(next.node.id);
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      const prev = visible[idx - 1];
-      if (prev) focusNode(prev.node.id);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      if (entry.hasChildren && !expanded.has(entry.node.id)) {
-        toggleExpand(entry.node.id);
-      } else if (entry.hasChildren && entry.node.children?.[0]) {
-        focusNode(entry.node.children[0].id);
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        const next = visible[idx + 1];
+        if (next) focusNode(next.node.id);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        const prev = visible[idx - 1];
+        if (prev) focusNode(prev.node.id);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        if (entry.hasChildren && !expanded.has(entry.node.id)) {
+          toggleExpand(entry.node.id);
+        } else if (entry.hasChildren && entry.node.children?.[0]) {
+          focusNode(entry.node.children[0].id);
+        }
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        if (entry.hasChildren && expanded.has(entry.node.id)) {
+          toggleExpand(entry.node.id);
+        } else if (entry.parentId) {
+          focusNode(entry.parentId);
+        }
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        if (visible[0]) focusNode(visible[0].node.id);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        const last = visible[visible.length - 1];
+        if (last) focusNode(last.node.id);
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        selectNode(entry.node.id);
+      } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const char = event.key.toLowerCase();
+        const match =
+          visible.find((v, i) => i > idx && v.node.label.toLowerCase().startsWith(char)) ??
+          visible.find((v) => v.node.label.toLowerCase().startsWith(char));
+        if (match) focusNode(match.node.id);
       }
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      if (entry.hasChildren && expanded.has(entry.node.id)) {
-        toggleExpand(entry.node.id);
-      } else if (entry.parentId) {
-        focusNode(entry.parentId);
-      }
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      if (visible[0]) focusNode(visible[0].node.id);
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      const last = visible[visible.length - 1];
-      if (last) focusNode(last.node.id);
-    } else if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      selectNode(entry.node.id);
-    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      const char = event.key.toLowerCase();
-      const match = visible.find((v, i) => i > idx && v.node.label.toLowerCase().startsWith(char))
-        ?? visible.find((v) => v.node.label.toLowerCase().startsWith(char));
-      if (match) focusNode(match.node.id);
-    }
-  }, [visible, expanded, focusNode, toggleExpand, selectNode]);
+    },
+    [visible, expanded, focusNode, toggleExpand, selectNode],
+  );
 
   const renderBranch = (branch: ReadonlyArray<TreeNode>, parentId: string | null) =>
     branch.map((node) => {

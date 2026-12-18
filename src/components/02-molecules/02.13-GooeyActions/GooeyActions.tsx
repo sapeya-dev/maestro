@@ -42,8 +42,19 @@ export interface GooeyActionsProps extends Pick<DataApi, 'tone' | 'size' | 'dens
  * action closes. Outside pointerdown closes.
  */
 export function GooeyActions({
-  label, icon = 'plus', actions, direction = 'up', open: openProp, defaultOpen = false, onOpenChange,
-  tone, size, density, motion, ref, className,
+  label,
+  icon = 'plus',
+  actions,
+  direction = 'up',
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  tone,
+  size,
+  density,
+  motion,
+  ref,
+  className,
 }: GooeyActionsProps) {
   const [inner, setInner] = useState(defaultOpen);
   const open = openProp ?? inner;
@@ -66,7 +77,11 @@ export function GooeyActions({
       const blobs = [...goo.querySelectorAll<HTMLElement>('.m-gooey-blob:not(.m-gooey-blob-main)')];
       const ctrls = [...el.querySelectorAll<HTMLElement>('.m-gooey-action')];
       const rtl = getComputedStyle(el).direction === 'rtl';
-      const gap = parseFloat(getComputedStyle(el).getPropertyValue('--gooey-gap')) * (getComputedStyle(el).getPropertyValue('--gooey-gap').includes('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
+      const gap =
+        parseFloat(getComputedStyle(el).getPropertyValue('--gooey-gap')) *
+        (getComputedStyle(el).getPropertyValue('--gooey-gap').includes('rem')
+          ? parseFloat(getComputedStyle(document.documentElement).fontSize)
+          : 1);
       // Measured, not read from the token: --gooey-step is a calc() that getComputedStyle may not resolve.
       const mainBlob = goo.querySelector<HTMLElement>('.m-gooey-blob-main')!;
       const d = (mainBlob.offsetHeight + (blobs[0]?.offsetHeight ?? 0)) / 2;
@@ -78,20 +93,66 @@ export function GooeyActions({
       gsap.killTweensOf([...blobs, ...ctrls]);
       const targets = (i: number) => ({ [axis]: open ? sign * (d + gap) * (i + 1) : 0 });
       if (instant) {
-        blobs.forEach((b, i) => { gsap.set(b, { ...targets(i), scale: open ? 1 : 0.4, opacity: open ? 1 : 0 }); });
-        ctrls.forEach((c, i) => { gsap.set(c, { ...targets(i), opacity: open ? 1 : 0 }); });
+        blobs.forEach((b, i) => {
+          gsap.set(b, { ...targets(i), scale: open ? 1 : 0.4, opacity: open ? 1 : 0 });
+        });
+        ctrls.forEach((c, i) => {
+          gsap.set(c, { ...targets(i), opacity: open ? 1 : 0 });
+        });
         return;
       }
       const off = gooEnabled(goo) ? gooOn(goo) : null;
       const tl = gsap.timeline({ onComplete: () => off?.() });
       const stag = sec('--dur-stagger', el);
       if (open) {
-        tl.to(blobs, { ...{ [axis]: (i: number) => sign * (d + gap) * (i + 1) }, scale: 1, opacity: 1, duration: sec('--dur-expand-fluid', el), ease: 'm-fluid', stagger: stag }, 0);
-        tl.to(ctrls, { ...{ [axis]: (i: number) => sign * (d + gap) * (i + 1) }, opacity: 1, duration: sec('--dur-expand-fluid', el), ease: 'm-fluid', stagger: stag }, 0);
+        tl.to(
+          blobs,
+          {
+            ...{ [axis]: (i: number) => sign * (d + gap) * (i + 1) },
+            scale: 1,
+            opacity: 1,
+            duration: sec('--dur-expand-fluid', el),
+            ease: 'm-fluid',
+            stagger: stag,
+          },
+          0,
+        );
+        tl.to(
+          ctrls,
+          {
+            ...{ [axis]: (i: number) => sign * (d + gap) * (i + 1) },
+            opacity: 1,
+            duration: sec('--dur-expand-fluid', el),
+            ease: 'm-fluid',
+            stagger: stag,
+          },
+          0,
+        );
       } else {
         // Close: faster, ease-in (M18); last action returns first.
-        tl.to(blobs, { [axis]: 0, scale: 0.4, opacity: 0, duration: sec('--dur-collapse-fluid', el), ease: 'm-fluid', stagger: { each: stag, from: 'end' } }, 0);
-        tl.to(ctrls, { [axis]: 0, opacity: 0, duration: sec('--dur-collapse-fluid', el), ease: 'm-fluid', stagger: { each: stag, from: 'end' } }, 0);
+        tl.to(
+          blobs,
+          {
+            [axis]: 0,
+            scale: 0.4,
+            opacity: 0,
+            duration: sec('--dur-collapse-fluid', el),
+            ease: 'm-fluid',
+            stagger: { each: stag, from: 'end' },
+          },
+          0,
+        );
+        tl.to(
+          ctrls,
+          {
+            [axis]: 0,
+            opacity: 0,
+            duration: sec('--dur-collapse-fluid', el),
+            ease: 'm-fluid',
+            stagger: { each: stag, from: 'end' },
+          },
+          0,
+        );
       }
     },
     [open, direction, actions.length],
@@ -129,8 +190,20 @@ export function GooeyActions({
     if (at < 0) return;
     const vertical = direction === 'up' || direction === 'down';
     const rtl = getComputedStyle(root.current!).direction === 'rtl';
-    const fwd = vertical ? (direction === 'up' ? 'ArrowUp' : 'ArrowDown') : (direction === 'end') !== rtl ? 'ArrowRight' : 'ArrowLeft';
-    const back = vertical ? (direction === 'up' ? 'ArrowDown' : 'ArrowUp') : (direction === 'end') !== rtl ? 'ArrowLeft' : 'ArrowRight';
+    const fwd = vertical
+      ? direction === 'up'
+        ? 'ArrowUp'
+        : 'ArrowDown'
+      : (direction === 'end') !== rtl
+        ? 'ArrowRight'
+        : 'ArrowLeft';
+    const back = vertical
+      ? direction === 'up'
+        ? 'ArrowDown'
+        : 'ArrowUp'
+      : (direction === 'end') !== rtl
+        ? 'ArrowLeft'
+        : 'ArrowRight';
     let next = -1;
     if (e.key === fwd) next = (at + 1) % items.length;
     else if (e.key === back) next = (at - 1 + items.length) % items.length;
@@ -153,7 +226,9 @@ export function GooeyActions({
     >
       <div ref={layer} className="m-goo-layer m-gooey-layer" aria-hidden="true">
         <span className="m-gooey-blob m-gooey-blob-main" />
-        {actions.map((a) => <span key={a.id} className="m-gooey-blob" />)}
+        {actions.map((a) => (
+          <span key={a.id} className="m-gooey-blob" />
+        ))}
       </div>
       <div className="m-gooey-controls">
         <button
@@ -186,7 +261,9 @@ export function GooeyActions({
               }}
             >
               <Icon name={a.icon} size="sm" />
-              <span className="m-gooey-action-label" aria-hidden="true">{a.label}</span>
+              <span className="m-gooey-action-label" aria-hidden="true">
+                {a.label}
+              </span>
             </button>
           ))}
         </div>
@@ -194,4 +271,3 @@ export function GooeyActions({
     </div>
   );
 }
-

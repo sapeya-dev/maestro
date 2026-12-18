@@ -9,9 +9,7 @@ test.describe('Reduced motion and data-motion levels (#67)', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openShowcase(page);
 
-    const matchesReduce = await page.evaluate(() =>
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    );
+    const matchesReduce = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     expect(matchesReduce).toBe(true);
 
     // Verify all three data-motion levels apply cleanly on documentElement

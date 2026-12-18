@@ -8,7 +8,8 @@ import { ScrollMeter } from '../01.26-ScrollMeter/ScrollMeter';
 import '../../../styles/field.css';
 import './Textarea.css';
 
-export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'ref' | 'placeholder' | 'rows' | 'cols'>, Omit<DataApi, 'tone'> {
+export interface TextareaProps
+  extends Omit<ComponentProps<'textarea'>, 'ref' | 'placeholder' | 'rows' | 'cols'>, Omit<DataApi, 'tone'> {
   /** Floating label (E1). */
   label: string;
   /** Shown as "(opcional)" in the label (C4.7: mark the rarer case; `required` shows "*"). */
@@ -36,7 +37,10 @@ export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'ref' | 
  * (CSS field-sizing: content, with a measured JS fallback) or, with `fill`, takes the container's.
  */
 export function Textarea({
-  label, required, optional = false, optionalText: optionalTextProp,
+  label,
+  required,
+  optional = false,
+  optionalText: optionalTextProp,
   size,
   density,
   motion,
@@ -114,7 +118,11 @@ export function Textarea({
           {label}
           {/* Visible mark; the native `required` already tells assistive tech, so the star is
               hidden from it (no double "obligatorio"). Shape + text, never colour alone. */}
-          {required && <span className="m-field-required" aria-hidden="true">*</span>}
+          {required && (
+            <span className="m-field-required" aria-hidden="true">
+              *
+            </span>
+          )}
           {optional && !required && <span className="m-field-optional"> ({optionalText})</span>}
         </label>
       </div>

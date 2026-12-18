@@ -22,17 +22,10 @@ test.describe('Browser-level axe accessibility audit (#73)', () => {
         if ((await section.count()) === 0) continue;
         await section.first().scrollIntoViewIfNeeded();
 
-        const results = await new AxeBuilder({ page })
-          .include(selector)
-          .disableRules(['color-contrast'])
-          .analyze();
+        const results = await new AxeBuilder({ page }).include(selector).disableRules(['color-contrast']).analyze();
 
-        const severe = results.violations.filter(
-          (v) => v.impact === 'critical' || v.impact === 'serious',
-        );
-        expect(
-          severe.map((v) => `${selector}: [${v.impact}] ${v.id} - ${v.help}`),
-        ).toEqual([]);
+        const severe = results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+        expect(severe.map((v) => `${selector}: [${v.impact}] ${v.id} - ${v.help}`)).toEqual([]);
       }
     });
   }

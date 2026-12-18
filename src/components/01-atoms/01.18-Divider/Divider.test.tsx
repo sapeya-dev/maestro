@@ -5,7 +5,13 @@ import { Divider } from './Divider';
 
 describe('Divider', () => {
   it('is a separator with orientation; labelled variant', async () => {
-    const { container } = render(<><Divider /><Divider orientation="vertical" /><Divider label="o" /></>);
+    const { container } = render(
+      <>
+        <Divider />
+        <Divider orientation="vertical" />
+        <Divider label="o" />
+      </>,
+    );
     const seps = screen.getAllByRole('separator');
     expect(seps).toHaveLength(3);
     expect(seps[1]).toHaveAttribute('aria-orientation', 'vertical');

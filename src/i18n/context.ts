@@ -9,8 +9,7 @@ export interface LocaleContextValue {
   readonly t: (key: MessageKey, values?: MessageValues) => string;
 }
 
-const defaultTranslate = (key: MessageKey, values?: MessageValues) =>
-  formatMessage(enMessages[key], values, 'en');
+const defaultTranslate = (key: MessageKey, values?: MessageValues) => formatMessage(enMessages[key], values, 'en');
 
 export const LocaleContext = createContext<LocaleContextValue>({
   locale: 'en',

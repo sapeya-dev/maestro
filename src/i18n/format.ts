@@ -39,11 +39,7 @@ function resolvePlural(name: string, body: string, values: MessageValues, locale
  * Formats an ICU-like message string with named placeholders (`{name}`) and
  * `{count, plural, one {...} other {...}}` blocks using `Intl.PluralRules`.
  */
-export function formatMessage(
-  template: string,
-  values?: MessageValues,
-  locale = 'en',
-): string {
+export function formatMessage(template: string, values?: MessageValues, locale = 'en'): string {
   if (!values) return template;
 
   let output = '';

@@ -14,16 +14,35 @@ export interface LabelProps extends Omit<ComponentProps<'label'>, 'ref'>, Pick<D
 }
 
 /** Stand-alone label for controls that are not floating-label fields (sliders, groups, custom widgets). */
-export function Label({ requirement, optionalText: optionalTextProp, requiredText: requiredTextProp, disabled, size, tone, className, children, ref, ...rest }: LabelProps) {
+export function Label({
+  requirement,
+  optionalText: optionalTextProp,
+  requiredText: requiredTextProp,
+  disabled,
+  size,
+  tone,
+  className,
+  children,
+  ref,
+  ...rest
+}: LabelProps) {
   const { t } = useLocale();
   const optionalText = optionalTextProp ?? t('common.optional');
   const requiredText = requiredTextProp ?? t('common.required');
   return (
-    <label {...rest} ref={ref} className={cx('m-label', className)} {...dataApi({ size, tone })} data-disabled={disabled || undefined}>
+    <label
+      {...rest}
+      ref={ref}
+      className={cx('m-label', className)}
+      {...dataApi({ size, tone })}
+      data-disabled={disabled || undefined}
+    >
       {children}
       {requirement === 'required' && (
         <>
-          <span className="m-label-mark" aria-hidden="true">*</span>
+          <span className="m-label-mark" aria-hidden="true">
+            *
+          </span>
           <span className="m-sr-only">({requiredText})</span>
         </>
       )}

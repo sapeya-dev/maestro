@@ -40,7 +40,9 @@ describe('Slider', () => {
 
   it('magnetic stops: arrows jump stop to stop and a release snaps to the nearest', async () => {
     const onCommit = vi.fn();
-    const { container } = render(<Slider label="Calidad" stops={[0, 25, 50, 100]} defaultValue={25} onValueCommit={onCommit} />);
+    const { container } = render(
+      <Slider label="Calidad" stops={[0, 25, 50, 100]} defaultValue={25} onValueCommit={onCommit} />,
+    );
     const thumb = screen.getByRole('slider');
     expect(container.querySelectorAll('.m-slider-stop')).toHaveLength(4);
     thumb.focus();

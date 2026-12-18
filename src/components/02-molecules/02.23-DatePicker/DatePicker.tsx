@@ -44,7 +44,22 @@ export function DateRangePicker(props: Omit<DatePickerProps, 'mode'>) {
 }
 
 function SinglePicker({
-  label, value, defaultValue, onValueChange, name, locale: localeProp, min, max, error, sheet, today, size, density, motion = 'subtle', className, ref,
+  label,
+  value,
+  defaultValue,
+  onValueChange,
+  name,
+  locale: localeProp,
+  min,
+  max,
+  error,
+  sheet,
+  today,
+  size,
+  density,
+  motion = 'subtle',
+  className,
+  ref,
 }: DatePickerProps) {
   const { locale: ctxLocale, t } = useLocale();
   const locale = localeProp ?? ctxLocale;
@@ -66,23 +81,76 @@ function SinglePicker({
   return (
     <div ref={ref} className={cx('m-date', className)} {...dataApi({ size, density, motion })}>
       <div className="m-date-row">
-        <Input ref={input} label={label} value={text} invalid={!!message} autoComplete="off"
-          onChange={(event) => { setText(event.target.value); onValueChange?.(parseDate(event.target.value)); }}
-          onKeyDown={(event) => { if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); } }}
+        <Input
+          ref={input}
+          label={label}
+          value={text}
+          invalid={!!message}
+          autoComplete="off"
+          onChange={(event) => {
+            setText(event.target.value);
+            onValueChange?.(parseDate(event.target.value));
+          }}
+          onKeyDown={(event) => {
+            if (event.altKey && event.key === 'ArrowDown') {
+              event.preventDefault();
+              setOpen(true);
+            }
+          }}
         />
-        <IconButton icon="calendar" label={t('datePicker.choose', { label })} tooltip={false} variant="outline" onClick={() => setOpen(true)} />
+        <IconButton
+          icon="calendar"
+          label={t('datePicker.choose', { label })}
+          tooltip={false}
+          variant="outline"
+          onClick={() => setOpen(true)}
+        />
       </div>
       <p className="m-date-echo">{parsed && !blocked ? echoDate(parsed, locale) : ''}</p>
-      {message && <p className="m-date-error" role="alert">{message}</p>}
+      {message && (
+        <p className="m-date-error" role="alert">
+          {message}
+        </p>
+      )}
       {name && <input type="hidden" name={name} value={parsed && !blocked ? isoDate(parsed) : ''} />}
-      <PickerFrame open={open} onOpenChange={setOpen} sheet={sheet} label={label} onClose={() => input.current?.focus()}>
-        <Calendar locale={locale} min={min} max={max} today={today} value={parsed} onValueChange={(next) => commit(next as CalendarDay)} />
+      <PickerFrame
+        open={open}
+        onOpenChange={setOpen}
+        sheet={sheet}
+        label={label}
+        onClose={() => input.current?.focus()}
+      >
+        <Calendar
+          locale={locale}
+          min={min}
+          max={max}
+          today={today}
+          value={parsed}
+          onValueChange={(next) => commit(next as CalendarDay)}
+        />
       </PickerFrame>
     </div>
   );
 }
 
-function RangePicker({ label, value, defaultValue, onValueChange, name, locale: localeProp, min, max, error, sheet, today, size, density, motion = 'subtle', className, ref }: DatePickerProps) {
+function RangePicker({
+  label,
+  value,
+  defaultValue,
+  onValueChange,
+  name,
+  locale: localeProp,
+  min,
+  max,
+  error,
+  sheet,
+  today,
+  size,
+  density,
+  motion = 'subtle',
+  className,
+  ref,
+}: DatePickerProps) {
   const { locale: ctxLocale, t } = useLocale();
   const locale = localeProp ?? ctxLocale;
   const clock = today ?? localToday();
@@ -94,26 +162,69 @@ function RangePicker({ label, value, defaultValue, onValueChange, name, locale: 
   const apply = (next: CalendarRange) => {
     if (value === undefined) setInner(next);
     onValueChange?.(next);
-    if (next.end) { setOpen(false); input.current?.focus(); }
+    if (next.end) {
+      setOpen(false);
+      input.current?.focus();
+    }
   };
   return (
     <div ref={ref} className={cx('m-date', className)} {...dataApi({ size, density, motion })}>
       <div className="m-date-row">
-        <Input ref={input} label={label} value={text} readOnly invalid={!!error}
-          onKeyDown={(event) => { if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); } }}
+        <Input
+          ref={input}
+          label={label}
+          value={text}
+          readOnly
+          invalid={!!error}
+          onKeyDown={(event) => {
+            if (event.altKey && event.key === 'ArrowDown') {
+              event.preventDefault();
+              setOpen(true);
+            }
+          }}
         />
-        <IconButton icon="calendar" label={t('datePicker.choose', { label })} tooltip={false} variant="outline" onClick={() => setOpen(true)} />
+        <IconButton
+          icon="calendar"
+          label={t('datePicker.choose', { label })}
+          tooltip={false}
+          variant="outline"
+          onClick={() => setOpen(true)}
+        />
       </div>
-      <p className="m-date-echo">{range?.start && range.end ? `${echoDate(range.start, locale)} – ${echoDate(range.end, locale)}` : ''}</p>
-      {error && <p className="m-date-error" role="alert">{error}</p>}
+      <p className="m-date-echo">
+        {range?.start && range.end ? `${echoDate(range.start, locale)} – ${echoDate(range.end, locale)}` : ''}
+      </p>
+      {error && (
+        <p className="m-date-error" role="alert">
+          {error}
+        </p>
+      )}
       {name && <input type="hidden" name={name} value={range?.start ? isoDate(range.start) : ''} />}
       {name && <input type="hidden" name={`${name}-end`} value={range?.end ? isoDate(range.end) : ''} />}
-      <PickerFrame open={open} onOpenChange={setOpen} sheet={sheet} label={label} onClose={() => input.current?.focus()}>
+      <PickerFrame
+        open={open}
+        onOpenChange={setOpen}
+        sheet={sheet}
+        label={label}
+        onClose={() => input.current?.focus()}
+      >
         <div className="m-date-presets">
-          <Button type="button" size="sm" variant="ghost" onClick={() => apply({ start: clock, end: clock })}>Hoy</Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => apply(lastDays(clock, 7))}>Últimos 7 días</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => apply({ start: clock, end: clock })}>
+            Hoy
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => apply(lastDays(clock, 7))}>
+            Últimos 7 días
+          </Button>
         </div>
-        <Calendar mode="range" locale={locale} min={min} max={max} today={clock} value={range} onValueChange={(next) => apply(next as CalendarRange)} />
+        <Calendar
+          mode="range"
+          locale={locale}
+          min={min}
+          max={max}
+          today={clock}
+          value={range}
+          onValueChange={(next) => apply(next as CalendarRange)}
+        />
       </PickerFrame>
     </div>
   );
@@ -124,19 +235,36 @@ function localToday(): CalendarDay {
   return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
 }
 
-function PickerFrame({ open, onOpenChange, sheet, label, onClose, children }: {
-  open: boolean; onOpenChange: (open: boolean) => void; sheet?: boolean; label: string; onClose: () => void; children: ReactNode;
+function PickerFrame({
+  open,
+  onOpenChange,
+  sheet,
+  label,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  sheet?: boolean;
+  label: string;
+  onClose: () => void;
+  children: ReactNode;
 }) {
   const { t } = useLocale();
   const narrow = useNarrow();
   const titleId = useId();
-  const close = (next: boolean) => { onOpenChange(next); if (!next) onClose(); };
+  const close = (next: boolean) => {
+    onOpenChange(next);
+    if (!next) onClose();
+  };
   if (sheet || narrow) {
     if (!open) return null;
     return (
       <div className="m-date-sheet" role="dialog" aria-labelledby={titleId}>
         <div className="m-date-sheet-bar">
-          <h2 id={titleId} className="m-date-sheet-title">{label}</h2>
+          <h2 id={titleId} className="m-date-sheet-title">
+            {label}
+          </h2>
           <IconButton icon="x" label={t('common.close')} tooltip={false} onClick={() => close(false)} />
         </div>
         {children}
@@ -144,7 +272,12 @@ function PickerFrame({ open, onOpenChange, sheet, label, onClose, children }: {
     );
   }
   return (
-    <Popover open={open} onOpenChange={close} label={label} trigger={<button type="button" className="m-date-anchor" tabIndex={-1} aria-label={label} />}>
+    <Popover
+      open={open}
+      onOpenChange={close}
+      label={label}
+      trigger={<button type="button" className="m-date-anchor" tabIndex={-1} aria-label={label} />}
+    >
       {children}
     </Popover>
   );

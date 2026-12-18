@@ -6,7 +6,8 @@ import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms/01.01-Button/Button';
 import './Pagination.css';
 
-export interface LoadMoreProps extends Omit<ComponentProps<'div'>, 'ref'>, Pick<DataApi, 'size' | 'density' | 'motion'> {
+export interface LoadMoreProps
+  extends Omit<ComponentProps<'div'>, 'ref'>, Pick<DataApi, 'size' | 'density' | 'motion'> {
   /** Number of items currently shown. */
   loaded: number;
   /** Total number of items available. */
@@ -51,7 +52,9 @@ export function LoadMore({
 
   return (
     <div {...rest} ref={ref} className={cx('m-load-more', className)} {...dataApi({ size, density, motion })}>
-      <p className="m-pagination-summary" role="status" aria-live="polite">{summary}</p>
+      <p className="m-pagination-summary" role="status" aria-live="polite">
+        {summary}
+      </p>
       {hasMore && (
         <Button variant="outline" size={size} density={density} motion={motion} loading={loading} onClick={onLoadMore}>
           {buttonLabel ?? t('pagination.loadMore')}

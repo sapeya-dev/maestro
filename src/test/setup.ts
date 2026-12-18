@@ -32,8 +32,12 @@ Object.defineProperty(window, 'matchMedia', {
     matches: mediaOverrides.has(query)
       ? mediaOverrides.get(query)
       : query.includes('pointer: coarse')
-      ? coarsePointer
-      : query.includes('reduce') && !query.includes('no-preference') ? reducedMotion : query.includes('no-preference') ? !reducedMotion : false,
+        ? coarsePointer
+        : query.includes('reduce') && !query.includes('no-preference')
+          ? reducedMotion
+          : query.includes('no-preference')
+            ? !reducedMotion
+            : false,
     media: query,
     onchange: null,
     addListener: vi.fn(),

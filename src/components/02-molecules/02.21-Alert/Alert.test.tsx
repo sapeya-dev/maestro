@@ -14,7 +14,9 @@ afterEach(() => localStorage.removeItem(KEY));
 describe('Alert', () => {
   it('pairs a tone icon with the text, and danger interrupts, axe', async () => {
     const { container, rerender } = render(
-      <Alert tone="danger" title="No se envió" action={<Button>Reintentar</Button>}>Revisa el correo.</Alert>,
+      <Alert tone="danger" title="No se envió" action={<Button>Reintentar</Button>}>
+        Revisa el correo.
+      </Alert>,
     );
     const alert = screen.getByRole('alert');
     expect(alert).toHaveAttribute('data-tone', 'danger');
@@ -28,7 +30,11 @@ describe('Alert', () => {
   });
 
   it('closes from the keyboard and stays closed when the key is remembered', async () => {
-    const { unmount } = render(<Alert storageKey={KEY} motion="none">Mantenimiento el domingo.</Alert>);
+    const { unmount } = render(
+      <Alert storageKey={KEY} motion="none">
+        Mantenimiento el domingo.
+      </Alert>,
+    );
     await userEvent.tab();
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
@@ -50,14 +56,22 @@ describe('Alert', () => {
 
   it('reports dismissal and stays while the parent keeps it open', async () => {
     const onDismissedChange = vi.fn();
-    render(<Alert dismissed={false} onDismissedChange={onDismissedChange} motion="none">Sigue aquí.</Alert>);
+    render(
+      <Alert dismissed={false} onDismissedChange={onDismissedChange} motion="none">
+        Sigue aquí.
+      </Alert>,
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onDismissedChange).toHaveBeenCalledWith(true);
     expect(screen.getByRole('status')).toBeInTheDocument();
   });
 
   it('banner can stick, and the paint uses steps 2, 6 and 11', () => {
-    render(<Alert variant="banner" sticky tone="warning">Queda un día.</Alert>);
+    render(
+      <Alert variant="banner" sticky tone="warning">
+        Queda un día.
+      </Alert>,
+    );
     const node = screen.getByRole('alert');
     expect(node).toHaveAttribute('data-variant', 'banner');
     expect(node).toHaveAttribute('data-sticky', 'true');

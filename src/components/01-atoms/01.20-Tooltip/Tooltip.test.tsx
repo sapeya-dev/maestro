@@ -40,8 +40,14 @@ describe('Tooltip side in RTL', () => {
   it('opens on the left of a right-placed anchor in RTL, on the right in LTR, and lives in a portal', async () => {
     for (const dir of ['ltr', 'rtl']) {
       document.documentElement.dir = dir;
-      const { unmount } = render(<Tooltip content="Pista" placement="right" open><button type="button">Ancla</button></Tooltip>);
-      await waitFor(() => expect(screen.getByRole('tooltip')).toHaveAttribute('data-side', dir === 'rtl' ? 'left' : 'right'));
+      const { unmount } = render(
+        <Tooltip content="Pista" placement="right" open>
+          <button type="button">Ancla</button>
+        </Tooltip>,
+      );
+      await waitFor(() =>
+        expect(screen.getByRole('tooltip')).toHaveAttribute('data-side', dir === 'rtl' ? 'left' : 'right'),
+      );
       expect(screen.getByRole('tooltip').closest('.m-tooltip-anchor')).toBeNull();
       unmount();
     }

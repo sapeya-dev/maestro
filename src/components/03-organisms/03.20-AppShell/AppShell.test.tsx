@@ -11,8 +11,16 @@ describe('AppShell (#51)', () => {
     const { container } = render(
       <AppShell
         header={<span>Maestro App</span>}
-        sidebar={<nav aria-label="Main links"><a href="#home">Home</a></nav>}
-        bottomNav={<nav aria-label="Mobile bar"><a href="#home">Home</a></nav>}
+        sidebar={
+          <nav aria-label="Main links">
+            <a href="#home">Home</a>
+          </nav>
+        }
+        bottomNav={
+          <nav aria-label="Mobile bar">
+            <a href="#home">Home</a>
+          </nav>
+        }
       >
         <h1>Dashboard</h1>
       </AppShell>,

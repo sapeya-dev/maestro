@@ -19,7 +19,11 @@ function Bar(p: Partial<TopbarProps>) {
       brand={{ label: 'Maestro, inicio', href: '#' }}
       items={items}
       current="work"
-      actions={<Button size="sm" shape="pill" iconStart="plus">Crear</Button>}
+      actions={
+        <Button size="sm" shape="pill" iconStart="plus">
+          Crear
+        </Button>
+      }
       {...p}
     />
   );
@@ -56,7 +60,9 @@ describe('Topbar', () => {
   });
 
   it('pill: hover indicator follows pointer/focus, CTA is named, axe', async () => {
-    const { container, baseElement } = render(<Bar variant="pill" cta={{ label: 'hola@morse.es', href: 'mailto:hola@morse.es', icon: 'mail' }} />);
+    const { container, baseElement } = render(
+      <Bar variant="pill" cta={{ label: 'hola@morse.es', href: 'mailto:hola@morse.es', icon: 'mail' }} />,
+    );
     expect(screen.getByRole('link', { name: 'hola@morse.es' })).toHaveAttribute('href', 'mailto:hola@morse.es');
     const track = container.querySelector('.m-topbar-track')!;
     await userEvent.hover(screen.getByRole('link', { name: 'Playground' }));
@@ -91,7 +97,11 @@ describe('Topbar', () => {
   });
 
   it('RTL renders the same structure (logical layout)', () => {
-    render(<div dir="rtl"><Bar /></div>);
+    render(
+      <div dir="rtl">
+        <Bar />
+      </div>,
+    );
     expect(screen.getByRole('link', { name: 'Trabajo' })).toHaveAttribute('aria-current', 'page');
   });
 });

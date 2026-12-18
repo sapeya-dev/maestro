@@ -52,7 +52,13 @@ describe('Toolbar', () => {
     render(
       <Toolbar label="Vista">
         <Select label="Orden" options={[{ value: 'name', label: 'Nombre' }]} />
-        <SegmentedControl label="Modo" options={[{ value: 'list', label: 'Lista' }, { value: 'grid', label: 'Reja' }]} />
+        <SegmentedControl
+          label="Modo"
+          options={[
+            { value: 'list', label: 'Lista' },
+            { value: 'grid', label: 'Reja' },
+          ]}
+        />
       </Toolbar>,
     );
     expect(screen.getByRole('combobox', { name: 'Orden' })).toBeInTheDocument();
@@ -62,7 +68,14 @@ describe('Toolbar', () => {
   it('collapses what does not fit into a Más menu', async () => {
     const user = userEvent.setup();
     const dos = vi.fn();
-    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} unobserve() {} });
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
       return this.getAttribute('role') === 'toolbar' ? 200 : 0;
     });
@@ -89,4 +102,7 @@ describe('Toolbar', () => {
   });
 });
 
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});

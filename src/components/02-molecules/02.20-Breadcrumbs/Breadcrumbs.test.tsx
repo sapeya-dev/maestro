@@ -31,7 +31,14 @@ describe('Breadcrumbs', () => {
   });
 
   it('does not offer a collapse menu when there is no middle', () => {
-    render(<Breadcrumbs items={[{ id: 'a', label: 'Inicio', href: '#' }, { id: 'b', label: 'Aquí' }]} />);
+    render(
+      <Breadcrumbs
+        items={[
+          { id: 'a', label: 'Inicio', href: '#' },
+          { id: 'b', label: 'Aquí' },
+        ]}
+      />,
+    );
     expect(screen.queryByRole('button', { name: 'Intermediate steps', hidden: true })).toBeNull();
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
   });
@@ -51,7 +58,11 @@ describe('Breadcrumbs', () => {
   });
 
   it('mirrors the separator in RTL and keeps the current page', () => {
-    render(<div dir="rtl"><Breadcrumbs items={trail} /></div>);
+    render(
+      <div dir="rtl">
+        <Breadcrumbs items={trail} />
+      </div>,
+    );
     expect(screen.getByText('Facturas')).toHaveAttribute('aria-current', 'page');
     const sep = rules.find((r) => r.sel === '[dir="rtl"] .m-breadcrumbs-sep');
     expect(sep?.body).toMatch(/scale:\s*-1 1/);
@@ -63,7 +74,9 @@ describe('Breadcrumbs', () => {
         items={trail}
         renderLink={(item, props) => (
           <Link asChild>
-            <a {...props} href={item.href} data-router="1">{item.label}</a>
+            <a {...props} href={item.href} data-router="1">
+              {item.label}
+            </a>
           </Link>
         )}
       />,

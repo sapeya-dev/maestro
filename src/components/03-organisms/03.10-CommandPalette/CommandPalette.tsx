@@ -28,17 +28,37 @@ export interface CommandPaletteProps extends Pick<DataApi, 'density' | 'motion'>
  * Use it to jump to an action. Do not use it as the page's main search.
  */
 export function CommandPalette({
-  commands = [], recent = [], scope, hotkey = true, open: openProp, defaultOpen = false, onOpenChange, density, motion = 'none', className,
+  commands = [],
+  recent = [],
+  scope,
+  hotkey = true,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  density,
+  motion = 'none',
+  className,
 }: CommandPaletteProps) {
   const { t } = useLocale();
   const [inner, setInner] = useState(defaultOpen);
   const open = openProp ?? inner;
-  const setOpen = (next: boolean) => { if (openProp === undefined) setInner(next); onOpenChange?.(next); };
+  const setOpen = (next: boolean) => {
+    if (openProp === undefined) setInner(next);
+    onOpenChange?.(next);
+  };
   const registered = useCommands(scope);
   const list = [...registered, ...commands];
   useHotkey(hotkey, open, setOpen);
   return (
-    <Dialog className={className} title={t('commandPalette.list')} motion={motion} density={density} open={open} onOpenChange={setOpen} trigger={<Button>{t('commandPalette.list')}</Button>}>
+    <Dialog
+      className={className}
+      title={t('commandPalette.list')}
+      motion={motion}
+      density={density}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<Button>{t('commandPalette.list')}</Button>}
+    >
       <Palette commands={list} recent={recent} onRun={() => setOpen(false)} />
     </Dialog>
   );
@@ -75,40 +95,122 @@ function Palette({ commands, recent, onRun }: { commands: Command[]; recent: str
   const groups = groupRows(rest);
   const run = (command: Command) => {
     setPending(command.id);
-    void Promise.resolve(command.perform()).finally(() => { setPending(null); onRun(); });
+    void Promise.resolve(command.perform()).finally(() => {
+      setPending(null);
+      onRun();
+    });
   };
   const onKey = (event: React.KeyboardEvent) => {
-    if (event.key === 'ArrowDown') { event.preventDefault(); setActive((index) => Math.min(flat.length - 1, index + 1)); }
-    if (event.key === 'ArrowUp') { event.preventDefault(); setActive((index) => Math.max(0, index - 1)); }
-    if (event.key === 'Enter' && flat[active]) { event.preventDefault(); run(flat[active].command); }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActive((index) => Math.min(flat.length - 1, index + 1));
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive((index) => Math.max(0, index - 1));
+    }
+    if (event.key === 'Enter' && flat[active]) {
+      event.preventDefault();
+      run(flat[active].command);
+    }
   };
   return (
     <div className="m-cmd" {...dataApi({ motion: 'none' })}>
-      <input className="m-cmd-input m-focus" role="combobox" aria-label={t('commandPalette.search')} aria-expanded="true" aria-controls={listId} aria-autocomplete="list" aria-activedescendant={flat[active] ? optionId(flat[active].command.id) : undefined} value={query} onChange={(event) => { setQuery(event.target.value); setActive(0); }} onKeyDown={onKey} />
+      <input
+        className="m-cmd-input m-focus"
+        role="combobox"
+        aria-label={t('commandPalette.search')}
+        aria-expanded="true"
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={flat[active] ? optionId(flat[active].command.id) : undefined}
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setActive(0);
+        }}
+        onKeyDown={onKey}
+      />
       <ul id={listId} role="listbox" aria-label={t('commandPalette.list')} className="m-cmd-list">
-        {recentRows.length > 0 && <Group label={t('commandPalette.recent')} rows={recentRows} active={active} flat={flat} pending={pending} onRun={run} />}
-        {[...groups.entries()].map(([label, rows]) => <Group key={label} label={label} rows={rows} active={active} flat={flat} pending={pending} onRun={run} />)}
+        {recentRows.length > 0 && (
+          <Group
+            label={t('commandPalette.recent')}
+            rows={recentRows}
+            active={active}
+            flat={flat}
+            pending={pending}
+            onRun={run}
+          />
+        )}
+        {[...groups.entries()].map(([label, rows]) => (
+          <Group key={label} label={label} rows={rows} active={active} flat={flat} pending={pending} onRun={run} />
+        ))}
       </ul>
       {flat.length === 0 && <Empty commands={commands} onRun={run} />}
     </div>
   );
 }
 
-function Group({ label, rows, active, flat, pending, onRun }: { label: string; rows: Row[]; active: number; flat: Row[]; pending: string | null; onRun: (command: Command) => void }) {
+function Group({
+  label,
+  rows,
+  active,
+  flat,
+  pending,
+  onRun,
+}: {
+  label: string;
+  rows: Row[];
+  active: number;
+  flat: Row[];
+  pending: string | null;
+  onRun: (command: Command) => void;
+}) {
   return (
     <li role="presentation">
       <p className="m-cmd-group">{label}</p>
       <ul role="group" aria-label={label}>
-        {rows.map((row) => <Option key={row.command.id} row={row} selected={flat[active]?.command.id === row.command.id} pending={pending === row.command.id} onRun={onRun} />)}
+        {rows.map((row) => (
+          <Option
+            key={row.command.id}
+            row={row}
+            selected={flat[active]?.command.id === row.command.id}
+            pending={pending === row.command.id}
+            onRun={onRun}
+          />
+        ))}
       </ul>
     </li>
   );
 }
 
-function Option({ row, selected, pending, onRun }: { row: Row; selected: boolean; pending: boolean; onRun: (command: Command) => void }) {
+function Option({
+  row,
+  selected,
+  pending,
+  onRun,
+}: {
+  row: Row;
+  selected: boolean;
+  pending: boolean;
+  onRun: (command: Command) => void;
+}) {
   return (
-    <li id={optionId(row.command.id)} role="option" aria-selected={selected} data-active={selected || undefined} aria-busy={pending || undefined} className="m-cmd-option" onMouseDown={(event) => { event.preventDefault(); onRun(row.command); }}>
-      <span><Highlight text={row.command.label} ranges={row.ranges} /></span>
+    <li
+      id={optionId(row.command.id)}
+      role="option"
+      aria-selected={selected}
+      data-active={selected || undefined}
+      aria-busy={pending || undefined}
+      className="m-cmd-option"
+      onMouseDown={(event) => {
+        event.preventDefault();
+        onRun(row.command);
+      }}
+    >
+      <span>
+        <Highlight text={row.command.label} ranges={row.ranges} />
+      </span>
       {row.command.shortcut && <Kbd keys={row.command.shortcut} size="sm" />}
     </li>
   );
@@ -119,7 +221,16 @@ function Empty({ commands, onRun }: { commands: Command[]; onRun: (command: Comm
   return (
     <div className="m-cmd-empty">
       <p role="status">Nada coincide.</p>
-      {ideas.length > 0 && <p>Prueba con {ideas.map((command) => <button key={command.id} type="button" className="m-cmd-idea m-focus" onClick={() => onRun(command)}>{command.label}</button>)}</p>}
+      {ideas.length > 0 && (
+        <p>
+          Prueba con{' '}
+          {ideas.map((command) => (
+            <button key={command.id} type="button" className="m-cmd-idea m-focus" onClick={() => onRun(command)}>
+              {command.label}
+            </button>
+          ))}
+        </p>
+      )}
     </div>
   );
 }
@@ -130,7 +241,11 @@ function Highlight({ text, ranges }: { text: string; ranges: [number, number][] 
   let at = 0;
   for (const [start, end] of ranges) {
     if (start > at) out.push(text.slice(at, start));
-    out.push(<mark key={start} className="m-cmd-mark">{text.slice(start, end)}</mark>);
+    out.push(
+      <mark key={start} className="m-cmd-mark">
+        {text.slice(start, end)}
+      </mark>,
+    );
     at = end;
   }
   if (at < text.length) out.push(text.slice(at));

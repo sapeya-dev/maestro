@@ -43,7 +43,9 @@ describe('Gestures (#52)', () => {
   it('renders cleanly during SSR', () => {
     const html = renderToString(
       <PullToRefresh onRefresh={() => undefined}>
-        <SwipeRow actionLabel="Archive" onAction={() => undefined}>Row</SwipeRow>
+        <SwipeRow actionLabel="Archive" onAction={() => undefined}>
+          Row
+        </SwipeRow>
       </PullToRefresh>,
     );
     expect(html).toContain('m-swipe-row');

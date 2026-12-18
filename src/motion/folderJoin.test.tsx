@@ -3,7 +3,17 @@ import { joinFolder } from './folderJoin';
 
 function box(el: HTMLElement, left: number, top: number, width: number, height: number) {
   el.getBoundingClientRect = () =>
-    ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+    ({
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    }) as DOMRect;
 }
 function setup(orient?: 'vertical') {
   const shape = document.createElement('div');

@@ -16,7 +16,20 @@ export interface BadgeProps extends Omit<ComponentProps<'span'>, 'ref'>, Omit<Da
   ref?: Ref<HTMLSpanElement>;
 }
 
-export function Badge({ icon, variant = 'soft', shape = 'pill', label, pop = false, tone, size, density, className, children, ref, ...rest }: BadgeProps) {
+export function Badge({
+  icon,
+  variant = 'soft',
+  shape = 'pill',
+  label,
+  pop = false,
+  tone,
+  size,
+  density,
+  className,
+  children,
+  ref,
+  ...rest
+}: BadgeProps) {
   const iconOnly = children == null && icon != null;
   return (
     <span

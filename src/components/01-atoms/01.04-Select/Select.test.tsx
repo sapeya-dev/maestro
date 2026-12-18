@@ -74,7 +74,16 @@ describe('Select (own combobox, E5)', () => {
 });
 
 const many = [
-  'España', 'Portugal', 'Francia', 'Alemania', 'Italia', 'México', 'Argentina', 'Chile', 'Colombia', 'Perú',
+  'España',
+  'Portugal',
+  'Francia',
+  'Alemania',
+  'Italia',
+  'México',
+  'Argentina',
+  'Chile',
+  'Colombia',
+  'Perú',
 ].map((label) => ({ value: label.slice(0, 2).toLowerCase(), label }));
 
 describe('Select · searchable', () => {
@@ -143,7 +152,9 @@ describe('Select · native picker is opt-in', () => {
 
   it('native renders a native <select> with the same API', async () => {
     const onValueChange = vi.fn();
-    const { container } = render(<Select label="País" options={options} name="pais" native onValueChange={onValueChange} />);
+    const { container } = render(
+      <Select label="País" options={options} name="pais" native onValueChange={onValueChange} />,
+    );
     const native = screen.getByRole('combobox', { name: 'País' }) as HTMLSelectElement;
     expect(native.tagName).toBe('SELECT');
     await userEvent.selectOptions(native, 'it');

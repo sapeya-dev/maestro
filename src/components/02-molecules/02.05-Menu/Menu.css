@@ -33,18 +33,37 @@
   text-align: start;
   cursor: pointer;
   outline: none;
-  transition: background-color var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out);
+  transition:
+    background-color var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out);
 }
-.m-menu-item:has(> .m-menu-chevron) { grid-template-columns: var(--icon-sm) 1fr auto auto; }
-.m-menu[data-density="compact"] .m-menu-item { min-block-size: var(--control-sm); }
-@media (pointer: coarse) { .m-menu-item { min-block-size: var(--hit-target); } }
+.m-menu-item:has(> .m-menu-chevron) {
+  grid-template-columns: var(--icon-sm) 1fr auto auto;
+}
+.m-menu[data-density='compact'] .m-menu-item {
+  min-block-size: var(--control-sm);
+}
+@media (pointer: coarse) {
+  .m-menu-item {
+    min-block-size: var(--hit-target);
+  }
+}
 /* Highlight (keyboard or hover; Floating UI moves focus) + ring for keyboard users. */
-.m-menu-item:is([data-active], [data-open]) { background: var(--bg-control-hover); }
-.m-menu-item:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset-inset); }
+.m-menu-item:is([data-active], [data-open]) {
+  background: var(--bg-control-hover);
+}
+.m-menu-item:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset-inset);
+}
 /* Current: soft ground + a bar on the menu's inline-start edge (shape, not colour alone). */
-.m-menu-item[aria-current] { background: var(--bg-control); color: var(--text-strong); font-weight: var(--weight-medium); }
+.m-menu-item[aria-current] {
+  background: var(--bg-control);
+  color: var(--text-strong);
+  font-weight: var(--weight-medium);
+}
 .m-menu-item[aria-current]::before {
-  content: "";
+  content: '';
   position: absolute;
   inset-block: var(--space-2);
   inset-inline-start: calc(-1 * var(--menu-pad) - var(--border-width));
@@ -53,18 +72,52 @@
   border-end-end-radius: var(--radius-full);
   background: var(--primary-9);
 }
-.m-menu-item[aria-current][data-active] { background: var(--bg-control-hover); }
-.m-menu-item[data-tone="danger"] { color: var(--danger-11); }
-.m-menu-item[data-tone="danger"][data-active] { background: var(--danger-3); }
-.m-menu-item[aria-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
-.m-menu-icon { display: block; inline-size: var(--icon-sm); block-size: var(--icon-sm); color: var(--text-secondary); }
-.m-menu-item:is([data-active], [aria-current]) .m-menu-icon { color: currentColor; }
-.m-menu-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.m-menu-shortcut { margin-inline-start: var(--space-4); }
-.m-menu-chevron { color: var(--text-secondary); }
-.m-menu-chevron:dir(rtl) { scale: -1 1; }
-.m-menu-separator { block-size: var(--border-width); margin: var(--space-1) calc(-1 * var(--menu-pad)); background: var(--border-subtle); }
-.m-menu-group { display: flex; flex-direction: column; }
+.m-menu-item[aria-current][data-active] {
+  background: var(--bg-control-hover);
+}
+.m-menu-item[data-tone='danger'] {
+  color: var(--danger-11);
+}
+.m-menu-item[data-tone='danger'][data-active] {
+  background: var(--danger-3);
+}
+.m-menu-item[aria-disabled] {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+.m-menu-icon {
+  display: block;
+  inline-size: var(--icon-sm);
+  block-size: var(--icon-sm);
+  color: var(--text-secondary);
+}
+.m-menu-item:is([data-active], [aria-current]) .m-menu-icon {
+  color: currentColor;
+}
+.m-menu-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-menu-shortcut {
+  margin-inline-start: var(--space-4);
+}
+.m-menu-chevron {
+  color: var(--text-secondary);
+}
+.m-menu-chevron:dir(rtl) {
+  scale: -1 1;
+}
+.m-menu-separator {
+  block-size: var(--border-width);
+  margin: var(--space-1) calc(-1 * var(--menu-pad));
+  background: var(--border-subtle);
+}
+.m-menu-group {
+  display: flex;
+  flex-direction: column;
+}
 .m-menu-group-label {
   padding: var(--space-2) var(--item-pad, var(--space-2)) var(--space-1);
   color: var(--text-muted);

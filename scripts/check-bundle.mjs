@@ -29,7 +29,9 @@ for (const { file, maxGzipKb } of BUDGETS) {
   const rawKb = (raw.length / 1024).toFixed(2);
   const gzipKb = gzip.length / 1024;
   const ok = gzipKb <= maxGzipKb;
-  console.log(`${ok ? 'PASS' : 'FAIL'} dist/${file}: ${rawKb} kB raw | ${gzipKb.toFixed(2)} kB gzip (budget <= ${maxGzipKb} kB)`);
+  console.log(
+    `${ok ? 'PASS' : 'FAIL'} dist/${file}: ${rawKb} kB raw | ${gzipKb.toFixed(2)} kB gzip (budget <= ${maxGzipKb} kB)`,
+  );
   if (!ok) failed = true;
 }
 

@@ -15,7 +15,9 @@ describe('IconButton', () => {
 
   it('toggles with aria-pressed and swaps its glyph', async () => {
     const onClick = vi.fn();
-    const { rerender } = render(<IconButton icon="heart" iconPressed="check" label="Me gusta" pressed={false} onClick={onClick} />);
+    const { rerender } = render(
+      <IconButton icon="heart" iconPressed="check" label="Me gusta" pressed={false} onClick={onClick} />,
+    );
     await userEvent.click(screen.getByRole('button'));
     expect(onClick).toHaveBeenCalled();
     rerender(<IconButton icon="heart" iconPressed="check" label="Me gusta" pressed onClick={onClick} />);

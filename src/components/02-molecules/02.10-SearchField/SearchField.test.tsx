@@ -67,7 +67,12 @@ describe('SearchField', () => {
   });
 
   it('blur while empty collapses without stealing focus; blur with text keeps it open', async () => {
-    render(<><SearchField label="Buscar" collapsible /><button type="button">Otro</button></>);
+    render(
+      <>
+        <SearchField label="Buscar" collapsible />
+        <button type="button">Otro</button>
+      </>,
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
     expect(screen.getByRole('searchbox')).toHaveFocus();
     await userEvent.tab(); // empty: no clear button, so Tab leaves the form

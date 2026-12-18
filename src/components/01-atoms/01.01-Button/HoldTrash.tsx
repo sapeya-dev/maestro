@@ -4,8 +4,16 @@ import { useId } from 'react';
 export function HoldTrash() {
   const clip = useId();
   return (
-    <svg className="m-icon m-btn-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round"
-      strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg
+      className="m-icon m-btn-trash"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
       <defs>
         <clipPath id={clip}>
           <path d="M6 7h12l-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z" />

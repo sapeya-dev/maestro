@@ -12,7 +12,14 @@ export interface DividerProps extends Omit<ComponentProps<'div'>, 'ref'> {
 }
 
 /** Divider (D1): --border-subtle. Prefer spacing when grouping is already clear (V17). */
-export function Divider({ orientation = 'horizontal', label, decorative = false, className, ref, ...rest }: DividerProps) {
+export function Divider({
+  orientation = 'horizontal',
+  label,
+  decorative = false,
+  className,
+  ref,
+  ...rest
+}: DividerProps) {
   return (
     <div
       {...rest}

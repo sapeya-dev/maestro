@@ -65,11 +65,17 @@ export function Spinner({
         gsap.fromTo(svg, { rotation: 0 }, { rotation: -angle, duration: sec('--dur-base'), ease: 'm-out' });
       } else {
         gsap.set(svg, { clearProps: 'transform' });
-        svg.getAnimations?.().forEach((a) => { a.currentTime = 0; });
+        svg.getAnimations?.().forEach((a) => {
+          a.currentTime = 0;
+        });
       }
       gsap.to(path, { morphSVG: target(status), duration: sec('--dur-base'), ease: 'm-in-out' });
       if (status === 'success') {
-        gsap.fromTo(svg, { scale: 1 }, { scale: 1.15, duration: sec('--dur-fast'), yoyo: true, repeat: 1, ease: 'm-out' });
+        gsap.fromTo(
+          svg,
+          { scale: 1 },
+          { scale: 1.15, duration: sec('--dur-fast'), yoyo: true, repeat: 1, ease: 'm-out' },
+        );
       }
     },
     [status],

@@ -5,30 +5,50 @@ import css from './StateBoundary.css?raw';
 import { StateBoundary } from './StateBoundary';
 import { useOnline } from './online';
 
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('StateBoundary', () => {
   it('waits 300ms to show a skeleton and keeps the last content on screen', () => {
     vi.useFakeTimers();
     const { container, rerender } = render(<StateBoundary status="loading" preset="list" />);
     expect(container.querySelector('[data-shape]')).toBeNull();
-    act(() => { vi.advanceTimersByTime(300); });
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(container.querySelector('[data-shape]')).toBeInTheDocument();
-    rerender(<StateBoundary status="loading" preset="list"><p>Facturas</p></StateBoundary>);
-    act(() => { vi.advanceTimersByTime(300); });
+    rerender(
+      <StateBoundary status="loading" preset="list">
+        <p>Facturas</p>
+      </StateBoundary>,
+    );
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(screen.getByText('Facturas')).toBeInTheDocument();
   });
 
   it('holds the spinner for 500ms once it has appeared', () => {
     vi.useFakeTimers();
     const { container, rerender } = render(<StateBoundary status="loading" preset="card" />);
-    act(() => { vi.advanceTimersByTime(300); });
-    rerender(<StateBoundary status="ready" preset="card"><p>Listo</p></StateBoundary>);
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    rerender(
+      <StateBoundary status="ready" preset="card">
+        <p>Listo</p>
+      </StateBoundary>,
+    );
     expect(screen.getByText('Listo')).toBeInTheDocument();
     expect(container.querySelector('.m-spinner')).toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(499); });
+    act(() => {
+      vi.advanceTimersByTime(499);
+    });
     expect(container.querySelector('.m-spinner')).toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(1); });
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
     expect(container.querySelector('.m-spinner')).toBeNull();
   });
 
@@ -52,7 +72,9 @@ describe('useOnline', () => {
     }
     render(<Probe />);
     expect(screen.getByText('sí')).toBeInTheDocument();
-    act(() => { window.dispatchEvent(new Event('offline')); });
+    act(() => {
+      window.dispatchEvent(new Event('offline'));
+    });
     expect(screen.getByText('no')).toBeInTheDocument();
   });
 });

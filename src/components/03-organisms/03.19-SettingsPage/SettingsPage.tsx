@@ -54,11 +54,7 @@ export function SettingsPage({
   );
 
   return (
-    <section
-      aria-label={title}
-      className={cx('m-settings', className)}
-      {...dataApi({ density, motion })}
-    >
+    <section aria-label={title} className={cx('m-settings', className)} {...dataApi({ density, motion })}>
       <header className="m-settings-head">
         <h2 className="m-settings-title">{title}</h2>
         <span className="m-settings-status" role="status" aria-live="polite">

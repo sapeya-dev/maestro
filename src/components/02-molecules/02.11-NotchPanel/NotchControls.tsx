@@ -24,7 +24,16 @@ export interface NotchSliderProps {
  * ↓/← lower (no flip: up is more), PageUp/PageDown ×10, Home/End. Drag maps 1:1 (U4).
  */
 export function NotchSlider({
-  label, value, defaultValue = 50, onValueChange, min = 0, max = 100, step = 1, icon = 'volume', iconFor, format = (v) => `${Math.round(v)} %`,
+  label,
+  value,
+  defaultValue = 50,
+  onValueChange,
+  min = 0,
+  max = 100,
+  step = 1,
+  icon = 'volume',
+  iconFor,
+  format = (v) => `${Math.round(v)} %`,
   orientation = 'vertical',
 }: NotchSliderProps) {
   const [v, setV] = useControllableState(value, defaultValue, onValueChange);
@@ -40,8 +49,14 @@ export function NotchSlider({
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const big = step * 10;
     const next = {
-      ArrowUp: v + step, ArrowRight: v + step, ArrowDown: v - step, ArrowLeft: v - step,
-      PageUp: v + big, PageDown: v - big, Home: min, End: max,
+      ArrowUp: v + step,
+      ArrowRight: v + step,
+      ArrowDown: v - step,
+      ArrowLeft: v - step,
+      PageUp: v + big,
+      PageDown: v - big,
+      Home: min,
+      End: max,
     }[e.key];
     if (next === undefined) return;
     e.preventDefault();
@@ -101,7 +116,13 @@ export function NotchModes({ label, modes, value, defaultValue, onValueChange }:
     const at = items.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    const next = step ? (at + step + items.length) % items.length : e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : -1;
+    const next = step
+      ? (at + step + items.length) % items.length
+      : e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? items.length - 1
+          : -1;
     if (next < 0) return;
     e.preventDefault();
     items[next].focus();

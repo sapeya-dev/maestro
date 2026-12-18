@@ -70,7 +70,8 @@ describe('tokens-only styling enforcement (#68)', () => {
         const shadowMatch = boxShadowProp.exec(line);
         if (shadowMatch) {
           const val = shadowMatch[1].trim();
-          const allowed = val === 'none' || val.startsWith('var(--shadow-') || val.startsWith('inset ') || val.startsWith('0 0 0 ');
+          const allowed =
+            val === 'none' || val.startsWith('var(--shadow-') || val.startsWith('inset ') || val.startsWith('0 0 0 ');
           if (!allowed) {
             violations.push(`${rel}:${lineNo} forbidden box-shadow: ${line.trim()}`);
           }

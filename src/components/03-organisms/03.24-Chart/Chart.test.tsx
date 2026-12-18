@@ -57,21 +57,15 @@ describe('Chart (#45)', () => {
       ],
     }));
 
-    const { container: lineContainer } = render(
-      <Chart kind="line" title="Trend" series={tenSeries} />,
-    );
+    const { container: lineContainer } = render(<Chart kind="line" title="Trend" series={tenSeries} />);
     expect(lineContainer.querySelectorAll('.m-chart-line')).toHaveLength(8);
     expect(await axe(lineContainer)).toHaveNoViolations();
 
-    const { container: areaContainer } = render(
-      <Chart kind="area" title="Area" series={sampleSeries} />,
-    );
+    const { container: areaContainer } = render(<Chart kind="area" title="Area" series={sampleSeries} />);
     expect(areaContainer.querySelectorAll('.m-chart-area')).toHaveLength(2);
     expect(await axe(areaContainer)).toHaveNoViolations();
 
-    const { container: donutContainer } = render(
-      <Chart kind="donut" title="Share" series={[sampleSeries[0]!]} />,
-    );
+    const { container: donutContainer } = render(<Chart kind="donut" title="Share" series={[sampleSeries[0]!]} />);
     expect(donutContainer.querySelectorAll('.m-chart-slice')).toHaveLength(3);
     expect(await axe(donutContainer)).toHaveNoViolations();
   });

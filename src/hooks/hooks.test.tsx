@@ -12,7 +12,9 @@ function Harness() {
   return (
     <div>
       <span data-testid="vals">{`${count}|${prev ?? 'none'}|${narrow}`}</span>
-      <button type="button" onClick={() => setCount((c) => c + 1)}>Inc</button>
+      <button type="button" onClick={() => setCount((c) => c + 1)}>
+        Inc
+      </button>
     </div>
   );
 }

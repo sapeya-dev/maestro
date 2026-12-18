@@ -12,7 +12,14 @@ interface FeedItem {
 }
 
 const sections = [
-  { id: 'today', title: 'Today', items: [{ id: '1', title: 'Deploy v1' }, { id: '2', title: 'Fix contrast' }] },
+  {
+    id: 'today',
+    title: 'Today',
+    items: [
+      { id: '1', title: 'Deploy v1' },
+      { id: '2', title: 'Fix contrast' },
+    ],
+  },
   { id: 'earlier', title: 'Earlier', items: [{ id: '3', title: 'Setup Playwright' }] },
 ];
 
@@ -56,7 +63,13 @@ describe('List & useVirtualList', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
 
     rerender(
-      <List<FeedItem> label="Feed" items={[]} empty="Nothing here" getItemId={(i) => i.id} renderItem={(i) => i.title} />,
+      <List<FeedItem>
+        label="Feed"
+        items={[]}
+        empty="Nothing here"
+        getItemId={(i) => i.id}
+        renderItem={(i) => i.title}
+      />,
     );
     expect(screen.getByText('Nothing here')).toBeInTheDocument();
 

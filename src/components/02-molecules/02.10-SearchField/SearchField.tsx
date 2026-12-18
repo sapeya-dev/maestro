@@ -8,7 +8,10 @@ import { mergeRefs } from '../../../utils/mergeRefs';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import './SearchField.css';
 
-export interface SearchFieldProps extends Omit<ComponentProps<'input'>, 'ref' | 'size' | 'value' | 'defaultValue' | 'onSubmit'>, Pick<DataApi, 'size' | 'density' | 'motion'> {
+export interface SearchFieldProps
+  extends
+    Omit<ComponentProps<'input'>, 'ref' | 'size' | 'value' | 'defaultValue' | 'onSubmit'>,
+    Pick<DataApi, 'size' | 'density' | 'motion'> {
   /** Accessible name (also the placeholder): "Buscar facturas". */
   label: string;
   value?: string;
@@ -36,8 +39,24 @@ export interface SearchFieldProps extends Omit<ComponentProps<'input'>, 'ref' | 
  * state on the toggle. Reduced motion: the swap is instant.
  */
 export function SearchField({
-  label, value, defaultValue = '', onValueChange, onSearch, collapsible = false, expanded, defaultExpanded = false,
-  onExpandedChange, clearLabel: clearLabelProp, collapseLabel: collapseLabelProp, size, density, motion, className, onKeyDown, ref, ...rest
+  label,
+  value,
+  defaultValue = '',
+  onValueChange,
+  onSearch,
+  collapsible = false,
+  expanded,
+  defaultExpanded = false,
+  onExpandedChange,
+  clearLabel: clearLabelProp,
+  collapseLabel: collapseLabelProp,
+  size,
+  density,
+  motion,
+  className,
+  onKeyDown,
+  ref,
+  ...rest
 }: SearchFieldProps) {
   const { t } = useLocale();
   const clearLabel = clearLabelProp ?? t('search.clear');
@@ -67,7 +86,12 @@ export function SearchField({
     const state = flip.current;
     flip.current = null;
     if (state && target) {
-      Flip.from(state, { targets: target, duration: sec(open ? '--dur-expand' : '--dur-collapse', target), ease: 'm-expand', props: 'borderRadius' });
+      Flip.from(state, {
+        targets: target,
+        duration: sec(open ? '--dur-expand' : '--dur-collapse', target),
+        ease: 'm-expand',
+        props: 'borderRadius',
+      });
     }
     if (focusAfter === 'input') input.current?.focus();
     if (focusAfter === 'button') button.current?.focus();
@@ -107,9 +131,22 @@ export function SearchField({
         if (collapsible && !text && !e.currentTarget.contains(e.relatedTarget as Node | null)) toggle(false, false);
       }}
     >
-      <div ref={box} className="m-search" {...dataApi({ size, density, motion })} data-flip-id="m-search" data-filled={text ? '' : undefined} data-collapsible={collapsible ? '' : undefined}>
+      <div
+        ref={box}
+        className="m-search"
+        {...dataApi({ size, density, motion })}
+        data-flip-id="m-search"
+        data-filled={text ? '' : undefined}
+        data-collapsible={collapsible ? '' : undefined}
+      >
         {collapsible ? (
-          <button type="button" className="m-search-collapse m-focus" aria-label={collapseLabel} aria-expanded={true} onClick={() => toggle(false)}>
+          <button
+            type="button"
+            className="m-search-collapse m-focus"
+            aria-label={collapseLabel}
+            aria-expanded={true}
+            onClick={() => toggle(false)}
+          >
             <Icon name="search" size="sm" />
           </button>
         ) : (

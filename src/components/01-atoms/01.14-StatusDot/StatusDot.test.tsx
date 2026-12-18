@@ -18,7 +18,11 @@ describe('StatusDot', () => {
   });
   it('pulse stops under reduced motion', () => {
     setReducedMotion(true);
-    const { container } = render(<div data-reduced-motion="true"><StatusDot status="pending" label="Pendiente" pulse /></div>);
+    const { container } = render(
+      <div data-reduced-motion="true">
+        <StatusDot status="pending" label="Pendiente" pulse />
+      </div>,
+    );
     const after = getComputedStyle(container.querySelector('.m-status-dot')!, '::after');
     expect(after.animationName === '' || after.animationName === 'none').toBe(true);
     setReducedMotion(false);

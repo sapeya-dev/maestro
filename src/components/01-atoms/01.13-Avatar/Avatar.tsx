@@ -20,16 +20,37 @@ export interface AvatarProps extends Omit<ComponentProps<'span'>, 'ref'>, Pick<D
 }
 
 const statusIcon: Record<AvatarStatus, IconName> = { online: 'check', away: 'tilde', busy: 'minus', offline: 'moon' };
-const defaultLabels: Record<AvatarStatus, string> = { online: 'Disponible', away: 'Ausente', busy: 'Ocupado', offline: 'Desconectado' };
+const defaultLabels: Record<AvatarStatus, string> = {
+  online: 'Disponible',
+  away: 'Ausente',
+  busy: 'Ocupado',
+  offline: 'Desconectado',
+};
 
 const initials = (name: string) =>
-  name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('');
+  name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join('');
 
 /**
  * Avatar (D1): image, then initials, then a generic icon. The status badge sits in a notch cut
  * out of the avatar (E11: border-shape where supported, mask fallback elsewhere).
  */
-export function Avatar({ name, src, status, statusLabels, shape = 'circle', size, className, ref, ...rest }: AvatarProps) {
+export function Avatar({
+  name,
+  src,
+  status,
+  statusLabels,
+  shape = 'circle',
+  size,
+  className,
+  ref,
+  ...rest
+}: AvatarProps) {
   const [failed, setFailed] = useState(false);
   const label = status ? (statusLabels?.[status] ?? defaultLabels[status]) : undefined;
   const letters = initials(name);
@@ -37,7 +58,9 @@ export function Avatar({ name, src, status, statusLabels, shape = 'circle', size
     src && !failed ? (
       <img className="m-avatar-img" src={src} alt="" onError={() => setFailed(true)} />
     ) : letters ? (
-      <span className="m-avatar-initials" aria-hidden="true">{letters}</span>
+      <span className="m-avatar-initials" aria-hidden="true">
+        {letters}
+      </span>
     ) : (
       <Icon name="user" className="m-avatar-fallback" />
     );

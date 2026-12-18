@@ -37,15 +37,26 @@ export type ChipProps = ChipToggleProps | ChipTagProps;
 export function Chip(props: ChipProps) {
   const { t } = useLocale();
   if ('onRemove' in props && props.onRemove) {
-    const { children, icon, tone, size, density, motion, className, disabled, onRemove, removeLabel, ref, ...rest } = props;
+    const { children, icon, tone, size, density, motion, className, disabled, onRemove, removeLabel, ref, ...rest } =
+      props;
     return (
-      <span {...rest} ref={ref} className={cx('m-chip', className)} {...dataApi({ tone, size, density, motion })} data-kind="tag" data-disabled={disabled || undefined}>
+      <span
+        {...rest}
+        ref={ref}
+        className={cx('m-chip', className)}
+        {...dataApi({ tone, size, density, motion })}
+        data-kind="tag"
+        data-disabled={disabled || undefined}
+      >
         {icon && <Icon name={icon} size="sm" className="m-chip-icon" />}
         <span className="m-chip-text">{children}</span>
         <button
           type="button"
           className="m-chip-remove m-focus"
-          aria-label={removeLabel ?? (typeof children === 'string' && children ? t('common.removeItem', { item: children }) : t('common.remove'))}
+          aria-label={
+            removeLabel ??
+            (typeof children === 'string' && children ? t('common.removeItem', { item: children }) : t('common.remove'))
+          }
           disabled={disabled}
           onClick={onRemove}
         >
@@ -54,13 +65,59 @@ export function Chip(props: ChipProps) {
       </span>
     );
   }
-  const { children, icon, tone, size, density, motion, className, disabled, selected: sel, defaultSelected = false, onSelectedChange, onClick, ref, ...rest } =
-    props as ChipToggleProps;
-  return <ChipToggle {...{ children, icon, tone, size, density, motion, className, disabled, sel, defaultSelected, onSelectedChange, onClick, ref, rest }} />;
+  const {
+    children,
+    icon,
+    tone,
+    size,
+    density,
+    motion,
+    className,
+    disabled,
+    selected: sel,
+    defaultSelected = false,
+    onSelectedChange,
+    onClick,
+    ref,
+    ...rest
+  } = props as ChipToggleProps;
+  return (
+    <ChipToggle
+      {...{
+        children,
+        icon,
+        tone,
+        size,
+        density,
+        motion,
+        className,
+        disabled,
+        sel,
+        defaultSelected,
+        onSelectedChange,
+        onClick,
+        ref,
+        rest,
+      }}
+    />
+  );
 }
 
 function ChipToggle({
-  children, icon, tone, size, density, motion, className, disabled, sel, defaultSelected, onSelectedChange, onClick, ref, rest,
+  children,
+  icon,
+  tone,
+  size,
+  density,
+  motion,
+  className,
+  disabled,
+  sel,
+  defaultSelected,
+  onSelectedChange,
+  onClick,
+  ref,
+  rest,
 }: Omit<ChipToggleProps, 'selected'> & { sel?: boolean; rest: Omit<ComponentProps<'button'>, 'ref'> }) {
   const [selected, setSelected] = useControllableState(sel, defaultSelected ?? false, onSelectedChange);
   return (

@@ -1,6 +1,12 @@
 import {
-  useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore,
-  type ComponentProps, type CSSProperties, type Ref,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+  type CSSProperties,
+  type Ref,
 } from 'react';
 import type { IconName } from '../../../icons/registry';
 import { ms, px } from '../../../motion/register';
@@ -30,7 +36,13 @@ export interface ToasterProps extends Omit<ComponentProps<'section'>, 'ref'>, Pi
   ref?: Ref<HTMLElement>;
 }
 
-const iconFor: Record<string, IconName> = { success: 'circle-check', danger: 'circle-x', warning: 'warning', info: 'info', neutral: 'bell' };
+const iconFor: Record<string, IconName> = {
+  success: 'circle-check',
+  danger: 'circle-x',
+  warning: 'warning',
+  info: 'info',
+  neutral: 'bell',
+};
 
 /**
  * Toaster (U19, C6, B3.4). Newest in front; older ones 14px up and 5% smaller each, text
@@ -40,8 +52,18 @@ const iconFor: Record<string, IconName> = { success: 'circle-check', danger: 'ci
  * Reduced motion: no travel, only a short fade (tokens collapse the durations).
  */
 export function Toaster({
-  toaster = defaultToaster, visible = 3, position = 'bottom-end', label: labelProp, hotkey = { altKey: true, key: 't' },
-  closeLabel: closeLabelProp, density, motion, className, style, ref, ...rest
+  toaster = defaultToaster,
+  visible = 3,
+  position = 'bottom-end',
+  label: labelProp,
+  hotkey = { altKey: true, key: 't' },
+  closeLabel: closeLabelProp,
+  density,
+  motion,
+  className,
+  style,
+  ref,
+  ...rest
 }: ToasterProps) {
   const { t } = useLocale();
   const label = labelProp ?? t('toast.region');
@@ -75,9 +97,11 @@ export function Toaster({
 
   // Geometry of the stack: collapsed height = front toast; expanded = visible toasts + gaps.
   const live = items.filter((t) => !t.leaving);
-  const front = live[0] ? heights[live[0].id] ?? 0 : 0;
+  const front = live[0] ? (heights[live[0].id] ?? 0) : 0;
   const gapPx = px('--toast-gap') || 14;
-  const total = live.slice(0, visible).reduce((sum, t) => sum + (heights[t.id] ?? 0), 0) + gapPx * Math.max(0, Math.min(visible, live.length) - 1);
+  const total =
+    live.slice(0, visible).reduce((sum, t) => sum + (heights[t.id] ?? 0), 0) +
+    gapPx * Math.max(0, Math.min(visible, live.length) - 1);
 
   const hotkeyText = `${hotkey.altKey ? 'Alt+' : ''}${hotkey.key.toUpperCase()}`;
 
@@ -149,7 +173,8 @@ function ToastItem({ toast: t, index, hidden, offset, paused, closeLabel, toaste
   useLayoutEffect(() => {
     const node = el.current;
     if (!node) return;
-    const measure = () => onHeightRef.current(node.querySelector<HTMLElement>('.m-toast-body')?.offsetHeight ?? node.offsetHeight);
+    const measure = () =>
+      onHeightRef.current(node.querySelector<HTMLElement>('.m-toast-body')?.offsetHeight ?? node.offsetHeight);
     measure();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     ro?.observe(node);
@@ -191,7 +216,11 @@ function ToastItem({ toast: t, index, hidden, offset, paused, closeLabel, toaste
       style={{ '--i': index, '--toast-y': `${offset}px` } as CSSProperties}
     >
       <div className="m-toast-body">
-        {t.loading ? <Spinner size="sm" immediate decorative className="m-toast-icon" /> : <Icon name={iconFor[tone]} size="sm" className="m-toast-icon" />}
+        {t.loading ? (
+          <Spinner size="sm" immediate decorative className="m-toast-icon" />
+        ) : (
+          <Icon name={iconFor[tone]} size="sm" className="m-toast-icon" />
+        )}
         <div className="m-toast-text">
           <p className="m-toast-title">{t.title}</p>
           {t.description != null && <p className="m-toast-description">{t.description}</p>}
@@ -209,7 +238,15 @@ function ToastItem({ toast: t, index, hidden, offset, paused, closeLabel, toaste
             {t.action.label}
           </Button>
         )}
-        <IconButton icon="x" label={closeLabel} size="sm" variant="ghost" tooltip={false} className="m-toast-close" onClick={() => toaster.dismiss(t.id)} />
+        <IconButton
+          icon="x"
+          label={closeLabel}
+          size="sm"
+          variant="ghost"
+          tooltip={false}
+          className="m-toast-close"
+          onClick={() => toaster.dismiss(t.id)}
+        />
       </div>
     </li>
   );

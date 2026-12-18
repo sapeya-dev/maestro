@@ -30,7 +30,17 @@ const map: Record<StatusKind, { icon: IconName; tone: Tone }> = {
  * Status indicator (E10): an icon inside the dot carries the meaning (check = active,
  * ~ = pending…), the label names it, colour only reinforces. Never colour alone.
  */
-export function StatusDot({ status, label, hideLabel = false, pulse = false, size, motion, className, ref, ...rest }: StatusDotProps) {
+export function StatusDot({
+  status,
+  label,
+  hideLabel = false,
+  pulse = false,
+  size,
+  motion,
+  className,
+  ref,
+  ...rest
+}: StatusDotProps) {
   const { icon, tone } = map[status];
   return (
     <span

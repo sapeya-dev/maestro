@@ -16,7 +16,17 @@ export interface AnimatedNumberProps extends Omit<ComponentProps<'span'>, 'ref' 
  * new digits pop in. Screen readers get the formatted value once (the drums are hidden).
  * Keys run from the right so units stay units when the length changes.
  */
-export function AnimatedNumber({ value, format, locale, size, density, motion, className, ref, ...rest }: AnimatedNumberProps) {
+export function AnimatedNumber({
+  value,
+  format,
+  locale,
+  size,
+  density,
+  motion,
+  className,
+  ref,
+  ...rest
+}: AnimatedNumberProps) {
   const text = useMemo(() => new Intl.NumberFormat(locale, format).format(value), [value, format, locale]);
   const chars = [...text];
   return (
@@ -25,11 +35,23 @@ export function AnimatedNumber({ value, format, locale, size, density, motion, c
       <span className="m-num-track" aria-hidden="true">
         {chars.map((ch, i) => {
           const key = chars.length - i;
-          if (!/\d/.test(ch)) return <span key={'s' + key} className="m-num-sym">{ch}</span>;
+          if (!/\d/.test(ch))
+            return (
+              <span key={'s' + key} className="m-num-sym">
+                {ch}
+              </span>
+            );
           return (
-            <span key={'d' + key} className="m-num-digit" style={{ '--d': Number(ch) } as CSSProperties} data-digit={ch}>
+            <span
+              key={'d' + key}
+              className="m-num-digit"
+              style={{ '--d': Number(ch) } as CSSProperties}
+              data-digit={ch}
+            >
               <span className="m-num-reel">
-                {DIGITS.map((d) => <span key={d}>{d}</span>)}
+                {DIGITS.map((d) => (
+                  <span key={d}>{d}</span>
+                ))}
               </span>
             </span>
           );

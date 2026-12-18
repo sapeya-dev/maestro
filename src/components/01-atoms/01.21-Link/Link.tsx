@@ -19,7 +19,17 @@ export interface LinkProps extends Omit<ComponentProps<'a'>, 'ref'> {
 }
 
 /** Link (D1): different from text without relying on colour (underline). Visited has its own token. */
-export function Link({ external = false, externalLabel: externalLabelProp, inherit = false, tone, asChild = false, className, children, ref, ...rest }: LinkProps) {
+export function Link({
+  external = false,
+  externalLabel: externalLabelProp,
+  inherit = false,
+  tone,
+  asChild = false,
+  className,
+  children,
+  ref,
+  ...rest
+}: LinkProps) {
   const { t } = useLocale();
   const externalLabel = externalLabelProp ?? t('link.external');
   const props = {
@@ -29,7 +39,12 @@ export function Link({ external = false, externalLabel: externalLabelProp, inher
     'data-tone': tone,
     ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
   };
-  if (asChild) return <Slot {...props} ref={ref as Ref<HTMLElement>}>{children}</Slot>;
+  if (asChild)
+    return (
+      <Slot {...props} ref={ref as Ref<HTMLElement>}>
+        {children}
+      </Slot>
+    );
   return (
     <a {...props} ref={ref}>
       {children}

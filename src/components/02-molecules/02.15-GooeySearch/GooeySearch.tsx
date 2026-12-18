@@ -43,8 +43,22 @@ export interface GooeySearchProps extends Pick<DataApi, 'tone' | 'size' | 'densi
  * the close button or blur-when-empty collapse it and return focus to the button.
  */
 export function GooeySearch({
-  label, value, defaultValue = '', onValueChange, onSearch, expanded: expandedProp, defaultExpanded = false, onExpandedChange,
-  fieldWidth = '14rem', closeLabel: closeLabelProp, tone, size, density, motion, ref, className,
+  label,
+  value,
+  defaultValue = '',
+  onValueChange,
+  onSearch,
+  expanded: expandedProp,
+  defaultExpanded = false,
+  onExpandedChange,
+  fieldWidth = '14rem',
+  closeLabel: closeLabelProp,
+  tone,
+  size,
+  density,
+  motion,
+  ref,
+  className,
 }: GooeySearchProps) {
   const { t } = useLocale();
   const closeLabel = closeLabelProp ?? t('search.close');
@@ -95,11 +109,32 @@ export function GooeySearch({
       const drop = size * 0.9; // diameter of the detached droplet
       if (expanded) {
         // 1 · Bud: a bulge swells out of the button's side, the neck behind it is still thick.
-        tl.fromTo(bud, { '--bud-l': 0, '--bud-r': size, '--bud-sq': 0 }, { '--bud-r': size * 1.55, '--bud-sq': size * 0.08, duration: d * 0.28, ease: 'm-fluid' }, 0);
+        tl.fromTo(
+          bud,
+          { '--bud-l': 0, '--bud-r': size, '--bud-sq': 0 },
+          { '--bud-r': size * 1.55, '--bud-sq': size * 0.08, duration: d * 0.28, ease: 'm-fluid' },
+          0,
+        );
         // 2 · Neck: the droplet pulls away from the button; the neck stretches, thins and snaps.
-        tl.to(bud, { '--bud-l': size + snap, '--bud-r': size + snap + drop, '--bud-sq': size * 0.05, duration: d * 0.34, ease: 'm-fluid' }, d * 0.22);
+        tl.to(
+          bud,
+          {
+            '--bud-l': size + snap,
+            '--bud-r': size + snap + drop,
+            '--bud-sq': size * 0.05,
+            duration: d * 0.34,
+            ease: 'm-fluid',
+          },
+          d * 0.22,
+        );
         // The filter goes off the moment the neck is broken: what follows is a plain shape.
-        tl.call(() => { off?.(); }, [], d * 0.56);
+        tl.call(
+          () => {
+            off?.();
+          },
+          [],
+          d * 0.56,
+        );
         // 3 · Swell: the droplet grows into the input pill and settles at its gap from the button.
         tl.to(bud, { '--bud-l': rest, '--bud-r': total, '--bud-sq': 0, duration: d * 0.5, ease: 'm-fluid' }, d * 0.5);
         tl.to(field, { opacity: 1, duration: sec('--dur-expand-content', el), ease: 'm-out' }, d * 0.75);
@@ -107,10 +142,36 @@ export function GooeySearch({
         const c = sec('--dur-collapse-fluid', el);
         tl.to(field, { opacity: 0, duration: sec('--dur-collapse-content', el), ease: 'm-collapse-content' }, 0);
         // The goo comes back on only for the absorb (the pill first shrinks to a droplet, unfiltered).
-        tl.to(bud, { '--bud-l': size + snap, '--bud-r': size + snap + drop, '--bud-sq': size * 0.05, duration: c * 0.4, ease: 'm-fluid' }, 0);
-        tl.call(() => { if (gooEnabled(goo)) off = gooOn(goo); }, [], c * 0.4);
+        tl.to(
+          bud,
+          {
+            '--bud-l': size + snap,
+            '--bud-r': size + snap + drop,
+            '--bud-sq': size * 0.05,
+            duration: c * 0.4,
+            ease: 'm-fluid',
+          },
+          0,
+        );
+        tl.call(
+          () => {
+            if (gooEnabled(goo)) off = gooOn(goo);
+          },
+          [],
+          c * 0.4,
+        );
         // The droplet is drawn back: the neck re-forms and the blob melts into the button.
-        tl.to(bud, { '--bud-l': size * 0.1, '--bud-r': size * 1.15, '--bud-sq': size * 0.06, duration: c * 0.4, ease: 'm-fluid' }, c * 0.4);
+        tl.to(
+          bud,
+          {
+            '--bud-l': size * 0.1,
+            '--bud-r': size * 1.15,
+            '--bud-sq': size * 0.06,
+            duration: c * 0.4,
+            ease: 'm-fluid',
+          },
+          c * 0.4,
+        );
         tl.to(bud, { '--bud-l': 0, '--bud-r': size, '--bud-sq': 0, duration: c * 0.25, ease: 'm-fluid' }, c * 0.75);
       }
     },
@@ -165,7 +226,9 @@ export function GooeySearch({
           aria-controls={id}
           // While open the input holds focus: keep it there on press so the blur-when-empty rule
           // cannot close the field before this click toggles it (Safari gives a clicked button no focus).
-          onMouseDown={(e) => { if (expanded) e.preventDefault(); }}
+          onMouseDown={(e) => {
+            if (expanded) e.preventDefault();
+          }}
           onClick={() => (expanded ? collapse(true) : setExpanded(true))}
         >
           <Icon name="search" />
@@ -180,7 +243,12 @@ export function GooeySearch({
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <button type="button" className="m-gooey-search-close m-focus" aria-label={closeLabel} onClick={() => collapse(true)}>
+          <button
+            type="button"
+            className="m-gooey-search-close m-focus"
+            aria-label={closeLabel}
+            onClick={() => collapse(true)}
+          >
             <Icon name="x" size="sm" />
           </button>
         </div>

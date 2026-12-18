@@ -64,29 +64,32 @@ export function List<T>({
   const flatIds = normalizedSections.flatMap((s) => s.items.map(getItemId));
   const selectable = selectedIds !== undefined && onSelectionChange !== undefined;
 
-  const toggleIndex = useCallback((flatIndex: number, shiftKey: boolean) => {
-    if (!selectedIds || !onSelectionChange) return;
-    const next = new Set(selectedIds);
-    const id = flatIds[flatIndex];
-    if (!id) return;
+  const toggleIndex = useCallback(
+    (flatIndex: number, shiftKey: boolean) => {
+      if (!selectedIds || !onSelectionChange) return;
+      const next = new Set(selectedIds);
+      const id = flatIds[flatIndex];
+      if (!id) return;
 
-    if (shiftKey && lastClickedRef.current !== null) {
-      const [start, end] = [lastClickedRef.current, flatIndex].sort((a, b) => a - b);
-      const shouldSelect = !selectedIds.has(id);
-      for (let i = start; i <= end; i += 1) {
-        const rangeId = flatIds[i];
-        if (shouldSelect) next.add(rangeId);
-        else next.delete(rangeId);
+      if (shiftKey && lastClickedRef.current !== null) {
+        const [start, end] = [lastClickedRef.current, flatIndex].sort((a, b) => a - b);
+        const shouldSelect = !selectedIds.has(id);
+        for (let i = start; i <= end; i += 1) {
+          const rangeId = flatIds[i];
+          if (shouldSelect) next.add(rangeId);
+          else next.delete(rangeId);
+        }
+      } else if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
       }
-    } else if (next.has(id)) {
-      next.delete(id);
-    } else {
-      next.add(id);
-    }
 
-    lastClickedRef.current = flatIndex;
-    onSelectionChange(next);
-  }, [selectedIds, onSelectionChange, flatIds]);
+      lastClickedRef.current = flatIndex;
+      onSelectionChange(next);
+    },
+    [selectedIds, onSelectionChange, flatIds],
+  );
 
   if (loading) {
     return (
@@ -108,7 +111,9 @@ export function List<T>({
     return (
       <div className={cx('m-list', className)} aria-label={label} {...dataApi({ density, motion })}>
         <div className="m-list-empty">
-          <Text variant="body-sm" color="secondary">{empty}</Text>
+          <Text variant="body-sm" color="secondary">
+            {empty}
+          </Text>
         </div>
       </div>
     );
@@ -131,11 +136,7 @@ export function List<T>({
               const idx = runningIndex++;
               const selected = selectedIds?.has(id) ?? false;
               return (
-                <li
-                  key={id}
-                  className="m-list-row"
-                  data-selected={selected || undefined}
-                >
+                <li key={id} className="m-list-row" data-selected={selected || undefined}>
                   {selectable && (
                     <Checkbox
                       label={`Select ${getItemLabel(item)}`}

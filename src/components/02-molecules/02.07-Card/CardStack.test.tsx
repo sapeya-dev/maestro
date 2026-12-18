@@ -8,7 +8,9 @@ describe('CardStack', () => {
   it('is a named group, indexes each card from the top and reserves the fan space, and passes axe', async () => {
     const { container } = render(
       <CardStack label="Facturas recientes">
-        <Card title="F-118" /><Card title="F-117" /><Card title="F-116" />
+        <Card title="F-118" />
+        <Card title="F-117" />
+        <Card title="F-116" />
       </CardStack>,
     );
     const group = screen.getByRole('group', { name: 'Facturas recientes' });

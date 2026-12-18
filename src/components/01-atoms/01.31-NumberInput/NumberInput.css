@@ -42,7 +42,7 @@
 }
 /* Hit area >= 44px (B4.5 / M12) */
 .m-num-step::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: min(0px, calc((var(--control-xs) - var(--hit-target)) / 2));
 }
@@ -53,7 +53,9 @@
     border-color: var(--border-default);
   }
 }
-.m-num-step:active:not(:disabled) { scale: var(--press-scale); }
+.m-num-step:active:not(:disabled) {
+  scale: var(--press-scale);
+}
 .m-num-step:focus-visible {
   outline: var(--focus-width) solid var(--input-border-focus);
   outline-offset: var(--focus-offset);

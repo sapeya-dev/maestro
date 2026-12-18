@@ -1,7 +1,24 @@
-import { autoUpdate, flip, FloatingPortal, offset, shift, useFloating, type Middleware, type Placement } from '@floating-ui/react';
 import {
-  cloneElement, isValidElement, useCallback, useEffect, useId, useRef, useState,
-  type ReactElement, type ReactNode, type Ref,
+  autoUpdate,
+  flip,
+  FloatingPortal,
+  offset,
+  shift,
+  useFloating,
+  type Middleware,
+  type Placement,
+} from '@floating-ui/react';
+import {
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
 } from 'react';
 import { ms, px } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
@@ -48,7 +65,17 @@ const rtlSide: Middleware = {
   },
 };
 
-export function Tooltip({ content, children, placement = 'top', describe = true, open: openProp, onOpenChange, motion, density, className }: TooltipProps) {
+export function Tooltip({
+  content,
+  children,
+  placement = 'top',
+  describe = true,
+  open: openProp,
+  onOpenChange,
+  motion,
+  density,
+  className,
+}: TooltipProps) {
   const id = useId();
   const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
@@ -61,7 +88,12 @@ export function Tooltip({ content, children, placement = 'top', describe = true,
     [openProp, onOpenChange],
   );
 
-  const { refs: { setReference, setFloating }, floatingStyles, placement: side, update } = useFloating({
+  const {
+    refs: { setReference, setFloating },
+    floatingStyles,
+    placement: side,
+    update,
+  } = useFloating({
     open,
     placement,
     // fixed: escapes overflow clipping of scroll containers (sidebar rail, menus) while staying in
@@ -118,18 +150,18 @@ export function Tooltip({ content, children, placement = 'top', describe = true,
       {/* Portal: inside a clipping container (sidebar rail) Floating UI's collision boundary is
           that container, so flip() would send a side tooltip to the opposite side (RTL rail). */}
       <FloatingPortal>
-      <span
-        ref={setFloating}
-        role="tooltip"
-        id={id}
-        className="m-tooltip"
-        style={floatingStyles}
-        {...dataApi({ motion, density })}
-        data-open={open || undefined}
-        data-side={side.split('-')[0]}
-      >
-        <span className="m-tooltip-body">{content}</span>
-      </span>
+        <span
+          ref={setFloating}
+          role="tooltip"
+          id={id}
+          className="m-tooltip"
+          style={floatingStyles}
+          {...dataApi({ motion, density })}
+          data-open={open || undefined}
+          data-side={side.split('-')[0]}
+        >
+          <span className="m-tooltip-body">{content}</span>
+        </span>
       </FloatingPortal>
     </span>
   );

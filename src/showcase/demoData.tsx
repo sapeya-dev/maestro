@@ -8,11 +8,20 @@ export const accountItems = (theme: Theme, setTheme: (t: Theme) => void): MenuEn
   { id: 'profile', label: 'Perfil', icon: 'user', current: true },
   { id: 'settings', label: 'Ajustes', icon: 'settings', shortcut: ['mod', ','] },
   {
-    id: 'theme', label: 'Tema', icon: 'palette', items: [
-      { type: 'group', id: 'g-theme', label: 'Apariencia', selection: 'single', items: [
-        { id: 'light', label: 'Claro', icon: 'sun', checked: theme === 'light', onSelect: () => setTheme('light') },
-        { id: 'dark', label: 'Oscuro', icon: 'moon', checked: theme === 'dark', onSelect: () => setTheme('dark') },
-      ] },
+    id: 'theme',
+    label: 'Tema',
+    icon: 'palette',
+    items: [
+      {
+        type: 'group',
+        id: 'g-theme',
+        label: 'Apariencia',
+        selection: 'single',
+        items: [
+          { id: 'light', label: 'Claro', icon: 'sun', checked: theme === 'light', onSelect: () => setTheme('light') },
+          { id: 'dark', label: 'Oscuro', icon: 'moon', checked: theme === 'dark', onSelect: () => setTheme('dark') },
+        ],
+      },
     ],
   },
   { id: 'upgrade', label: 'Mejorar plan', icon: 'sparkles', onSelect: () => toast('Plan Pro: 14 días de prueba') },
@@ -38,15 +47,23 @@ export const folderItems = [
 export const folderEnd = [{ id: 'docs', label: 'Docs', href: '#docs' }];
 
 export const sideSections = [
-  { id: 'main', items: [
-    { id: 'home', label: 'Inicio', href: '#home', icon: 'home' as const },
-    { id: 'inbox', label: 'Bandeja', href: '#inbox', icon: 'inbox' as const, end: '4' },
-    { id: 'stats', label: 'Analítica', href: '#stats', icon: 'chart' as const },
-    { id: 'team', label: 'Equipo', href: '#team', icon: 'users' as const },
-  ] },
-  { id: 'proj', label: 'Proyectos', collapsible: true, items: [
-    { id: 'fenix', label: 'Fenix', href: '#fenix', icon: 'folder' as const },
-    { id: 'mecha', label: 'Mecha', href: '#mecha', icon: 'folder' as const },
-    { id: 'atlas', label: 'Atlas', href: '#atlas', icon: 'folder' as const, disabled: true },
-  ] },
+  {
+    id: 'main',
+    items: [
+      { id: 'home', label: 'Inicio', href: '#home', icon: 'home' as const },
+      { id: 'inbox', label: 'Bandeja', href: '#inbox', icon: 'inbox' as const, end: '4' },
+      { id: 'stats', label: 'Analítica', href: '#stats', icon: 'chart' as const },
+      { id: 'team', label: 'Equipo', href: '#team', icon: 'users' as const },
+    ],
+  },
+  {
+    id: 'proj',
+    label: 'Proyectos',
+    collapsible: true,
+    items: [
+      { id: 'fenix', label: 'Fenix', href: '#fenix', icon: 'folder' as const },
+      { id: 'mecha', label: 'Mecha', href: '#mecha', icon: 'folder' as const },
+      { id: 'atlas', label: 'Atlas', href: '#atlas', icon: 'folder' as const, disabled: true },
+    ],
+  },
 ];

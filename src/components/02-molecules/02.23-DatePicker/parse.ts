@@ -27,8 +27,9 @@ export function isoDate(day: CalendarDay) {
 }
 
 export function echoDate(day: CalendarDay, locale = 'es') {
-  return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
-    .format(new Date(Date.UTC(day.year, day.month - 1, day.day)));
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(day.year, day.month - 1, day.day)),
+  );
 }
 
 export function formatInput(day: CalendarDay) {

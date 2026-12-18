@@ -54,13 +54,7 @@ describe('DataGrid (#38)', () => {
     const onCellEdit = vi.fn();
 
     const { container } = render(
-      <DataGrid
-        label="Invoices"
-        columns={columns}
-        rows={smallRows}
-        getRowId={(r) => r.id}
-        onCellEdit={onCellEdit}
-      />,
+      <DataGrid label="Invoices" columns={columns} rows={smallRows} getRowId={(r) => r.id} onCellEdit={onCellEdit} />,
     );
 
     // Column config: hide/pin/reorder

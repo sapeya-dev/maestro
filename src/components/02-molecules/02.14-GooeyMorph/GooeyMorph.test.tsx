@@ -6,7 +6,11 @@ import { REDUCE_QUERY } from '../../../motion/register';
 import { axe } from '../../../test/axe';
 import { GooeyMorph } from './GooeyMorph';
 
-const options = [{ value: 'a', label: 'Lista' }, { value: 'b', label: 'Tablero' }, { value: 'c', label: 'Calendario' }];
+const options = [
+  { value: 'a', label: 'Lista' },
+  { value: 'b', label: 'Tablero' },
+  { value: 'c', label: 'Calendario' },
+];
 
 describe('GooeyMorph', () => {
   it('is a radiogroup with one tab stop; arrows move the selection', async () => {

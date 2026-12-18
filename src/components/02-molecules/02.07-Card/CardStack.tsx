@@ -17,10 +17,19 @@ export interface CardStackProps extends Omit<ComponentProps<'div'>, 'ref'>, Pick
 export function CardStack({ label, motion, className, children, style, ref, ...rest }: CardStackProps) {
   const items = Children.toArray(children);
   return (
-    <div {...rest} ref={ref} role="group" aria-label={label} className={cx('m-cardstack', className)} {...dataApi({ motion })}
-      style={{ '--n': items.length, ...style } as CSSProperties}>
+    <div
+      {...rest}
+      ref={ref}
+      role="group"
+      aria-label={label}
+      className={cx('m-cardstack', className)}
+      {...dataApi({ motion })}
+      style={{ '--n': items.length, ...style } as CSSProperties}
+    >
       {items.map((c, i) => (
-        <div key={i} className="m-cardstack-item" style={{ '--i': i } as CSSProperties}>{c}</div>
+        <div key={i} className="m-cardstack-item" style={{ '--i': i } as CSSProperties}>
+          {c}
+        </div>
       ))}
     </div>
   );

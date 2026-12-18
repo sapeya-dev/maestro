@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import css from './overlay.css?raw';
 
-
 describe('overlay reveal (keyframes, top centre)', () => {
   it('opens with a keyframe animation from the top centre and closes on the same expand/collapse timing (Sidebar reference)', () => {
     expect(css).toMatch(/transform-origin: var\(--overlay-origin, top center\)/);

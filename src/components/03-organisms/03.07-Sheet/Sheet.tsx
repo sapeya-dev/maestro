@@ -1,11 +1,24 @@
 import { ScrollMeter } from '../../01-atoms/01.26-ScrollMeter/ScrollMeter';
 import {
-  FloatingFocusManager, FloatingOverlay, FloatingPortal,
-  useDismiss, useFloating, useInteractions, useRole, useTransitionStatus,
+  FloatingFocusManager,
+  FloatingOverlay,
+  FloatingPortal,
+  useDismiss,
+  useFloating,
+  useInteractions,
+  useRole,
+  useTransitionStatus,
 } from '@floating-ui/react';
 import {
-  cloneElement, isValidElement, useId, useRef, useState,
-  type PointerEvent as ReactPointer, type ReactElement, type ReactNode, type Ref,
+  cloneElement,
+  isValidElement,
+  useId,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointer,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
 } from 'react';
 import { ensureMotion, loadGsapPlugin, ms } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
@@ -41,8 +54,18 @@ export interface SheetProps extends Pick<DataApi, 'density' | 'motion'> {
  * Do not use it for a decision that must be confirmed (that is a dialog).
  */
 export function Sheet({
-  trigger, open: openProp, defaultOpen = false, onOpenChange, title, children,
-  side = 'end', snaps = [0], closeLabel: closeLabelProp, density, motion = 'subtle', className,
+  trigger,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  title,
+  children,
+  side = 'end',
+  snaps = [0],
+  closeLabel: closeLabelProp,
+  density,
+  motion = 'subtle',
+  className,
 }: SheetProps) {
   const { t } = useLocale();
   const closeLabel = closeLabelProp ?? t('common.close');
@@ -54,16 +77,26 @@ export function Sheet({
   };
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
-  const { refs: { setReference, setFloating }, context } = useFloating({ open, onOpenChange: setOpen });
+  const {
+    refs: { setReference, setFloating },
+    context,
+  } = useFloating({ open, onOpenChange: setOpen });
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useDismiss(context, { outsidePress: true, outsidePressEvent: 'mousedown' }),
     useRole(context, { role: 'dialog' }),
   ]);
-  const { isMounted, status } = useTransitionStatus(context, { duration: { open: ms('--dur-expand'), close: ms('--dur-fast') } });
+  const { isMounted, status } = useTransitionStatus(context, {
+    duration: { open: ms('--dur-expand'), close: ms('--dur-fast') },
+  });
   const drag = useDrag(side, snaps, () => setOpen(false));
-  const opener = trigger && isValidElement(trigger)
-    ? cloneElement(trigger, { ref: mergeRefs(trigger.props.ref, setReference as Ref<HTMLElement>), ...getReferenceProps({ onClick: () => setOpen(true) }), 'aria-haspopup': 'dialog' } as Record<string, unknown>)
-    : null;
+  const opener =
+    trigger && isValidElement(trigger)
+      ? cloneElement(trigger, {
+          ref: mergeRefs(trigger.props.ref, setReference as Ref<HTMLElement>),
+          ...getReferenceProps({ onClick: () => setOpen(true) }),
+          'aria-haspopup': 'dialog',
+        } as Record<string, unknown>)
+      : null;
 
   return (
     <>
@@ -88,12 +121,30 @@ export function Sheet({
                 {...getFloatingProps()}
               >
                 <ScrollMeter />
-                <button type="button" className="m-sheet-handle m-focus" aria-label={t('sheet.dragToClose')} onPointerDown={drag.down} onPointerMove={drag.move} onPointerUp={drag.up} onClick={drag.click}>
+                <button
+                  type="button"
+                  className="m-sheet-handle m-focus"
+                  aria-label={t('sheet.dragToClose')}
+                  onPointerDown={drag.down}
+                  onPointerMove={drag.move}
+                  onPointerUp={drag.up}
+                  onClick={drag.click}
+                >
                   <span className="m-sheet-grip" />
                 </button>
-                <h2 id={titleId} className="m-sheet-title">{title}</h2>
+                <h2 id={titleId} className="m-sheet-title">
+                  {title}
+                </h2>
                 <div className="m-sheet-body">{children}</div>
-                <IconButton icon="x" label={closeLabel} size="sm" variant="ghost" tooltip={false} className="m-sheet-close" onClick={() => setOpen(false)} />
+                <IconButton
+                  icon="x"
+                  label={closeLabel}
+                  size="sm"
+                  variant="ghost"
+                  tooltip={false}
+                  className="m-sheet-close"
+                  onClick={() => setOpen(false)}
+                />
               </Surface>
             </FloatingFocusManager>
           </FloatingOverlay>
@@ -108,7 +159,8 @@ function useDrag(side: SheetSide, snaps: number[], close: () => void) {
   const dragged = useRef(false);
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const point = (event: ReactPointer) => side === 'bottom' ? event.clientY : side === 'start' ? -event.clientX : event.clientX;
+  const point = (event: ReactPointer) =>
+    side === 'bottom' ? event.clientY : side === 'start' ? -event.clientX : event.clientX;
   const down = (event: ReactPointer<HTMLButtonElement>) => {
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -131,13 +183,30 @@ function useDrag(side: SheetSide, snaps: number[], close: () => void) {
     const velocity = releaseVelocity(samples);
     trail.current = [];
     setDragging(false);
-    if (!dragged.current) { setOffset(0); return; }
+    if (!dragged.current) {
+      setOffset(0);
+      return;
+    }
     const host = event.currentTarget.closest('.m-sheet');
-    const landing = settle(Math.max(0, last - origin), velocity, host instanceof HTMLElement ? sizeOf(host, side) : 320, snaps);
+    const landing = settle(
+      Math.max(0, last - origin),
+      velocity,
+      host instanceof HTMLElement ? sizeOf(host, side) : 320,
+      snaps,
+    );
     setOffset(landing ?? 0);
     if (landing == null) close();
   };
-  return { offset, dragging, down, move, up, click: () => { if (!dragged.current) close(); } };
+  return {
+    offset,
+    dragging,
+    down,
+    move,
+    up,
+    click: () => {
+      if (!dragged.current) close();
+    },
+  };
 }
 
 function shift(side: SheetSide, offset: number) {

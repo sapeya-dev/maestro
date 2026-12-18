@@ -12,7 +12,9 @@ function Demo(props: { activation?: 'auto' | 'manual'; onValueChange?: (v: strin
         <TabList label="Secciones">
           <Tab value="a">Resumen</Tab>
           <Tab value="b">Facturas</Tab>
-          <Tab value="c" disabled>Archivo</Tab>
+          <Tab value="c" disabled>
+            Archivo
+          </Tab>
           <Tab value="d">Ajustes</Tab>
         </TabList>
         <TabPanel value="a">Panel A</TabPanel>
@@ -84,9 +86,13 @@ describe('Tabs · variant="folder"', () => {
     const { container, baseElement } = render(
       <Tabs defaultValue="a" variant="folder">
         <TabList label="Vistas">
-          <Tab value="a" icon="compass">Explorar</Tab>
+          <Tab value="a" icon="compass">
+            Explorar
+          </Tab>
           <Tab value="b">Proyectos</Tab>
-          <Tab value="c" disabled>Archivo</Tab>
+          <Tab value="c" disabled>
+            Archivo
+          </Tab>
         </TabList>
         <TabPanel value="a">A</TabPanel>
         <TabPanel value="b">B</TabPanel>

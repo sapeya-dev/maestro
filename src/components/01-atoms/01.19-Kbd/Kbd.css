@@ -1,5 +1,10 @@
 /* Kbd · keycaps; the bottom edge is a thicker border, not a shadow */
-.m-kbd { display: inline-flex; gap: var(--space-1); font: inherit; vertical-align: baseline; }
+.m-kbd {
+  display: inline-flex;
+  gap: var(--space-1);
+  font: inherit;
+  vertical-align: baseline;
+}
 .m-kbd-key {
   display: inline-grid;
   place-items: center;
@@ -16,4 +21,8 @@
   line-height: var(--lh-xs);
   font-weight: var(--weight-medium);
 }
-.m-kbd[data-size="sm"] .m-kbd-key { min-inline-size: var(--lh-xs); block-size: var(--lh-xs); font-size: var(--text-2xs); }
+.m-kbd[data-size='sm'] .m-kbd-key {
+  min-inline-size: var(--lh-xs);
+  block-size: var(--lh-xs);
+  font-size: var(--text-2xs);
+}

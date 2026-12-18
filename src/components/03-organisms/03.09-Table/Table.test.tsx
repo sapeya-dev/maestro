@@ -6,11 +6,23 @@ import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import css from './Table.css?raw';
 import { Table, type TableColumn } from './Table';
 
-interface Invoice { id: string; client: string; total: number }
+interface Invoice {
+  id: string;
+  client: string;
+  total: number;
+}
 
 const columns: Array<TableColumn<Invoice>> = [
   { id: 'client', header: 'Cliente', sortable: true, sortValue: (row) => row.client, cell: (row) => row.client },
-  { id: 'total', header: 'Total', unit: '€', numeric: true, sortable: true, sortValue: (row) => row.total, cell: (row) => row.total },
+  {
+    id: 'total',
+    header: 'Total',
+    unit: '€',
+    numeric: true,
+    sortable: true,
+    sortValue: (row) => row.total,
+    cell: (row) => row.total,
+  },
 ];
 
 const rows: Invoice[] = [
@@ -63,9 +75,20 @@ describe('Table', () => {
   });
 
   it('hides the rows while loading and explains an empty table', () => {
-    const { rerender } = render(<Table label="Facturas" columns={columns} rows={rows} getRowId={(row) => row.id} status="loading" />);
+    const { rerender } = render(
+      <Table label="Facturas" columns={columns} rows={rows} getRowId={(row) => row.id} status="loading" />,
+    );
     expect(screen.queryByRole('table')).toBeNull();
-    rerender(<Table label="Facturas" columns={columns} rows={[]} getRowId={(row) => row.id} status="empty" title="Sin facturas" />);
+    rerender(
+      <Table
+        label="Facturas"
+        columns={columns}
+        rows={[]}
+        getRowId={(row) => row.id}
+        status="empty"
+        title="Sin facturas"
+      />,
+    );
     expect(screen.getByRole('heading', { name: 'Sin facturas' })).toBeInTheDocument();
   });
 

@@ -34,7 +34,14 @@ export function ScrollMeter({ target, axis = 'y', className }: ScrollMeterProps)
     return attachScrollMeter(scroller, el, { axis, overlay: !!target });
   }, [target, axis]);
   return (
-    <span ref={meter} className={cx('m-scroll-meter', className)} data-mode={target ? 'overlay' : 'sticky'} data-axis={axis} aria-hidden="true" hidden>
+    <span
+      ref={meter}
+      className={cx('m-scroll-meter', className)}
+      data-mode={target ? 'overlay' : 'sticky'}
+      data-axis={axis}
+      aria-hidden="true"
+      hidden
+    >
       <span className="m-scroll-meter-fill" />
     </span>
   );

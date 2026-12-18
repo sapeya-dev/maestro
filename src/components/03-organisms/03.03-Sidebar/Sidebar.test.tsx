@@ -6,21 +6,31 @@ import { setMediaMatch } from '../../../test/setup';
 import { Sidebar, type SidebarProps } from './Sidebar';
 
 const sections: SidebarProps['sections'] = [
-  { id: 'main', items: [
-    { id: 'home', label: 'Inicio', href: '#home', icon: 'home' },
-    { id: 'inbox', label: 'Bandeja', href: '#inbox', icon: 'inbox', end: '4' },
-  ] },
-  { id: 'proj', label: 'Proyectos', collapsible: true, items: [
-    { id: 'fenix', label: 'Fenix', href: '#fenix', icon: 'folder' },
-    { id: 'mecha', label: 'Mecha', href: '#mecha', icon: 'folder', disabled: true },
-  ] },
+  {
+    id: 'main',
+    items: [
+      { id: 'home', label: 'Inicio', href: '#home', icon: 'home' },
+      { id: 'inbox', label: 'Bandeja', href: '#inbox', icon: 'inbox', end: '4' },
+    ],
+  },
+  {
+    id: 'proj',
+    label: 'Proyectos',
+    collapsible: true,
+    items: [
+      { id: 'fenix', label: 'Fenix', href: '#fenix', icon: 'folder' },
+      { id: 'mecha', label: 'Mecha', href: '#mecha', icon: 'folder', disabled: true },
+    ],
+  },
 ];
 
 afterEach(() => localStorage.clear());
 
 describe('Sidebar', () => {
   it('labelled nav, current page marked, collapsible section via details, axe (bar + folder)', async () => {
-    const { baseElement, rerender, container } = render(<Sidebar label="Secciones" sections={sections} current="inbox" />);
+    const { baseElement, rerender, container } = render(
+      <Sidebar label="Secciones" sections={sections} current="inbox" />,
+    );
     const nav = screen.getByRole('navigation', { name: 'Secciones' });
     expect(within(nav).getByRole('link', { name: /Bandeja/ })).toHaveAttribute('aria-current', 'page');
     expect(container.querySelector('details')).toHaveAttribute('open');
@@ -69,7 +79,11 @@ describe('Sidebar', () => {
   });
 
   it('footer slot and RTL', () => {
-    render(<div dir="rtl"><Sidebar label="Secciones" sections={sections} footer={<p>pie</p>} storageKey={null} /></div>);
+    render(
+      <div dir="rtl">
+        <Sidebar label="Secciones" sections={sections} footer={<p>pie</p>} storageKey={null} />
+      </div>,
+    );
     expect(screen.getByText('pie')).toBeInTheDocument();
   });
 

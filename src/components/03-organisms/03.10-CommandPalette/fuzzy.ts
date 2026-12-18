@@ -23,7 +23,10 @@ export function fuzzy(text: string, query: string): { ranges: [number, number][]
   let start = hits[0] ?? 0;
   let prev = start;
   for (const index of hits.slice(1)) {
-    if (index === prev + 1) { prev = index; continue; }
+    if (index === prev + 1) {
+      prev = index;
+      continue;
+    }
     ranges.push([start, prev + 1]);
     start = prev = index;
   }

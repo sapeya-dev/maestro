@@ -25,7 +25,8 @@ const VARIANT_TONE: Record<EmptyVariant, Tone | undefined> = {
   'no-permission': 'neutral',
 };
 
-export interface EmptyStateProps extends Omit<ComponentProps<'section'>, 'ref' | 'title'>, Pick<DataApi, 'size' | 'density' | 'motion' | 'tone'> {
+export interface EmptyStateProps
+  extends Omit<ComponentProps<'section'>, 'ref' | 'title'>, Pick<DataApi, 'size' | 'density' | 'motion' | 'tone'> {
   variant?: EmptyVariant;
   title: ReactNode;
   description?: ReactNode;
@@ -50,8 +51,22 @@ export interface EmptyStateProps extends Omit<ComponentProps<'section'>, 'ref' |
  * Hover, press, focus, disabled and loading live on the action.
  */
 export function EmptyState({
-  variant = 'empty', title, description, icon, action, secondary, onClear,
-  clearLabel: clearLabelProp, level = 2, size, density, motion = 'subtle', tone, className, ref, ...rest
+  variant = 'empty',
+  title,
+  description,
+  icon,
+  action,
+  secondary,
+  onClear,
+  clearLabel: clearLabelProp,
+  level = 2,
+  size,
+  density,
+  motion = 'subtle',
+  tone,
+  className,
+  ref,
+  ...rest
 }: EmptyStateProps) {
   const { t } = useLocale();
   const clearLabel = clearLabelProp ?? t('emptyState.clearFilters');
@@ -59,23 +74,45 @@ export function EmptyState({
   const H = `h${level}` as 'h2';
   return (
     <section
-      {...rest} ref={ref} className={cx('m-empty', className)} aria-labelledby={titleId} data-variant={variant}
+      {...rest}
+      ref={ref}
+      className={cx('m-empty', className)}
+      aria-labelledby={titleId}
+      data-variant={variant}
       {...dataApi({ size, density, motion, tone: tone ?? VARIANT_TONE[variant] })}
     >
-      <div className="m-empty-mark">{icon ?? <Icon name={VARIANT_ICON[variant]} size={size === 'sm' ? 'md' : 'lg'} />}</div>
-      <H id={titleId} className="m-empty-title">{title}</H>
+      <div className="m-empty-mark">
+        {icon ?? <Icon name={VARIANT_ICON[variant]} size={size === 'sm' ? 'md' : 'lg'} />}
+      </div>
+      <H id={titleId} className="m-empty-title">
+        {title}
+      </H>
       {description != null && <p className="m-empty-description">{description}</p>}
       <EmptyActions variant={variant} action={action} secondary={secondary} onClear={onClear} clearLabel={clearLabel} />
     </section>
   );
 }
 
-function EmptyActions({ variant, action, secondary, onClear, clearLabel }: {
-  variant: EmptyVariant; action?: ReactNode; secondary?: ReactNode; onClear?: () => void; clearLabel: string;
+function EmptyActions({
+  variant,
+  action,
+  secondary,
+  onClear,
+  clearLabel,
+}: {
+  variant: EmptyVariant;
+  action?: ReactNode;
+  secondary?: ReactNode;
+  onClear?: () => void;
+  clearLabel: string;
 }) {
-  const primary = action ?? (variant === 'no-results' && onClear
-    ? <Button type="button" onClick={onClear}>{clearLabel}</Button>
-    : null);
+  const primary =
+    action ??
+    (variant === 'no-results' && onClear ? (
+      <Button type="button" onClick={onClear}>
+        {clearLabel}
+      </Button>
+    ) : null);
   if (primary == null && secondary == null) return null;
   return (
     <div className="m-empty-actions">

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 // Every stylesheet of the library, raw (jsdom has no layout, so the press contract is checked on the CSS).
-const sheets = import.meta.glob('../components/**/*.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const sheets = import.meta.glob('../components/**/*.css', { query: '?raw', import: 'default', eager: true }) as Record<
+  string,
+  string
+>;
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const rules = Object.entries(sheets).flatMap(([file, css]) =>
   [...strip(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ file, sel: m[1].trim(), body: m[2].trim() })),
@@ -11,7 +14,10 @@ const rules = Object.entries(sheets).flatMap(([file, css]) =>
 const notButtonLike = /\.m-radio|\.m-check\b|\.m-card/;
 
 describe('press (:active) on buttons', () => {
-  const pressed = rules.filter((r) => /:active/.test(r.sel) && /\bscale\s*:/.test(r.body) && !notButtonLike.test(r.sel) && !/\.m-switch/.test(r.sel));
+  const pressed = rules.filter(
+    (r) =>
+      /:active/.test(r.sel) && /\bscale\s*:/.test(r.body) && !notButtonLike.test(r.sel) && !/\.m-switch/.test(r.sel),
+  );
 
   it('finds the button-like press rules', () => {
     expect(pressed.length).toBeGreaterThanOrEqual(10);
@@ -25,7 +31,19 @@ describe('press (:active) on buttons', () => {
   });
 
   it('every pressable button-like control sits on its own compositor layer at rest, so the press never re-rasterizes the label', () => {
-    const faces = ['.m-btn', '.m-topbar-brand', '.m-topbar-cta', '.m-chip', '.m-chip-remove', '.m-search-collapse', '.m-search-toggle', '.m-notch-mode', '.m-seg-item', '.m-pagination-item', '.m-account'];
+    const faces = [
+      '.m-btn',
+      '.m-topbar-brand',
+      '.m-topbar-cta',
+      '.m-chip',
+      '.m-chip-remove',
+      '.m-search-collapse',
+      '.m-search-toggle',
+      '.m-notch-mode',
+      '.m-seg-item',
+      '.m-pagination-item',
+      '.m-account',
+    ];
     for (const face of faces) {
       const base = rules.filter((r) => r.sel === face && /will-change\s*:\s*transform/.test(r.body));
       expect(base.length, `${face} should declare will-change: transform at rest`).toBeGreaterThan(0);
@@ -34,8 +52,14 @@ describe('press (:active) on buttons', () => {
 
   it('the press only changes the button itself: background and scale, never padding, line-height, margin, transform or translate', () => {
     for (const r of pressed) {
-      const props = r.body.split(';').map((d) => d.split(':')[0].trim()).filter(Boolean);
-      expect(props.filter((p) => !['background-color', 'background', 'scale', 'color', 'border-color'].includes(p)), r.sel).toEqual([]);
+      const props = r.body
+        .split(';')
+        .map((d) => d.split(':')[0].trim())
+        .filter(Boolean);
+      expect(
+        props.filter((p) => !['background-color', 'background', 'scale', 'color', 'border-color'].includes(p)),
+        r.sel,
+      ).toEqual([]);
     }
   });
 
