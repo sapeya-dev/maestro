@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Avatar, AvatarGroup, Badge, Button, Checkbox, Chip, Divider, FieldMessage, Icon, IconButton, Input, Kbd, Label, Link,
+  Avatar, AvatarGroup, Badge, Button, Checkbox, Chip, Divider, FieldMessage, Icon, IconButton, Input, Kbd, PasswordInput, Label, Link,
   Progress, Radio, RadioGroup, Select, Skeleton, Slider, Spinner, StatusDot, Surface, Switch, Text, Textarea, Tooltip,
 } from '../components/01-atoms';
 import type { Density, Motion, Size, Status, Tone } from '../styles/types';
@@ -148,7 +148,15 @@ function Fields() {
           <FieldMessage id="email-msg" tone={bad ? 'danger' : 'success'}>{bad ? 'Falta el dominio. Escribe nombre@dominio.com' : 'Email válido'}</FieldMessage>
         </div>
         <Input label="Buscar" iconStart="search" shape="pill" size="sm" />
-        <Input label="Contraseña" type="password" defaultValue="secreto" iconEnd="lock" size="lg" />
+        <PasswordInput
+          label="Contraseña"
+          iconStart="lock"
+          showStrength
+          rules={[
+            { id: 'len', label: 'Al menos 8 caracteres', test: (v) => v.length >= 8 },
+            { id: 'num', label: 'Un número', test: (v) => /\d/.test(v) },
+          ]}
+        />
         <Input label="Desactivado" disabled defaultValue="No editable" />
         <Input label="Tweet" maxLength={40} showCount defaultValue="Hola" />
         <Textarea label="Descripción" defaultValue="Crece con el contenido…" showCount maxLength={200} />
