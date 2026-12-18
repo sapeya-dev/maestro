@@ -335,3 +335,48 @@
   color: var(--text-primary);
   background-color: var(--bg-page);
 }
+
+/* ── High-contrast preference (C9 / #71) ── */
+@media (prefers-contrast: more) {
+  :root, [data-theme] {
+    --text-primary: var(--base-12);
+    --text-secondary: var(--base-11);
+    --text-muted: var(--base-10);
+    --border-subtle: var(--base-8);
+    --border-default: var(--base-9);
+    --border-strong: var(--base-11);
+    --input-border: var(--base-11);
+    --focus-ring: var(--primary-11);
+    --border-focus: var(--primary-11);
+  }
+}
+
+/* ── Forced colors / Windows High Contrast (C9 / #71) ── */
+@media (forced-colors: active) {
+  :root, [data-theme] {
+    --bg-inset: Canvas;
+    --bg-page: Canvas;
+    --bg-surface: Canvas;
+    --bg-raised: Canvas;
+    --bg-control: ButtonFace;
+    --bg-selected: Highlight;
+    --text-strong: CanvasText;
+    --text-primary: CanvasText;
+    --text-secondary: CanvasText;
+    --text-muted: GrayText;
+    --text-disabled: GrayText;
+    --border-subtle: ButtonBorder;
+    --border-default: ButtonBorder;
+    --border-strong: CanvasText;
+    --border-focus: Highlight;
+    --focus-ring: Highlight;
+    --input-bg: Field;
+    --input-border: FieldText;
+    --input-border-focus: Highlight;
+  }
+
+  :where(button, a, input, select, textarea, [role="button"], [role="tab"], [role="menuitem"], [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
