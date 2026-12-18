@@ -49,7 +49,14 @@ The published CSS lowers `light-dark()`, so a nested `data-theme` works in the b
 
 ## Docs
 
-A docs site, changelog, and contributing guide are not in this repo yet.
+Interactive component documentation runs on Storybook (with theme, density, RTL, and motion toolbar controls plus a11y checks):
+
+```sh
+pnpm storybook
+pnpm build:storybook
+```
+
+See also [CHANGELOG.md](./CHANGELOG.md), [CONTRIBUTING.md](./CONTRIBUTING.md), and the `docs/` directory.
 
 ## Browser tests (Playwright)
 

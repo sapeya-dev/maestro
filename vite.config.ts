@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => ({
         tsconfigPath: './tsconfig.app.json',
         entryRoot: 'src',
         include: ['src'],
-        exclude: ['src/**/*.test.tsx', 'src/test/**', 'src/showcase/**', 'src/main.tsx'],
+        exclude: ['src/**/*.test.tsx', 'src/**/*.stories.tsx', 'src/test/**', 'src/showcase/**', 'src/main.tsx'],
         compilerOptions: { declarationMap: true },
       }),
   ],
