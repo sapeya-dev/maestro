@@ -75,7 +75,7 @@ function Palette({ commands, recent, onRun }: { commands: Command[]; recent: str
   const groups = groupRows(rest);
   const run = (command: Command) => {
     setPending(command.id);
-    Promise.resolve(command.perform()).finally(() => { setPending(null); onRun(); });
+    void Promise.resolve(command.perform()).finally(() => { setPending(null); onRun(); });
   };
   const onKey = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowDown') { event.preventDefault(); setActive((index) => Math.min(flat.length - 1, index + 1)); }

@@ -104,7 +104,6 @@ export function ConsentBanner({
         </Button>
       ) : (
         <section
-          role="region"
           aria-label={title}
           className={cx('m-consent', className)}
           {...dataApi({ density, motion })}

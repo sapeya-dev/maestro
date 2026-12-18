@@ -43,7 +43,7 @@ export function ensureMotion(): typeof gsap {
     (typeof window !== 'undefined' && window.location.search.includes('motionTest=1'));
   if (allowTestHooks) {
     window.__motionDone = () => {
-      gsap.globalTimeline.getChildren(true, true, true).forEach((t) => t.progress(1));
+      gsap.globalTimeline.getChildren(true, true, true).forEach((t) => { t.progress(1); });
     };
     window.__motionAdvance = (deltaMs: number) => {
       gsap.globalTimeline.time(gsap.globalTimeline.time() + deltaMs / 1000);

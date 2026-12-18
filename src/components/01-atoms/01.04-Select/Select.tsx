@@ -411,6 +411,7 @@ export function Select({
             {items.map((i) => {
               const o = options[i];
               return (
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- APG aria-activedescendant handles keyboard on trigger
                 <li
                   key={o.value}
                   id={`${id}-opt-${i}`}

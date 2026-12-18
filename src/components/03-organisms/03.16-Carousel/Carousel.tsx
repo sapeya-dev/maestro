@@ -66,6 +66,7 @@ export function Carousel({
   }, [goTo, index, count]);
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- carousel container listens for arrow keys from child controls
     <section
       aria-roledescription="carousel"
       aria-label={label}

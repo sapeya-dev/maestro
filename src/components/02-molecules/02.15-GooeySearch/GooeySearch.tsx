@@ -139,6 +139,7 @@ export function GooeySearch({
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape key bubbles from search input
     <div
       ref={mergeRefs(ref, root)}
       className={cx('m-gooey', 'm-gooey-search', className)}

@@ -72,6 +72,7 @@ export function ReorderList<T extends ReorderItem>({
     <div {...dataApi({ density, motion })}>
       <ol aria-label={label} className={cx('m-reorder', className)}>
         {items.map((item, index) => (
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- drag-and-drop paired with Move up/down buttons
           <li
             key={item.id}
             draggable

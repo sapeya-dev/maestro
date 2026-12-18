@@ -78,8 +78,8 @@ export function GooeyActions({
       gsap.killTweensOf([...blobs, ...ctrls]);
       const targets = (i: number) => ({ [axis]: open ? sign * (d + gap) * (i + 1) : 0 });
       if (instant) {
-        blobs.forEach((b, i) => gsap.set(b, { ...targets(i), scale: open ? 1 : 0.4, opacity: open ? 1 : 0 }));
-        ctrls.forEach((c, i) => gsap.set(c, { ...targets(i), opacity: open ? 1 : 0 }));
+        blobs.forEach((b, i) => { gsap.set(b, { ...targets(i), scale: open ? 1 : 0.4, opacity: open ? 1 : 0 }); });
+        ctrls.forEach((c, i) => { gsap.set(c, { ...targets(i), opacity: open ? 1 : 0 }); });
         return;
       }
       const off = gooEnabled(goo) ? gooOn(goo) : null;
@@ -142,6 +142,7 @@ export function GooeyActions({
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape key bubbles from child controls
     <div
       ref={mergeRefs(ref, root)}
       className={cx('m-gooey', 'm-gooey-actions', className)}
