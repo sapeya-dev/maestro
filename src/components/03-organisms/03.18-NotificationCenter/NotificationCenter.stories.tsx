@@ -59,7 +59,7 @@ export const Interactive: Story = {
     const canvas = within(canvasElement);
     const markAll = canvas.getByRole('button', { name: /Mark all/i });
     await userEvent.click(markAll);
-    await expect(markAll).toBeDisabled();
+    await expect(canvas.queryByRole('button', { name: /Mark all/i })).toBeNull();
   },
 };
 

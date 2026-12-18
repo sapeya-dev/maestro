@@ -224,21 +224,16 @@ function DataGridSection() {
 function FormSection() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('correo-invalido');
-  const [errors, setErrors] = useState<FormErrorItem[]>([]);
   const [saved, setSaved] = useState(false);
+
+  const errors: FormErrorItem[] = [];
+  if (!name.trim()) errors.push({ fieldId: 'sc-form-name', message: 'El nombre del proyecto es obligatorio.' });
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    errors.push({ fieldId: 'sc-form-email', message: 'Introduce un correo electrónico válido.' });
+  }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const next: FormErrorItem[] = [];
-    if (!name.trim()) next.push({ fieldId: 'sc-form-name', message: 'El nombre del proyecto es obligatorio.' });
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      next.push({ fieldId: 'sc-form-email', message: 'Introduce un correo electrónico válido.' });
-    }
-    setErrors(next);
-    if (next.length > 0) {
-      setSaved(false);
-      return false;
-    }
     setSaved(true);
     return true;
   };

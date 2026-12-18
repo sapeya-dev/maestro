@@ -50,6 +50,16 @@ const EXPECTED_SECTIONS = [
   'org-bottom-nav',
   'org-empty',
   'transitions',
+  'org-chart',
+  'org-datagrid',
+  'org-form',
+  'org-treeview',
+  'org-carousel',
+  'org-notifications',
+  'org-settings',
+  'org-appshell',
+  'org-consent',
+  'org-onboarding',
 ] as const;
 
 test.describe('Showcase smoke suite', () => {

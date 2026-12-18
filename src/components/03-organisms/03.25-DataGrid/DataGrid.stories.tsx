@@ -46,9 +46,9 @@ type Story = StoryObj<typeof meta>;
 export const Virtualized500Rows: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const sortBtn = canvas.getByRole('button', { name: /FPS/i });
+    const sortBtn = canvas.getByRole('button', { name: /^FPS$/ });
     await userEvent.click(sortBtn);
-    const fpsHeader = sortBtn.closest('th');
+    const fpsHeader = sortBtn.closest('[role="columnheader"]');
     await expect(fpsHeader).toHaveAttribute('aria-sort', 'ascending');
   },
 };
