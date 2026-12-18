@@ -11,7 +11,8 @@ import { mergeRefs } from '../../../utils/mergeRefs';
 import { Button } from '../../01-atoms/01.01-Button/Button';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
-import { defaultToaster, type ToastRecord, type Toaster as ToasterStore } from './store';
+import { Spinner } from '../../01-atoms/01.15-Spinner/Spinner';
+import { defaultToaster, type ToastPosition, type ToastRecord, type Toaster as ToasterStore } from './store';
 import './Toast.css';
 
 export interface ToasterProps extends Omit<ComponentProps<'section'>, 'ref'>, Pick<DataApi, 'density' | 'motion'> {
@@ -19,6 +20,8 @@ export interface ToasterProps extends Omit<ComponentProps<'section'>, 'ref'>, Pi
   toaster?: ToasterStore;
   /** U19: at most 3 visible. */
   visible?: number;
+  /** Logical viewport position (RTL-aware). Defaults to bottom-end. */
+  position?: ToastPosition;
   /** Name of the landmark. The hotkey is added to it. */
   label?: string;
   /** Focuses the region (Sonner's Alt+T). */
@@ -37,20 +40,21 @@ const iconFor: Record<string, IconName> = { success: 'circle-check', danger: 'ci
  * Reduced motion: no travel, only a short fade (tokens collapse the durations).
  */
 export function Toaster({
-  toaster = defaultToaster, visible = 3, label: labelProp, hotkey = { altKey: true, key: 't' },
+  toaster = defaultToaster, visible = 3, position = 'bottom-end', label: labelProp, hotkey = { altKey: true, key: 't' },
   closeLabel: closeLabelProp, density, motion, className, style, ref, ...rest
 }: ToasterProps) {
   const { t } = useLocale();
   const label = labelProp ?? t('toast.region');
   const closeLabel = closeLabelProp ?? t('toast.close');
   const items = useSyncExternalStore(toaster.subscribe, toaster.getSnapshot, toaster.getSnapshot);
+  const storePaused = useSyncExternalStore(toaster.subscribe, toaster.isPaused, toaster.isPaused);
   const region = useRef<HTMLElement>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [heights, setHeights] = useState<Record<string, number>>({});
   const expanded = hovered || focused;
-  const paused = expanded || hidden;
+  const paused = expanded || hidden || storePaused;
 
   useEffect(() => {
     const onVis = () => setHidden(document.visibilityState === 'hidden');
@@ -85,6 +89,7 @@ export function Toaster({
       tabIndex={-1}
       className={cx('m-toaster', className)}
       {...dataApi({ density, motion })}
+      data-position={position}
       data-expanded={expanded || undefined}
       style={{ ...style, '--toaster-front': `${front}px`, '--toaster-total': `${total}px` } as CSSProperties}
       onPointerEnter={(e) => e.pointerType !== 'touch' && setHovered(true)}
@@ -153,7 +158,7 @@ function ToastItem({ toast: t, index, hidden, offset, paused, closeLabel, toaste
 
   // Auto-dismiss with a pausable clock: the remaining time survives pauses.
   useEffect(() => {
-    if (t.leaving || paused) return;
+    if (t.leaving || paused || t.loading || t.persistent) return;
     const total = t.duration ?? ms('--dur-toast');
     if (!Number.isFinite(total)) return;
     remaining.current ??= total;
@@ -163,7 +168,7 @@ function ToastItem({ toast: t, index, hidden, offset, paused, closeLabel, toaste
       window.clearTimeout(timer);
       remaining.current = Math.max(0, (remaining.current ?? total) - (performance.now() - start));
     };
-  }, [paused, t.leaving, t.duration, t.id, toaster]);
+  }, [paused, t.leaving, t.loading, t.persistent, t.duration, t.id, toaster]);
 
   // Exit (M18): fast, then removed from the queue.
   useEffect(() => {
@@ -186,7 +191,7 @@ function ToastItem({ toast: t, index, hidden, offset, paused, closeLabel, toaste
       style={{ '--i': index, '--toast-y': `${offset}px` } as CSSProperties}
     >
       <div className="m-toast-body">
-        <Icon name={iconFor[tone]} size="sm" className="m-toast-icon" />
+        {t.loading ? <Spinner size="sm" immediate decorative className="m-toast-icon" /> : <Icon name={iconFor[tone]} size="sm" className="m-toast-icon" />}
         <div className="m-toast-text">
           <p className="m-toast-title">{t.title}</p>
           {t.description != null && <p className="m-toast-description">{t.description}</p>}

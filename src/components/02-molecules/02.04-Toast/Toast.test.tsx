@@ -102,3 +102,86 @@ describe('Toaster pointer contract (#94)', () => {
     expect(container.querySelectorAll('.m-toast')).toHaveLength(0);
   });
 });
+
+describe('Toaster queue API (#24)', () => {
+  beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: false }));
+  afterEach(() => vi.useRealTimers());
+
+  it('toast.promise skips loading spinner for fast promises and shows success directly', async () => {
+    const store = createToaster();
+    render(<Toaster toaster={store} />);
+    const work = Promise.resolve('OK');
+    const result = store.promise(work, { loading: 'Saving…', success: (v) => `Saved: ${v}`, error: 'Failed' }, { delayMs: 200 });
+    await act(async () => {
+      await result;
+    });
+    expect(store.getSnapshot()).toHaveLength(1);
+    expect(store.getSnapshot()[0].title).toBe('Saved: OK');
+    expect(store.getSnapshot()[0].tone).toBe('success');
+    expect(store.getSnapshot()[0].loading).toBe(false);
+  });
+
+  it('toast.promise shows loading after spinner delay and updates in place on resolve or reject', async () => {
+    const store = createToaster();
+    render(<Toaster toaster={store} />);
+    let fail!: (err: Error) => void;
+    const work = new Promise<void>((_, reject) => { fail = reject; });
+    const pending = store.promise(work, {
+      loading: 'Uploading…',
+      success: 'Uploaded',
+      error: (err) => `Error: ${err instanceof Error ? err.message : 'unknown'}`,
+    }, { delayMs: 200 });
+    pending.catch(() => {});
+
+    act(() => void vi.advanceTimersByTime(250));
+    expect(store.getSnapshot()).toHaveLength(1);
+    expect(store.getSnapshot()[0].title).toBe('Uploading…');
+    expect(store.getSnapshot()[0].loading).toBe(true);
+
+    await act(async () => {
+      fail(new Error('Network down'));
+      await pending.catch(() => {});
+    });
+    expect(store.getSnapshot()).toHaveLength(1);
+    expect(store.getSnapshot()[0].title).toBe('Error: Network down');
+    expect(store.getSnapshot()[0].tone).toBe('danger');
+    expect(store.getSnapshot()[0].priority).toBe('high');
+  });
+
+  it('supports update in place, dedupeKey, dismissAll, priority ordering, persistent toasts, and maxQueue', () => {
+    const store = createToaster({ maxQueue: 3 });
+    const id = store.show({ title: 'Initial', dedupeKey: 'sync' });
+    store.show({ title: 'Updated via dedupe', dedupeKey: 'sync' });
+    expect(store.getSnapshot()).toHaveLength(1);
+    expect(store.getSnapshot()[0].id).toBe(id);
+    expect(store.getSnapshot()[0].title).toBe('Updated via dedupe');
+
+    expect(store.update(id, { title: 'Patched', tone: 'info' })).toBe(true);
+    expect(store.getSnapshot()[0].title).toBe('Patched');
+
+    store.show({ title: 'Critical', tone: 'danger', priority: 'high', persistent: true });
+    store.show({ title: 'Third' });
+    store.show({ title: 'Fourth' });
+    expect(store.getSnapshot()).toHaveLength(3);
+    expect(store.getSnapshot()[0].title).toBe('Critical');
+    expect(store.getSnapshot()[0].duration).toBe(Infinity);
+
+    store.dismissAll();
+    expect(store.getSnapshot().every((t) => t.leaving)).toBe(true);
+  });
+
+  it('supports programmatic pause/resume and logical viewport positions', () => {
+    const store = createToaster();
+    const { container } = render(<Toaster toaster={store} position="top-start" />);
+    expect(container.querySelector('.m-toaster')).toHaveAttribute('data-position', 'top-start');
+
+    act(() => void store.show({ title: 'Paused', duration: 2000 }));
+    act(() => void store.pause());
+    act(() => void vi.advanceTimersByTime(5000));
+    expect(store.getSnapshot()[0].leaving).toBeUndefined();
+
+    act(() => void store.resume());
+    act(() => void vi.advanceTimersByTime(2100));
+    expect(store.getSnapshot()[0].leaving).toBe(true);
+  });
+});

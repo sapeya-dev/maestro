@@ -1,5 +1,6 @@
-/* Toaster (U19, B3.4) · bottom-end stack, newest in front */
+/* Toaster (U19, B3.4) · logical positions (top/bottom x start/center/end), newest in front */
 .m-toaster {
+  --toast-dir: -1;
   position: fixed;
   z-index: var(--z-toast);
   inset-block-end: var(--space-4);
@@ -10,6 +11,21 @@
      swallow clicks meant for what lies under it. Only the toasts themselves take the pointer. */
   pointer-events: none;
 }
+.m-toaster[data-position^="top-"] {
+  --toast-dir: 1;
+  inset-block-start: var(--space-4);
+  inset-block-end: auto;
+}
+.m-toaster[data-position$="-start"] {
+  inset-inline-start: var(--space-4);
+  inset-inline-end: auto;
+}
+.m-toaster[data-position$="-center"] {
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  translate: -50% 0;
+}
+
 .m-toaster-list {
   position: relative;
   margin: 0;
@@ -27,8 +43,8 @@
   inset-inline: 0;
   inset-block-end: 0;
   z-index: calc(100 - var(--i));
-  /* Collapsed: older ones peek above, 14px up and 5% smaller per step, text hidden. */
-  translate: 0 calc(-1 * var(--toast-offset) * var(--i));
+  /* Collapsed: older ones peek behind by 14px and 5% smaller per step, text hidden. */
+  translate: 0 calc(var(--toast-dir) * var(--toast-offset) * var(--i));
   scale: calc(1 - var(--toast-scale-step) * var(--i));
   transform-origin: 50% 0;
   opacity: 1;
@@ -39,13 +55,18 @@
     opacity var(--dur-expand) var(--ease-expand),
     block-size var(--dur-expand) var(--ease-expand);
 }
-/* Enter from below the edge (M11: it comes from where toasts live). */
-@starting-style { .m-toast { translate: 0 100%; opacity: 0; } }
+.m-toaster[data-position^="top-"] .m-toast {
+  inset-block-start: 0;
+  inset-block-end: auto;
+  transform-origin: 50% 100%;
+}
+/* Enter from the nearest viewport edge (M11: it comes from where toasts live). */
+@starting-style { .m-toast { translate: 0 calc(-1 * var(--toast-dir) * 100%); opacity: 0; } }
 .m-toast:not([data-front]) { block-size: var(--toaster-front); overflow: hidden; }
 .m-toast:not([data-front]) .m-toast-body > * { opacity: 0; transition: opacity var(--dur-collapse-content) var(--ease-collapse-content); }
 .m-toast[data-hidden] { opacity: 0; pointer-events: none; }
 /* Expanded: real heights, 14px gaps, full size, every timer paused (Toaster). */
-.m-toaster[data-expanded] .m-toast { translate: 0 calc(-1 * var(--toast-y)); scale: 1; block-size: auto; }
+.m-toaster[data-expanded] .m-toast { translate: 0 calc(var(--toast-dir) * var(--toast-y)); scale: 1; block-size: auto; }
 .m-toaster[data-expanded] .m-toast .m-toast-body > * { opacity: 1; transition-duration: var(--dur-expand-content); transition-timing-function: var(--ease-expand-content); }
 /* Exit (M18): faster than the entry, ease-in. */
 .m-toast[data-leaving] {
@@ -55,7 +76,11 @@
   transition: opacity var(--dur-collapse) var(--ease-collapse), scale var(--dur-collapse) var(--ease-collapse), translate var(--dur-collapse) var(--ease-collapse);
 }
 @media (prefers-reduced-motion: reduce) {
-  @starting-style { .m-toast { translate: 0 calc(-1 * var(--toast-offset) * var(--i)); } }
+  @starting-style { .m-toast { translate: 0 calc(var(--toast-dir) * var(--toast-offset) * var(--i)); } }
+  .m-toast[data-leaving] { scale: calc(1 - var(--toast-scale-step) * var(--i)); }
+}
+:is([data-reduced-motion="true"], [data-motion="none"]) .m-toast[data-leaving] {
+  scale: calc(1 - var(--toast-scale-step) * var(--i));
 }
 
 .m-toast-body {

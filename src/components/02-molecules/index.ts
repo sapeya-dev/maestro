@@ -5,7 +5,7 @@ export {
 } from './02.03-SegmentedControl/SegmentedControl';
 export { Toaster, type ToasterProps } from './02.04-Toast/Toast';
 export {
-  toast, createToaster, defaultToaster, type ToastOptions, type ToastAction, type ToastRecord, type Toaster as ToasterStore,
+  toast, createToaster, defaultToaster, type ToastOptions, type ToastAction, type ToastRecord, type ToastPosition, type ToastPriority, type ToastPromiseMessages, type ToastPromiseOptions, type CreateToasterOptions, type Toaster as ToasterStore,
 } from './02.04-Toast/store';
 export { Menu, type MenuProps, type MenuEntry, type MenuAction, type MenuSeparator, type MenuGroup } from './02.05-Menu/Menu';
 export { Popover, type PopoverProps } from './02.06-Popover/Popover';
