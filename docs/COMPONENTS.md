@@ -60,3 +60,15 @@ full control. Components read the theme from the nearest `[data-theme]` ancestor
   `<html>` had before the provider first wrote them.
 - Overlays opened inside a host modal or a nested theme scope can be portalled into that container with
   `PortalProvider` (see above).
+
+## Print stylesheet (#103, C8)
+
+`@morse/maestro/styles.css` ships `@media print` rules for documents, receipts and invoices:
+
+- Light colours on white paper whatever the screen theme (`color-scheme: light` on `:root` and every `[data-theme]`).
+- No shadows, and animations and transitions are off.
+- Scrims, toasts, tooltips, menus and select lists are hidden. Mark one with `data-print="show"` to keep it on paper.
+- `data-print="hide"` opts a region out of printing (navigation, toolbars, action bars).
+- Sticky bars (`.m-bulk`, `.m-bottom-nav`, list headers) print in place; `data-print-static` does the same for host elements.
+- Rows, figures and cards avoid breaking across pages; `data-print-keep` does the same for host blocks.
+- Link URLs are printed after external links only when the host opts in with `data-print-urls` on `<html>` or an ancestor.

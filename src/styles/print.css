@@ -1,0 +1,75 @@
+/* ============================================================
+   Maestro · print.css (#103, C8)
+   Print stylesheet for documents, receipts and invoices.
+   Light colours on white paper whatever the screen theme, no shadows, no scrims,
+   overlays / toasts / tooltips hidden unless marked printable, no motion.
+   Opt in to link URLs: <html data-print-urls> (or any ancestor of the links).
+   Opt a region out: data-print="hide". Keep an overlay on paper: data-print="show".
+   ============================================================ */
+@media print {
+  :root,
+  [data-theme] {
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: var(--white) !important;
+    color: var(--black) !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Screen-only layers: scrims, toasts, tooltips and floating overlays. */
+  .m-dialog-scrim,
+  .m-sheet-scrim,
+  .m-imagezoom-scrim,
+  .m-toaster,
+  .m-tooltip,
+  .m-overlay,
+  .m-select-list,
+  [data-print='hide'] {
+    display: none !important;
+  }
+
+  .m-dialog-scrim[data-print='show'],
+  .m-sheet-scrim[data-print='show'],
+  .m-imagezoom-scrim[data-print='show'],
+  .m-toaster[data-print='show'],
+  .m-tooltip[data-print='show'],
+  .m-overlay[data-print='show'],
+  .m-select-list[data-print='show'] {
+    display: revert !important;
+  }
+
+  /* Sticky and fixed chrome prints in place instead of repeating on every page. */
+  .m-bulk,
+  .m-bottom-nav,
+  .m-list-header,
+  .m-alert[data-sticky],
+  [data-print-static] {
+    position: static !important;
+  }
+
+  /* Keep rows, cards and totals together across page breaks. */
+  tr,
+  figure,
+  .m-card,
+  [data-print-keep] {
+    break-inside: avoid;
+  }
+
+  /* Opt-in: show link targets after the link text. */
+  [data-print-urls] a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: var(--text-xs);
+    color: var(--black);
+  }
+}
