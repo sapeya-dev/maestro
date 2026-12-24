@@ -72,3 +72,5 @@ full control. Components read the theme from the nearest `[data-theme]` ancestor
 - Sticky bars (`.m-bulk`, `.m-bottom-nav`, list headers) print in place; `data-print-static` does the same for host elements.
 - Rows, figures and cards avoid breaking across pages; `data-print-keep` does the same for host blocks.
 - Link URLs are printed after external links only when the host opts in with `data-print-urls` on `<html>` or an ancestor.
+
+- **`DescriptionList` / `DescriptionItem`** (#104): label/value pairs for record detail views (invoice sheet, receipts, stock items, settings). Use it instead of hand-written `dl` markup; do not use it for multi-column tabular data (`Table`, `DataGrid`). `layout="rows" | "stacked" | "inline"`; rows and inline stack in containers narrower than 28rem (`@container`). `numeric` uses tabular figures and aligns to the end in rows; `align="end"` forces it. `dividers` adds hairlines; empty values show `emptyPlaceholder` (default "—"). Semantic `dl` / `dt` / `dd`. Motion: none.

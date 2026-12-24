@@ -1,0 +1,107 @@
+/* ============================================================
+   DescriptionList · label/value pairs for record details (C10, C8).
+   Tokens only. Layouts through data-layout; narrow containers stack.
+   ============================================================ */
+.m-dl {
+  container: m-dl / inline-size;
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+
+.m-dl-item {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  min-inline-size: 0;
+}
+
+.m-dl[data-layout='rows'] > .m-dl-item {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: baseline;
+}
+
+.m-dl[data-layout='stacked'] > .m-dl-item {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.m-dl[data-layout='inline'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap) var(--space-5);
+}
+
+.m-dl[data-layout='inline'] > .m-dl-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+.m-dl-term {
+  color: var(--text-secondary);
+  min-inline-size: 0;
+}
+
+.m-dl-desc {
+  margin: 0;
+  margin-inline-start: 0;
+  color: var(--text-primary);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.m-dl-item[data-numeric] > .m-dl-desc {
+  font-variant-numeric: tabular-nums;
+}
+
+.m-dl[data-layout='rows'] > .m-dl-item[data-align='end'] > .m-dl-desc,
+.m-dl[data-layout='rows'] > .m-dl-item[data-numeric] > .m-dl-desc {
+  text-align: end;
+}
+
+.m-dl-desc[data-empty] {
+  color: var(--text-muted);
+}
+
+.m-dl[data-dividers] > .m-dl-item {
+  padding-block-end: var(--gap);
+  border-block-end: var(--border-width) solid var(--border-subtle);
+}
+
+.m-dl[data-dividers] > .m-dl-item:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.m-dl[data-density='compact'] {
+  gap: var(--space-1);
+}
+.m-dl[data-density='spacious'] {
+  gap: var(--space-4);
+}
+
+/* Narrow containers: rows and inline fall back to stacked (C8). */
+@container m-dl (max-width: 28rem) {
+  .m-dl[data-layout='rows'] > .m-dl-item,
+  .m-dl[data-layout='inline'] > .m-dl-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-dl[data-layout='inline'] {
+    display: grid;
+  }
+  .m-dl[data-layout='inline'] > .m-dl-item {
+    display: grid;
+  }
+  .m-dl[data-layout='rows'] > .m-dl-item[data-align='end'] > .m-dl-desc,
+  .m-dl[data-layout='rows'] > .m-dl-item[data-numeric] > .m-dl-desc {
+    text-align: start;
+  }
+}
+
+@media (forced-colors: active) {
+  .m-dl[data-dividers] > .m-dl-item {
+    border-block-end-color: CanvasText;
+  }
+}

@@ -76,3 +76,11 @@ export { Rating, type RatingProps } from './02.28-Rating/Rating';
 export { BulkBar, type BulkBarProps, type BulkAction } from './02.29-BulkBar/BulkBar';
 export { useSelection, type UseSelectionOptions } from './02.29-BulkBar/selection';
 export { wasDismissed } from './02.21-Alert/dismissed';
+export {
+  DescriptionList,
+  DescriptionItem,
+  type DescriptionListProps,
+  type DescriptionItemProps,
+  type DescriptionItemData,
+  type DescriptionListLayout,
+} from './02.30-DescriptionList/DescriptionList';
