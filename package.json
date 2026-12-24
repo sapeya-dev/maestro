@@ -1,6 +1,5 @@
 {
   "name": "@morse/maestro",
-  "private": true,
   "license": "UNLICENSED",
   "version": "0.1.0",
   "packageManager": "pnpm@11.22.0",
@@ -160,6 +159,7 @@
     "maestro"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
   }
 }

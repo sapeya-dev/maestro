@@ -26,10 +26,10 @@ jobs:
       - run: pnpm smoke:install
       - run: pnpm pack:check
 
-  # Real publishing stays disabled until the registry is chosen (#89) and
-  # "private": true is removed from package.json. Trigger manually.
+  # Publishes @morse/maestro as a private package to https://registry.npmjs.org/ (#89).
+  # Requires the NPM_TOKEN repository secret. Trigger manually on a v* tag.
   publish:
-    name: publish to private registry
+    name: publish to private npm
     if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -42,7 +42,8 @@ jobs:
         with:
           node-version: '24'
           cache: pnpm
+          registry-url: 'https://registry.npmjs.org/'
       - run: pnpm install --frozen-lockfile --no-runtime
-      - run: pnpm publish --no-git-checks --provenance
+      - run: pnpm publish --no-git-checks --provenance --access restricted
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
