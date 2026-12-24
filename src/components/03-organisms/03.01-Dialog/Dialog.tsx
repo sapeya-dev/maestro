@@ -28,6 +28,7 @@ import { mergeRefs } from '../../../utils/mergeRefs';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import { Surface } from '../../01-atoms/01.23-Surface/Surface';
+import { portalRootKey, usePortalRoot, type PortalContainer } from '../../../provider/portalContext';
 import './Dialog.css';
 
 export interface DialogProps extends Pick<DataApi, 'density' | 'motion'> {
@@ -49,6 +50,8 @@ export interface DialogProps extends Pick<DataApi, 'density' | 'motion'> {
   dismissible?: boolean;
   closeLabel?: string;
   className?: string;
+  /** Portal container for this overlay only. Overrides `PortalProvider` / `MaestroProvider portalContainer`. */
+  portalContainer?: PortalContainer;
 }
 
 /**
@@ -72,7 +75,9 @@ export function Dialog({
   density,
   motion,
   className,
+  portalContainer,
 }: DialogProps) {
+  const portalRoot = usePortalRoot(portalContainer);
   const { t } = useLocale();
   const closeLabel = closeLabelProp ?? t('common.close');
   const [inner, setInner] = useState(defaultOpen);
@@ -126,7 +131,7 @@ export function Dialog({
     <>
       {opener}
       {isMounted && (
-        <FloatingPortal>
+        <FloatingPortal key={portalRootKey(portalRoot)} root={portalRoot}>
           <FloatingOverlay lockScroll className="m-dialog-scrim" data-status={status} {...dataApi({ motion })}>
             <FloatingFocusManager context={context} modal outsideElementsInert>
               <Surface

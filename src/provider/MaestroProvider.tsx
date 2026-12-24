@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { LocaleProvider, type MaestroMessages } from '../i18n';
 import { Toaster, type ToasterProps } from '../components/02-molecules';
+import { PortalProvider } from './PortalProvider';
+import type { PortalContainer } from './portalContext';
 import type { Density, Motion } from '../styles/types';
 import {
   MaestroContext,
@@ -38,6 +40,11 @@ export interface MaestroProviderProps {
    * - `'wrapper'`: scopes attributes to a wrapper `<div>` (ideal for embedded previews/tests).
    */
   target?: 'document' | 'wrapper';
+  /**
+   * Container for descendant overlays (Menu, Popover, Tooltip, Select, Dialog, Sheet, ImageZoom).
+   * Same as wrapping the tree in `PortalProvider`. Defaults to \`document.body\` (#101).
+   */
+  portalContainer?: PortalContainer;
   children: ReactNode;
 }
 
@@ -73,6 +80,7 @@ export function MaestroProvider({
   dir: initialDir = 'ltr',
   toaster = false,
   target = 'document',
+  portalContainer,
   children,
 }: MaestroProviderProps) {
   const [theme, setThemeState] = useState<ThemePreference>(() => readStoredTheme(storageKey) ?? initialTheme);
@@ -134,12 +142,14 @@ export function MaestroProvider({
   const toasterNode = toaster === true ? <Toaster /> : toaster ? <Toaster {...toaster} /> : null;
 
   const content = (
-    <MaestroContext.Provider value={ctx}>
-      <LocaleProvider locale={locale} messages={messages}>
-        {children}
-        {toasterNode}
-      </LocaleProvider>
-    </MaestroContext.Provider>
+    <PortalProvider container={portalContainer}>
+      <MaestroContext.Provider value={ctx}>
+        <LocaleProvider locale={locale} messages={messages}>
+          {children}
+          {toasterNode}
+        </LocaleProvider>
+      </MaestroContext.Provider>
+    </PortalProvider>
   );
 
   if (target === 'wrapper') {

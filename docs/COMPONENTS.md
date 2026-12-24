@@ -28,3 +28,20 @@ Every component follows the Maestro design contract: tokens-only styling, zero b
 3. **States & Variants** (default, hover, focus-visible, active, disabled, loading, invalid, selected)
 4. **Accessibility & Keyboard Map** (roles, ARIA attributes, Tab/Arrow/Enter/Space/Escape)
 5. **Motion Level** (`subtle` / `expressive` / `none` + reduced-motion fallback)
+
+## Portal container for overlays (#101)
+
+Menu, Popover, Tooltip, Select, Dialog, Sheet and ImageZoom render through a portal into `document.body` by default.
+When a host owns a modal layer (for example a Base UI sheet with its own portal scope) or a nested `data-theme` scope,
+portalling to `body` puts the overlay outside that layer: it can become inert, an outside-press check can dismiss the host
+modal, and it renders with the root theme.
+
+- `<PortalProvider container={element}>` sets the container for every descendant overlay.
+- `<MaestroProvider portalContainer={element}>` does the same at the root.
+- `portalContainer` on an individual overlay overrides both.
+- Pass the element itself, typically from a callback ref kept in state: `const [el, setEl] = useState<HTMLElement | null>(null)`.
+  Overlays follow the container when it changes. `null` / `undefined` falls back to the parent provider, then `document.body`.
+- A nested provider with a container overrides the outer one; submenus portal where their root menu does.
+
+Give the container no `transform`, `filter` or `contain` that would turn it into the containing block for fixed positioning,
+unless the overlays should be positioned relative to it.

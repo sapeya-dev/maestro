@@ -15,6 +15,7 @@ import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
+import { portalRootKey, usePortalRoot, type PortalContainer } from '../../../provider/portalContext';
 import './ImageZoom.css';
 
 export interface ImageZoomProps extends Omit<ComponentProps<'img'>, 'ref'>, Pick<DataApi, 'motion'> {
@@ -24,6 +25,8 @@ export interface ImageZoomProps extends Omit<ComponentProps<'img'>, 'ref'>, Pick
   fullSrc?: string;
   caption?: string;
   closeLabel?: string;
+  /** Portal container for this overlay only. Overrides `PortalProvider` / `MaestroProvider portalContainer`. */
+  portalContainer?: PortalContainer;
   ref?: Ref<HTMLImageElement>;
 }
 
@@ -39,9 +42,11 @@ export function ImageZoom({
   closeLabel: closeLabelProp,
   motion,
   className,
+  portalContainer,
   ref,
   ...rest
 }: ImageZoomProps) {
+  const portalRoot = usePortalRoot(portalContainer);
   const { t } = useLocale();
   const closeLabel = closeLabelProp ?? t('common.close');
   const [open, setOpen] = useState(false);
@@ -104,7 +109,7 @@ export function ImageZoom({
         <img {...rest} ref={ref} src={src} alt={alt} className="m-imagezoom-thumb" />
       </button>
       {isMounted && (
-        <FloatingPortal>
+        <FloatingPortal key={portalRootKey(portalRoot)} root={portalRoot}>
           <FloatingOverlay lockScroll className="m-imagezoom-scrim" data-status={status} {...dataApi({ motion })}>
             <FloatingFocusManager context={context} modal outsideElementsInert>
               <figure

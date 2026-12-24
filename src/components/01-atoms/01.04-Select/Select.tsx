@@ -11,6 +11,7 @@ import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { matchRanges } from '../../../utils/text';
 import { Icon, type IconSource } from '../01.22-Icon/Icon';
+import { portalRootKey, usePortalRoot, type PortalContainer } from '../../../provider/portalContext';
 import '../../../styles/field.css';
 import './Select.css';
 
@@ -50,6 +51,8 @@ export interface SelectProps extends Omit<DataApi, 'tone'> {
    */
   native?: boolean | 'touch';
   className?: string;
+  /** Portal container for this overlay only. Overrides `PortalProvider` / `MaestroProvider portalContainer`. */
+  portalContainer?: PortalContainer;
   'aria-describedby'?: string;
   ref?: Ref<HTMLButtonElement>;
 }
@@ -84,9 +87,11 @@ export function Select({
   emptyText: emptyTextProp,
   native = false,
   className,
+  portalContainer,
   'aria-describedby': describedBy,
   ref,
 }: SelectProps) {
+  const portalRoot = usePortalRoot(portalContainer);
   const { t } = useLocale();
   const searchLabel = searchLabelProp ?? t('common.searchEllipsis');
   const emptyText = emptyTextProp ?? t('common.noResults');
@@ -421,7 +426,7 @@ export function Select({
       </div>
       <Icon name="chevron-down" className="m-field-icon m-select-chevron" />
       {name && <input type="hidden" name={name} value={value ?? ''} />}
-      <FloatingPortal>
+      <FloatingPortal key={portalRootKey(portalRoot)} root={portalRoot}>
         <div
           ref={setFloating}
           className="m-select-list"

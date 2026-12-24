@@ -24,6 +24,7 @@ import { ms, px } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
+import { portalRootKey, usePortalRoot, type PortalContainer } from '../../../provider/portalContext';
 import './Tooltip.css';
 
 export interface TooltipProps extends Pick<DataApi, 'motion' | 'density'> {
@@ -37,6 +38,8 @@ export interface TooltipProps extends Pick<DataApi, 'motion' | 'density'> {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   className?: string;
+  /** Portal container for this overlay only. Overrides `PortalProvider` / `MaestroProvider portalContainer`. */
+  portalContainer?: PortalContainer;
 }
 
 // V6 hover delay: once one tooltip closed, neighbours open instantly for --delay-tooltip-skip.
@@ -75,7 +78,9 @@ export function Tooltip({
   motion,
   density,
   className,
+  portalContainer,
 }: TooltipProps) {
+  const portalRoot = usePortalRoot(portalContainer);
   const id = useId();
   const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
@@ -149,7 +154,7 @@ export function Tooltip({
       {trigger}
       {/* Portal: inside a clipping container (sidebar rail) Floating UI's collision boundary is
           that container, so flip() would send a side tooltip to the opposite side (RTL rail). */}
-      <FloatingPortal>
+      <FloatingPortal key={portalRootKey(portalRoot)} root={portalRoot}>
         <span
           ref={setFloating}
           role="tooltip"

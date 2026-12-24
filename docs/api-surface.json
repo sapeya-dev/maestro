@@ -67,6 +67,7 @@
         "Pagination",
         "PasswordInput",
         "Popover",
+        "PortalProvider",
         "Progress",
         "PullToRefresh",
         "Radio",
@@ -166,6 +167,7 @@
         "useMediaQuery",
         "useMotion",
         "useOnline",
+        "usePortalRoot",
         "usePrevious",
         "useRelativeTime",
         "useRememberedPageSize",
@@ -299,6 +301,8 @@
         "PasswordStrength",
         "PasswordStrengthScore",
         "PopoverProps",
+        "PortalContainer",
+        "PortalProviderProps",
         "ProgressProps",
         "PullToRefreshProps",
         "RadioGroupProps",
@@ -729,8 +733,16 @@
       ]
     },
     "./provider": {
-      "values": ["MaestroProvider", "useMaestro"],
-      "types": ["Direction", "MaestroContextValue", "MaestroProviderProps", "ResolvedTheme", "ThemePreference"]
+      "values": ["MaestroProvider", "PortalProvider", "useMaestro", "usePortalRoot"],
+      "types": [
+        "Direction",
+        "MaestroContextValue",
+        "MaestroProviderProps",
+        "PortalContainer",
+        "PortalProviderProps",
+        "ResolvedTheme",
+        "ThemePreference"
+      ]
     },
     "./validation": {
       "values": ["email", "fromSafeParse", "maxLength", "minLength", "pattern", "required", "useField", "useForm"],

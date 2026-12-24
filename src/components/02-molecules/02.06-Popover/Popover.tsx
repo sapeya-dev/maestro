@@ -20,6 +20,7 @@ import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
+import { portalRootKey, usePortalRoot, type PortalContainer } from '../../../provider/portalContext';
 import '../../../styles/overlay.css';
 import './Popover.css';
 
@@ -36,6 +37,8 @@ export interface PopoverProps extends Pick<DataApi, 'density' | 'motion'> {
   onOpenChange?: (open: boolean) => void;
   closeLabel?: string;
   className?: string;
+  /** Portal container for this overlay only. Overrides `PortalProvider` / `MaestroProvider portalContainer`. */
+  portalContainer?: PortalContainer;
 }
 
 /**
@@ -55,7 +58,9 @@ export function Popover({
   density,
   motion,
   className,
+  portalContainer,
 }: PopoverProps) {
+  const portalRoot = usePortalRoot(portalContainer);
   const { t } = useLocale();
   const closeLabel = closeLabelProp ?? t('common.close');
   const [inner, setInner] = useState(false);
@@ -102,7 +107,7 @@ export function Popover({
     <>
       {button}
       {isMounted && (
-        <FloatingPortal>
+        <FloatingPortal key={portalRootKey(portalRoot)} root={portalRoot}>
           <FloatingFocusManager context={context} modal={false}>
             <div
               ref={setFloating}

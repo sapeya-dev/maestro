@@ -28,6 +28,7 @@ import { mergeRefs } from '../../../utils/mergeRefs';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import { Surface } from '../../01-atoms/01.23-Surface/Surface';
 import { releaseVelocity, resisted, settle } from './release';
+import { portalRootKey, usePortalRoot, type PortalContainer } from '../../../provider/portalContext';
 import './Sheet.css';
 
 export type SheetSide = 'start' | 'end' | 'bottom';
@@ -45,6 +46,8 @@ export interface SheetProps extends Pick<DataApi, 'density' | 'motion'> {
   snaps?: number[];
   closeLabel?: string;
   className?: string;
+  /** Portal container for this overlay only. Overrides `PortalProvider` / `MaestroProvider portalContainer`. */
+  portalContainer?: PortalContainer;
 }
 
 /**
@@ -66,7 +69,9 @@ export function Sheet({
   density,
   motion = 'subtle',
   className,
+  portalContainer,
 }: SheetProps) {
+  const portalRoot = usePortalRoot(portalContainer);
   const { t } = useLocale();
   const closeLabel = closeLabelProp ?? t('common.close');
   const [inner, setInner] = useState(defaultOpen);
@@ -102,7 +107,7 @@ export function Sheet({
     <>
       {opener}
       {isMounted && (
-        <FloatingPortal>
+        <FloatingPortal key={portalRootKey(portalRoot)} root={portalRoot}>
           <FloatingOverlay lockScroll className="m-sheet-scrim" data-status={status} {...dataApi({ motion })}>
             <FloatingFocusManager context={context} modal outsideElementsInert>
               <Surface

@@ -46,6 +46,7 @@ import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
 import { Kbd } from '../../01-atoms/01.19-Kbd/Kbd';
+import { portalRootKey, usePortalRoot, type PortalContainer } from '../../../provider/portalContext';
 import '../../../styles/overlay.css';
 import './Menu.css';
 
@@ -91,14 +92,18 @@ export interface MenuProps extends Pick<DataApi, 'size' | 'density' | 'motion'> 
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   className?: string;
+  /** Portal container for this overlay only. Overrides `PortalProvider` / `MaestroProvider portalContainer`. */
+  portalContainer?: PortalContainer;
 }
 
 interface Ctx {
   activeIndex: number | null;
   rtl: boolean;
+  /** Resolved portal root shared by the root menu and its submenus (#101). */
+  portalRoot: HTMLElement | undefined;
   getItemProps: (p?: HTMLProps<HTMLElement>) => Record<string, unknown>;
 }
-const MenuCtx = createContext<Ctx>({ activeIndex: null, rtl: false, getItemProps: () => ({}) });
+const MenuCtx = createContext<Ctx>({ activeIndex: null, rtl: false, portalRoot: undefined, getItemProps: () => ({}) });
 
 /**
  * Menu (D2, APG menu button). Enter / Space / ↓ open on the first item, ↑ on the last;
@@ -137,6 +142,7 @@ function MenuPanel({
   density,
   motion,
   className,
+  portalContainer,
 }: PanelProps) {
   const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
@@ -152,6 +158,9 @@ function MenuPanel({
   const tree = useFloatingTree();
   const nodeId = useFloatingNodeId();
   const nested = parentItem != null;
+  const ownPortalRoot = usePortalRoot(portalContainer);
+  // Submenus portal where their root menu does, so the whole tree shares one container.
+  const portalRoot = nested ? parent.portalRoot : ownPortalRoot;
   // Direction is read from the root trigger when it opens and shared down the tree, so a
   // submenu already knows which arrow opens it.
   const rtl = nested ? parent.rtl : rootRtl;
@@ -261,10 +270,10 @@ function MenuPanel({
   return (
     <FloatingNode id={nodeId}>
       {opener}
-      <MenuCtx value={{ activeIndex: active, rtl, getItemProps }}>
+      <MenuCtx value={{ activeIndex: active, rtl, portalRoot, getItemProps }}>
         <FloatingList elementsRef={elements} labelsRef={labels}>
           {isMounted && (
-            <FloatingPortal preserveTabOrder={!nested}>
+            <FloatingPortal key={portalRootKey(portalRoot)} preserveTabOrder={!nested} root={portalRoot}>
               <FloatingFocusManager
                 context={context}
                 modal={false}
