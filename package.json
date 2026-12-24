@@ -83,7 +83,12 @@
     "format:check": "prettier --check .",
     "check:commit": "node scripts/check-commit-msg.mjs",
     "storybook": "storybook dev -p 6006",
-    "build:storybook": "storybook build"
+    "build:storybook": "storybook build",
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build:lib",
+    "pack:check": "pnpm build:lib && pnpm pack --dry-run",
+    "api:snapshot": "pnpm build:lib && node scripts/api-surface.mjs",
+    "api:check": "pnpm build:lib && node scripts/api-surface.mjs --check",
+    "smoke:install": "node scripts/smoke-install.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -136,5 +141,25 @@
     "last 2 Firefox versions",
     "last 2 Edge versions",
     "iOS >= 17"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suarezsp/maestro.git"
+  },
+  "homepage": "https://github.com/suarezsp/maestro#readme",
+  "bugs": {
+    "url": "https://github.com/suarezsp/maestro/issues"
+  },
+  "keywords": [
+    "react",
+    "ui",
+    "design-system",
+    "components",
+    "accessibility",
+    "morse",
+    "maestro"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  }
 }
