@@ -49,3 +49,4 @@ export {
 export { SwipeRow, PullToRefresh, type SwipeRowProps, type PullToRefreshProps } from './03.23-Gestures/Gestures';
 export { Chart, type ChartProps, type ChartKind, type ChartSeries, type ChartDatum } from './03.24-Chart/Chart';
 export { DataGrid, type DataGridProps, type DataGridColumn, type DataGridSort } from './03.25-DataGrid/DataGrid';
+export { Timeline, type TimelineProps, type TimelineItem, type TimelineItemState } from './03.26-Timeline/Timeline';

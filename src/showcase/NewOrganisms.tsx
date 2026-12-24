@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Input, Switch, Text } from '../components/01-atoms';
-import { SegmentedControl } from '../components/02-molecules';
+import { DescriptionList, SegmentedControl } from '../components/02-molecules';
 import {
   AppShell,
   Carousel,
@@ -11,6 +11,7 @@ import {
   NotificationCenter,
   OnboardingChecklist,
   SettingsPage,
+  Timeline,
   TreeView,
   type ChartKind,
   type ChartSeries,
@@ -174,7 +175,78 @@ export function NewOrganisms() {
       <AppShellSection />
       <ConsentBannerSection />
       <OnboardingSection />
+      <DescriptionListSection />
+      <TimelineSection />
     </>
+  );
+}
+
+function DescriptionListSection() {
+  return (
+    <Section id="mol-description-list" title="DescriptionList · pares etiqueta/valor en fichas de detalle">
+      <div
+        style={{ display: 'grid', gap: 'var(--space-5)', gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))' }}
+      >
+        <DescriptionList
+          aria-label="Factura F2026-000022"
+          dividers
+          items={[
+            { id: 'client', term: 'Cliente', description: 'Clínica Arce S.L.P.' },
+            { id: 'number', term: 'Número', description: 'F2026-000022', numeric: true },
+            { id: 'base', term: 'Base imponible', description: '1.000,00 €', numeric: true },
+            { id: 'vat', term: 'IVA (21 %)', description: '210,00 €', numeric: true },
+            { id: 'total', term: 'Total', description: '1.210,00 €', numeric: true },
+            { id: 'notes', term: 'Notas' },
+          ]}
+        />
+        <DescriptionList
+          aria-label="Registro VERI*FACTU"
+          layout="stacked"
+          items={[
+            { id: 'state', term: 'Estado', description: 'Aceptada' },
+            { id: 'hash', term: 'Huella', description: 'A1B2C3D4E5F6', numeric: true },
+            { id: 'prev', term: 'Huella anterior' },
+          ]}
+        />
+      </div>
+    </Section>
+  );
+}
+
+function TimelineSection() {
+  return (
+    <Section id="org-timeline" title="Timeline · historial de actividad y trazas de auditoría">
+      <Timeline
+        label="Historial de la factura"
+        items={[
+          {
+            id: '1',
+            title: 'Factura creada',
+            description: 'Borrador F2026-000022',
+            time: '24/12/2026 09:10',
+            dateTime: '2026-12-24T09:10:00',
+          },
+          {
+            id: '2',
+            title: 'Factura emitida',
+            description: 'Clínica Arce S.L.P. · 1.210,00 €',
+            time: '24/12/2026 10:32',
+            dateTime: '2026-12-24T10:32:00',
+            tone: 'success',
+          },
+          {
+            id: '3',
+            title: 'Enviada a AEAT',
+            description: 'Registro VERI*FACTU aceptado',
+            time: '24/12/2026 10:33',
+            dateTime: '2026-12-24T10:33:00',
+            tone: 'info',
+            state: 'current',
+          },
+          { id: '4', title: 'Cobro registrado', tone: 'neutral', state: 'pending' },
+        ]}
+      />
+    </Section>
   );
 }
 
