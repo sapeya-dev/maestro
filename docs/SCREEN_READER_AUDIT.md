@@ -76,3 +76,115 @@ Record any announcement, focus-order, or rotor issues found during testing:
 | Defect ID  | Environment | Component | Steps to Reproduce | Severity | Tracking Issue |
 | ---------- | ----------- | --------- | ------------------ | -------- | -------------- |
 | _None yet_ | —           | —         | —                  | —        | —              |
+
+## 4. Per-component Script (names, roles, states, live regions)
+
+One row per component folder. Open the listed Storybook title (all stories, including state variants) and check four things with each screen reader:
+
+1. **Name**: the accessible name is announced and matches the visible label.
+2. **Role**: the announced role matches the APG pattern (button, checkbox, tab, dialog, grid, tree...).
+3. **States**: disabled, invalid, selected, expanded, checked, pressed and busy are announced, and never by colour alone.
+4. **Live regions**: status, error and progress updates are announced without moving focus.
+
+Mark each cell `P` (pass), `F` (fail, add a row to the Defects Log) or `N/A`.
+
+### Atoms (D1)
+
+| Component           | Storybook              | Checks                   | VO-MAC | VO-IOS | NVDA-WIN | TB-AND | Notes |
+| ------------------- | ---------------------- | ------------------------ | ------ | ------ | -------- | ------ | ----- |
+| Button, HoldTrash   | `Atoms/Button`         | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Input               | `Atoms/Input`          | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Textarea            | `Atoms/Textarea`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Select              | `Atoms/Select`         | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Checkbox            | `Atoms/Checkbox`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Radio               | `Atoms/RadioGroup`     | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Switch              | `Atoms/Switch`         | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| RangeSlider, Slider | `Atoms/RangeSlider`    | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Label               | `Atoms/Label`          | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| FieldMessage        | `Atoms/FieldMessage`   | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Badge               | `Atoms/Badge`          | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Chip                | `Atoms/Chip`           | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Avatar, AvatarGroup | `Atoms/Avatar`         | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| StatusDot           | `Atoms/StatusDot`      | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Spinner             | `Atoms/Spinner`        | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Progress            | `Atoms/Progress`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Skeleton            | `Atoms/Skeleton`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Divider             | `Atoms/Divider`        | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Kbd                 | `Atoms/Kbd`            | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Tooltip             | `Atoms/Tooltip`        | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Link                | `Atoms/Link`           | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Icon                | `Atoms/Icon`           | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Surface             | `Atoms/Surface`        | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Text                | `Atoms/Text`           | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| IconButton          | `Atoms/IconButton`     | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| ScrollMeter         | `Atoms/ScrollMeter`    | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| AnimatedNumber      | `Atoms/AnimatedNumber` | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| TextSwap            | `Atoms/TextSwap`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| TextReveal          | `Atoms/TextReveal`     | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| PasswordInput       | `Atoms/PasswordInput`  | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| NumberInput         | `Atoms/NumberInput`    | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| ScrollArea          | `Atoms/ScrollArea`     | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+
+### Molecules (D2)
+
+| Component                 | Storybook                    | Checks                   | VO-MAC | VO-IOS | NVDA-WIN | TB-AND | Notes |
+| ------------------------- | ---------------------------- | ------------------------ | ------ | ------ | -------- | ------ | ----- |
+| Field                     | `Molecules/Field`            | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Tabs                      | `Molecules/Tabs`             | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| SegmentedControl          | `Molecules/SegmentedControl` | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Toast                     | `Molecules/Toaster`          | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Menu                      | `Molecules/Menu`             | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Popover                   | `Molecules/Popover`          | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Card, CardStack           | `Molecules/Card`             | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Accordion                 | `Molecules/Accordion`        | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| LoadMore, Pagination      | `Molecules/Pagination`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| SearchField               | `Molecules/SearchField`      | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| NotchControls, NotchPanel | `Molecules/NotchPanel`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| AccountMenu               | `Molecules/AccountMenu`      | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| GooeyActions              | `Molecules/GooeyActions`     | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| GooeyMorph                | `Molecules/GooeyMorph`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| GooeySearch               | `Molecules/GooeySearch`      | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| ViewStack                 | `Molecules/ViewStack`        | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| AutoHeight                | `Molecules/AutoHeight`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| ImageZoom                 | `Molecules/ImageZoom`        | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| DropZone                  | `Molecules/DropZone`         | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Breadcrumbs               | `Molecules/Breadcrumbs`      | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Alert                     | `Molecules/Alert`            | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Stepper                   | `Molecules/Stepper`          | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| DatePicker                | `Molecules/DatePicker`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| FileUpload                | `Molecules/FileUpload`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| OtpInput                  | `Molecules/OtpInput`         | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Combobox                  | `Molecules/Combobox`         | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| TagInput                  | `Molecules/TagInput`         | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Rating                    | `Molecules/Rating`           | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| BulkBar                   | `Molecules/BulkBar`          | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+
+### Organisms (D3)
+
+| Component              | Storybook                       | Checks                   | VO-MAC | VO-IOS | NVDA-WIN | TB-AND | Notes |
+| ---------------------- | ------------------------------- | ------------------------ | ------ | ------ | -------- | ------ | ----- |
+| Dialog                 | `Organisms/Dialog`              | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Topbar                 | `Organisms/Topbar`              | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Sidebar                | `Organisms/Sidebar`             | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| EmptyState             | `Organisms/EmptyState`          | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Calendar               | `Organisms/Calendar`            | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Toolbar                | `Organisms/Toolbar`             | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Sheet                  | `Organisms/Sheet`               | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| StateBoundary, presets | `Organisms/StateBoundary`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Table                  | `Organisms/Table`               | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| CommandPalette         | `Organisms/CommandPalette`      | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| BottomNav              | `Organisms/BottomNav`           | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| DangerZone             | `Organisms/DangerZone`          | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Form                   | `Organisms/Form`                | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| ReorderList            | `Organisms/ReorderList`         | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| List                   | `Organisms/List`                | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Carousel               | `Organisms/Carousel`            | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| TreeView               | `Organisms/TreeView`            | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| NotificationCenter     | `Organisms/NotificationCenter`  | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| SettingsPage           | `Organisms/SettingsPage`        | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| AppShell               | `Organisms/AppShell`            | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| ConsentBanner          | `Organisms/ConsentBanner`       | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Onboarding             | `Organisms/OnboardingChecklist` | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Gestures               | `Organisms/SwipeRow`            | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| Chart                  | `Organisms/Chart`               | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
+| DataGrid               | `Organisms/DataGrid`            | name, role, states, live | [ ]    | [ ]    | [ ]      | [ ]    |       |
