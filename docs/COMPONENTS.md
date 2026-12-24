@@ -45,3 +45,18 @@ modal, and it renders with the root theme.
 
 Give the container no `transform`, `filter` or `contain` that would turn it into the containing block for fixed positioning,
 unless the overlays should be positioned relative to it.
+
+## Embedding Maestro in a host that owns the theme (#102)
+
+By default `MaestroProvider` writes `data-theme`, `data-density`, `data-motion` and `dir` on
+`document.documentElement`. A host that manages its own theme (for example one that removes `data-theme` for "system")
+should mount `<MaestroProvider target="none">`: it renders no wrapper and never writes those attributes, so the host keeps
+full control. Components read the theme from the nearest `[data-theme]` ancestor, so the host only has to set it on
+`<html>` or on its own root.
+
+- `theme` is the initial preference, and later changes to the prop are followed.
+- `onThemeChange` is called when the theme changes through `useMaestro().setTheme`, so a controlling host can update its state.
+- With `target="document"`, unmounting the provider or switching it to another target restores the attributes
+  `<html>` had before the provider first wrote them.
+- Overlays opened inside a host modal or a nested theme scope can be portalled into that container with
+  `PortalProvider` (see above).
