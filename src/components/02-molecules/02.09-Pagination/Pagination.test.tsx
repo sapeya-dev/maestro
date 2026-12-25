@@ -41,6 +41,30 @@ import { renderToString } from 'react-dom/server';
 import { LoadMore } from './LoadMore';
 import { setReducedMotion } from '../../../test/setup';
 
+describe('Pagination jump-to-page (#217)', () => {
+  it.each(['2abc', '1.5', '1e1', '-3', 'abc'])('ignores %j instead of jumping to a parsed page', async (text) => {
+    const onPageChange = vi.fn();
+    render(<Pagination count={20} defaultPage={4} showJumpTo onPageChange={onPageChange} />);
+    const jump = screen.getByLabelText('Go to page');
+    await userEvent.type(jump, text);
+    await userEvent.keyboard('{Enter}');
+    expect(onPageChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Page 4' })).toHaveAttribute('aria-current', 'page');
+    expect(jump).toHaveValue(text);
+  });
+
+  it('still jumps to a whole page number and clamps one past the end', async () => {
+    const onPageChange = vi.fn();
+    render(<Pagination count={20} showJumpTo onPageChange={onPageChange} />);
+    const jump = screen.getByLabelText('Go to page');
+    await userEvent.type(jump, ' 6 {Enter}');
+    expect(onPageChange).toHaveBeenLastCalledWith(6);
+    expect(jump).toHaveValue('');
+    await userEvent.type(jump, '99{Enter}');
+    expect(onPageChange).toHaveBeenLastCalledWith(20);
+  });
+});
+
 describe('Pagination extras & LoadMore (#23)', () => {
   it('remembers page size via storage adapter, renders Intl range summary, and supports jump-to', async () => {
     const store = new Map<string, string>();

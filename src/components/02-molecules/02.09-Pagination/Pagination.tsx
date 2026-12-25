@@ -143,9 +143,10 @@ export function Pagination({
     event.preventDefault();
     // Submit bubbles through React: do not submit a surrounding form (#154).
     event.stopPropagation();
-    const parsed = Number.parseInt(jumpText.trim(), 10);
-    if (!Number.isFinite(parsed)) return;
-    go(parsed);
+    // Only a whole number counts: parseInt would read "2abc", "1.5" or "1e1" as a page (#217).
+    const text = jumpText.trim();
+    if (!/^\d+$/.test(text)) return;
+    go(Number(text));
     setJumpText('');
   };
 
