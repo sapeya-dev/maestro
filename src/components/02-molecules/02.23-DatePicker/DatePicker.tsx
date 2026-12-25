@@ -210,10 +210,10 @@ function RangePicker({
       >
         <div className="m-date-presets">
           <Button type="button" size="sm" variant="ghost" onClick={() => apply({ start: clock, end: clock })}>
-            Hoy
+            {t('datePicker.today')}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => apply(lastDays(clock, 7))}>
-            Últimos 7 días
+            {t('datePicker.last7Days')}
           </Button>
         </div>
         <Calendar

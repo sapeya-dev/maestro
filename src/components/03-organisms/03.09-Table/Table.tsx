@@ -120,7 +120,7 @@ export function Table<T>({
               ))}
               {actions && (
                 <th>
-                  <span className="m-sr-only">Acciones</span>
+                  <span className="m-sr-only">{t('table.actions')}</span>
                 </th>
               )}
             </tr>

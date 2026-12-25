@@ -38,7 +38,7 @@ describe('DatePicker', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Outside the allowed range');
     render(<DateRangePicker label="Periodo" name="rango" sheet today={today} />);
     await userEvent.click(screen.getByRole('button', { name: 'Choose Periodo' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Últimos 7 días' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
     expect(document.querySelector('input[name="rango"]')).toHaveValue('2026-03-09');
     expect(document.querySelector('input[name="rango-end"]')).toHaveValue('2026-03-15');
     expect(css).toMatch(/inset-inline/);

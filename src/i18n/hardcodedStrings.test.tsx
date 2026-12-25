@@ -13,6 +13,11 @@ import { Chart } from '../components/03-organisms/03.24-Chart/Chart';
 import { SettingsPage } from '../components/03-organisms/03.19-SettingsPage/SettingsPage';
 import { PullToRefresh } from '../components/03-organisms/03.23-Gestures/Gestures';
 import { ReorderList } from '../components/03-organisms/03.14-ReorderList/ReorderList';
+import { DateRangePicker } from '../components/02-molecules/02.23-DatePicker/DatePicker';
+import { DataGrid } from '../components/03-organisms/03.25-DataGrid/DataGrid';
+import { Table } from '../components/03-organisms/03.09-Table/Table';
+import { SwipeRow } from '../components/03-organisms/03.23-Gestures/Gestures';
+import { Timeline } from '../components/03-organisms/03.26-Timeline/Timeline';
 import { ConsentBanner } from '../components/03-organisms/03.21-ConsentBanner/ConsentBanner';
 import { OnboardingChecklist } from '../components/03-organisms/03.22-Onboarding/Onboarding';
 
@@ -91,6 +96,71 @@ describe('built-in strings follow the locale catalogs (#106)', () => {
     expect(await screen.findByText('Gestionar preferencias de privacidad')).toBeInTheDocument();
   });
 
+  it('DateRangePicker, DataGrid, Table, SwipeRow and Timeline leftovers follow the catalog (#111)', async () => {
+    const user = userEvent.setup();
+    const grid = {
+      label: 'Registros',
+      columns: [{ id: 'name', header: 'Nombre', accessor: (r: { id: string; name: string }) => r.name }],
+      rows: [
+        { id: '1', name: 'Uno' },
+        { id: '2', name: 'Dos' },
+      ],
+      getRowId: (r: { id: string }) => r.id,
+      page: 1,
+      pageSize: 1,
+      onPageChange: () => undefined,
+    };
+    const table = (
+      <Table
+        label="Facturas"
+        columns={[{ id: 'n', header: 'Número', cell: (r: { id: string }) => r.id }]}
+        rows={[{ id: 'F-1' }]}
+        getRowId={(r: { id: string }) => r.id}
+        actions={() => <button type="button">Ver</button>}
+      />
+    );
+    es(
+      <>
+        <DateRangePicker label="Periodo" today={{ year: 2026, month: 3, day: 15 }} />
+        <DataGrid {...grid} />
+        {table}
+        <SwipeRow actionLabel="Archivar" onAction={() => undefined} onUndo={() => undefined}>
+          <p>Fila</p>
+        </SwipeRow>
+        <Timeline
+          label="Historial"
+          items={[
+            { id: 'a', title: 'Emitida', tone: 'success', state: 'current' },
+            { id: 'b', title: 'Cobrada', state: 'pending' },
+          ]}
+        />
+        <Timeline label="Vacío" items={[]} />
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Elegir Periodo' }));
+    expect(await screen.findByRole('button', { name: 'Hoy' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Últimos 7 días' })).toBeInTheDocument();
+    expect(screen.getByText(/Página 1 de/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Siguiente' })).toBeInTheDocument();
+    expect(screen.getByText('Acciones')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Archivar' }));
+    expect(screen.getByRole('button', { name: 'Deshacer' })).toBeInTheDocument();
+    expect(screen.getByText('Correcto, actual')).toBeInTheDocument();
+    expect(screen.getByText('Evento, pendiente')).toBeInTheDocument();
+    expect(screen.getByText('Aún no hay actividad')).toBeInTheDocument();
+  });
+
+  it('the same leftovers render in English by default (#111)', async () => {
+    const user = userEvent.setup();
+    render(<DateRangePicker label="Period" today={{ year: 2026, month: 3, day: 15 }} />);
+    await user.click(screen.getByRole('button', { name: 'Choose Period' }));
+    expect(await screen.findByRole('button', { name: 'Today' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Last 7 days' })).toBeInTheDocument();
+    render(<Timeline label="History" items={[{ id: 'a', title: 'Issued', tone: 'success', state: 'current' }]} />);
+    expect(screen.getByText('Success, current')).toBeInTheDocument();
+  });
+
   it('explicit label props still override the catalog', () => {
     es(
       <AppShell sidebar={<nav>Menú</nav>} sidebarLabel="Secciones">
@@ -123,6 +193,10 @@ describe('built-in strings follow the locale catalogs (#106)', () => {
       "'Getting started'",
       "'Privacy preferences'",
       "'Reject all'",
+      'Últimos 7 días',
+      'Acciones',
+      'No activity yet',
+      'Page {page} of',
     ];
     const dir = path.resolve(process.cwd(), 'src/components');
     const files: string[] = [];

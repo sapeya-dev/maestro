@@ -186,6 +186,23 @@ export interface MaestroMessages {
   readonly 'consent.analyticsDescription': string;
   readonly 'consent.marketing': string;
   readonly 'consent.marketingDescription': string;
+
+  readonly 'datePicker.today': string;
+  readonly 'datePicker.last7Days': string;
+  readonly 'dataGrid.pageOf': string;
+  readonly 'dataGrid.previous': string;
+  readonly 'dataGrid.next': string;
+  readonly 'table.actions': string;
+  readonly 'swipeRow.undo': string;
+  readonly 'timeline.empty': string;
+  readonly 'timeline.event': string;
+  readonly 'timeline.success': string;
+  readonly 'timeline.warning': string;
+  readonly 'timeline.error': string;
+  readonly 'timeline.info': string;
+  readonly 'timeline.current': string;
+  readonly 'timeline.pending': string;
+  readonly 'commandPalette.actions': string;
 }
 
 /** Valid key in a Maestro message catalog. */
@@ -383,6 +400,23 @@ export const enMessages: Readonly<MaestroMessages> = {
   'consent.analyticsDescription': 'Helps us understand aggregate usage.',
   'consent.marketing': 'Marketing',
   'consent.marketingDescription': 'Used for campaign attribution.',
+
+  'datePicker.today': 'Today',
+  'datePicker.last7Days': 'Last 7 days',
+  'dataGrid.pageOf': 'Page {page} of {total}',
+  'dataGrid.previous': 'Previous',
+  'dataGrid.next': 'Next',
+  'table.actions': 'Actions',
+  'swipeRow.undo': 'Undo',
+  'timeline.empty': 'No activity yet',
+  'timeline.event': 'Event',
+  'timeline.success': 'Success',
+  'timeline.warning': 'Warning',
+  'timeline.error': 'Error',
+  'timeline.info': 'Info',
+  'timeline.current': 'current',
+  'timeline.pending': 'pending',
+  'commandPalette.actions': 'Actions',
 };
 
 /** Shipped Spanish catalog. */
@@ -575,6 +609,23 @@ export const esMessages: Readonly<MaestroMessages> = {
   'consent.analyticsDescription': 'Nos ayudan a entender el uso agregado.',
   'consent.marketing': 'Marketing',
   'consent.marketingDescription': 'Se usan para atribuir campañas.',
+
+  'datePicker.today': 'Hoy',
+  'datePicker.last7Days': 'Últimos 7 días',
+  'dataGrid.pageOf': 'Página {page} de {total}',
+  'dataGrid.previous': 'Anterior',
+  'dataGrid.next': 'Siguiente',
+  'table.actions': 'Acciones',
+  'swipeRow.undo': 'Deshacer',
+  'timeline.empty': 'Aún no hay actividad',
+  'timeline.event': 'Evento',
+  'timeline.success': 'Correcto',
+  'timeline.warning': 'Aviso',
+  'timeline.error': 'Error',
+  'timeline.info': 'Información',
+  'timeline.current': 'actual',
+  'timeline.pending': 'pendiente',
+  'commandPalette.actions': 'Acciones',
 };
 
 /** Built-in catalogs shipped with Maestro. */

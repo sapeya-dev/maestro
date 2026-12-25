@@ -35,6 +35,7 @@ export function SwipeRow({
   motion,
   className,
 }: SwipeRowProps) {
+  const { t } = useLocale();
   const startX = useRef<number | null>(null);
   const [offset, setOffset] = useState(0);
   const [completed, setCompleted] = useState(false);
@@ -92,7 +93,7 @@ export function SwipeRow({
               onUndo();
             }}
           >
-            Undo
+            {t('swipeRow.undo')}
           </Button>
         ) : (
           <Button variant="ghost" size="sm" onClick={triggerAction}>

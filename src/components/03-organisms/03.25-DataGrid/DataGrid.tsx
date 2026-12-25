@@ -481,15 +481,13 @@ export function DataGrid<T>({
 
       {pageSize && onPageChange && (
         <div className="m-datagrid-footer">
-          <span className="m-datagrid-meta">
-            Page {page} of {totalPages}
-          </span>
+          <span className="m-datagrid-meta">{t('dataGrid.pageOf', { page, total: totalPages })}</span>
           <div className="m-datagrid-pager">
             <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-              Previous
+              {t('dataGrid.previous')}
             </Button>
             <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
-              Next
+              {t('dataGrid.next')}
             </Button>
           </div>
         </div>

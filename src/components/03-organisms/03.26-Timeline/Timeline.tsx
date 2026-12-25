@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode, Ref } from 'react';
+import { useLocale, type MessageKey } from '../../../i18n';
 import { dataApi, type DataApi, type Tone } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
@@ -46,21 +47,14 @@ const TONE_ICON: Record<Tone, IconSource> = {
   info: 'info',
 };
 
-const TONE_LABEL: Record<Tone, string> = {
-  neutral: 'Event',
-  accent: 'Event',
-  success: 'Success',
-  warning: 'Warning',
-  danger: 'Error',
-  info: 'Info',
+const TONE_LABEL: Record<Tone, MessageKey> = {
+  neutral: 'timeline.event',
+  accent: 'timeline.event',
+  success: 'timeline.success',
+  warning: 'timeline.warning',
+  danger: 'timeline.error',
+  info: 'timeline.info',
 };
-
-function defaultStatus(item: TimelineItem): string {
-  const tone = TONE_LABEL[item.tone ?? 'neutral'];
-  if (item.state === 'current') return tone + ', current';
-  if (item.state === 'pending') return tone + ', pending';
-  return tone;
-}
 
 /**
  * Timeline (D3, C10). Activity history, document status history and audit trails as an ordered list.
@@ -71,7 +65,7 @@ function defaultStatus(item: TimelineItem): string {
 export function Timeline({
   label,
   items,
-  empty = 'No activity yet',
+  empty: emptyProp,
   size,
   density,
   motion,
@@ -79,6 +73,14 @@ export function Timeline({
   ref,
   ...rest
 }: TimelineProps) {
+  const { t } = useLocale();
+  const empty = emptyProp ?? t('timeline.empty');
+  const defaultStatus = (item: TimelineItem): string => {
+    const tone = t(TONE_LABEL[item.tone ?? 'neutral']);
+    if (item.state === 'current') return tone + ', ' + t('timeline.current');
+    if (item.state === 'pending') return tone + ', ' + t('timeline.pending');
+    return tone;
+  };
   if (items.length === 0) {
     return (
       <div className={cx('m-timeline-empty', className)} {...dataApi({ size, density, motion })}>

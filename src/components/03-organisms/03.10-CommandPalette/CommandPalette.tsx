@@ -92,7 +92,7 @@ function Palette({ commands, recent, onRun }: { commands: Command[]; recent: str
   const recentRows = matched.filter((row) => recentIds.has(row.command.id));
   const rest = matched.filter((row) => !recentIds.has(row.command.id));
   const flat = [...recentRows, ...rest];
-  const groups = groupRows(rest);
+  const groups = groupRows(rest, t('commandPalette.actions'));
   const run = (command: Command) => {
     setPending(command.id);
     void Promise.resolve(command.perform()).finally(() => {
@@ -253,10 +253,10 @@ function Highlight({ text, ranges }: { text: string; ranges: [number, number][] 
   return out;
 }
 
-function groupRows(rows: Row[]) {
+function groupRows(rows: Row[], fallbackGroup: string) {
   const groups = new Map<string, Row[]>();
   for (const row of rows) {
-    const key = row.command.group ?? 'Acciones';
+    const key = row.command.group ?? fallbackGroup;
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
   return groups;
