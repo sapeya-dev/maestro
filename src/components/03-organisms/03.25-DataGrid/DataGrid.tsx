@@ -1,4 +1,13 @@
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { useLocale } from '../../../i18n';
 import { createCollator } from '../../../intl';
 import { dataApi, type DataApi } from '../../../styles/types';
@@ -103,6 +112,30 @@ export function DataGrid<T>({
   const [focusCell, setFocusCell] = useState<{ row: number; col: number }>({ row: 0, col: 0 });
   const [editing, setEditing] = useState<{ rowId: string; colId: string; draft: string } | null>(null);
   const cellRefs = useRef(new Map<string, HTMLDivElement>());
+  const editInput = useRef<HTMLInputElement>(null);
+  // Set when an edit ends, so focus goes back to the edited cell instead of falling to the body (#188).
+  const returnFocus = useRef(false);
+  const editingKey = editing ? editing.rowId + ':' + editing.colId : null;
+
+  // The editor takes focus as soon as it opens, so typing right after Enter edits the draft (#188).
+  useEffect(() => {
+    if (editingKey === null) return;
+    const input = editInput.current;
+    if (!input) return;
+    input.focus();
+    input.select();
+  }, [editingKey]);
+
+  useEffect(() => {
+    if (editing !== null || !returnFocus.current) return;
+    returnFocus.current = false;
+    cellRefs.current.get(focusCell.row + ':' + focusCell.col)?.focus();
+  }, [editing, focusCell]);
+
+  const endEdit = () => {
+    returnFocus.current = true;
+    setEditing(null);
+  };
 
   const colMap = useMemo(() => new Map(columns.map((c) => [c.id, c])), [columns]);
 
@@ -463,17 +496,22 @@ export function DataGrid<T>({
                               aria-label={t('dataGrid.edit', { column: col.header })}
                               value={editing.draft}
                               onChange={(e) => setEditing({ ...editing, draft: e.currentTarget.value })}
+                              ref={editInput}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
+                                  e.preventDefault();
                                   onCellEdit?.(rowId, col.id, editing.draft);
-                                  setEditing(null);
+                                  endEdit();
                                 } else if (e.key === 'Escape') {
-                                  setEditing(null);
+                                  e.preventDefault();
+                                  endEdit();
                                 }
                               }}
                               onBlur={() => {
+                                // Escape or Enter already closed the editor; a removed input must not commit (#188).
+                                if (!editing) return;
                                 onCellEdit?.(rowId, col.id, editing.draft);
-                                setEditing(null);
+                                endEdit();
                               }}
                             />
                           ) : col.cell ? (

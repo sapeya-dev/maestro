@@ -293,3 +293,54 @@ describe('DataGrid (#38)', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe('DataGrid inline edit focus (#188)', () => {
+  const editRows = [
+    { id: '1', name: 'Ana' },
+    { id: '2', name: 'Luis' },
+  ];
+  const editColumns = [
+    { id: 'name', header: 'Name', editable: true, accessor: (r: { id: string; name: string }) => r.name },
+  ];
+
+  it('moves focus into the editor on Enter, so typing edits the draft', async () => {
+    const user = userEvent.setup();
+    render(
+      <DataGrid label="People" columns={editColumns} rows={editRows} getRowId={(r) => r.id} onCellEdit={() => {}} />,
+    );
+    screen.getByRole('gridcell', { name: 'Ana' }).focus();
+    await user.keyboard('{Enter}');
+    const editor = screen.getByLabelText('Edit Name');
+    expect(editor).toHaveFocus();
+    await user.keyboard('XYZ');
+    expect(editor).toHaveValue('XYZ');
+  });
+
+  it('returns focus to the edited cell after cancelling with Escape, without committing', async () => {
+    const user = userEvent.setup();
+    const onCellEdit = vi.fn();
+    render(
+      <DataGrid label="People" columns={editColumns} rows={editRows} getRowId={(r) => r.id} onCellEdit={onCellEdit} />,
+    );
+    const cell = screen.getByRole('gridcell', { name: 'Luis' });
+    cell.focus();
+    await user.keyboard('{Enter}Z{Escape}');
+    expect(screen.queryByLabelText('Edit Name')).toBeNull();
+    expect(onCellEdit).not.toHaveBeenCalled();
+    expect(cell).toHaveFocus();
+  });
+
+  it('returns focus to the edited cell after committing with Enter', async () => {
+    const user = userEvent.setup();
+    const onCellEdit = vi.fn();
+    render(
+      <DataGrid label="People" columns={editColumns} rows={editRows} getRowId={(r) => r.id} onCellEdit={onCellEdit} />,
+    );
+    const cell = screen.getByRole('gridcell', { name: 'Ana' });
+    cell.focus();
+    await user.keyboard('{Enter}Q{Enter}');
+    expect(onCellEdit).toHaveBeenCalledTimes(1);
+    expect(onCellEdit).toHaveBeenCalledWith('1', 'name', 'Q');
+    expect(cell).toHaveFocus();
+  });
+});
