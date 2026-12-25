@@ -183,6 +183,8 @@ export function Combobox({
       choose(withCreate[active]);
     }
     if (event.key === 'Escape') {
+      // An open list is the innermost layer: keep Escape from also closing a surrounding Dialog or Sheet (#161).
+      if (open) event.stopPropagation();
       setOpen(false);
       setEditing(false);
       setQuery('');

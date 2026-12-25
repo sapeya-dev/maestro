@@ -169,6 +169,9 @@ export function SearchField({
             if (e.key === 'Escape' && !e.defaultPrevented) {
               if (collapsible) toggle(false);
               else if (text) setText('');
+              else return;
+              // Escape was used by the field: keep it from also closing a surrounding Dialog or Sheet (#161).
+              e.stopPropagation();
             }
           }}
         />

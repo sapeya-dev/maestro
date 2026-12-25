@@ -284,6 +284,8 @@ export function Select({
         return true;
       case 'Escape':
         e.preventDefault();
+        // The list is the innermost layer: keep Escape from also closing a surrounding Dialog or Sheet (#161).
+        e.stopPropagation();
         close();
         trigger.current?.focus();
         return true;
