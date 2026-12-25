@@ -32,6 +32,18 @@ function clamp(n: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, n));
 }
 
+function decimalsOf(n: number): number {
+  const text = String(n);
+  const exp = text.indexOf('e-');
+  if (exp >= 0) return Number(text.slice(exp + 2)) + (text.slice(0, exp).split('.')[1] ?? '').length;
+  return (text.split('.')[1] ?? '').length;
+}
+
+/** Drop binary floating-point noise from decimal steps and minGap clamping (#145). */
+function precise(n: number, step: number, min: number, minGap: number): number {
+  return Number(n.toFixed(Math.max(decimalsOf(step), decimalsOf(min), decimalsOf(minGap))));
+}
+
 /**
  * Two-thumb RangeSlider atom (#6):
  * - Enforces `minGap` between low and high thumbs.
@@ -75,12 +87,12 @@ export function RangeSlider({
   );
 
   const handleLow = (raw: number) => {
-    const nextLow = clamp(raw, min, high - minGap);
+    const nextLow = precise(clamp(raw, min, high - minGap), step, min, minGap);
     update([nextLow, high]);
   };
 
   const handleHigh = (raw: number) => {
-    const nextHigh = clamp(raw, low + minGap, max);
+    const nextHigh = precise(clamp(raw, low + minGap, max), step, min, minGap);
     update([low, nextHigh]);
   };
 

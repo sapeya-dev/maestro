@@ -43,3 +43,26 @@ describe('RangeSlider (#6)', () => {
     expect(html).toContain('data-orientation="vertical"');
   });
 });
+
+describe('RangeSlider decimal precision (#145)', () => {
+  it('rounds minGap clamping noise to the step precision', () => {
+    const seen: Array<readonly [number, number]> = [];
+    render(
+      <RangeSlider
+        label="R"
+        min={0}
+        max={1}
+        step={0.1}
+        minGap={0.3}
+        defaultValue={[0, 1]}
+        onChange={(v) => seen.push(v)}
+      />,
+    );
+    const sliders = screen.getAllByRole('slider') as HTMLInputElement[];
+    fireEvent.change(sliders[1], { target: { value: '0.9' } });
+    fireEvent.change(sliders[0], { target: { value: '0.8' } });
+    expect(seen.at(-1)).toEqual([0.6, 0.9]);
+    expect(sliders[0]).toHaveValue('0.6');
+    expect(document.querySelector('.m-range-value')).toHaveTextContent('0.6 – 0.9');
+  });
+});
