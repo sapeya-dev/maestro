@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
 import { View, ViewStack } from './ViewStack';
@@ -33,5 +35,40 @@ describe('ViewStack', () => {
     fireEvent(out, new Event('webkitAnimationEnd', { bubbles: true }));
     expect(container.querySelectorAll('.m-viewstack-pane')).toHaveLength(1);
     expect(screen.getByText('Detalle')).toBeInTheDocument();
+  });
+});
+
+function NavigableStack() {
+  const [active, setActive] = useState('a');
+  return (
+    <>
+      <button onClick={() => setActive((a) => (a === 'a' ? 'b' : 'a'))}>Fuera</button>
+      <ViewStack active={active}>
+        <View id="a" aria-label="Lista">
+          <button onClick={() => setActive('b')}>Abrir</button>
+        </View>
+        <View id="b" aria-label="Detalle">
+          <button onClick={() => setActive('a')}>Volver</button>
+        </View>
+      </ViewStack>
+    </>
+  );
+}
+
+describe('ViewStack focus (#220)', () => {
+  it('moves focus into the new view when the focused view becomes the inert leaving pane', async () => {
+    render(<NavigableStack />);
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir' }));
+    expect(screen.getByRole('button', { name: 'Volver' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    expect(screen.getByRole('button', { name: 'Abrir' })).toHaveFocus();
+  });
+
+  it('does not steal focus from a control outside the stack that changes the view', async () => {
+    render(<NavigableStack />);
+    const outside = screen.getByRole('button', { name: 'Fuera' });
+    await userEvent.click(outside);
+    expect(outside).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument();
   });
 });

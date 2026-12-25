@@ -1,6 +1,9 @@
 import {
   Children,
   isValidElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
   type ComponentProps,
   type ReactElement,
@@ -9,6 +12,7 @@ import {
 } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
 import './ViewStack.css';
 
 export interface ViewProps extends ComponentProps<'section'> {
@@ -49,6 +53,54 @@ export function ViewStack({
   const [last, setLast] = useState(active);
   const [leaving, setLeaving] = useState<string | null>(null);
   const [moved, setMoved] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  // Whether focus is (or was, until it moved somewhere else) inside the stack.
+  const focusInside = useRef(false);
+  const shownActive = useRef(active);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const onFocusIn = () => {
+      focusInside.current = true;
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget as Node | null;
+      // A null target means the focused element was removed or made inert, not that focus moved away.
+      if (next && !el.contains(next)) focusInside.current = false;
+    };
+    el.addEventListener('focusin', onFocusIn);
+    el.addEventListener('focusout', onFocusOut);
+    return () => {
+      el.removeEventListener('focusin', onFocusIn);
+      el.removeEventListener('focusout', onFocusOut);
+    };
+  }, []);
+
+  // The leaving view becomes inert, so focus inside it drops to <body>. Move it into the new
+  // active view instead, unless focus has gone somewhere else on the page (#220).
+  useLayoutEffect(() => {
+    if (shownActive.current === active) return;
+    shownActive.current = active;
+    const el = root.current;
+    if (!el || !focusInside.current) return;
+    const current = document.activeElement;
+    const lost = !current || current === document.body || Boolean(current.closest('[inert]'));
+    if (!lost) return;
+    const pane = [...el.querySelectorAll<HTMLElement>(':scope > .m-viewstack-pane')].find(
+      (candidate) => candidate.dataset.state !== 'out',
+    );
+    if (!pane) return;
+    const focusable = pane.querySelector<HTMLElement>(
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+    );
+    if (focusable) {
+      focusable.focus();
+      return;
+    }
+    if (!pane.hasAttribute('tabindex')) pane.setAttribute('tabindex', '-1');
+    pane.focus();
+  }, [active]);
   if (active !== last) {
     setLeaving(last);
     setMoved(true);
@@ -58,7 +110,7 @@ export function ViewStack({
   return (
     <div
       {...rest}
-      ref={ref}
+      ref={mergeRefs(ref, root)}
       className={cx('m-viewstack', className)}
       {...dataApi({ size, density, motion })}
       data-direction={direction}
