@@ -72,8 +72,10 @@ export function useForm<TValues extends Record<string, unknown>>({
       setErrors({});
       return {};
     }
+    const runId = liveRunRef.current;
     const nextErrors = await adapter(candidate ?? valuesRef.current);
-    setErrors(nextErrors);
+    // reset() while the schema was validating makes this result stale (#212).
+    if (runId === liveRunRef.current) setErrors(nextErrors);
     return nextErrors;
   }, []);
 
@@ -126,7 +128,13 @@ export function useForm<TValues extends Record<string, unknown>>({
         }
         setTouched(allTouched);
 
-        const nextErrors = await validate(valuesRef.current);
+        const submitted = valuesRef.current;
+        const pending = validate(submitted);
+        // validate() bumps the run counter synchronously before awaiting the schema.
+        const runId = liveRunRef.current;
+        const nextErrors = await pending;
+        // The form was reset (or changed) while the submit validation was in flight: drop it (#212).
+        if (runId !== liveRunRef.current) return false;
         const hasErrors = Object.values(nextErrors).some(Boolean);
         if (hasErrors) {
           focusFirstInvalid(formRef?.current ?? event?.currentTarget, nextErrors as Record<string, string | undefined>);
@@ -135,7 +143,7 @@ export function useForm<TValues extends Record<string, unknown>>({
 
         setSubmitting(true);
         try {
-          await onValid(valuesRef.current);
+          await onValid(submitted);
           return true;
         } finally {
           setSubmitting(false);
