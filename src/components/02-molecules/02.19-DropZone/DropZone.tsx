@@ -127,6 +127,8 @@ export function DropZone({
           onClick={() => {
             if (input.current) input.current.value = '';
             take(null);
+            // The remove button unmounts with the file; move focus to the input instead of the body (#184).
+            input.current?.focus();
           }}
         >
           <Icon name="x" size="sm" />
