@@ -384,7 +384,11 @@ function PickerFrame({
       open={open}
       onOpenChange={close}
       label={label}
-      trigger={<button type="button" className="m-date-anchor" tabIndex={-1} aria-label={label} disabled={disabled} />}
+      trigger={
+        // Only a positioning anchor: keep it out of the accessibility tree so it is not a
+        // second button named like the field (#218).
+        <button type="button" className="m-date-anchor" tabIndex={-1} aria-hidden="true" disabled={disabled} />
+      }
     >
       {children}
     </Popover>

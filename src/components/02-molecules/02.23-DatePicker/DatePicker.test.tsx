@@ -226,3 +226,24 @@ describe('DatePicker calendar follows a typed date (#210)', () => {
     expect(document.querySelector('.m-calendar-title')).toHaveTextContent('August 2026');
   });
 });
+
+describe('DatePicker popover anchor (#218)', () => {
+  it('does not expose the hidden anchor as a button named like the field', async () => {
+    const { container } = render(
+      <>
+        <DatePicker label="Fecha" today={today} />
+        <DateRangePicker label="Periodo" today={today} />
+      </>,
+    );
+    expect(screen.getByLabelText('Fecha')).toBe(screen.getByRole('textbox', { name: 'Fecha' }));
+    expect(screen.getByLabelText('Periodo')).toBe(screen.getByRole('textbox', { name: 'Periodo' }));
+    expect(screen.queryByRole('button', { name: 'Fecha' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Periodo' })).toBeNull();
+    for (const anchor of container.querySelectorAll('.m-date-anchor')) {
+      expect(anchor).toHaveAttribute('aria-hidden', 'true');
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Choose Fecha' }));
+    expect(await screen.findByRole('dialog', { name: 'Fecha' })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
