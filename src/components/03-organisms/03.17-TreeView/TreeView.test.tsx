@@ -81,3 +81,27 @@ describe('TreeView initial tab stop follows the selection (#215)', () => {
     expect(screen.getByRole('treeitem', { name: 'tokens' })).toHaveFocus();
   });
 });
+
+describe('TreeView typeahead ignores accents (#216)', () => {
+  const accented: TreeNode[] = [
+    { id: 'tree', label: 'Árbol' },
+    { id: 'apple', label: 'Apple' },
+    { id: 'banana', label: 'Banana' },
+  ];
+
+  it('matches an accented label when typing the plain letter', async () => {
+    const user = userEvent.setup();
+    render(<TreeView label="Files" nodes={accented} />);
+    screen.getByRole('treeitem', { name: 'Banana' }).focus();
+    await user.keyboard('a');
+    expect(screen.getByRole('treeitem', { name: 'Árbol' })).toHaveFocus();
+  });
+
+  it('matches a plain label when typing the accented letter', async () => {
+    const user = userEvent.setup();
+    render(<TreeView label="Files" nodes={accented} />);
+    screen.getByRole('treeitem', { name: 'Árbol' }).focus();
+    await user.keyboard('á');
+    expect(screen.getByRole('treeitem', { name: 'Apple' })).toHaveFocus();
+  });
+});

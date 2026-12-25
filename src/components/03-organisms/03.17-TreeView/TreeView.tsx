@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardE
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { isRtl } from '../../../utils/direction';
+import { fold } from '../../../utils/text';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import './TreeView.css';
 
@@ -163,10 +164,11 @@ export function TreeView({
         event.preventDefault();
         selectNode(entry.node.id);
       } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        const char = event.key.toLowerCase();
+        // Accent- and case-insensitive, like search elsewhere in the library (#216).
+        const char = fold(event.key);
         const match =
-          visible.find((v, i) => i > idx && v.node.label.toLowerCase().startsWith(char)) ??
-          visible.find((v) => v.node.label.toLowerCase().startsWith(char));
+          visible.find((v, i) => i > idx && fold(v.node.label).startsWith(char)) ??
+          visible.find((v) => fold(v.node.label).startsWith(char));
         if (match) focusNode(match.node.id);
       }
     },
