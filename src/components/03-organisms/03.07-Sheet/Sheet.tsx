@@ -28,6 +28,7 @@ import { mergeRefs } from '../../../utils/mergeRefs';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import { Surface } from '../../01-atoms/01.23-Surface/Surface';
 import { releaseVelocity, resisted, settle } from './release';
+import { isRtl } from '../../../utils/direction';
 import { portalRootKey, usePortalRoot, type PortalContainer } from '../../../provider/portalContext';
 import './Sheet.css';
 
@@ -120,7 +121,7 @@ export function Sheet({
                 data-side={side}
                 data-motion={motion}
                 data-dragging={drag.dragging || undefined}
-                style={drag.offset ? { translate: shift(side, drag.offset) } : undefined}
+                style={drag.offset ? { translate: shift(side, drag.offset, drag.rtl) } : undefined}
                 aria-modal="true"
                 aria-labelledby={titleId}
                 {...getFloatingProps()}
@@ -164,14 +165,22 @@ function useDrag(side: SheetSide, snaps: number[], close: () => void) {
   const dragged = useRef(false);
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const point = (event: ReactPointer) =>
-    side === 'bottom' ? event.clientY : side === 'start' ? -event.clientX : event.clientX;
+  const [rtl, setRtl] = useState(false);
+  // Positive means toward the edge the sheet is attached to. In RTL the inline sides swap:
+  // "end" sits on the left and "start" on the right (#142).
+  const point = (event: ReactPointer) => {
+    if (side === 'bottom') return event.clientY;
+    const rtl = isRtl(event.currentTarget);
+    const towardRight = (side === 'end') !== rtl;
+    return towardRight ? event.clientX : -event.clientX;
+  };
   const down = (event: ReactPointer<HTMLButtonElement>) => {
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     trail.current = [{ at: point(event), t: performance.now() }];
     dragged.current = false;
     setDragging(true);
+    setRtl(isRtl(event.currentTarget));
     void loadDrag();
   };
   const move = (event: ReactPointer) => {
@@ -205,6 +214,7 @@ function useDrag(side: SheetSide, snaps: number[], close: () => void) {
   return {
     offset,
     dragging,
+    rtl,
     down,
     move,
     up,
@@ -214,8 +224,11 @@ function useDrag(side: SheetSide, snaps: number[], close: () => void) {
   };
 }
 
-function shift(side: SheetSide, offset: number) {
-  return side === 'bottom' ? `0 ${offset}px` : `${side === 'start' ? -offset : offset}px 0`;
+function shift(side: SheetSide, offset: number, rtl: boolean) {
+  if (side === 'bottom') return `0 ${offset}px`;
+  // Move toward the attached edge: right for "end" in LTR, mirrored in RTL (#142).
+  const towardRight = (side === 'end') !== rtl;
+  return `${towardRight ? offset : -offset}px 0`;
 }
 
 function sizeOf(el: HTMLElement, side: SheetSide) {

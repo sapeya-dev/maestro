@@ -76,3 +76,37 @@ function drag(handle: HTMLElement, x: number, y: number) {
   fireEvent.pointerMove(handle, { clientX: x, clientY: y, pointerId: 1 });
   fireEvent.pointerUp(handle, { clientX: x, clientY: y, pointerId: 1 });
 }
+
+describe('Sheet drag follows the inline side in RTL (#142)', () => {
+  async function drag(dir: 'ltr' | 'rtl', side: 'end' | 'start', from: number, to: number) {
+    const changes: boolean[] = [];
+    document.documentElement.dir = dir;
+    const { unmount } = render(
+      <div>
+        <Sheet open title="S" side={side} onOpenChange={(o) => changes.push(o)}>
+          <p>x</p>
+        </Sheet>
+      </div>,
+    );
+    const handle = document.querySelector('.m-sheet-handle')!;
+    const panel = document.querySelector('.m-sheet') as HTMLElement;
+    fireEvent.pointerDown(handle, { clientX: from, button: 0, pointerId: 1 });
+    fireEvent.pointerMove(handle, { clientX: (from + to) / 2, pointerId: 1 });
+    fireEvent.pointerMove(handle, { clientX: to, pointerId: 1 });
+    const mid = panel.style.translate;
+    fireEvent.pointerUp(handle, { clientX: to, pointerId: 1 });
+    await new Promise((r) => setTimeout(r, 10));
+    unmount();
+    document.documentElement.dir = '';
+    return { mid, closed: changes.includes(false) };
+  }
+
+  it('closes an RTL end sheet dragged to the left and an RTL start sheet dragged to the right', async () => {
+    expect(await drag('ltr', 'end', 100, 500)).toEqual({ mid: '400px', closed: true });
+    expect(await drag('rtl', 'end', 500, 100)).toEqual({ mid: '-400px', closed: true });
+    expect((await drag('rtl', 'end', 100, 500)).closed).toBe(false);
+    expect(await drag('ltr', 'start', 500, 100)).toEqual({ mid: '-400px', closed: true });
+    expect(await drag('rtl', 'start', 100, 500)).toEqual({ mid: '400px', closed: true });
+    expect((await drag('rtl', 'start', 500, 100)).closed).toBe(false);
+  });
+});
