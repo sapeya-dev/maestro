@@ -86,6 +86,23 @@ export function Slider({
     // Drop binary floating-point noise from decimal steps (0.30000000000000004 → 0.3) (#138).
     return Number(snapped.toFixed(Math.max(decimalsOf(step), decimalsOf(min))));
   };
+  const precision = Math.max(decimalsOf(step), decimalsOf(min));
+  // Moves by whole steps along the grid min + k * step. From a value off the grid (such as a max
+  // that is not a multiple of step), it goes to the next grid point in that direction instead of
+  // snapping past it (#200).
+  const stepFrom = (v: number, sign: number, count: number) => {
+    if (!(step > 0) || !Number.isFinite(v)) return clamp(v + sign * count * step);
+    const k = (v - min) / step;
+    const nearest = Math.round(k);
+    const onGrid = Math.abs(k - nearest) < 1e-9;
+    const target = onGrid
+      ? nearest + sign * count
+      : sign > 0
+        ? Math.ceil(k) + (count - 1)
+        : Math.floor(k) - (count - 1);
+    const snapped = Math.min(max, Math.max(min, min + target * step));
+    return Number(snapped.toFixed(precision));
+  };
   const sorted = stops && stops.length ? [...stops].sort((a, b) => a - b) : undefined;
   const nearest = (v: number) =>
     sorted ? sorted.reduce((best, s) => (Math.abs(s - v) < Math.abs(best - v) ? s : best), sorted[0]) : v;
@@ -119,8 +136,10 @@ export function Slider({
       if (dir) next = sorted[Math.min(sorted.length - 1, Math.max(0, here + dir))];
       else if (e.key === 'Home') next = sorted[0];
       else if (e.key === 'End') next = sorted[sorted.length - 1];
-    } else if (e.key in keys) next = clamp(value + keys[e.key]);
-    else if (e.key === 'Home') next = min;
+    } else if (e.key in keys) {
+      const delta = keys[e.key];
+      next = stepFrom(value, Math.sign(delta), Math.abs(delta) / step);
+    } else if (e.key === 'Home') next = min;
     else if (e.key === 'End') next = max;
     if (next === undefined) return;
     e.preventDefault();

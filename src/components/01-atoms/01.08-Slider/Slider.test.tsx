@@ -95,4 +95,22 @@ describe('Slider', () => {
     const data = new FormData(container.querySelector('form')!);
     expect([...data.keys()].sort()).toEqual(['selectOn', 'sliderOn', 'switchOn']);
   });
+
+  it('steps to the last grid point when max is not on the step grid (#200)', async () => {
+    const { container } = render(<Slider label="S" min={0} max={10} step={3} defaultValue={0} />);
+    const thumb = container.querySelector<HTMLElement>('[role=slider]')!;
+    thumb.focus();
+    await userEvent.keyboard('{End}');
+    expect(thumb).toHaveAttribute('aria-valuenow', '10');
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(thumb).toHaveAttribute('aria-valuenow', '9');
+    await userEvent.keyboard('{ArrowRight}');
+    expect(thumb).toHaveAttribute('aria-valuenow', '10');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(thumb).toHaveAttribute('aria-valuenow', '9');
+    await userEvent.keyboard('{ArrowUp}{Home}');
+    expect(thumb).toHaveAttribute('aria-valuenow', '0');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}');
+    expect(thumb).toHaveAttribute('aria-valuenow', '10');
+  });
 });
