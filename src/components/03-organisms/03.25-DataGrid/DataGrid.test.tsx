@@ -115,4 +115,59 @@ describe('DataGrid (#38)', () => {
     );
     expect(html).toContain('m-datagrid');
   });
+  it('counts every matched row for client-side pagination (#116)', async () => {
+    const user = userEvent.setup();
+    const many: RecordRow[] = Array.from({ length: 7 }, (_, i) => ({
+      id: String(i + 1),
+      name: 'Item ' + (i + 1),
+      amount: i,
+    }));
+    const onPageChange = vi.fn();
+    const view = (page: number) => (
+      <DataGrid
+        label="Client grid"
+        columns={columns}
+        rows={many}
+        getRowId={(r) => r.id}
+        page={page}
+        pageSize={3}
+        onPageChange={onPageChange}
+      />
+    );
+    const { rerender } = render(view(1));
+    expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+    expect(screen.getByRole('grid', { name: 'Client grid' })).toHaveAttribute('aria-rowcount', '8');
+    expect(screen.getByText('Item 1')).toBeInTheDocument();
+    expect(screen.queryByText('Item 4')).not.toBeInTheDocument();
+    const next = screen.getByRole('button', { name: 'Next' });
+    expect(next).toBeEnabled();
+    await user.click(next);
+    expect(onPageChange).toHaveBeenCalledWith(2);
+
+    rerender(view(3));
+    expect(screen.getByText('Page 3 of 3')).toBeInTheDocument();
+    expect(screen.getByText('Item 7')).toBeInTheDocument();
+    expect(screen.queryByText('Item 6')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+
+    await user.type(screen.getByLabelText('Filter Name'), 'Item 1');
+    rerender(view(1));
+    expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
+  });
+
+  it('lets totalRows override the client total (#116)', () => {
+    render(
+      <DataGrid
+        label="Known total"
+        columns={columns}
+        rows={smallRows}
+        getRowId={(r) => r.id}
+        totalRows={30}
+        page={1}
+        pageSize={3}
+        onPageChange={() => {}}
+      />,
+    );
+    expect(screen.getByText('Page 1 of 10')).toBeInTheDocument();
+  });
 });

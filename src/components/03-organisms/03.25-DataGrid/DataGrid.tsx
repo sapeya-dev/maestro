@@ -33,7 +33,7 @@ export interface DataGridProps<T> extends Pick<DataApi, 'density' | 'motion'> {
   getRowId: (row: T) => string;
   /** Client-side processing or server-side sort/filter/pagination delegation. */
   mode?: 'client' | 'server';
-  /** Total row count (used for aria-rowcount and server pagination). Defaults to filtered rows length. */
+  /** Total row count (used for aria-rowcount and pagination). Defaults to the filtered rows length in client mode. */
   totalRows?: number;
   /** Fixed row height in px for virtualization. Default 44. */
   rowHeight?: number;
@@ -114,7 +114,7 @@ export function DataGrid<T>({
 
   const visibleCols = useMemo(() => orderedCols.filter((c) => !hiddenCols.has(c.id)), [orderedCols, hiddenCols]);
 
-  const processedRows = useMemo(() => {
+  const matchedRows = useMemo(() => {
     if (mode === 'server') return rows;
     let list = [...rows];
     for (const [colId, query] of Object.entries(filters)) {
@@ -136,14 +136,17 @@ export function DataGrid<T>({
         });
       }
     }
-    if (pageSize && pageSize > 0) {
-      const start = (page - 1) * pageSize;
-      return list.slice(start, start + pageSize);
-    }
     return list;
-  }, [mode, rows, filters, colMap, sort, page, pageSize]);
+  }, [mode, rows, filters, colMap, sort]);
 
-  const rowCountTotal = totalRows ?? processedRows.length;
+  // Page slice happens after counting, so totals describe every matched row (#116).
+  const processedRows = useMemo(() => {
+    if (mode === 'server' || !pageSize || pageSize <= 0) return matchedRows;
+    const start = (Math.max(1, page) - 1) * pageSize;
+    return matchedRows.slice(start, start + pageSize);
+  }, [mode, matchedRows, page, pageSize]);
+
+  const rowCountTotal = totalRows ?? matchedRows.length;
   const virtual = useVirtualList(processedRows.length, rowHeight, viewportHeight, 4);
   const windowRows = processedRows.slice(virtual.startIndex, virtual.endIndex);
 
