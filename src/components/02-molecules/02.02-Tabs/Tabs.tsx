@@ -32,6 +32,7 @@ interface TabsCtx {
   variant: 'line' | 'folder';
   panels: ReadonlySet<string>;
   registerPanel: (v: string) => () => void;
+  registerTab: (v: string, disabled: boolean) => () => void;
 }
 const Ctx = createContext<TabsCtx | null>(null);
 const useTabs = () => {
@@ -76,8 +77,26 @@ export function Tabs({
   ...rest
 }: TabsProps) {
   const base = useId();
-  const [current, select] = useControllableState(value, defaultValue, onValueChange);
+  const [stored, select] = useControllableState(value, defaultValue, onValueChange);
   const [panels, setPanels] = useState<ReadonlySet<string>>(() => new Set());
+  // Tabs in DOM order, so a removed selected tab can fall back to another one (#160).
+  const [tabs, setTabs] = useState<ReadonlyArray<{ value: string; disabled: boolean }>>(() => []);
+  const registerTab = useCallback((tabValue: string, disabled: boolean) => {
+    setTabs((prev) => {
+      const at = prev.findIndex((t) => t.value === tabValue);
+      if (at >= 0 && prev[at]!.disabled === disabled) return prev;
+      const next = prev.filter((t) => t.value !== tabValue);
+      next.push({ value: tabValue, disabled });
+      return next;
+    });
+    return () =>
+      setTabs((prev) => (prev.some((t) => t.value === tabValue) ? prev.filter((t) => t.value !== tabValue) : prev));
+  }, []);
+  // Registration order follows mount order, which matches DOM order for tabs rendered together;
+  // a tab added later is appended, which is fine for choosing a fallback.
+  const missing = tabs.length > 0 && !tabs.some((t) => t.value === stored);
+  const fallback = missing ? tabs.find((t) => !t.disabled)?.value : undefined;
+  const current = fallback ?? stored;
   const registerPanel = useCallback((panelValue: string) => {
     setPanels((prev) => {
       if (prev.has(panelValue)) return prev;
@@ -94,8 +113,15 @@ export function Tabs({
       });
     };
   }, []);
+  // Uncontrolled: remember the fallback so the removed tab does not come back selected later.
+  // Controlled: tell the parent so it can sync its value.
+  useEffect(() => {
+    if (fallback === undefined) return;
+    if (value === undefined) select(fallback);
+    else onValueChange?.(fallback);
+  }, [fallback, value, select, onValueChange]);
   return (
-    <Ctx value={{ value: current, select, base, activation, variant, panels, registerPanel }}>
+    <Ctx value={{ value: current, select, base, activation, variant, panels, registerPanel, registerTab }}>
       <div
         {...rest}
         ref={ref}
@@ -231,8 +257,10 @@ export interface TabProps extends Omit<ComponentProps<'button'>, 'ref' | 'value'
 }
 
 export function Tab({ value, icon, end, className, children, onClick, ref, ...rest }: TabProps) {
-  const { value: current, select, base, panels } = useTabs();
+  const { value: current, select, base, panels, registerTab } = useTabs();
   const selected = current === value;
+  const disabled = rest.disabled === true;
+  useEffect(() => registerTab(value, disabled), [registerTab, value, disabled]);
   return (
     <button
       {...rest}
