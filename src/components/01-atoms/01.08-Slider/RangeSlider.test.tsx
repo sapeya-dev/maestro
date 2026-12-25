@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
@@ -64,5 +65,76 @@ describe('RangeSlider decimal precision (#145)', () => {
     expect(seen.at(-1)).toEqual([0.6, 0.9]);
     expect(sliders[0]).toHaveValue('0.6');
     expect(document.querySelector('.m-range-value')).toHaveTextContent('0.6 – 0.9');
+  });
+});
+
+describe('RangeSlider max off the step grid (#202)', () => {
+  const out = () => document.querySelector('.m-range-value')?.textContent;
+
+  it('reaches max with End and steps back to the last grid point', async () => {
+    render(<RangeSlider label="R" min={0} max={10} step={3} minGap={0} defaultValue={[0, 6]} />);
+    const high = screen.getByLabelText('R maximum');
+    high.focus();
+    await userEvent.keyboard('{End}');
+    expect(out()).toBe('0 – 10');
+    expect(high).toHaveValue('10');
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(out()).toBe('0 – 9');
+    await userEvent.keyboard('{ArrowRight}');
+    expect(out()).toBe('0 – 10');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(out()).toBe('0 – 9');
+    await userEvent.keyboard('{ArrowUp}');
+    expect(out()).toBe('0 – 10');
+    await userEvent.keyboard('{PageDown}');
+    expect(out()).toBe('0 – 9');
+  });
+
+  it('shows a value equal to an off-grid max on the input itself', () => {
+    render(<RangeSlider label="R" min={0} max={10} step={3} minGap={0} defaultValue={[0, 10]} />);
+    const high = screen.getByLabelText('R maximum');
+    expect(high).toHaveValue('10');
+    expect(high).toHaveAttribute('step', 'any');
+    expect(out()).toBe('0 – 10');
+  });
+
+  it('snaps pointer values to the grid or to max', () => {
+    render(<RangeSlider label="R" min={0} max={10} step={3} minGap={0} defaultValue={[0, 6]} />);
+    const high = screen.getByLabelText('R maximum');
+    fireEvent.change(high, { target: { value: '10' } });
+    expect(out()).toBe('0 – 10');
+    fireEvent.change(high, { target: { value: '9.6' } });
+    expect(out()).toBe('0 – 10');
+    fireEvent.change(high, { target: { value: '7' } });
+    expect(out()).toBe('0 – 6');
+    fireEvent.change(high, { target: { value: '8.2' } });
+    expect(out()).toBe('0 – 9');
+  });
+
+  it('lets the low thumb reach an off-grid max when minGap allows it, and keeps minGap', async () => {
+    render(<RangeSlider label="R" min={0} max={10} step={3} minGap={2} defaultValue={[0, 6]} />);
+    const high = screen.getByLabelText('R maximum');
+    const low = screen.getByLabelText('R minimum');
+    high.focus();
+    await userEvent.keyboard('{End}');
+    expect(out()).toBe('0 – 10');
+    low.focus();
+    await userEvent.keyboard('{End}');
+    expect(out()).toBe('8 – 10');
+  });
+
+  it('keeps the native step when max is on the grid', () => {
+    render(<RangeSlider label="R" min={0} max={9} step={3} minGap={0} defaultValue={[0, 6]} />);
+    expect(screen.getByLabelText('R maximum')).toHaveAttribute('step', '3');
+  });
+
+  it('rounds decimal steps without floating-point noise', async () => {
+    render(<RangeSlider label="R" min={0} max={1} step={0.3} minGap={0} defaultValue={[0, 0.6]} />);
+    const high = screen.getByLabelText('R maximum');
+    high.focus();
+    await userEvent.keyboard('{End}{ArrowLeft}');
+    expect(out()).toBe('0 – 0.9');
+    await userEvent.keyboard('{ArrowRight}');
+    expect(out()).toBe('0 – 1');
   });
 });
