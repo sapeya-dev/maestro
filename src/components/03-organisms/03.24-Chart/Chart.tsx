@@ -27,6 +27,7 @@ export interface ChartProps extends Pick<DataApi, 'density' | 'motion'> {
   summary?: string;
   /** Up to 8 series (C10.3). Extra series beyond 8 are ignored. */
   series: ReadonlyArray<ChartSeries>;
+  /** Number formatting locale. Defaults to the LocaleProvider locale ('en'). */
   locale?: string;
   numberOptions?: Intl.NumberFormatOptions;
   /** Start with the accessible data-table alternative visible. */
@@ -87,14 +88,15 @@ export function Chart({
   title,
   summary,
   series,
-  locale = 'en',
+  locale: localeProp,
   numberOptions,
   defaultShowTable = false,
   density,
   motion,
   className,
 }: ChartProps) {
-  const { t } = useLocale();
+  const { t, locale: contextLocale } = useLocale();
+  const locale = localeProp ?? contextLocale;
   const cappedSeries = useMemo(() => series.slice(0, MAX_SERIES), [series]);
   const [activeReadout, setActiveReadout] = useState<string>('');
   const [showTable, setShowTable] = useState(defaultShowTable);

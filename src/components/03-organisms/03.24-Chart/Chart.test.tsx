@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
 import { Chart, type ChartSeries } from './Chart';
+import { LocaleProvider } from '../../../i18n';
 
 const sampleSeries: ChartSeries[] = [
   {
@@ -74,5 +75,43 @@ describe('Chart (#45)', () => {
     const html = renderToString(<Chart kind="bar" title="SSR chart" series={sampleSeries} />);
     expect(html).toContain('m-chart');
     expect(html).toContain('SSR chart');
+  });
+});
+
+describe('Chart number locale (#150)', () => {
+  const series: ChartSeries[] = [
+    {
+      id: 's',
+      name: 'Sales',
+      data: [
+        { label: 'Jan', value: 1234.5 },
+        { label: 'Feb', value: 2000 },
+      ],
+    },
+  ];
+
+  it('formats numbers with the LocaleProvider locale when no locale prop is given', () => {
+    const { container } = render(
+      <LocaleProvider locale="es">
+        <Chart kind="bar" title="Ventas" series={series} />
+      </LocaleProvider>,
+    );
+    const labels = [...container.querySelectorAll('.m-chart-direct-label')].map((n) => n.textContent);
+    expect(labels).toContain('1234,5');
+    expect(labels).not.toContain('1,234.5');
+  });
+
+  it('lets an explicit locale prop win and defaults to English without a provider', () => {
+    const explicit = render(
+      <LocaleProvider locale="es">
+        <Chart kind="bar" title="Sales" series={series} locale="en" />
+      </LocaleProvider>,
+    );
+    const direct = (container: HTMLElement) =>
+      [...container.querySelectorAll('.m-chart-direct-label')].map((n) => n.textContent);
+    expect(direct(explicit.container)).toContain('1,234.5');
+    explicit.unmount();
+    const plain = render(<Chart kind="bar" title="Sales" series={series} />);
+    expect(direct(plain.container)).toContain('1,234.5');
   });
 });
