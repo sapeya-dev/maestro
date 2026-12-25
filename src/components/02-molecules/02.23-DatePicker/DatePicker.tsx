@@ -1,4 +1,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
+import {
+  FloatingFocusManager,
+  FloatingOverlay,
+  FloatingPortal,
+  useDismiss,
+  useFloating,
+  useInteractions,
+} from '@floating-ui/react';
+import { portalRootKey, usePortalRoot } from '../../../provider/portalContext';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
@@ -33,8 +42,7 @@ export interface DatePickerProps extends Pick<DataApi, 'size' | 'density' | 'mot
 /**
  * Date field (D2, C4.6, E5). Type a day or open the calendar. No native date input.
  * Several formats are accepted and the interpreted day is shown back. A range previews
- * in the calendar. On a narrow screen the calendar sits in a bottom sheet (the shared
- * Sheet takes over when #30 exists). Motion follows the calendar: a fade, not a slide.
+ * in the calendar. On a narrow screen the calendar sits in a modal bottom sheet. Motion follows the calendar: a fade, not a slide.
  */
 export function DatePicker(props: DatePickerProps) {
   if (props.mode === 'range') return <RangePicker {...props} />;
@@ -281,22 +289,49 @@ function PickerFrame({
   const { t } = useLocale();
   const narrow = useNarrow();
   const titleId = useId();
+  const portalRoot = usePortalRoot(undefined);
   const close = (next: boolean) => {
     onOpenChange(next);
     if (!next) onClose();
   };
-  if (sheet || narrow) {
+  const asSheet = sheet || narrow;
+  // The bottom sheet is modal like Dialog and Sheet: focus moves in, stays inside,
+  // Escape closes it and focus returns to the date input (#120).
+  const {
+    refs: { setFloating },
+    context,
+  } = useFloating({
+    open: open && asSheet,
+    onOpenChange: (next) => {
+      if (!next) close(false);
+    },
+  });
+  const { getFloatingProps } = useInteractions([useDismiss(context, { outsidePress: true })]);
+  if (asSheet) {
     if (!open) return null;
     return (
-      <div className="m-date-sheet" role="dialog" aria-labelledby={titleId}>
-        <div className="m-date-sheet-bar">
-          <h2 id={titleId} className="m-date-sheet-title">
-            {label}
-          </h2>
-          <IconButton icon="x" label={t('common.close')} tooltip={false} onClick={() => close(false)} />
-        </div>
-        {children}
-      </div>
+      <FloatingPortal key={portalRootKey(portalRoot)} root={portalRoot}>
+        <FloatingOverlay lockScroll className="m-sheet-scrim">
+          <FloatingFocusManager context={context} modal outsideElementsInert>
+            <div
+              ref={setFloating}
+              className="m-date-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={titleId}
+              {...getFloatingProps()}
+            >
+              <div className="m-date-sheet-bar">
+                <h2 id={titleId} className="m-date-sheet-title">
+                  {label}
+                </h2>
+                <IconButton icon="x" label={t('common.close')} tooltip={false} onClick={() => close(false)} />
+              </div>
+              {children}
+            </div>
+          </FloatingFocusManager>
+        </FloatingOverlay>
+      </FloatingPortal>
     );
   }
   return (

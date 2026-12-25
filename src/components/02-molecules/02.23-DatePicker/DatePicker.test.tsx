@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
@@ -43,5 +43,51 @@ describe('DatePicker', () => {
     expect(document.querySelector('input[name="rango-end"]')).toHaveValue('2026-03-15');
     expect(css).toMatch(/inset-inline/);
     expect(css).not.toMatch(/margin-left|padding-left/);
+  });
+  it('moves focus into the bottom sheet, keeps Tab inside, and Escape returns focus (#120)', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <>
+        <DatePicker label="Fecha" sheet today={today} />
+        <button type="button">Después</button>
+      </>,
+    );
+    const field = screen.getByRole('textbox', { name: 'Fecha' });
+    await user.click(screen.getByRole('button', { name: 'Choose Fecha' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Fecha' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    await waitFor(() =>
+      expect(screen.getByRole('dialog', { name: 'Fecha' }).contains(document.activeElement)).toBe(true),
+    );
+
+    for (let i = 0; i < 25; i++) {
+      await user.tab();
+      // Floating UI's guards send focus back in (in jsdom one tick later).
+      await waitFor(() => {
+        const active = document.activeElement as HTMLElement;
+        expect(
+          screen.getByRole('dialog', { name: 'Fecha' }).contains(active) ||
+            active.hasAttribute('data-floating-ui-focus-guard'),
+        ).toBe(true);
+        expect(active.textContent).not.toBe('Después');
+      });
+    }
+    expect(await axe(screen.getByRole('dialog', { name: 'Fecha' }))).toHaveNoViolations();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(container).toBeTruthy();
+  });
+
+  it('closes the range sheet with its close button and returns focus (#120)', async () => {
+    const user = userEvent.setup();
+    render(<DateRangePicker label="Periodo" sheet today={today} />);
+    await user.click(screen.getByRole('button', { name: 'Choose Periodo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Periodo' });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Periodo' })).toHaveFocus());
   });
 });
