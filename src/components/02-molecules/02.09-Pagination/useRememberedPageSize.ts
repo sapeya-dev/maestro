@@ -1,4 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
+
+const noSubscription = () => () => {};
+const serverSnapshot = () => null;
 
 /** Minimal storage adapter (defaults to window.localStorage when available). */
 export interface PageSizeStorage {
@@ -39,7 +42,11 @@ export function useRememberedPageSize(
   defaultSize: number,
   storage?: PageSizeStorage,
 ): [number, (next: number) => void] {
-  const [size, setSize] = useState<number>(() => readStoredSize(storageKey, storage) ?? defaultSize);
+  // The stored size is an external store whose server snapshot is null, so hydration renders the
+  // default and React then re-renders with the stored size, without losing it (#166).
+  const stored = useSyncExternalStore(noSubscription, () => readStoredSize(storageKey, storage), serverSnapshot);
+  const [sizeState, setSize] = useState<number | null>(null);
+  const size = sizeState ?? stored ?? defaultSize;
 
   const update = useCallback(
     (next: number) => {

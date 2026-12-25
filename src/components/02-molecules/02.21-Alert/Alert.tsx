@@ -1,4 +1,12 @@
-import { useRef, useState, type ComponentProps, type ReactNode, type Ref, type TransitionEvent } from 'react';
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+  type TransitionEvent,
+} from 'react';
 import type { IconName } from '../../../icons/registry';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi, type Motion, type Tone } from '../../../styles/types';
@@ -116,11 +124,20 @@ function useAlertDismiss({
   storageKey?: string;
   motion: Motion;
 }) {
-  const [dismissed, setDismissed] = useControllableState(
-    dismissedProp,
-    defaultDismissed || (storageKey ? wasDismissed(storageKey) : false),
-    onDismissedChange,
+  // The stored dismissal is an external store whose server snapshot is false, so hydration renders
+  // the alert and React then re-renders without it, without losing the stored state (#166).
+  const storedDismissed = useSyncExternalStore(
+    noSubscription,
+    () => (storageKey ? wasDismissed(storageKey) : false),
+    serverFalse,
   );
+  const [dismissedState, setDismissedState] = useControllableState<boolean | undefined>(
+    dismissedProp,
+    undefined,
+    onDismissedChange && ((next: boolean | undefined) => next !== undefined && onDismissedChange(next)),
+  );
+  const dismissed = dismissedState ?? (defaultDismissed || storedDismissed);
+  const setDismissed = setDismissedState;
   const [leaving, setLeaving] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const close = () => {
@@ -137,6 +154,9 @@ function useAlertDismiss({
   };
   return { hidden: dismissed, leaving, close, done, ref };
 }
+
+const noSubscription = () => () => {};
+const serverFalse = () => false;
 
 /** True when the element animates opacity, so a transitionend will follow. */
 function hasOpacityTransition(el: HTMLElement | null): boolean {

@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
@@ -75,11 +76,8 @@ export interface SidebarProps extends Pick<DataApi, 'density' | 'motion'> {
   ref?: Ref<HTMLElement>;
 }
 
-const read = (key: string | null | undefined, fallback: boolean) => {
-  if (!key || typeof localStorage === 'undefined') return fallback;
-  const v = localStorage.getItem(key);
-  return v === null ? fallback : v === 'collapsed';
-};
+const noSubscription = () => () => {};
+const serverSnapshot = () => null;
 
 /**
  * Sidebar (D3 nav bar / sidebar): a labelled <nav> of links, current page marked (aria-current,
@@ -109,7 +107,15 @@ export function Sidebar({
 }: SidebarProps) {
   const { t } = useLocale();
   const id = useId();
-  const [inner, setInner] = useState(() => read(storageKey, defaultCollapsed));
+  // The stored state is an external store whose server snapshot is null, so hydration renders the
+  // default and React then re-renders with the stored state, without losing it (#166).
+  const stored = useSyncExternalStore(
+    noSubscription,
+    () => (storageKey && typeof localStorage !== 'undefined' ? localStorage.getItem(storageKey) : null),
+    serverSnapshot,
+  );
+  const [innerState, setInner] = useState<boolean | null>(null);
+  const inner = innerState ?? (stored === null ? defaultCollapsed : stored === 'collapsed');
   const narrow = useMediaQuery(collapseQuery ?? 'not all');
   // On narrow screens the rail is forced; opening it there is momentary (never stored).
   const [narrowOpen, setNarrowOpen] = useState<{ q: boolean; open: boolean }>({ q: narrow, open: false });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { LocaleProvider, type MaestroMessages } from '../i18n';
 import { Toaster, type ToasterProps } from '../components/02-molecules';
 import { PortalProvider } from './PortalProvider';
@@ -57,6 +57,9 @@ export interface MaestroProviderProps {
 
 const MANAGED_ATTRIBUTES = ['data-theme', 'data-density', 'data-motion', 'data-reduced-motion', 'dir'] as const;
 
+const noSubscription = () => () => {};
+const serverSnapshot = () => undefined;
+
 function restoreHostAttributes(saved: { current: Record<string, string | null> | null }) {
   if (saved.current === null || typeof document === 'undefined') return;
   const root = document.documentElement;
@@ -103,7 +106,11 @@ export function MaestroProvider({
   portalContainer,
   children,
 }: MaestroProviderProps) {
-  const [theme, setThemeState] = useState<ThemePreference>(() => readStoredTheme(storageKey) ?? themeProp ?? 'system');
+  // The stored theme is an external store whose server snapshot is undefined, so hydration renders
+  // the theme prop and React then re-renders with the stored theme, without a mismatch (#166).
+  const storedTheme = useSyncExternalStore(noSubscription, () => readStoredTheme(storageKey), serverSnapshot);
+  const [themeState, setThemeState] = useState<ThemePreference | undefined>(undefined);
+  const theme = themeState ?? storedTheme ?? themeProp ?? 'system';
   // Follow later changes of the theme prop (it used to be read only as the initial state, #102).
   // Done during render so the new theme is applied before paint, without an extra effect pass.
   const [prevThemeProp, setPrevThemeProp] = useState(themeProp);
