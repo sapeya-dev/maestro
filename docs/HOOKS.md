@@ -14,3 +14,5 @@ Maestro exports a curated set of SSR-safe hooks under SemVer from `@morse/maestr
 - **`useDebouncedValue`** — returns a value only after it has stopped changing for a delay (#110); for search boxes and server-backed previews.
 
 Internal component helpers (such as `useFieldFeedback`, `useHold`, `useBusyGate`) remain private so their implementation can evolve without breaking consumers.
+
+- **`useClipboard`** — copies text to the clipboard and exposes `copied` / `error` for a short time (#113); used by `CopyButton`.

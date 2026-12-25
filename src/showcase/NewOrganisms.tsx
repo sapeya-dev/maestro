@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Button, Input, Switch, Text } from '../components/01-atoms';
+import { Button, CopyButton, Input, Switch, Text } from '../components/01-atoms';
 import { DescriptionList, PageHeader, SegmentedControl } from '../components/02-molecules';
 import { Amount } from '../intl';
 import {
@@ -180,6 +180,7 @@ export function NewOrganisms() {
       <PageHeaderSection />
       <AmountSection />
       <TimelineSection />
+      <CopyButtonSection />
     </>
   );
 }
@@ -531,6 +532,49 @@ function OnboardingSection() {
           { id: 't1', label: 'Crear cuenta de organización', done: true, durationLabel: 'Hecho' },
           { id: 't2', label: 'Conectar la primera cámara edge', durationLabel: '2 min' },
           { id: 't3', label: 'Configurar canal de alertas', durationLabel: '1 min' },
+        ]}
+      />
+    </Section>
+  );
+}
+
+function CopyButtonSection() {
+  return (
+    <Section id="atom-copy-button" title="CopyButton · copiar IBAN, número de factura o enlace">
+      <DescriptionList
+        aria-label="Datos para copiar"
+        dividers
+        items={[
+          {
+            id: 'iban',
+            term: 'IBAN',
+            numeric: true,
+            description: (
+              <>
+                ES91 2100 0418 4502 0005 1332 <CopyButton value="ES91 2100 0418 4502 0005 1332" label="Copiar IBAN" />
+              </>
+            ),
+          },
+          {
+            id: 'invoice',
+            term: 'Número de factura',
+            numeric: true,
+            description: (
+              <>
+                F-2026-0042 <CopyButton value="F-2026-0042" label="Copiar número de factura" />
+              </>
+            ),
+          },
+          {
+            id: 'link',
+            term: 'Enlace de pago',
+            description: (
+              <>
+                https://pay.example/F-2026-0042{' '}
+                <CopyButton value={() => 'https://pay.example/F-2026-0042'} label="Copiar enlace de pago" />
+              </>
+            ),
+          },
         ]}
       />
     </Section>

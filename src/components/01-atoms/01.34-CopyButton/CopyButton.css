@@ -1,0 +1,13 @@
+/* CopyButton · wraps an IconButton and a polite live region (#113). Tokens only. */
+.m-copy {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.m-copy-button[data-state='copied'] {
+  color: var(--success-11);
+}
+
+.m-copy-button[data-state='error'] {
+  color: var(--danger-11);
+}

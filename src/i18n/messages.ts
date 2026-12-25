@@ -203,6 +203,9 @@ export interface MaestroMessages {
   readonly 'timeline.current': string;
   readonly 'timeline.pending': string;
   readonly 'commandPalette.actions': string;
+  readonly 'copyButton.copy': string;
+  readonly 'copyButton.copied': string;
+  readonly 'copyButton.failed': string;
 }
 
 /** Valid key in a Maestro message catalog. */
@@ -417,6 +420,9 @@ export const enMessages: Readonly<MaestroMessages> = {
   'timeline.current': 'current',
   'timeline.pending': 'pending',
   'commandPalette.actions': 'Actions',
+  'copyButton.copy': 'Copy',
+  'copyButton.copied': 'Copied',
+  'copyButton.failed': 'Could not copy',
 };
 
 /** Shipped Spanish catalog. */
@@ -626,6 +632,9 @@ export const esMessages: Readonly<MaestroMessages> = {
   'timeline.current': 'actual',
   'timeline.pending': 'pendiente',
   'commandPalette.actions': 'Acciones',
+  'copyButton.copy': 'Copiar',
+  'copyButton.copied': 'Copiado',
+  'copyButton.failed': 'No se pudo copiar',
 };
 
 /** Built-in catalogs shipped with Maestro. */
