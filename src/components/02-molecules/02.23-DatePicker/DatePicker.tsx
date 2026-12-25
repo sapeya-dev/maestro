@@ -207,8 +207,13 @@ function RangePicker({
     setOpen(false);
   });
   const text = range?.start ? `${formatInput(range.start)}${range.end ? ` – ${formatInput(range.end)}` : ''}` : '';
+  // Presets must respect min/max like the calendar days do (#147).
+  const presetBlocked = (preset: CalendarRange) =>
+    (!!preset.start && outside(preset.start, min, max)) || (!!preset.end && outside(preset.end, min, max));
+  const todayPreset: CalendarRange = { start: clock, end: clock };
+  const lastWeekPreset = lastDays(clock, 7);
   const apply = (next: CalendarRange) => {
-    if (disabled) return;
+    if (disabled || presetBlocked(next)) return;
     if (value === undefined) setInner(next);
     onValueChange?.(next);
     if (next.end) {
@@ -268,10 +273,22 @@ function RangePicker({
         onClose={() => input.current?.focus()}
       >
         <div className="m-date-presets">
-          <Button type="button" size="sm" variant="ghost" onClick={() => apply({ start: clock, end: clock })}>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={presetBlocked(todayPreset)}
+            onClick={() => apply(todayPreset)}
+          >
             {t('datePicker.today')}
           </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => apply(lastDays(clock, 7))}>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={presetBlocked(lastWeekPreset)}
+            onClick={() => apply(lastWeekPreset)}
+          >
             {t('datePicker.last7Days')}
           </Button>
         </div>

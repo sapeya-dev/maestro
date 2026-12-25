@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
 import css from './DatePicker.css?raw';
 import { DatePicker, DateRangePicker } from './DatePicker';
@@ -151,5 +151,56 @@ describe('parseDate month names (#134)', () => {
   it('still rejects unknown month names and impossible days', () => {
     expect(parseDate('15 foo 2026')).toBeUndefined();
     expect(parseDate('31 April 2026')).toBeUndefined();
+  });
+});
+
+describe('DateRangePicker presets respect min/max (#147)', () => {
+  const today = { year: 2026, month: 12, day: 25 };
+
+  it('disables presets that would select days before min', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <DateRangePicker
+        label="Period"
+        today={today}
+        min={{ year: 2027, month: 1, day: 1 }}
+        onValueChange={onValueChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Choose Period' }));
+    expect(screen.getByRole('button', { name: 'Today' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Last 7 days' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Today' }));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox', { name: 'Period' })).toHaveValue('');
+  });
+
+  it('disables only Last 7 days when its start falls before min, and disables Today after max', async () => {
+    const first = render(<DateRangePicker label="Period" today={today} min={{ year: 2026, month: 12, day: 22 }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Choose Period' }));
+    expect(screen.getByRole('button', { name: 'Today' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Last 7 days' })).toBeDisabled();
+    first.unmount();
+
+    render(<DateRangePicker label="Period" today={today} max={{ year: 2026, month: 12, day: 20 }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Choose Period' }));
+    expect(screen.getByRole('button', { name: 'Today' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Last 7 days' })).toBeDisabled();
+  });
+
+  it('keeps presets working inside the allowed range', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <DateRangePicker
+        label="Period"
+        today={today}
+        min={{ year: 2026, month: 1, day: 1 }}
+        max={{ year: 2026, month: 12, day: 31 }}
+        onValueChange={onValueChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Choose Period' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Today' }));
+    expect(onValueChange).toHaveBeenCalledWith({ start: today, end: today });
   });
 });
