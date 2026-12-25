@@ -76,7 +76,8 @@ export function DropZone({
     e.preventDefault();
     setDragging(false);
     if (disabled) return;
-    const f = e.dataTransfer.files?.[0];
+    // The picker honours accept; dropped files must too, so take the first file that matches (#183).
+    const f = [...(e.dataTransfer.files ?? [])].find((file) => accepted(file, accept));
     if (f) take(f);
   };
 
@@ -136,4 +137,17 @@ export function DropZone({
       </span>
     </div>
   );
+}
+
+function accepted(file: File, accept: string) {
+  const rules = accept
+    .split(',')
+    .map((rule) => rule.trim().toLowerCase())
+    .filter(Boolean);
+  if (rules.length === 0) return true;
+  return rules.some((rule) => {
+    if (rule.endsWith('/*')) return file.type.toLowerCase().startsWith(rule.slice(0, -1));
+    if (rule.startsWith('.')) return file.name.toLowerCase().endsWith(rule);
+    return file.type.toLowerCase() === rule;
+  });
 }
