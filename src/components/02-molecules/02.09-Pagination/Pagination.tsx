@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentProps, type FormEvent, type Ref } from 'react';
+import { useEffect, useId, useState, type ComponentProps, type FormEvent, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useLocale } from '../../../i18n';
 import { formatNumber } from '../../../intl';
@@ -91,9 +91,17 @@ export function Pagination({
   const activePageSize = pageSizeProp ?? rememberedSize;
   const [jumpText, setJumpText] = useState('');
 
+  // When the page count shrinks (filtering, bigger page size) the current page can fall past
+  // the end: show the last page instead of an impossible range, and tell the parent (#155).
+  const lastPage = Math.max(1, count);
+  const active = Math.min(Math.max(1, current), lastPage);
+  useEffect(() => {
+    if (active !== current) setCurrent(active);
+  }, [active, current, setCurrent]);
+
   const go = (p: number) => {
     const clamped = Math.min(count, Math.max(1, p));
-    if (clamped !== current) setCurrent(clamped);
+    if (clamped !== active) setCurrent(clamped);
   };
 
   const handlePageSizeChange = (nextSize: number) => {
@@ -112,8 +120,8 @@ export function Pagination({
   };
 
   const hasRange = totalItems !== undefined && totalItems > 0;
-  const rangeStart = hasRange ? (current - 1) * activePageSize + 1 : 0;
-  const rangeEnd = hasRange ? Math.min(totalItems, current * activePageSize) : 0;
+  const rangeStart = hasRange ? (active - 1) * activePageSize + 1 : 0;
+  const rangeEnd = hasRange ? Math.min(totalItems, active * activePageSize) : 0;
 
   return (
     <nav
@@ -139,20 +147,20 @@ export function Pagination({
               type="button"
               className="m-pagination-item m-pagination-step m-focus"
               aria-label={previousLabel}
-              disabled={current <= 1}
-              onClick={() => go(current - 1)}
+              disabled={active <= 1}
+              onClick={() => go(active - 1)}
             >
               <Icon name="chevron-left" size="sm" className="m-pagination-chevron" />
             </button>
           </li>
-          {pageSlots(count, current, siblings).map((s) =>
+          {pageSlots(count, active, siblings).map((s) =>
             typeof s === 'number' ? (
               <li key={s}>
                 <button
                   type="button"
                   className="m-pagination-item m-focus"
                   aria-label={pageLabel(s)}
-                  aria-current={s === current ? 'page' : undefined}
+                  aria-current={s === active ? 'page' : undefined}
                   onClick={() => go(s)}
                 >
                   {formatNumber(s, locale)}
@@ -169,8 +177,8 @@ export function Pagination({
               type="button"
               className="m-pagination-item m-pagination-step m-focus"
               aria-label={nextLabel}
-              disabled={current >= count}
-              onClick={() => go(current + 1)}
+              disabled={active >= count}
+              onClick={() => go(active + 1)}
             >
               <Icon name="chevron-right" size="sm" className="m-pagination-chevron" />
             </button>
@@ -206,7 +214,7 @@ export function Pagination({
               inputMode="numeric"
               className="m-pagination-jump m-focus"
               value={jumpText}
-              placeholder={String(current)}
+              placeholder={String(active)}
               onChange={(event) => setJumpText(event.target.value)}
             />
           </form>
