@@ -3,6 +3,7 @@ import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
+import { isRtl } from '../../../utils/direction';
 import { Chip } from '../../01-atoms/01.12-Chip/Chip';
 import { filterOptions, type ComboOption } from '../02.26-Combobox/options';
 import './TagInput.css';
@@ -72,7 +73,8 @@ export function TagInput({
       if (commit([text])) setText('');
     }
     if (event.key === 'Backspace' && text === '' && tags.length) setTags(tags.slice(0, -1));
-    if (event.key === 'ArrowLeft' && text === '' && tags.length) chips.current[tags.length - 1]?.focus();
+    const towardChips = isRtl(event.currentTarget) ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key === towardChips && text === '' && tags.length) chips.current[tags.length - 1]?.focus();
   };
   return (
     <div
@@ -187,6 +189,7 @@ function jump(
   chips: Array<HTMLButtonElement | null>,
   input: HTMLInputElement | null,
 ) {
-  if (event.key === 'ArrowLeft') chips[index - 1]?.focus();
-  if (event.key === 'ArrowRight') (chips[index + 1] ?? input)?.focus();
+  const rtl = isRtl(event.currentTarget);
+  if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) chips[index - 1]?.focus();
+  if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) (chips[index + 1] ?? input)?.focus();
 }

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type Pointe
 import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { isRtl } from '../../../utils/direction';
 import { Button } from '../../01-atoms';
 import { useVirtualList } from '../03.15-List/useVirtualList';
 import './DataGrid.css';
@@ -236,10 +237,11 @@ export function DataGrid<T>({
     event: KeyboardEvent<HTMLDivElement>,
   ) => {
     if (editing) return;
-    if (event.key === 'ArrowRight') {
+    const rtl = isRtl(event.currentTarget);
+    if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
       event.preventDefault();
       focusCoords(rowIdx, colIdx + 1);
-    } else if (event.key === 'ArrowLeft') {
+    } else if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
       event.preventDefault();
       focusCoords(rowIdx, colIdx - 1);
     } else if (event.key === 'ArrowDown') {
@@ -367,10 +369,11 @@ export function DataGrid<T>({
                       aria-label={t('dataGrid.resize', { column: col.header })}
                       onPointerDown={(e) => startPointerResize(col, e)}
                       onKeyDown={(e) => {
-                        if (e.key === 'ArrowRight') {
+                        const resizeRtl = isRtl(e.currentTarget);
+                        if (e.key === (resizeRtl ? 'ArrowLeft' : 'ArrowRight')) {
                           e.preventDefault();
                           resizeColumn(col.id, 16, col.minWidth ?? 80);
-                        } else if (e.key === 'ArrowLeft') {
+                        } else if (e.key === (resizeRtl ? 'ArrowRight' : 'ArrowLeft')) {
                           e.preventDefault();
                           resizeColumn(col.id, -16, col.minWidth ?? 80);
                         }

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { isRtl } from '../../../utils/direction';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import './TreeView.css';
 
@@ -101,14 +102,14 @@ export function TreeView({
         event.preventDefault();
         const prev = visible[idx - 1];
         if (prev) focusNode(prev.node.id);
-      } else if (event.key === 'ArrowRight') {
+      } else if (event.key === (isRtl(event.currentTarget) ? 'ArrowLeft' : 'ArrowRight')) {
         event.preventDefault();
         if (entry.hasChildren && !expanded.has(entry.node.id)) {
           toggleExpand(entry.node.id);
         } else if (entry.hasChildren && entry.node.children?.[0]) {
           focusNode(entry.node.children[0].id);
         }
-      } else if (event.key === 'ArrowLeft') {
+      } else if (event.key === (isRtl(event.currentTarget) ? 'ArrowRight' : 'ArrowLeft')) {
         event.preventDefault();
         if (entry.hasChildren && expanded.has(entry.node.id)) {
           toggleExpand(entry.node.id);

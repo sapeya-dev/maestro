@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
+import { isRtl } from '../../../utils/direction';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import {
   addDays,
@@ -197,7 +198,8 @@ function useCalendarModel({
     }
   };
   const onKey = (event: KeyboardEvent) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 }[event.key];
+    const rtl = isRtl(event.currentTarget);
+    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 7, ArrowUp: -7 }[event.key];
     if (step) {
       event.preventDefault();
       go(addDays(cursor, step));

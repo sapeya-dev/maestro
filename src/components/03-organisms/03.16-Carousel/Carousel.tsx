@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } 
 import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { isRtl } from '../../../utils/direction';
 import { Button } from '../../01-atoms/01.01-Button/Button';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import './Carousel.css';
@@ -49,10 +50,11 @@ export function Carousel({ label, slides, autoPlayMs, density, motion, className
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === 'ArrowRight') {
+      const rtl = isRtl(event.currentTarget);
+      if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
         event.preventDefault();
         goTo(index + 1);
-      } else if (event.key === 'ArrowLeft') {
+      } else if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
         event.preventDefault();
         goTo(index - 1);
       } else if (event.key === 'Home') {

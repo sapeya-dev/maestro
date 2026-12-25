@@ -2,6 +2,7 @@ import type { KeyboardEvent, Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { isRtl } from '../../../utils/direction';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
 import './Rating.css';
 
@@ -64,11 +65,12 @@ export function Rating({
   const pick = (next: number) => setCurrent(next);
   const onKey = (event: KeyboardEvent) => {
     const step = half ? 0.5 : 1;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+    const rtl = isRtl(event.currentTarget);
+    if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight') || event.key === 'ArrowUp') {
       event.preventDefault();
       pick(Math.min(max, current + step));
     }
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+    if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft') || event.key === 'ArrowDown') {
       event.preventDefault();
       pick(Math.max(0, current - step));
     }

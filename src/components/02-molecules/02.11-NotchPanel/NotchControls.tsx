@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
+import { isRtl } from '../../../utils/direction';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
 
 export interface NotchSliderProps {
@@ -115,7 +116,8 @@ export function NotchModes({ label, modes, value, defaultValue, onValueChange }:
     const items = [...(list.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? [])];
     const at = items.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    const rtl = isRtl(e.currentTarget);
+    const step = { ArrowDown: 1, ArrowRight: rtl ? -1 : 1, ArrowUp: -1, ArrowLeft: rtl ? 1 : -1 }[e.key];
     const next = step
       ? (at + step + items.length) % items.length
       : e.key === 'Home'
