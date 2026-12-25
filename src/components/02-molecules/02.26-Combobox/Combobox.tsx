@@ -1,4 +1,14 @@
-import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+  type Ref,
+} from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
@@ -111,12 +121,19 @@ export function Combobox({
     setQuery('');
   };
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const list = useRef<HTMLUListElement>(null);
+  const scrollTarget = useRef(0);
+  const [scrollTick, setScrollTick] = useState(0);
   const filtered = useMemo(() => filterOptions(options, query), [options, query]);
   const withCreate =
     creatable && query.trim() && !filtered.some((option) => option.label.toLowerCase() === query.trim().toLowerCase())
       ? [{ value: query.trim(), label: t('combobox.create', { value: query.trim() }), group: '' }, ...filtered]
       : filtered;
   const visible = withCreate.slice(start, start + WINDOW);
+  useLayoutEffect(() => {
+    if (!scrollTick) return;
+    if (list.current) list.current.scrollTop = scrollTarget.current * ROW;
+  }, [scrollTick, open]);
   const choose = (option: ComboOption) => {
     if (disabled) return;
     const next = multiple
@@ -150,10 +167,16 @@ export function Combobox({
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       setOpen(true);
-      setActive((current) => {
-        const next = event.key === 'ArrowDown' ? current + 1 : current - 1;
-        return Math.max(0, Math.min(withCreate.length - 1, next));
-      });
+      const current = active;
+      const next = Math.max(0, Math.min(withCreate.length - 1, event.key === 'ArrowDown' ? current + 1 : current - 1));
+      setActive(next);
+      // Keep the active option inside the rendered window (#139).
+      let nextStart = start;
+      if (next < start) nextStart = next;
+      else if (next >= start + WINDOW) nextStart = next - WINDOW + 1;
+      if (nextStart !== start) setStart(nextStart);
+      scrollTarget.current = nextStart;
+      setScrollTick((tick) => tick + 1);
     }
     if (event.key === 'Enter' && open && withCreate[active]) {
       event.preventDefault();
@@ -281,6 +304,7 @@ export function Combobox({
       {open && !disabled && (
         <ul
           id={listId}
+          ref={list}
           role="listbox"
           className="m-combo-list"
           aria-multiselectable={multiple || undefined}

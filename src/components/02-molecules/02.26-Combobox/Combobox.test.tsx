@@ -135,4 +135,23 @@ describe('Combobox selection display and dismissal (#122)', () => {
     expect(screen.getByRole('button', { name: 'Remove Acme SL' })).toBeInTheDocument();
     expect(screen.queryByText('c1')).toBeNull();
   });
+  it('keeps the active option rendered when arrowing past the virtual window (#139)', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const many = Array.from({ length: 20 }, (_, i) => ({ value: 'o' + i, label: 'Option ' + i }));
+    render(<Combobox label="Many" options={many} onValueChange={onValueChange} />);
+    const input = screen.getByRole('combobox');
+    await user.click(input);
+    for (let i = 0; i < 11; i++) await user.keyboard('{ArrowDown}');
+    const activeId = input.getAttribute('aria-activedescendant');
+    expect(activeId).toBeTruthy();
+    const active = document.getElementById(activeId!);
+    expect(active).not.toBeNull();
+    expect(active).toHaveTextContent('Option 11');
+    for (let i = 0; i < 11; i++) await user.keyboard('{ArrowUp}');
+    const backId = input.getAttribute('aria-activedescendant');
+    expect(document.getElementById(backId!)).toHaveTextContent('Option 0');
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    expect(onValueChange).toHaveBeenCalledWith('o2');
+  });
 });
