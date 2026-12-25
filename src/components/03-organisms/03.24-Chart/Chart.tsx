@@ -113,7 +113,9 @@ export function Chart({
     const rawMin = all.length ? Math.min(...all) : 0;
     // Bars always start at zero (C10.3)
     const lo = kind === 'bar' ? Math.min(0, rawMin) : Math.min(0, rawMin);
-    const hi = rawMax <= lo ? lo + 10 : rawMax;
+    // Keep 0 inside the axis when every value is negative, so the zero baseline stays visible (#170).
+    const top = Math.max(0, rawMax);
+    const hi = top <= lo ? lo + 10 : top;
     const step = (hi - lo) / 4;
     return {
       minVal: lo,

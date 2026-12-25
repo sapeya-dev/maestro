@@ -160,4 +160,37 @@ describe('Chart number locale (#150)', () => {
     expect(centre(mixed.container)).toBe('3');
     expect(mixed.container.querySelectorAll('.m-chart-slice')).toHaveLength(1);
   });
+
+  it('keeps the zero baseline inside the plot when every value is negative (#170)', () => {
+    for (const kind of ['bar', 'line', 'area'] as const) {
+      const { container, unmount } = render(
+        <Chart
+          kind={kind}
+          title="Losses"
+          series={[
+            {
+              id: 'a',
+              name: 'A',
+              data: [
+                { label: 'x', value: -5 },
+                { label: 'y', value: -2 },
+              ],
+            },
+          ]}
+        />,
+      );
+      const baseline = Number(container.querySelector('line.m-chart-axis')!.getAttribute('y1'));
+      expect(baseline, kind).toBeGreaterThanOrEqual(0);
+      expect(baseline, kind).toBeLessThanOrEqual(260);
+      const ticks = [...container.querySelectorAll('svg text.m-chart-axis-label')].map((n) => n.textContent);
+      expect(ticks, kind).toContain('0');
+      for (const rect of container.querySelectorAll('rect.m-chart-bar')) {
+        const y = Number(rect.getAttribute('y'));
+        const h = Number(rect.getAttribute('height'));
+        expect(y, kind).toBeGreaterThanOrEqual(0);
+        expect(y + h, kind).toBeLessThanOrEqual(260);
+      }
+      unmount();
+    }
+  });
 });
