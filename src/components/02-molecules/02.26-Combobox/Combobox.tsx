@@ -79,7 +79,7 @@ export function Combobox({
   const filtered = useMemo(() => filterOptions(options, query), [options, query]);
   const withCreate =
     creatable && query.trim() && !filtered.some((option) => option.label.toLowerCase() === query.trim().toLowerCase())
-      ? [{ value: query.trim(), label: `Crear «${query.trim()}»`, group: '' }, ...filtered]
+      ? [{ value: query.trim(), label: t('combobox.create', { value: query.trim() }), group: '' }, ...filtered]
       : filtered;
   const visible = withCreate.slice(start, start + WINDOW);
   const choose = (option: ComboOption) => {

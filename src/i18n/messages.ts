@@ -80,6 +80,7 @@ export interface MaestroMessages {
 
   readonly 'combobox.clearAll': string;
   readonly 'combobox.selectAll': string;
+  readonly 'combobox.create': string;
   readonly 'select.results': string;
   readonly 'datePicker.outOfRange': string;
   readonly 'datePicker.invalid': string;
@@ -296,6 +297,7 @@ export const enMessages: Readonly<MaestroMessages> = {
 
   'combobox.clearAll': 'Clear all',
   'combobox.selectAll': 'Select all',
+  'combobox.create': 'Create “{value}”',
   'select.results': '{count, plural, one {# result} other {# results}}',
   'datePicker.outOfRange': 'Outside the allowed range.',
   'datePicker.invalid': 'Not a valid date.',
@@ -508,6 +510,7 @@ export const esMessages: Readonly<MaestroMessages> = {
 
   'combobox.clearAll': 'Quitar todo',
   'combobox.selectAll': 'Seleccionar todo',
+  'combobox.create': 'Crear «{value}»',
   'select.results': '{count, plural, one {# resultado} other {# resultados}}',
   'datePicker.outOfRange': 'Fuera del rango permitido.',
   'datePicker.invalid': 'No es una fecha.',

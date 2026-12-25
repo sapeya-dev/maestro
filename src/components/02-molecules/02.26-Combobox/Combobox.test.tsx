@@ -6,6 +6,7 @@ import rawCss from './Combobox.css?raw';
 import { normalizeCss } from '../../../test/normalizeCss';
 const css = normalizeCss(rawCss);
 import { Combobox, type ComboOption } from './Combobox';
+import { LocaleProvider } from '../../../i18n';
 
 const options: ComboOption[] = [
   { value: 'es', label: 'España', group: 'Europa' },
@@ -43,7 +44,7 @@ describe('Combobox', () => {
     );
     await userEvent.type(screen.getByRole('combobox'), 'Nueva');
     expect(onSearch).toHaveBeenCalledWith('Nueva', expect.any(AbortSignal));
-    await userEvent.click(screen.getByRole('option', { name: 'Crear «Nueva»' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Create “Nueva”' }));
     expect(onValueChange).toHaveBeenCalledWith(['Nueva']);
     expect(screen.getByRole('button', { name: 'Remove Nueva' })).toBeInTheDocument();
   });
@@ -58,5 +59,21 @@ describe('Combobox', () => {
     expect(css).toMatch(/padding-inline/);
     expect(css).not.toMatch(/margin-left|padding-left/);
     expect(css).toContain('[data-reduced-motion="true"] .m-combo-option');
+  });
+  it('labels the create option from the locale catalog (#117)', async () => {
+    const options2 = [{ value: 'es', label: 'España' }];
+    const view = render(<Combobox label="Country" options={options2} creatable />);
+    await userEvent.type(screen.getByRole('combobox'), 'Nueva');
+    expect(screen.getByRole('option', { name: 'Create “Nueva”' })).toBeInTheDocument();
+    view.unmount();
+
+    render(
+      <LocaleProvider locale="es">
+        <Combobox label="País" options={options2} creatable />
+      </LocaleProvider>,
+    );
+    await userEvent.type(screen.getByRole('combobox'), 'Nueva');
+    expect(screen.getByRole('option', { name: 'Crear «Nueva»' })).toBeInTheDocument();
+    await userEvent.keyboard('{Enter}');
   });
 });
