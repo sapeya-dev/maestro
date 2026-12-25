@@ -124,6 +124,9 @@ export interface NotchModesProps {
 export function NotchModes({ label, modes, value, defaultValue, onValueChange }: NotchModesProps) {
   const [v, setV] = useControllableState(value, defaultValue ?? modes[0]?.value ?? '', onValueChange);
   const list = useRef<HTMLDivElement>(null);
+  // When the value matches no mode, the first mode is the tab stop so the group stays reachable (#180).
+  const checked = modes.findIndex((m) => m.value === v);
+  const tabStop = checked >= 0 ? checked : 0;
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const items = [...(list.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? [])];
     const at = items.indexOf(document.activeElement as HTMLButtonElement);
@@ -151,7 +154,7 @@ export function NotchModes({ label, modes, value, defaultValue, onValueChange }:
           role="radio"
           aria-checked={m.value === v}
           aria-label={m.label}
-          tabIndex={m.value === v ? 0 : -1}
+          tabIndex={modes.indexOf(m) === tabStop ? 0 : -1}
           data-tone={m.tone}
           className="m-notch-mode"
           onClick={() => setV(m.value)}

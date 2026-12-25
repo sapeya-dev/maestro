@@ -125,3 +125,25 @@ describe('NotchSlider steps (#179)', () => {
     expect(slider).toHaveAttribute('aria-valuenow', '0.3');
   });
 });
+
+describe('NotchModes tab stop (#180)', () => {
+  const modes = [
+    { value: 'a', label: 'A', icon: 'bell' as const },
+    { value: 'b', label: 'B', icon: 'bell' as const },
+  ];
+  it('keeps a tab stop when the value matches no mode', async () => {
+    const user = userEvent.setup();
+    render(<NotchModes label="m" value="zzz" modes={modes} />);
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((r) => r.getAttribute('tabindex'))).toEqual(['0', '-1']);
+    await user.tab();
+    expect(radios[0]).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(radios[1]).toHaveFocus();
+  });
+
+  it('keeps the checked mode as the tab stop', () => {
+    render(<NotchModes label="m" value="b" modes={modes} />);
+    expect(screen.getAllByRole('radio').map((r) => r.getAttribute('tabindex'))).toEqual(['-1', '0']);
+  });
+});
