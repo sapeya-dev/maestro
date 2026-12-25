@@ -200,4 +200,29 @@ describe('Table', () => {
     await user.click(all);
     expect(sel()).toBe('p1-a');
   });
+
+  it('keeps NaN values from breaking numeric sorting and places them last (#197)', async () => {
+    const rows = [
+      { id: '1', v: 5 },
+      { id: '2', v: NaN },
+      { id: '3', v: 1 },
+      { id: '4', v: 3 },
+    ];
+    const { container } = render(
+      <Table
+        label="Valores"
+        rows={rows}
+        getRowId={(r) => r.id}
+        columns={[
+          { id: 'v', header: 'V', numeric: true, sortable: true, sortValue: (r) => r.v, cell: (r) => String(r.v) },
+        ]}
+      />,
+    );
+    const order = () => [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('td')?.textContent);
+    const btn = container.querySelector('.m-table-sort')!;
+    await userEvent.click(btn);
+    expect(order()).toEqual(['1', '3', '5', 'NaN']);
+    await userEvent.click(btn);
+    expect(order()).toEqual(['5', '3', '1', 'NaN']);
+  });
 });

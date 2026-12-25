@@ -413,4 +413,28 @@ describe('DataGrid inline edit focus (#188)', () => {
     fireEvent.pointerUp(window, { clientX: 200 - outward, pointerId: 1 });
     expect(header.style.inlineSize).toBe('160px');
   });
+
+  it('keeps NaN values from breaking numeric sorting and places them last (#197)', async () => {
+    const rows = [
+      { id: '1', v: 5 },
+      { id: '2', v: NaN },
+      { id: '3', v: 1 },
+      { id: '4', v: 3 },
+      { id: '5', v: NaN },
+    ];
+    const { container } = render(
+      <DataGrid
+        label="Grid"
+        rows={rows}
+        getRowId={(r) => r.id}
+        columns={[{ id: 'v', header: 'V', numeric: true, sortable: true, accessor: (r) => r.v }]}
+      />,
+    );
+    const order = () => [...container.querySelectorAll('[role=gridcell]')].map((c) => c.textContent);
+    const btn = container.querySelector('.m-datagrid-sort-btn')!;
+    await userEvent.click(btn);
+    expect(order()).toEqual(['1', '3', '5', 'NaN', 'NaN']);
+    await userEvent.click(btn);
+    expect(order()).toEqual(['5', '3', '1', 'NaN', 'NaN']);
+  });
 });

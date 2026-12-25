@@ -168,7 +168,13 @@ export function DataGrid<T>({
         list.sort((a, b) => {
           const av = col.accessor(a);
           const bv = col.accessor(b);
-          if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+          if (typeof av === 'number' && typeof bv === 'number') {
+            // NaN would make the comparator return NaN and leave the order broken; NaN rows go last (#197).
+            const aNaN = Number.isNaN(av);
+            const bNaN = Number.isNaN(bv);
+            if (aNaN || bNaN) return aNaN && bNaN ? 0 : aNaN ? 1 : -1;
+            return av < bv ? -dir : av > bv ? dir : 0;
+          }
           return collator.compare(String(av ?? ''), String(bv ?? '')) * dir;
         });
       }

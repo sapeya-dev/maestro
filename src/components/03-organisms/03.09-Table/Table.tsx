@@ -185,10 +185,18 @@ function applySort<T>(rows: T[], columns: Array<TableColumn<T>>, sort: TableSort
   const value = column.sortValue;
   // Numeric collation in the active locale: "9" < "10", accents and case ignored (#128).
   const collator = createCollator(locale);
-  return [...rows].sort((a, b) => compare(value(a), value(b), collator) * dir);
+  return [...rows].sort((a, b) => {
+    const av = value(a);
+    const bv = value(b);
+    // NaN would make the comparator return NaN and leave the order broken; NaN rows go last (#197).
+    if (typeof av === 'number' && typeof bv === 'number' && (Number.isNaN(av) || Number.isNaN(bv))) {
+      return Number.isNaN(av) && Number.isNaN(bv) ? 0 : Number.isNaN(av) ? 1 : -1;
+    }
+    return compare(av, bv, collator) * dir;
+  });
 }
 
 function compare(a: string | number, b: string | number, collator: Intl.Collator) {
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  if (typeof a === 'number' && typeof b === 'number') return a < b ? -1 : a > b ? 1 : 0;
   return collator.compare(String(a ?? ''), String(b ?? ''));
 }
