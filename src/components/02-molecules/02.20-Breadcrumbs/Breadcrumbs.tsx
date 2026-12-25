@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode, Ref } from 'react';
+import { cloneElement, isValidElement, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
@@ -67,7 +67,7 @@ export function Breadcrumbs({
             <CrumbAnchor item={head} renderLink={renderLink} />
           </Item>
         )}
-        {middle.length > 0 && <Collapsed middle={middle} menuLabel={menuLabel} />}
+        {middle.length > 0 && <Collapsed middle={middle} menuLabel={menuLabel} renderLink={renderLink} />}
         {middle.map((item) => (
           <Item key={item.id} className="m-breadcrumbs-middle">
             <Sep />
@@ -103,7 +103,15 @@ function CrumbAnchor({ item, renderLink }: { item: Crumb; renderLink?: Breadcrum
   );
 }
 
-function Collapsed({ middle, menuLabel }: { middle: Crumb[]; menuLabel: string }) {
+function Collapsed({
+  middle,
+  menuLabel,
+  renderLink,
+}: {
+  middle: Crumb[];
+  menuLabel: string;
+  renderLink?: BreadcrumbsProps['renderLink'];
+}) {
   return (
     <li className="m-breadcrumbs-item m-breadcrumbs-collapsed">
       <Sep />
@@ -118,7 +126,31 @@ function Collapsed({ middle, menuLabel }: { middle: Crumb[]; menuLabel: string }
         items={middle.map((item) => ({
           id: item.id,
           label: item.label,
-          onSelect: () => item.href && window.location.assign(item.href),
+          // Collapsed crumbs are real links, rendered like the visible ones (#159).
+          href: item.href,
+          renderLink: renderLink
+            ? (props: Record<string, unknown>) => {
+                const link = renderLink(item, { className: 'm-breadcrumbs-link m-focus' });
+                if (!isValidElement<Record<string, unknown>>(link)) return link;
+                // Keep the link's own content: with Link asChild the child is the router anchor.
+                const { className, ...rest } = props;
+                // Chain event handlers so the link keeps its own handlers (e.g. router navigation).
+                for (const key of Object.keys(rest)) {
+                  const ours = rest[key];
+                  const theirs = link.props[key];
+                  if (/^on[A-Z]/.test(key) && typeof ours === 'function' && typeof theirs === 'function') {
+                    rest[key] = (...args: unknown[]) => {
+                      (theirs as (...a: unknown[]) => void)(...args);
+                      (ours as (...a: unknown[]) => void)(...args);
+                    };
+                  }
+                }
+                return cloneElement(link, {
+                  ...rest,
+                  className: cx(link.props.className as string | undefined, className as string),
+                });
+              }
+            : undefined,
         }))}
       />
     </li>

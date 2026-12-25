@@ -38,6 +38,7 @@ import {
   useState,
   type HTMLProps,
   type ReactElement,
+  type ReactNode,
   type Ref,
 } from 'react';
 import { ms, px } from '../../../motion/register';
@@ -66,6 +67,22 @@ export interface MenuAction {
   /** Submenu: → / Enter / Space open it, ← or Escape close it (U7: safe polygon on hover). */
   items?: MenuEntry[];
   onSelect?: () => void;
+  /** Renders the item as a link to this URL instead of a button (ignored when renderLink is set). */
+  href?: string;
+  /**
+   * Renders the item as a custom link (e.g. a router link). Receives the item props (role,
+   * className, ref, keyboard and pointer handlers) to spread on the link element, and the label
+   * content to render inside it.
+   */
+  renderLink?: (props: MenuItemLinkProps, children: ReactNode) => ReactNode;
+}
+
+export interface MenuItemLinkProps {
+  role: 'menuitem';
+  tabIndex: number;
+  className: string;
+  ref: Ref<HTMLElement>;
+  [key: string]: unknown;
 }
 export interface MenuSeparator {
   type: 'separator';
@@ -331,6 +348,32 @@ function Item({ item, selection }: { item: MenuAction; selection?: MenuGroup['se
   const { ref, index } = useListItem({ label: item.disabled ? null : item.label });
   const highlighted = menu.activeIndex === index;
   const role = selection === 'single' ? 'menuitemradio' : selection === 'multiple' ? 'menuitemcheckbox' : 'menuitem';
+  const linkProps = {
+    ref,
+    role: 'menuitem' as const,
+    tabIndex: highlighted ? 0 : -1,
+    'aria-disabled': item.disabled || undefined,
+    'aria-current': item.current ? 'page' : undefined,
+    'data-tone': item.tone,
+    'data-active': highlighted || undefined,
+    className: 'm-menu-item',
+    ...menu.getItemProps({
+      onClick() {
+        if (item.disabled) return;
+        item.onSelect?.();
+        tree?.events.emit('click');
+      },
+    }),
+  };
+  if (!selection && (item.renderLink || item.href != null)) {
+    const content = <ItemBody item={item} />;
+    if (item.renderLink) return <>{item.renderLink(linkProps as unknown as MenuItemLinkProps, content)}</>;
+    return (
+      <a href={item.href} {...(linkProps as HTMLProps<HTMLAnchorElement>)} ref={ref as Ref<HTMLAnchorElement>}>
+        {content}
+      </a>
+    );
+  }
   return (
     <button
       ref={ref}

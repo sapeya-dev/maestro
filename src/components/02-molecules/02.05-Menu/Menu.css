@@ -125,3 +125,8 @@
   line-height: var(--lh-xs);
   font-weight: var(--weight-medium);
 }
+
+/* Link items (href / renderLink) look like button items. */
+a.m-menu-item {
+  text-decoration: none;
+}
