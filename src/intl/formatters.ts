@@ -150,6 +150,9 @@ export function formatRelativeTime(
   options: RelativeTimeOptions = {},
 ): string {
   const { now = Date.now(), numeric = 'auto', ...rest } = options;
+  // Impossible ISO calendar days are rejected instead of rolling over to the next month, as in formatDate (#191).
+  if (typeof target === 'string') assertCalendarDay(target);
+  if (typeof now === 'string') assertCalendarDay(now);
   const diffMs = toTimestamp(target) - toTimestamp(now);
   const absMs = Math.abs(diffMs);
 

@@ -135,3 +135,23 @@ describe('CompactNumber non-finite values (#190)', () => {
     expect(formatCompactNumber(12450, 'en-US')).toEqual({ compact: '12.5K', exact: '12,450' });
   });
 });
+
+describe('formatRelativeTime impossible calendar days (#191)', () => {
+  const now = new Date(2026, 11, 25, 12).getTime();
+
+  it.each(['2026-02-30', '2026-02-30T10:00', '2025-02-29', '2026-04-31'])(
+    'rejects %s instead of rolling over',
+    (day) => {
+      expect(() => formatRelativeTime(day, 'en', { now })).toThrow(RangeError);
+    },
+  );
+
+  it('rejects an impossible day passed as now', () => {
+    expect(() => formatRelativeTime(now, 'en', { now: '2026-02-30' as never })).toThrow(RangeError);
+  });
+
+  it('keeps formatting valid days, including leap days', () => {
+    expect(formatRelativeTime('2024-02-29', 'en', { now })).toBe('3 years ago');
+    expect(formatRelativeTime('2026-12-24', 'en', { now })).toBe('yesterday');
+  });
+});
