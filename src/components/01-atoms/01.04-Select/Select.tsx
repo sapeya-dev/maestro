@@ -2,6 +2,7 @@ import { ScrollMeter } from '../01.26-ScrollMeter/ScrollMeter';
 import { autoUpdate, flip, FloatingPortal, offset, size as sizeMw, useFloating } from '@floating-ui/react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { useCoarsePointer } from '../../../hooks/useMediaQuery';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
 import { useLocale } from '../../../i18n';
@@ -115,6 +116,11 @@ export function Select({
   const coarse = useCoarsePointer();
   const withSearch = searchable === 'auto' ? options.length >= searchThreshold : searchable;
   useFieldFeedback(field, invalid);
+  // Native form reset returns to defaultValue when uncontrolled (#131).
+  useFormReset(field, () => {
+    if (valueProp === undefined) setValue(defaultValue);
+    setOpen(false);
+  });
 
   const {
     refs: { setReference, setFloating },
@@ -327,6 +333,7 @@ export function Select({
   if (native === true || (native === 'touch' && coarse)) {
     return (
       <div
+        ref={field}
         className={cx('m-field', 'm-select', className)}
         {...dataApi({ size, density, motion }, shape)}
         data-native=""

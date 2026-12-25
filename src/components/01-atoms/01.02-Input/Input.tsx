@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ChangeEvent, type ComponentProps, type CSSProperties, type Ref } from 'react';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi, type Shape } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -86,6 +87,10 @@ export function Input({
   const [length, setLength] = useState(() => String(value ?? defaultValue ?? '').length);
   const shownLength = value !== undefined ? String(value).length : length;
   useFieldFeedback(field, invalid);
+  // The browser restores the text on form reset, but not our counter state (#131).
+  useFormReset(field, () => {
+    if (input.current) setLength(input.current.value.length);
+  });
 
   const [ghost, setGhost] = useState<string[] | null>(null);
   const canClear = clearable && shownLength > 0 && !disabled && !readOnly;

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type Keyb
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { Chip } from '../../01-atoms/01.12-Chip/Chip';
 import { filterOptions, grouped, type ComboOption } from './options';
 import './Combobox.css';
@@ -78,6 +79,13 @@ export function Combobox({
   const root = useRef<HTMLDivElement>(null);
   // Single mode shows the selected label while the user is not typing a filter (#122).
   const [editing, setEditing] = useState(false);
+  // Native form reset returns to defaultValue when uncontrolled (#131).
+  useFormReset(root, () => {
+    if (value === undefined) setInner(defaultValue ?? (multiple ? [] : ''));
+    setQuery('');
+    setEditing(false);
+    setOpen(false);
+  });
   const labelOf = (v: string) => options.find((option) => option.value === v)?.label ?? v;
   const selectedLabel = !multiple && picked[0] ? labelOf(picked[0]) : '';
   const inputValue = !multiple && !editing ? selectedLabel : query;
@@ -160,6 +168,7 @@ export function Combobox({
   if (native) {
     return (
       <label
+        ref={root as unknown as Ref<HTMLLabelElement>}
         className={cx('m-combo', className)}
         data-disabled={disabled || undefined}
         {...dataApi({ size, density, motion })}

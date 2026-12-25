@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
 import './OtpInput.css';
 
 export interface OtpInputProps extends Pick<DataApi, 'size' | 'density' | 'motion'> {
@@ -54,6 +56,11 @@ export function OtpInput({
   const resendLabel = resendLabelProp ?? t('otp.resend');
   const [code, setCode] = useControllableState(value, defaultValue, onValueChange);
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
+  const root = useRef<HTMLDivElement>(null);
+  // Native form reset returns to defaultValue when uncontrolled (#131).
+  useFormReset(root, () => {
+    if (value === undefined) setCode(defaultValue);
+  });
   const left = useCooldown(cooldown);
   const chars = Array.from({ length }, (_, i) => code[i] ?? '');
   const write = (next: string) => {
@@ -64,7 +71,7 @@ export function OtpInput({
   };
   return (
     <div
-      ref={ref}
+      ref={mergeRefs(ref, root)}
       className={cx('m-otp', className)}
       data-invalid={invalid || undefined}
       {...dataApi({ size, density, motion })}

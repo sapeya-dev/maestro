@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { useLocale } from '../../../i18n';
 import { formatCurrency, formatNumber, formatPercent, parseLocaleNumber } from '../../../intl';
 import { dataApi, type DataApi, type Shape } from '../../../styles/types';
@@ -169,6 +170,12 @@ export function NumberInput({
   const [draft, setDraft] = useState('');
 
   useFieldFeedback(fieldRef, invalid);
+  // Native form reset returns to the initial value when uncontrolled (#131).
+  useFormReset(fieldRef, () => {
+    if (valueProp !== undefined) return;
+    setNumeric(defaultValue);
+    setDraft('');
+  });
 
   const isIntegerStep = Number.isInteger(step) && precision === 0;
   const resolvedInputMode = inputMode ?? (isIntegerStep ? 'numeric' : 'decimal');

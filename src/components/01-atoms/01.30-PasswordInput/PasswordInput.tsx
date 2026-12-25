@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi, type Shape } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -167,6 +168,10 @@ export function PasswordInput({
   const [capsLock, setCapsLock] = useState(false);
 
   useFieldFeedback(fieldRef, invalid);
+  // Native form reset returns to defaultValue when uncontrolled (#131).
+  useFormReset(fieldRef, () => {
+    if (valueProp === undefined) setInnerValue(defaultValue);
+  });
 
   const ruleList = rules ?? [];
   const hasRules = ruleList.length > 0;

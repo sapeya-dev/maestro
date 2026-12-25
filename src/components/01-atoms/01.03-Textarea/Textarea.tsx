@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type Ref } from 'react';
 import { useFieldFeedback } from '../../../hooks/useFieldFeedback';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -79,6 +80,13 @@ export function Textarea({
     el.style.blockSize = 'auto';
     el.style.blockSize = `${el.scrollHeight}px`;
   };
+
+  // The browser restores the text on form reset, but not our counter state (#131).
+  useFormReset(field, () => {
+    if (!area.current) return;
+    setLength(area.current.value.length);
+    grow();
+  });
   useEffect(grow, [value, fill]);
 
   return (

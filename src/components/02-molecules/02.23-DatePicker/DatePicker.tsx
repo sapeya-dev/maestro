@@ -11,6 +11,8 @@ import { portalRootKey, usePortalRoot } from '../../../provider/portalContext';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { Input } from '../../01-atoms/01.02-Input/Input';
 import { Button } from '../../01-atoms/01.01-Button/Button';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
@@ -88,6 +90,13 @@ function SinglePicker({
   }
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // Native form reset returns to defaultValue when uncontrolled, or to the controlled day (#131).
+  useFormReset(root, () => {
+    const initial = (value !== undefined ? value : defaultValue) as CalendarDay | undefined;
+    setText(initial ? formatInput(initial) : '');
+    setOpen(false);
+  });
   const parsed = parseDate(text);
   const finished = /^(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4}|\d{1,2}\s+\S+\s+\d{4})$/.test(text.trim());
   const bad = finished && !parsed;
@@ -102,7 +111,7 @@ function SinglePicker({
   };
   return (
     <div
-      ref={ref}
+      ref={mergeRefs(ref, root)}
       className={cx('m-date', className)}
       data-disabled={disabled || undefined}
       {...dataApi({ size, density, motion })}
@@ -191,6 +200,12 @@ function RangePicker({
   const range = (value !== undefined ? value : inner) as CalendarRange | undefined;
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // Native form reset returns to defaultValue when uncontrolled (#131).
+  useFormReset(root, () => {
+    if (value === undefined) setInner(defaultValue as CalendarRange | undefined);
+    setOpen(false);
+  });
   const text = range?.start ? `${formatInput(range.start)}${range.end ? ` – ${formatInput(range.end)}` : ''}` : '';
   const apply = (next: CalendarRange) => {
     if (disabled) return;
@@ -203,7 +218,7 @@ function RangePicker({
   };
   return (
     <div
-      ref={ref}
+      ref={mergeRefs(ref, root)}
       className={cx('m-date', className)}
       data-disabled={disabled || undefined}
       {...dataApi({ size, density, motion })}

@@ -9,8 +9,10 @@ import {
   type Ref,
 } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { dataApi, type CSSVars, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
 import './Slider.css';
 
 export interface SliderProps extends Omit<ComponentProps<'div'>, 'ref' | 'defaultValue' | 'onChange'>, DataApi {
@@ -67,6 +69,11 @@ export function Slider({
   const [value, setValue] = useControllableState(valueProp, defaultValue ?? min, onValueChange);
   const [dragging, setDragging] = useState(false);
   const track = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // Native form reset returns to the initial value when uncontrolled (#131).
+  useFormReset(root, () => {
+    if (valueProp === undefined) setValue(defaultValue ?? min);
+  });
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
   const sorted = stops && stops.length ? [...stops].sort((a, b) => a - b) : undefined;
   const nearest = (v: number) =>
@@ -124,7 +131,7 @@ export function Slider({
   return (
     <div
       {...rest}
-      ref={ref}
+      ref={mergeRefs(ref, root)}
       className={cx('m-slider', className)}
       {...dataApi({ tone, size, density, motion })}
       data-dragging={dragging || undefined}

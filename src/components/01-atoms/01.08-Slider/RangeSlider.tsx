@@ -1,4 +1,5 @@
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { useLocale } from '../../../i18n';
@@ -59,6 +60,11 @@ export function RangeSlider({
   const { t } = useLocale();
   const [low, high] = current;
   const groupId = useId();
+  const root = useRef<HTMLDivElement>(null);
+  // Native form reset returns to the initial range when uncontrolled (#131).
+  useFormReset(root, () => {
+    if (controlled === undefined) setUncontrolled(defaultValue);
+  });
 
   const update = useCallback(
     (next: readonly [number, number]) => {
@@ -80,6 +86,7 @@ export function RangeSlider({
 
   return (
     <div
+      ref={root}
       role="group"
       aria-labelledby={groupId}
       data-orientation={orientation}

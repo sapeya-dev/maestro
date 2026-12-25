@@ -1,8 +1,10 @@
 import { useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
 import { isRtl } from '../../../utils/direction';
 import { Chip } from '../../01-atoms/01.12-Chip/Chip';
 import { filterOptions, type ComboOption } from '../02.26-Combobox/options';
@@ -56,6 +58,14 @@ export function TagInput({
   const [notice, setNotice] = useState('');
   const [duplicate, setDuplicate] = useState('');
   const chips = useRef<Array<HTMLButtonElement | null>>([]);
+  const root = useRef<HTMLDivElement>(null);
+  // Native form reset returns to defaultValue when uncontrolled and drops pending text (#131).
+  useFormReset(root, () => {
+    if (value === undefined) setTags(defaultValue);
+    setText('');
+    setNotice('');
+    setDuplicate('');
+  });
   const input = useRef<HTMLInputElement>(null);
   const matches = filterOptions(suggestions, text).slice(0, 6);
   const commit = (parts: string[]) => {
@@ -78,7 +88,7 @@ export function TagInput({
   };
   return (
     <div
-      ref={ref}
+      ref={mergeRefs(ref, root)}
       className={cx('m-tags', className)}
       data-disabled={disabled || undefined}
       {...dataApi({ size, density, motion })}

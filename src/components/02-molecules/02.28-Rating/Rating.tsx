@@ -1,5 +1,8 @@
 import type { KeyboardEvent, Ref } from 'react';
+import { useRef } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
+import { useFormReset } from '../../../hooks/useFormReset';
+import { mergeRefs } from '../../../utils/mergeRefs';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { useLocale } from '../../../i18n';
@@ -44,11 +47,16 @@ export function Rating({
 }: RatingProps) {
   const { t } = useLocale();
   const [current, setCurrent] = useControllableState(value, defaultValue, onValueChange);
+  const root = useRef<HTMLDivElement>(null);
+  // Native form reset returns to defaultValue when uncontrolled (#131).
+  useFormReset(root, () => {
+    if (value === undefined) setCurrent(defaultValue);
+  });
   const text = t('common.of', { value: current, max });
   if (readOnly) {
     return (
       <div
-        ref={ref}
+        ref={mergeRefs(ref, root)}
         className={cx('m-rating', className)}
         role="slider"
         aria-label={label}
@@ -79,7 +87,7 @@ export function Rating({
   };
   return (
     <div
-      ref={ref}
+      ref={mergeRefs(ref, root)}
       className={cx('m-rating', className)}
       role="radiogroup"
       aria-label={label}
