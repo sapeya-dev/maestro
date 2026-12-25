@@ -8,6 +8,7 @@ import {
   Input,
   ScrollArea,
   Select,
+  SkipLink,
   Text,
   Textarea,
 } from '../components/01-atoms';
@@ -733,6 +734,15 @@ function ScrollMeterSection() {
             </Text>
           ))}
         </ScrollArea>
+      </Row>
+      <Row label="SkipLink">
+        <div id="atom-skip-link" style={{ position: 'relative', minBlockSize: '3rem' }}>
+          <SkipLink href="#sc-skip-target">Saltar al contenido</SkipLink>
+          <Text variant="body-sm">
+            Oculto hasta recibir el foco con Tab; entonces aparece en la esquina superior inicial y lleva el foco al
+            contenido principal. <span id="sc-skip-target" tabIndex={-1} />
+          </Text>
+        </div>
       </Row>
       <Row label="textarea">
         <div className="sc-scroll-meter-slot">

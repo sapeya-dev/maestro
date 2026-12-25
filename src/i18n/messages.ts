@@ -111,6 +111,7 @@ export interface MaestroMessages {
   readonly 'commandPalette.search': string;
   readonly 'commandPalette.list': string;
   readonly 'commandPalette.recent': string;
+  readonly 'appShell.skipToContent': string;
 
   readonly 'commandPalette.noMatch': string;
   readonly 'commandPalette.tryWith': string;
@@ -306,6 +307,7 @@ export const enMessages: Readonly<MaestroMessages> = {
   'commandPalette.search': 'Search commands',
   'commandPalette.list': 'Commands',
   'commandPalette.recent': 'Recent',
+  'appShell.skipToContent': 'Skip to content',
 
   'commandPalette.noMatch': 'Nothing matches.',
   'commandPalette.tryWith': 'Try',
@@ -497,6 +499,7 @@ export const esMessages: Readonly<MaestroMessages> = {
   'commandPalette.search': 'Buscar comandos',
   'commandPalette.list': 'Comandos',
   'commandPalette.recent': 'Recientes',
+  'appShell.skipToContent': 'Saltar al contenido',
 
   'commandPalette.noMatch': 'Nada coincide.',
   'commandPalette.tryWith': 'Prueba con',

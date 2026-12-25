@@ -39,3 +39,4 @@ export { NumberInput, type NumberInputProps, type NumberInputVariant } from './0
 export { MASK_PATTERNS, maskValue, type MaskPreset } from './01.31-NumberInput/mask';
 export { ScrollArea, type ScrollAreaProps } from './01.32-ScrollArea/ScrollArea';
 export { RangeSlider, type RangeSliderProps, type RangeMark } from './01.08-Slider/RangeSlider';
+export { SkipLink, type SkipLinkProps } from './01.33-SkipLink/SkipLink';
