@@ -75,3 +75,8 @@
     outline-color: Highlight;
   }
 }
+
+/* Disabled (#114, B5): same dimming as the other fields. */
+.m-tags[data-disabled] {
+  opacity: var(--opacity-disabled);
+}

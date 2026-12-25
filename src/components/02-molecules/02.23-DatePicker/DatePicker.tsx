@@ -24,6 +24,8 @@ export interface DatePickerProps extends Pick<DataApi, 'size' | 'density' | 'mot
   /** Forces the bottom sheet. Otherwise a narrow viewport does. */
   sheet?: boolean;
   today?: CalendarDay;
+  /** Disables typing and the calendar button (#114). */
+  disabled?: boolean;
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }
@@ -55,6 +57,7 @@ function SinglePicker({
   error,
   sheet,
   today,
+  disabled = false,
   size,
   density,
   motion = 'subtle',
@@ -73,18 +76,25 @@ function SinglePicker({
   const blocked = !!parsed && outside(parsed, min, max);
   const message = error ?? (blocked ? t('datePicker.outOfRange') : bad ? t('datePicker.invalid') : undefined);
   const commit = (next: CalendarDay) => {
+    if (disabled) return;
     setText(formatInput(next));
     onValueChange?.(next);
     setOpen(false);
     input.current?.focus();
   };
   return (
-    <div ref={ref} className={cx('m-date', className)} {...dataApi({ size, density, motion })}>
+    <div
+      ref={ref}
+      className={cx('m-date', className)}
+      data-disabled={disabled || undefined}
+      {...dataApi({ size, density, motion })}
+    >
       <div className="m-date-row">
         <Input
           ref={input}
           label={label}
           value={text}
+          disabled={disabled}
           invalid={!!message}
           autoComplete="off"
           onChange={(event) => {
@@ -103,6 +113,7 @@ function SinglePicker({
           label={t('datePicker.choose', { label })}
           tooltip={false}
           variant="outline"
+          disabled={disabled}
           onClick={() => setOpen(true)}
         />
       </div>
@@ -112,9 +123,12 @@ function SinglePicker({
           {message}
         </p>
       )}
-      {name && <input type="hidden" name={name} value={parsed && !blocked ? isoDate(parsed) : ''} />}
+      {name && (
+        <input type="hidden" name={name} value={parsed && !blocked ? isoDate(parsed) : ''} disabled={disabled} />
+      )}
       <PickerFrame
-        open={open}
+        disabled={disabled}
+        open={open && !disabled}
         onOpenChange={setOpen}
         sheet={sheet}
         label={label}
@@ -145,6 +159,7 @@ function RangePicker({
   error,
   sheet,
   today,
+  disabled = false,
   size,
   density,
   motion = 'subtle',
@@ -160,6 +175,7 @@ function RangePicker({
   const input = useRef<HTMLInputElement>(null);
   const text = range?.start ? `${formatInput(range.start)}${range.end ? ` – ${formatInput(range.end)}` : ''}` : '';
   const apply = (next: CalendarRange) => {
+    if (disabled) return;
     if (value === undefined) setInner(next);
     onValueChange?.(next);
     if (next.end) {
@@ -168,13 +184,19 @@ function RangePicker({
     }
   };
   return (
-    <div ref={ref} className={cx('m-date', className)} {...dataApi({ size, density, motion })}>
+    <div
+      ref={ref}
+      className={cx('m-date', className)}
+      data-disabled={disabled || undefined}
+      {...dataApi({ size, density, motion })}
+    >
       <div className="m-date-row">
         <Input
           ref={input}
           label={label}
           value={text}
           readOnly
+          disabled={disabled}
           invalid={!!error}
           onKeyDown={(event) => {
             if (event.altKey && event.key === 'ArrowDown') {
@@ -188,6 +210,7 @@ function RangePicker({
           label={t('datePicker.choose', { label })}
           tooltip={false}
           variant="outline"
+          disabled={disabled}
           onClick={() => setOpen(true)}
         />
       </div>
@@ -199,10 +222,13 @@ function RangePicker({
           {error}
         </p>
       )}
-      {name && <input type="hidden" name={name} value={range?.start ? isoDate(range.start) : ''} />}
-      {name && <input type="hidden" name={`${name}-end`} value={range?.end ? isoDate(range.end) : ''} />}
+      {name && <input type="hidden" name={name} value={range?.start ? isoDate(range.start) : ''} disabled={disabled} />}
+      {name && (
+        <input type="hidden" name={`${name}-end`} value={range?.end ? isoDate(range.end) : ''} disabled={disabled} />
+      )}
       <PickerFrame
-        open={open}
+        disabled={disabled}
+        open={open && !disabled}
         onOpenChange={setOpen}
         sheet={sheet}
         label={label}
@@ -241,9 +267,11 @@ function PickerFrame({
   sheet,
   label,
   onClose,
+  disabled = false,
   children,
 }: {
   open: boolean;
+  disabled?: boolean;
   onOpenChange: (open: boolean) => void;
   sheet?: boolean;
   label: string;
@@ -276,7 +304,7 @@ function PickerFrame({
       open={open}
       onOpenChange={close}
       label={label}
-      trigger={<button type="button" className="m-date-anchor" tabIndex={-1} aria-label={label} />}
+      trigger={<button type="button" className="m-date-anchor" tabIndex={-1} aria-label={label} disabled={disabled} />}
     >
       {children}
     </Popover>

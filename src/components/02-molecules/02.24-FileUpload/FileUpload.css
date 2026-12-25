@@ -112,3 +112,8 @@
     border-color: CanvasText;
   }
 }
+
+/* Disabled (#114, B5): same dimming as the other fields. */
+.m-upload[data-disabled] {
+  opacity: var(--opacity-disabled);
+}

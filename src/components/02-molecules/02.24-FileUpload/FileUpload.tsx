@@ -32,6 +32,8 @@ export interface FileUploadProps extends Pick<DataApi, 'density' | 'motion'> {
   maxSize?: number;
   maxFiles?: number;
   onUpload: (file: File, context: UploadContext) => Promise<void>;
+  /** Disables choosing and dropping files (#114). Uploads already started keep running. */
+  disabled?: boolean;
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }
@@ -49,6 +51,7 @@ export function FileUpload({
   maxSize,
   maxFiles = 8,
   onUpload,
+  disabled = false,
   density,
   motion = 'subtle',
   className,
@@ -63,6 +66,7 @@ export function FileUpload({
   const seq = useRef(0);
 
   const take = (list: FileList | File[]) => {
+    if (disabled) return;
     const incoming = [...list];
     const room = maxFiles - rows.filter((row) => row.status !== 'cancelled').length;
     if (incoming.length > room) setNotice(t('fileUpload.maxFiles', { max: maxFiles }));
@@ -96,8 +100,12 @@ export function FileUpload({
       ref={ref}
       className={cx('m-upload', className)}
       data-dragging={dragging || undefined}
+      data-disabled={disabled || undefined}
       {...dataApi({ density, motion })}
-      onDragOver={(event) => over(event, setDragging)}
+      onDragOver={(event) => {
+        if (disabled) return;
+        over(event, setDragging);
+      }}
       onDragLeave={() => setDragging(false)}
       onDrop={(event) => {
         event.preventDefault();
@@ -115,6 +123,7 @@ export function FileUpload({
           type="file"
           accept={accept}
           multiple
+          disabled={disabled}
           onChange={(event) => {
             if (event.target.files) take(event.target.files);
             event.target.value = '';

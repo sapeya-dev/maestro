@@ -17,6 +17,10 @@ export interface TagInputProps extends Pick<DataApi, 'size' | 'density' | 'motio
   /** Return a message to reject the tag. */
   validate?: (tag: string) => string | undefined;
   placeholder?: string;
+  /** Disables typing and removing tags (#114). */
+  disabled?: boolean;
+  /** Submits each tag with a native form through hidden inputs (#114). */
+  name?: string;
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }
@@ -36,6 +40,8 @@ export function TagInput({
   max,
   validate,
   placeholder: placeholderProp,
+  disabled = false,
+  name,
   size,
   density,
   motion = 'subtle',
@@ -52,6 +58,7 @@ export function TagInput({
   const input = useRef<HTMLInputElement>(null);
   const matches = filterOptions(suggestions, text).slice(0, 6);
   const commit = (parts: string[]) => {
+    if (disabled) return false;
     const result = foldTags(tags, parts, t, max, validate);
     if (result.tags !== tags) setTags(result.tags);
     setNotice(result.notice);
@@ -59,6 +66,7 @@ export function TagInput({
     return result.added;
   };
   const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (disabled) return;
     if (event.key === 'Enter' || event.key === ',') {
       event.preventDefault();
       if (commit([text])) setText('');
@@ -67,19 +75,27 @@ export function TagInput({
     if (event.key === 'ArrowLeft' && text === '' && tags.length) chips.current[tags.length - 1]?.focus();
   };
   return (
-    <div ref={ref} className={cx('m-tags', className)} {...dataApi({ size, density, motion })}>
+    <div
+      ref={ref}
+      className={cx('m-tags', className)}
+      data-disabled={disabled || undefined}
+      {...dataApi({ size, density, motion })}
+    >
       <span className="m-tags-label">{label}</span>
+      {name && tags.map((tag) => <input key={tag} type="hidden" name={name} value={tag} disabled={disabled} />)}
       <div className="m-tags-box">
         {tags.map((tag, index) => (
           <Chip
             key={tag}
             data-duplicate={duplicate.toLowerCase() === tag.toLowerCase() || undefined}
+            disabled={disabled}
             onRemove={() => setTags(tags.filter((item) => item !== tag))}
             removeLabel={t('common.removeItem', { item: tag })}
           >
             <button
               type="button"
               className="m-tags-jump"
+              disabled={disabled}
               ref={(node) => {
                 chips.current[index] = node;
               }}
@@ -95,6 +111,7 @@ export function TagInput({
           aria-label={label}
           placeholder={placeholder}
           value={text}
+          disabled={disabled}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKey}
           onPaste={(event) => {

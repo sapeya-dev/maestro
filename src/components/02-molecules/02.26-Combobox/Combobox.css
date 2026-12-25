@@ -83,3 +83,8 @@
     outline: 1px solid Highlight;
   }
 }
+
+/* Disabled (#114, B5): same dimming as the other fields. */
+.m-combo[data-disabled] {
+  opacity: var(--opacity-disabled);
+}

@@ -27,6 +27,10 @@ export interface ComboboxProps extends Pick<DataApi, 'size' | 'density' | 'motio
   /** Opt-in native select for touch. */
   native?: boolean;
   placeholder?: string;
+  /** Disables the input, the chips and the list (#114). */
+  disabled?: boolean;
+  /** Submits the selected value(s) with a native form through hidden inputs (#114). */
+  name?: string;
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }
@@ -51,6 +55,8 @@ export function Combobox({
   empty: emptyProp,
   native = false,
   placeholder: placeholderProp,
+  disabled = false,
+  name,
   size,
   density,
   motion = 'subtle',
@@ -77,6 +83,7 @@ export function Combobox({
       : filtered;
   const visible = withCreate.slice(start, start + WINDOW);
   const choose = (option: ComboOption) => {
+    if (disabled) return;
     const next = multiple
       ? picked.includes(option.value)
         ? picked.filter((item) => item !== option.value)
@@ -119,10 +126,16 @@ export function Combobox({
   };
   if (native) {
     return (
-      <label className={cx('m-combo', className)} {...dataApi({ size, density, motion })}>
+      <label
+        className={cx('m-combo', className)}
+        data-disabled={disabled || undefined}
+        {...dataApi({ size, density, motion })}
+      >
         <span className="m-combo-label">{label}</span>
         <select
           className="m-combo-native"
+          name={name}
+          disabled={disabled}
           multiple={multiple || undefined}
           value={selected as string & string[]}
           onChange={(event) => {
@@ -143,13 +156,25 @@ export function Combobox({
     );
   }
   return (
-    <div ref={ref} className={cx('m-combo', className)} {...dataApi({ size, density, motion })}>
+    <div
+      ref={ref}
+      className={cx('m-combo', className)}
+      data-disabled={disabled || undefined}
+      {...dataApi({ size, density, motion })}
+    >
       <span className="m-combo-label">{label}</span>
+      {name &&
+        (multiple ? (
+          picked.map((item) => <input key={item} type="hidden" name={name} value={item} disabled={disabled} />)
+        ) : (
+          <input type="hidden" name={name} value={picked[0] ?? ''} disabled={disabled} />
+        ))}
       {multiple && picked.length > 0 && (
         <div className="m-combo-chips">
           {picked.map((item) => (
             <Chip
               key={item}
+              disabled={disabled}
               onRemove={() => choose({ value: item, label: item })}
               removeLabel={t('common.removeItem', { item })}
             >
@@ -159,6 +184,7 @@ export function Combobox({
           <button
             type="button"
             className="m-combo-text m-focus"
+            disabled={disabled}
             onClick={() => {
               if (value === undefined) setInner([]);
               onValueChange?.([]);
@@ -169,6 +195,7 @@ export function Combobox({
           <button
             type="button"
             className="m-combo-text m-focus"
+            disabled={disabled}
             onClick={() => {
               const all = options.map((option) => option.value);
               if (value === undefined) setInner(all);
@@ -191,11 +218,13 @@ export function Combobox({
         aria-label={label}
         placeholder={placeholder}
         value={query}
+        disabled={disabled}
         onChange={(event) => search(event.target.value)}
         onKeyDown={onKey}
         onFocus={() => setOpen(true)}
       />
-      {open && (
+
+      {open && !disabled && (
         <ul
           id={listId}
           role="listbox"
