@@ -35,6 +35,12 @@ export interface ChartProps extends Pick<DataApi, 'density' | 'motion'> {
   className?: string;
 }
 
+/** Data-table cell: the series value for this category label, or a dash when the series has none (#171). */
+function cellText(s: ChartSeries, cat: string, fmt: (n: number) => string): string {
+  const datum = s.data.find((d) => d.label === cat);
+  return datum ? fmt(datum.value) : '—';
+}
+
 const MAX_SERIES = 8;
 const DASH_PATTERNS = ['', '6 4', '2 3', '10 4 2 4', '8 2', '4 2 1 2', '12 3', '3 3'];
 
@@ -105,7 +111,13 @@ export function Chart({
 
   const fmt = (n: number) => formatNumber(n, locale, numberOptions);
 
-  const categories = useMemo(() => cappedSeries[0]?.data.map((d) => d.label) ?? [], [cappedSeries]);
+  // Categories are the union of every series' labels, in order of first appearance, so a
+  // series with different categories keeps its own labels (#171).
+  const categories = useMemo(() => {
+    const seen = new Set<string>();
+    for (const s of cappedSeries) for (const d of s.data) seen.add(d.label);
+    return [...seen];
+  }, [cappedSeries]);
 
   const { minVal, maxVal, ticks } = useMemo(() => {
     const all = cappedSeries.flatMap((s) => s.data.map((d) => d.value));
@@ -176,7 +188,9 @@ export function Chart({
             const zeroY = yFor(0);
             return (
               <g key={s.id} className={`m-chart-series-${sIdx}`}>
-                {s.data.map((d, dIdx) => {
+                {categories.map((cat, dIdx) => {
+                  const d = s.data.find((item) => item.label === cat);
+                  if (!d) return null;
                   const x = PAD_L + groupW * dIdx + groupStartOffset + sIdx * barW;
                   const yVal = yFor(d.value);
                   const y = Math.min(yVal, zeroY);
@@ -216,11 +230,11 @@ export function Chart({
 
         {(kind === 'line' || kind === 'area') &&
           cappedSeries.map((s, sIdx) => {
-            const pts = s.data.map((d, dIdx) => ({
-              x: PAD_L + groupW * dIdx + groupW / 2,
-              y: yFor(d.value),
-              datum: d,
-            }));
+            const pts = categories.flatMap((cat, dIdx) => {
+              const d = s.data.find((item) => item.label === cat);
+              if (!d) return [];
+              return [{ x: PAD_L + groupW * dIdx + groupW / 2, y: yFor(d.value), datum: d }];
+            });
             const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
             const zeroY = yFor(0);
             const areaPath =
@@ -360,12 +374,12 @@ export function Chart({
               </tr>
             </thead>
             <tbody>
-              {categories.map((cat, idx) => (
+              {categories.map((cat) => (
                 <tr key={cat}>
                   <td>{cat}</td>
                   {cappedSeries.map((s) => (
                     <td key={s.id} data-numeric="true">
-                      {fmt(s.data[idx]?.value ?? 0)}
+                      {cellText(s, cat, fmt)}
                     </td>
                   ))}
                 </tr>
