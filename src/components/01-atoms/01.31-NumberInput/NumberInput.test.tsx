@@ -41,10 +41,10 @@ describe('NumberInput', () => {
     expect(input).toHaveAttribute('inputmode', 'numeric');
 
     await userEvent.click(screen.getByRole('button', { name: 'Increase value' }));
-    expect(input).toHaveAttribute('aria-valuenow', '7');
+    expect(input).toHaveAttribute('aria-valuenow', '6');
 
     fireEvent.keyDown(input, { key: 'ArrowDown' });
-    expect(input).toHaveAttribute('aria-valuenow', '5');
+    expect(input).toHaveAttribute('aria-valuenow', '4');
 
     fireEvent.keyDown(input, { key: 'End' });
     expect(input).toHaveAttribute('aria-valuenow', '10');
@@ -75,6 +75,43 @@ describe('NumberInput', () => {
 
     const html = renderToString(<NumberInput label="Weight" defaultValue={42} unit="kg" />);
     expect(html).toContain('role="spinbutton"');
+  });
+
+  it('follows the step grid from min with arrows and stepper buttons (#201)', () => {
+    const value = (c: HTMLElement) => c.querySelector('[role=spinbutton]')!.getAttribute('aria-valuenow');
+    const key = (c: HTMLElement, k: string) => fireEvent.keyDown(c.querySelector('[role=spinbutton]')!, { key: k });
+
+    const a = render(<NumberInput label="A" defaultValue={0.5} min={0.5} step={1} />);
+    key(a.container, 'ArrowUp');
+    expect(value(a.container)).toBe('1.5');
+    key(a.container, 'ArrowUp');
+    expect(value(a.container)).toBe('2.5');
+    key(a.container, 'ArrowDown');
+    expect(value(a.container)).toBe('1.5');
+    a.unmount();
+
+    const b = render(<NumberInput label="B" defaultValue={3} step={5} />);
+    key(b.container, 'ArrowUp');
+    expect(value(b.container)).toBe('5');
+    key(b.container, 'ArrowDown');
+    expect(value(b.container)).toBe('0');
+    key(b.container, 'ArrowDown');
+    expect(value(b.container)).toBe('-5');
+    b.unmount();
+
+    const c = render(<NumberInput label="C" defaultValue={7} min={0} max={10} step={3} />);
+    key(c.container, 'End');
+    expect(value(c.container)).toBe('10');
+    key(c.container, 'ArrowDown');
+    expect(value(c.container)).toBe('9');
+    key(c.container, 'PageDown');
+    expect(value(c.container)).toBe('0');
+    c.unmount();
+
+    const d = render(<NumberInput label="D" defaultValue={0.3} step={0.1} />);
+    key(d.container, 'ArrowUp');
+    expect(value(d.container)).toBe('0.4');
+    d.unmount();
   });
 });
 

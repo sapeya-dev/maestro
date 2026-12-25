@@ -75,9 +75,28 @@ function clampValue(value: number, min?: number, max?: number): number {
   return next;
 }
 
-function roundToStep(value: number, step: number): number {
-  const decimals = (String(step).split('.')[1] ?? '').length;
-  return Number(value.toFixed(Math.max(decimals, 0)));
+function decimalsOf(n: number): number {
+  const text = String(n);
+  const exp = text.indexOf('e-');
+  if (exp >= 0) return Number(text.slice(exp + 2)) + (text.slice(0, exp).split('.')[1] ?? '').length;
+  return (text.split('.')[1] ?? '').length;
+}
+
+/**
+ * Moves by whole steps along the grid that starts at min (or at 0 without min), like a native
+ * number input. From a value off the grid it goes to the next grid point in that direction, and
+ * the result keeps the decimals of the grid instead of rounding to the decimals of step (#201).
+ */
+function stepFrom(value: number, sign: number, count: number, step: number, min?: number, max?: number): number {
+  if (!(step > 0) || !Number.isFinite(value)) return clampValue(value + sign * count * step, min, max);
+  const base = min ?? 0;
+  const k = (value - base) / step;
+  const nearest = Math.round(k);
+  const onGrid = Math.abs(k - nearest) < 1e-9;
+  const target = onGrid ? nearest + sign * count : sign > 0 ? Math.ceil(k) + (count - 1) : Math.floor(k) - (count - 1);
+  const snapped = clampValue(base + target * step, min, max);
+  const precision = Math.max(decimalsOf(step), decimalsOf(base), max !== undefined ? decimalsOf(max) : 0);
+  return Number(snapped.toFixed(Math.min(precision, 100)));
 }
 
 function formatDisplay(
@@ -196,7 +215,8 @@ export function NumberInput({
   const stepBy = (delta: number) => {
     if (disabled || readOnly) return;
     const base = numeric ?? (min !== undefined && min > 0 ? min : 0);
-    commitNumber(roundToStep(base + delta, step));
+    const count = Math.abs(delta) / step;
+    commitNumber(stepFrom(base, Math.sign(delta), count, step, min, max));
   };
 
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
