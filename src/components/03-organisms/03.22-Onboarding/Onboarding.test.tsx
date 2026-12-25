@@ -56,3 +56,29 @@ describe('Onboarding (#47)', () => {
     expect(html).toContain('Getting started');
   });
 });
+
+describe('OnboardingTour Back focus (#221)', () => {
+  const steps = [
+    { id: '1', title: 'Uno', body: 'a' },
+    { id: '2', title: 'Dos', body: 'b' },
+    { id: '3', title: 'Tres', body: 'c' },
+  ];
+
+  it('moves focus to Next when Back returns the tour to the first step', async () => {
+    render(<OnboardingTour steps={steps} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('heading', { name: 'Uno' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+  });
+
+  it('keeps focus on Back when going back to a step that still shows it', async () => {
+    render(<OnboardingTour steps={steps} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('heading', { name: 'Dos' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus();
+  });
+});

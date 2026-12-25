@@ -1,4 +1,4 @@
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -204,6 +204,17 @@ export function OnboardingTour({
 }: OnboardingTourProps) {
   const { t } = useLocale();
   const [index, setIndex] = useState(0);
+  const nextButton = useRef<HTMLButtonElement>(null);
+  const backActivated = useRef(false);
+
+  // Going back to the first step removes the focused Back button: hand focus to Next (#221).
+  useLayoutEffect(() => {
+    if (!backActivated.current) return;
+    backActivated.current = false;
+    const current = document.activeElement;
+    if (!current || current === document.body) nextButton.current?.focus();
+  }, [index]);
+
   if (!open || steps.length === 0) return null;
 
   const step = steps[Math.min(index, steps.length - 1)]!;
@@ -224,11 +235,19 @@ export function OnboardingTour({
             {t('onboarding.skip')}
           </Button>
           {index > 0 && (
-            <Button variant="outline" size="sm" onClick={() => setIndex((i) => Math.max(0, i - 1))}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                backActivated.current = true;
+                setIndex((i) => Math.max(0, i - 1));
+              }}
+            >
               {t('onboarding.back')}
             </Button>
           )}
           <Button
+            ref={nextButton}
             variant="solid"
             size="sm"
             onClick={() => {
