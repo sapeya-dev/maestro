@@ -4,6 +4,7 @@ import { useFormReset } from '../../../hooks/useFormReset';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
+import { isRtl } from '../../../utils/direction';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import './OtpInput.css';
 
@@ -101,7 +102,7 @@ export function OtpInput({
               const clean = write(code.slice(0, index) + event.target.value + code.slice(index + 1));
               boxes.current[Math.min(clean.length, length - 1)]?.focus();
             }}
-            onKeyDown={(event) => backspace(event, index, boxes.current)}
+            onKeyDown={(event) => onBoxKey(event, index, boxes.current, length)}
             onPaste={(event) => paste(event, index, write, boxes.current, length)}
           />
         ))}
@@ -125,6 +126,30 @@ export function OtpInput({
 function sanitize(value: string, length: number, alphanumeric: boolean) {
   const clean = alphanumeric ? value.replace(/[^a-z0-9]/gi, '') : value.replace(/\D/g, '');
   return clean.slice(0, length);
+}
+
+function onBoxKey(
+  event: KeyboardEvent<HTMLInputElement>,
+  index: number,
+  boxes: Array<HTMLInputElement | null>,
+  length: number,
+) {
+  // Arrow keys move between boxes without changing the value; mirrored in RTL (#135).
+  const rtl = isRtl(event.currentTarget);
+  const previous = rtl ? 'ArrowRight' : 'ArrowLeft';
+  const next = rtl ? 'ArrowLeft' : 'ArrowRight';
+  let target: number | undefined;
+  if (event.key === previous) target = Math.max(0, index - 1);
+  else if (event.key === next) target = Math.min(length - 1, index + 1);
+  else if (event.key === 'Home') target = 0;
+  else if (event.key === 'End') target = length - 1;
+  if (target !== undefined) {
+    event.preventDefault();
+    boxes[target]?.focus();
+    boxes[target]?.select();
+    return;
+  }
+  backspace(event, index, boxes);
 }
 
 function backspace(event: KeyboardEvent<HTMLInputElement>, index: number, boxes: Array<HTMLInputElement | null>) {
