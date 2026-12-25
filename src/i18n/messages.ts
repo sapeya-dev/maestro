@@ -114,6 +114,10 @@ export interface MaestroMessages {
   readonly 'sheet.dragToClose': string;
 
   readonly 'stateBoundary.empty': string;
+  readonly 'stateBoundary.error': string;
+  readonly 'stateBoundary.offline': string;
+  readonly 'stateBoundary.noPermission': string;
+  readonly 'stateBoundary.partial': string;
 
   readonly 'table.selectAll': string;
   readonly 'table.selectRow': string;
@@ -349,6 +353,10 @@ export const enMessages: Readonly<MaestroMessages> = {
   'sheet.dragToClose': 'Drag to close',
 
   'stateBoundary.empty': 'Nothing here yet',
+  'stateBoundary.error': 'Something went wrong',
+  'stateBoundary.offline': 'You are offline',
+  'stateBoundary.noPermission': 'You do not have access',
+  'stateBoundary.partial': 'Some data could not be loaded.',
 
   'table.selectAll': 'Select all',
   'table.selectRow': 'Select {label}',
@@ -580,6 +588,10 @@ export const esMessages: Readonly<MaestroMessages> = {
   'sheet.dragToClose': 'Arrastrar para cerrar',
 
   'stateBoundary.empty': 'Nada por aquí',
+  'stateBoundary.error': 'Algo ha ido mal',
+  'stateBoundary.offline': 'No hay conexión',
+  'stateBoundary.noPermission': 'No tienes acceso',
+  'stateBoundary.partial': 'Algunos datos no se pudieron cargar.',
 
   'table.selectAll': 'Seleccionar todas',
   'table.selectRow': 'Seleccionar {label}',

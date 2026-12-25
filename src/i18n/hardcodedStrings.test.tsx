@@ -27,6 +27,7 @@ import { OnboardingTour } from '../components/03-organisms/03.22-Onboarding/Onbo
 import { ConsentBanner } from '../components/03-organisms/03.21-ConsentBanner/ConsentBanner';
 import { Avatar } from '../components/01-atoms/01.13-Avatar/Avatar';
 import { OnboardingChecklist } from '../components/03-organisms/03.22-Onboarding/Onboarding';
+import { StateBoundary } from '../components/03-organisms/03.08-StateBoundary/StateBoundary';
 
 const es = (ui: ReactNode) => render(<LocaleProvider locale="es">{ui}</LocaleProvider>);
 
@@ -334,5 +335,17 @@ describe('built-in strings follow the locale catalogs (#124)', () => {
     expect(screen.getByRole('img', { name: 'Ana, Busy' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Luis, Disponible' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Eva, Idle' })).toBeInTheDocument();
+  });
+
+  it('StateBoundary partial notice and error titles follow the locale (#175)', () => {
+    const { container, unmount } = render(
+      <StateBoundary status="partial">
+        <p>data</p>
+      </StateBoundary>,
+    );
+    expect(container.textContent).toBe('dataSome data could not be loaded.');
+    unmount();
+    es(<StateBoundary status="partial">data</StateBoundary>);
+    expect(screen.getByText('Algunos datos no se pudieron cargar.')).toBeInTheDocument();
   });
 });

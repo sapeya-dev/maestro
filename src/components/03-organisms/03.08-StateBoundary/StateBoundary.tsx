@@ -7,6 +7,13 @@ import { EmptyState, type EmptyVariant } from '../03.04-EmptyState/EmptyState';
 import { SkeletonPreset, type SkeletonPresetName } from './presets';
 import './StateBoundary.css';
 
+const DEFAULT_TITLE = {
+  empty: 'stateBoundary.empty',
+  error: 'stateBoundary.error',
+  offline: 'stateBoundary.offline',
+  'no-permission': 'stateBoundary.noPermission',
+} as const;
+
 const SHOW_AFTER = 300;
 const HOLD_FOR = 500;
 
@@ -50,7 +57,7 @@ export function StateBoundary({
       {blocked ? (
         <EmptyState
           variant={status as EmptyVariant}
-          title={title ?? t('stateBoundary.empty')}
+          title={title ?? t(DEFAULT_TITLE[status as keyof typeof DEFAULT_TITLE] ?? 'stateBoundary.empty')}
           description={description}
         />
       ) : null}
@@ -59,7 +66,7 @@ export function StateBoundary({
       {busy && children ? <Spinner label={t('common.loading')} immediate decorative /> : null}
       {status === 'partial' ? (
         <p className="m-state-partial" role="status">
-          Algunos datos no se pudieron cargar.
+          {t('stateBoundary.partial')}
         </p>
       ) : null}
     </div>
