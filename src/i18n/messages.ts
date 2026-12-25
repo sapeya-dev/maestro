@@ -81,6 +81,10 @@ export interface MaestroMessages {
   readonly 'combobox.clearAll': string;
   readonly 'combobox.selectAll': string;
   readonly 'combobox.create': string;
+  readonly 'fileUpload.cancelled': string;
+  readonly 'fileUpload.cancelFile': string;
+  readonly 'fileUpload.retryFile': string;
+  readonly 'fileUpload.error': string;
   readonly 'select.results': string;
   readonly 'datePicker.outOfRange': string;
   readonly 'datePicker.invalid': string;
@@ -298,6 +302,10 @@ export const enMessages: Readonly<MaestroMessages> = {
   'combobox.clearAll': 'Clear all',
   'combobox.selectAll': 'Select all',
   'combobox.create': 'Create “{value}”',
+  'fileUpload.cancelled': 'Cancelled',
+  'fileUpload.cancelFile': 'Cancel {name}',
+  'fileUpload.retryFile': 'Retry {name}',
+  'fileUpload.error': 'error',
   'select.results': '{count, plural, one {# result} other {# results}}',
   'datePicker.outOfRange': 'Outside the allowed range.',
   'datePicker.invalid': 'Not a valid date.',
@@ -511,6 +519,10 @@ export const esMessages: Readonly<MaestroMessages> = {
   'combobox.clearAll': 'Quitar todo',
   'combobox.selectAll': 'Seleccionar todo',
   'combobox.create': 'Crear «{value}»',
+  'fileUpload.cancelled': 'Cancelado',
+  'fileUpload.cancelFile': 'Cancelar {name}',
+  'fileUpload.retryFile': 'Reintentar {name}',
+  'fileUpload.error': 'error',
   'select.results': '{count, plural, one {# resultado} other {# resultados}}',
   'datePicker.outOfRange': 'Fuera del rango permitido.',
   'datePicker.invalid': 'No es una fecha.',

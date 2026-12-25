@@ -18,6 +18,7 @@ import { DataGrid } from '../components/03-organisms/03.25-DataGrid/DataGrid';
 import { Table } from '../components/03-organisms/03.09-Table/Table';
 import { SwipeRow } from '../components/03-organisms/03.23-Gestures/Gestures';
 import { Timeline } from '../components/03-organisms/03.26-Timeline/Timeline';
+import { FileUpload } from '../components/02-molecules/02.24-FileUpload/FileUpload';
 import { ConsentBanner } from '../components/03-organisms/03.21-ConsentBanner/ConsentBanner';
 import { OnboardingChecklist } from '../components/03-organisms/03.22-Onboarding/Onboarding';
 
@@ -161,6 +162,37 @@ describe('built-in strings follow the locale catalogs (#106)', () => {
     expect(screen.getByText('Success, current')).toBeInTheDocument();
   });
 
+  it('FileUpload row status and cancel/retry labels follow the catalog (#118)', async () => {
+    const user = userEvent.setup();
+    const hang = () => new Promise<void>(() => {});
+    const fail = async () => {
+      throw new Error('boom');
+    };
+    es(
+      <>
+        <FileUpload label="Subir" onUpload={hang} />
+        <FileUpload label="Fallar" onUpload={fail} />
+      </>,
+    );
+    const inputs = [...document.querySelectorAll<HTMLInputElement>('input[type="file"]')];
+    await user.upload(inputs[0]!, new File(['x'], 'nota.txt', { type: 'text/plain' }));
+    await user.upload(inputs[1]!, new File(['x'], 'roto.txt', { type: 'text/plain' }));
+    expect(await screen.findByRole('button', { name: 'Cancelar nota.txt' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Reintentar roto.txt' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cancelar nota.txt' }));
+    expect(screen.getByText('Cancelado')).toBeInTheDocument();
+  });
+
+  it('FileUpload shows Done in English by default (#118)', async () => {
+    const user = userEvent.setup();
+    render(<FileUpload label="Upload" onUpload={async () => {}} />);
+    await user.upload(
+      document.querySelector<HTMLInputElement>('input[type="file"]')!,
+      new File(['x'], 'a.txt', { type: 'text/plain' }),
+    );
+    expect(await screen.findByText('Done')).toBeInTheDocument();
+  });
+
   it('explicit label props still override the catalog', () => {
     es(
       <AppShell sidebar={<nav>Menú</nav>} sidebarLabel="Secciones">
@@ -197,6 +229,10 @@ describe('built-in strings follow the locale catalogs (#106)', () => {
       'Acciones',
       'No activity yet',
       'Page {page} of',
+      "'Listo'",
+      "'Cancelado'",
+      'Cancelar ${',
+      'Reintentar ${',
     ];
     const dir = path.resolve(process.cwd(), 'src/components');
     const files: string[] = [];

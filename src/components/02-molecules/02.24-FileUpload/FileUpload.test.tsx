@@ -22,7 +22,7 @@ describe('FileUpload', () => {
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     await userEvent.upload(input, file('foto.png', 'image/png'));
     expect(onUpload).toHaveBeenCalledOnce();
-    expect(await screen.findByText('Listo')).toBeInTheDocument();
+    expect(await screen.findByText('Done')).toBeInTheDocument();
     expect(screen.getByText('foto.png')).toBeInTheDocument();
     expect(container.querySelector('img')).not.toBeNull();
     expect(await axe(container)).toHaveNoViolations();
@@ -51,9 +51,9 @@ describe('FileUpload', () => {
       file('nota.txt', 'text/plain'),
     );
     expect(await screen.findByText('40%')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Cancelar nota.txt' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel nota.txt' }));
     expect(signal?.aborted).toBe(true);
-    expect(screen.getByText('Cancelado')).toBeInTheDocument();
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
   });
 
   it('cancels with the abort signal and retries an error', async () => {
@@ -68,8 +68,8 @@ describe('FileUpload', () => {
     onUpload.mockImplementation(async (_file: File, ctx: UploadContext) => {
       ctx.onProgress(100);
     });
-    await userEvent.click(screen.getByRole('button', { name: 'Reintentar nota.txt' }));
-    expect(await screen.findByText('Listo')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Retry nota.txt' }));
+    expect(await screen.findByText('Done')).toBeInTheDocument();
     const zone = document.querySelector('.m-upload')!;
     fireEvent.dragOver(zone);
     expect(zone).toHaveAttribute('data-dragging', 'true');

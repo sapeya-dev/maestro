@@ -156,6 +156,7 @@ export function FileUpload({
 }
 
 function FileRow({ row, onCancel, onRetry }: { row: Row; onCancel: () => void; onRetry: () => void }) {
+  const { t } = useLocale();
   return (
     <li className="m-upload-row" data-status={row.status}>
       {row.preview ? <img className="m-upload-preview" src={row.preview} alt="" /> : <Icon name="folder" />}
@@ -164,19 +165,31 @@ function FileRow({ row, onCancel, onRetry }: { row: Row; onCancel: () => void; o
         {row.status === 'error'
           ? row.error
           : row.status === 'done'
-            ? 'Listo'
+            ? t('common.done')
             : row.status === 'cancelled'
-              ? 'Cancelado'
+              ? t('fileUpload.cancelled')
               : `${row.progress}%`}
       </span>
       <span className="m-upload-track" aria-hidden="true">
         <span className="m-upload-fill" style={{ transform: `scaleX(${row.progress / 100})` }} />
       </span>
       {row.status === 'uploading' && (
-        <IconButton icon="x" label={`Cancelar ${row.file.name}`} tooltip={false} size="sm" onClick={onCancel} />
+        <IconButton
+          icon="x"
+          label={t('fileUpload.cancelFile', { name: row.file.name })}
+          tooltip={false}
+          size="sm"
+          onClick={onCancel}
+        />
       )}
       {row.status === 'error' && (
-        <IconButton icon="play" label={`Reintentar ${row.file.name}`} tooltip={false} size="sm" onClick={onRetry} />
+        <IconButton
+          icon="play"
+          label={t('fileUpload.retryFile', { name: row.file.name })}
+          tooltip={false}
+          size="sm"
+          onClick={onRetry}
+        />
       )}
     </li>
   );
@@ -213,7 +226,7 @@ async function run(
     setRows((current) =>
       current.map((item) => (item.id === row.id ? { ...item, status: 'error', error: message } : item)),
     );
-    setLive(`${row.file.name}, error`);
+    setLive(`${row.file.name}, ${t('fileUpload.error')}`);
   }
 }
 
