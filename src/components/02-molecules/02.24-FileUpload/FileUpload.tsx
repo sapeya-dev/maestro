@@ -267,8 +267,11 @@ function over(event: DragEvent, setDragging: (value: boolean) => void) {
 }
 
 function rejectReason(file: File, t: ReturnType<typeof useLocale>['t'], accept?: string, maxSize?: number) {
-  if (maxSize != null && file.size > maxSize)
+  if (maxSize != null && file.size > maxSize) {
+    // Limits under 1 KB would round to "0 KB"; report them in bytes instead (#185).
+    if (maxSize < 1000) return t('fileUpload.tooLargeBytes', { name: file.name, maxBytes: maxSize });
     return t('fileUpload.tooLarge', { name: file.name, maxKb: Math.round(maxSize / 1000) });
+  }
   if (accept && !accepted(file, accept)) return t('fileUpload.wrongType', { name: file.name, accept });
   return '';
 }

@@ -80,6 +80,7 @@ export interface MaestroMessages {
   readonly 'fileUpload.maxFiles': string;
   readonly 'fileUpload.failed': string;
   readonly 'fileUpload.tooLarge': string;
+  readonly 'fileUpload.tooLargeBytes': string;
   readonly 'fileUpload.wrongType': string;
 
   readonly 'combobox.clearAll': string;
@@ -319,6 +320,7 @@ export const enMessages: Readonly<MaestroMessages> = {
   'fileUpload.maxFiles': 'Up to {max, plural, one {# file} other {# files}} allowed. Remove one and try again.',
   'fileUpload.failed': 'Upload failed. Please try again.',
   'fileUpload.tooLarge': '{name} is too large. Maximum size is {maxKb} KB.',
+  'fileUpload.tooLargeBytes': '{name} is too large. Maximum size is {maxBytes, plural, one {# byte} other {# bytes}}.',
   'fileUpload.wrongType': '{name} is not allowed. Use {accept}.',
 
   'combobox.clearAll': 'Clear all',
@@ -554,6 +556,7 @@ export const esMessages: Readonly<MaestroMessages> = {
     'Solo {max, plural, one {cabe # archivo} other {caben # archivos}}. Quita alguno e inténtalo de nuevo.',
   'fileUpload.failed': 'No se pudo subir. Reinténtalo.',
   'fileUpload.tooLarge': '{name} pesa demasiado. El máximo es {maxKb} KB.',
+  'fileUpload.tooLargeBytes': '{name} pesa demasiado. El máximo es {maxBytes, plural, one {# byte} other {# bytes}}.',
   'fileUpload.wrongType': '{name} no vale. Usa {accept}.',
 
   'combobox.clearAll': 'Quitar todo',
