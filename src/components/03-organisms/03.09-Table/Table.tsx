@@ -132,7 +132,7 @@ export function Table<T>({
                 <tr key={id} data-selected={selection.isSelected(id) || undefined}>
                   <th scope="row">
                     <Checkbox
-                      aria-label={t('table.selectRow', { label: labelOf(row, columns) })}
+                      aria-label={t('table.selectRow', { label: labelOf(row, columns) ?? t('table.row') })}
                       checked={selection.isSelected(id)}
                       onChange={(event) =>
                         selection.toggle(id, event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey)
@@ -167,7 +167,7 @@ function heading<T>(column: TableColumn<T>) {
 
 function labelOf<T>(row: T, columns: Array<TableColumn<T>>) {
   const text = columns[0]?.cell(row);
-  return typeof text === 'string' || typeof text === 'number' ? String(text) : 'fila';
+  return typeof text === 'string' || typeof text === 'number' ? String(text) : undefined;
 }
 
 function nextSort(current: TableSort | null, id: string): TableSort {

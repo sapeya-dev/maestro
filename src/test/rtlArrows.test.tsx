@@ -97,7 +97,7 @@ describe('horizontal arrow keys follow the visual direction in RTL (#119)', () =
 
   it('Rating: ArrowLeft increases and ArrowRight decreases', async () => {
     rtl(<Rating label="Score" defaultValue={3} />);
-    screen.getByRole('radio', { name: '3 de 5' }).focus();
+    screen.getByRole('radio', { name: '3 of 5' }).focus();
     await userEvent.keyboard('{ArrowLeft}');
     expect(screen.getByRole('radio', { name: /4/ })).toBeChecked();
     await userEvent.keyboard('{ArrowRight}');

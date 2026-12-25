@@ -1,6 +1,7 @@
 import { useState, type ComponentProps, type Ref } from 'react';
 import { dataApi, type CSSVars, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { useLocale } from '../../../i18n';
 import { Icon } from '../01.22-Icon/Icon';
 import './Progress.css';
 
@@ -41,6 +42,7 @@ export function Progress({
   ref,
   ...rest
 }: ProgressProps) {
+  const { t } = useLocale();
   const [highest, setHighest] = useState(0);
   const determinate = value !== undefined;
   let shown = determinate ? Math.min(max, Math.max(0, value)) : 0;
@@ -50,7 +52,11 @@ export function Progress({
   }
   const ratio = max ? shown / max : 0;
   const complete = determinate && shown >= max;
-  const text = !determinate ? undefined : format === 'steps' ? `${shown} de ${max}` : `${Math.round(ratio * 100)} %`;
+  const text = !determinate
+    ? undefined
+    : format === 'steps'
+      ? t('common.of', { value: shown, max })
+      : `${Math.round(ratio * 100)} %`;
   const vars: CSSVars = { ...style, '--p': ratio };
 
   return (

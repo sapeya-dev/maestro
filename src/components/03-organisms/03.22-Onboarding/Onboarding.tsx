@@ -189,7 +189,7 @@ export function OnboardingTour({
 
   return (
     <aside
-      aria-label={`Tour step ${index + 1} of ${steps.length}: ${step.title}`}
+      aria-label={t('onboarding.tourStep', { index: index + 1, count: steps.length, title: step.title })}
       className={cx('m-tour-card', className)}
       {...dataApi({ density, motion })}
     >

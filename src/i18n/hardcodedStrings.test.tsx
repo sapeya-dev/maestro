@@ -19,6 +19,11 @@ import { Table } from '../components/03-organisms/03.09-Table/Table';
 import { SwipeRow } from '../components/03-organisms/03.23-Gestures/Gestures';
 import { Timeline } from '../components/03-organisms/03.26-Timeline/Timeline';
 import { FileUpload } from '../components/02-molecules/02.24-FileUpload/FileUpload';
+import { OtpInput } from '../components/02-molecules/02.25-OtpInput/OtpInput';
+import { Rating } from '../components/02-molecules/02.28-Rating/Rating';
+import { Progress } from '../components/01-atoms/01.16-Progress/Progress';
+import { RangeSlider } from '../components/01-atoms/01.08-Slider/RangeSlider';
+import { OnboardingTour } from '../components/03-organisms/03.22-Onboarding/Onboarding';
 import { ConsentBanner } from '../components/03-organisms/03.21-ConsentBanner/ConsentBanner';
 import { OnboardingChecklist } from '../components/03-organisms/03.22-Onboarding/Onboarding';
 
@@ -233,6 +238,11 @@ describe('built-in strings follow the locale catalogs (#106)', () => {
       "'Cancelado'",
       'Cancelar ${',
       'Reintentar ${',
+      'Puedes reenviar',
+      'minimum`',
+      'maximum`',
+      "'fila'",
+      'Tour step',
     ];
     const dir = path.resolve(process.cwd(), 'src/components');
     const files: string[] = [];
@@ -250,5 +260,54 @@ describe('built-in strings follow the locale catalogs (#106)', () => {
       for (const s of banned) if (text.includes(s)) hits.push(`${path.relative(dir, file)}: ${s}`);
     }
     expect(hits).toEqual([]);
+  });
+});
+
+describe('built-in strings follow the locale catalogs (#124)', () => {
+  it('OtpInput, Rating, Progress, RangeSlider, Table and OnboardingTour speak Spanish under locale="es"', () => {
+    es(
+      <>
+        <OtpInput label="Código" cooldown={30} onResend={() => {}} />
+        <Rating label="Valoración" defaultValue={3} />
+        <Rating label="Media" defaultValue={3} readOnly />
+        <Progress label="Pasos" value={3} max={5} format="steps" />
+        <RangeSlider label="Precio" />
+        <Table
+          label="Facturas"
+          columns={[{ id: 'n', header: 'Número', cell: () => <span>x</span> }]}
+          rows={[{ id: '1' }]}
+          getRowId={(row) => row.id}
+        />
+        <OnboardingTour open steps={[{ id: '1', title: 'Paleta', body: 'Pulsa Cmd+K.' }]} onFinish={() => {}} />
+      </>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Código, 1 de 6' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reenviar código en \d+ s/ })).toBeInTheDocument();
+    expect(screen.getByText(/Puedes reenviar en \d+ segundos/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '3 de 5' })).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: 'Media' })).toHaveAttribute('aria-valuetext', '3 de 5');
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '3 de 5');
+    expect(screen.getByLabelText('Precio mínimo')).toBeInTheDocument();
+    expect(screen.getByLabelText('Precio máximo')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Seleccionar fila' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Paso 1 de 1 del tour: Paleta' })).toBeInTheDocument();
+  });
+
+  it('the same components speak English by default', () => {
+    render(
+      <>
+        <OtpInput label="Code" cooldown={30} onResend={() => {}} />
+        <Rating label="Score" defaultValue={3} />
+        <Progress label="Steps" value={3} max={5} format="steps" />
+        <RangeSlider label="Price" />
+        <OnboardingTour open steps={[{ id: '1', title: 'Palette', body: 'Press Cmd+K.' }]} onFinish={() => {}} />
+      </>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Code, 1 of 6' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Resend code in \d+ s/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '3 of 5' })).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '3 of 5');
+    expect(screen.getByLabelText('Price minimum')).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Tour step 1 of 1: Palette' })).toBeInTheDocument();
   });
 });

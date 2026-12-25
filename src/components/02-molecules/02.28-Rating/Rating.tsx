@@ -2,6 +2,7 @@ import type { KeyboardEvent, Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { useLocale } from '../../../i18n';
 import { isRtl } from '../../../utils/direction';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
 import './Rating.css';
@@ -41,8 +42,9 @@ export function Rating({
   className,
   ref,
 }: RatingProps) {
+  const { t } = useLocale();
   const [current, setCurrent] = useControllableState(value, defaultValue, onValueChange);
-  const text = `${current} de ${max}`;
+  const text = t('common.of', { value: current, max });
   if (readOnly) {
     return (
       <div
@@ -98,7 +100,7 @@ export function Rating({
                 type="button"
                 role="radio"
                 className="m-rating-hit m-focus"
-                aria-label={`${whole - 0.5} de ${max}`}
+                aria-label={t('common.of', { value: whole - 0.5, max })}
                 aria-checked={current === whole - 0.5}
                 onClick={() => pick(whole - 0.5)}
               />
@@ -107,7 +109,7 @@ export function Rating({
               type="button"
               role="radio"
               className="m-rating-hit m-focus"
-              aria-label={`${whole} de ${max}`}
+              aria-label={t('common.of', { value: whole, max })}
               aria-checked={current === whole}
               onClick={() => pick(whole)}
             >

@@ -23,6 +23,6 @@ describe('Progress', () => {
     const { rerender } = render(<Progress label="Cargando" />);
     expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow');
     rerender(<Progress label="Pasos" value={3} max={5} format="steps" />);
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '3 de 5');
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '3 of 5');
   });
 });

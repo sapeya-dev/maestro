@@ -1,6 +1,7 @@
 import { useCallback, useId, useState } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { useLocale } from '../../../i18n';
 import './RangeSlider.css';
 
 export interface RangeMark {
@@ -55,6 +56,7 @@ export function RangeSlider({
 }: RangeSliderProps) {
   const [uncontrolled, setUncontrolled] = useState<readonly [number, number]>(defaultValue);
   const current = controlled ?? uncontrolled;
+  const { t } = useLocale();
   const [low, high] = current;
   const groupId = useId();
 
@@ -95,7 +97,7 @@ export function RangeSlider({
         <input
           type="range"
           className="m-range-input"
-          aria-label={`${label} minimum`}
+          aria-label={t('rangeSlider.minimum', { label })}
           aria-orientation={orientation}
           min={min}
           max={max}
@@ -109,7 +111,7 @@ export function RangeSlider({
         <input
           type="range"
           className="m-range-input"
-          aria-label={`${label} maximum`}
+          aria-label={t('rangeSlider.maximum', { label })}
           aria-orientation={orientation}
           min={min}
           max={max}

@@ -211,6 +211,14 @@ export interface MaestroMessages {
   readonly 'copyButton.copy': string;
   readonly 'copyButton.copied': string;
   readonly 'copyButton.failed': string;
+  readonly 'common.of': string;
+  readonly 'otp.digit': string;
+  readonly 'otp.resendIn': string;
+  readonly 'otp.resendWait': string;
+  readonly 'rangeSlider.minimum': string;
+  readonly 'rangeSlider.maximum': string;
+  readonly 'table.row': string;
+  readonly 'onboarding.tourStep': string;
 }
 
 /** Valid key in a Maestro message catalog. */
@@ -433,6 +441,14 @@ export const enMessages: Readonly<MaestroMessages> = {
   'copyButton.copy': 'Copy',
   'copyButton.copied': 'Copied',
   'copyButton.failed': 'Could not copy',
+  'common.of': '{value} of {max}',
+  'otp.digit': '{label}, {index} of {length}',
+  'otp.resendIn': '{label} in {seconds} s',
+  'otp.resendWait': 'You can resend in {seconds} seconds',
+  'rangeSlider.minimum': '{label} minimum',
+  'rangeSlider.maximum': '{label} maximum',
+  'table.row': 'row',
+  'onboarding.tourStep': 'Tour step {index} of {count}: {title}',
 };
 
 /** Shipped Spanish catalog. */
@@ -650,6 +666,14 @@ export const esMessages: Readonly<MaestroMessages> = {
   'copyButton.copy': 'Copiar',
   'copyButton.copied': 'Copiado',
   'copyButton.failed': 'No se pudo copiar',
+  'common.of': '{value} de {max}',
+  'otp.digit': '{label}, {index} de {length}',
+  'otp.resendIn': '{label} en {seconds} s',
+  'otp.resendWait': 'Puedes reenviar en {seconds} segundos',
+  'rangeSlider.minimum': '{label} mínimo',
+  'rangeSlider.maximum': '{label} máximo',
+  'table.row': 'fila',
+  'onboarding.tourStep': 'Paso {index} de {count} del tour: {title}',
 };
 
 /** Built-in catalogs shipped with Maestro. */

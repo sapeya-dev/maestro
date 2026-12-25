@@ -87,7 +87,7 @@ export function OtpInput({
             className="m-otp-box m-focus"
             inputMode={alphanumeric ? 'text' : 'numeric'}
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
-            aria-label={`${label}, ${index + 1} de ${length}`}
+            aria-label={t('otp.digit', { label, index: index + 1, length })}
             maxLength={length}
             value={char}
             onChange={(event) => {
@@ -105,11 +105,11 @@ export function OtpInput({
       {name && <input type="hidden" name={name} value={code} />}
       {onResend && (
         <button type="button" className="m-otp-resend m-focus" disabled={left > 0} onClick={onResend}>
-          {left > 0 ? `${resendLabel} en ${left} s` : resendLabel}
+          {left > 0 ? t('otp.resendIn', { label: resendLabel, seconds: left }) : resendLabel}
         </button>
       )}
       <p className="m-sr-only" aria-live="polite">
-        {left > 0 ? `Puedes reenviar en ${left} segundos` : ''}
+        {left > 0 ? t('otp.resendWait', { seconds: left }) : ''}
       </p>
     </div>
   );
