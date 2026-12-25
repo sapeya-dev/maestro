@@ -1,6 +1,7 @@
 import { useRef, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { paths } from '../../../icons/registry';
 import { useControllableState } from '../../../hooks/useControllableState';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { usePrevious } from '../../../hooks/usePrevious';
 import { num, sec } from '../../../motion/register';
 import { useMotion } from '../../../motion/useMotion';
@@ -50,6 +51,10 @@ export function Checkbox({
 }: CheckboxProps) {
   const [checked, setChecked] = useControllableState(checkedProp, defaultChecked, onCheckedChange);
   const root = useRef<HTMLLabelElement>(null);
+  // Native form reset restores the input, but not our state or the drawn mark (#153).
+  useFormReset(root, () => {
+    if (checkedProp === undefined) setChecked(defaultChecked);
+  });
   const visual: Visual = indeterminate ? 'mixed' : checked ? 'on' : 'off';
   const prev = usePrevious(visual);
   const shape = (v: Visual) => (v === 'mixed' ? paths.dash : mark === 'x' ? paths.x : paths.check);

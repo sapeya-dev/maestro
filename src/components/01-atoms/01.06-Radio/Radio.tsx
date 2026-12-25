@@ -1,5 +1,6 @@
-import { createContext, useContext, useId, type ComponentProps, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useId, useRef, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
+import { useFormReset } from '../../../hooks/useFormReset';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import './Radio.css';
@@ -49,14 +50,20 @@ export function RadioGroup({
   ...rest
 }: RadioGroupProps) {
   const autoName = useId();
+  const group = useRef<HTMLFieldSetElement>(null);
   const [value, setValue] = useControllableState<string | null>(
     valueProp,
     defaultValue,
     (v) => v !== null && onValueChange?.(v),
   );
+  // Native form reset restores the radios, but not our state or the drawn dots (#153).
+  useFormReset(group, () => {
+    if (valueProp === undefined) setValue(defaultValue);
+  });
   return (
     <fieldset
       {...rest}
+      ref={group}
       disabled={disabled}
       className={cx('m-radio-group', className)}
       {...dataApi({ tone, size, density, motion })}
