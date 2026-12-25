@@ -1,4 +1,4 @@
-import type { ComponentProps, Ref } from 'react';
+import { useLayoutEffect, useRef, type ComponentProps, type Ref } from 'react';
 import { useLocale } from '../../../i18n';
 import { formatNumber } from '../../../intl';
 import { dataApi, type DataApi } from '../../../styles/types';
@@ -49,14 +49,40 @@ export function LoadMore({
     ? formatShowing(formattedLoaded, formattedTotal)
     : t('pagination.showing', { loaded: formattedLoaded, total: formattedTotal });
   const hasMore = safeLoaded < total;
+  const summaryRef = useRef<HTMLParagraphElement>(null);
+  // Set while the button holds focus; stays set if the button is removed, and is cleared when
+  // focus moves elsewhere on purpose.
+  const hadFocus = useRef(false);
+
+  // Once everything is loaded the button is removed: if it had focus, move focus to the summary
+  // instead of letting it fall to <body> (#214).
+  useLayoutEffect(() => {
+    if (hasMore || !hadFocus.current) return;
+    hadFocus.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body) summaryRef.current?.focus();
+  }, [hasMore]);
 
   return (
     <div {...rest} ref={ref} className={cx('m-load-more', className)} {...dataApi({ size, density, motion })}>
-      <p className="m-pagination-summary" role="status" aria-live="polite">
+      <p ref={summaryRef} tabIndex={-1} className="m-pagination-summary" role="status" aria-live="polite">
         {summary}
       </p>
       {hasMore && (
-        <Button variant="outline" size={size} density={density} motion={motion} loading={loading} onClick={onLoadMore}>
+        <Button
+          variant="outline"
+          size={size}
+          density={density}
+          motion={motion}
+          loading={loading}
+          onFocus={() => {
+            hadFocus.current = true;
+          }}
+          onBlur={(event) => {
+            if (event.relatedTarget) hadFocus.current = false;
+          }}
+          onClick={onLoadMore}
+        >
           {buttonLabel ?? t('pagination.loadMore')}
         </Button>
       )}

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -140,5 +141,29 @@ describe('Pagination keeps focus when a step button becomes disabled (#213)', ()
     await user.click(screen.getByRole('button', { name: 'Page 3' }));
     screen.getByRole('button', { name: 'outside' }).focus();
     expect(screen.getByRole('button', { name: 'outside' })).toHaveFocus();
+  });
+});
+
+describe('LoadMore keeps focus after the last batch (#214)', () => {
+  function Harness() {
+    const [loaded, setLoaded] = useState(20);
+    return <LoadMore loaded={loaded} total={40} onLoadMore={() => setLoaded(40)} />;
+  }
+
+  it('moves focus to the summary when the focused button is removed', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    screen.getByRole('button').focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveFocus();
+  });
+
+  it('does not move focus when the button was not focused', () => {
+    const { rerender } = render(<LoadMore loaded={20} total={40} onLoadMore={() => undefined} />);
+    rerender(<LoadMore loaded={40} total={40} onLoadMore={() => undefined} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).not.toHaveFocus();
+    expect(document.body).toHaveFocus();
   });
 });
