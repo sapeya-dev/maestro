@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { isRtl } from '../../../utils/direction';
@@ -66,6 +66,41 @@ export function TreeView({
 
   const selectedId = controlledSelected ?? uncontrolledSelected;
   const visible = useMemo(() => flattenVisible(nodes, expanded), [nodes, expanded]);
+  // Set while a treeitem holds focus; stays true if that item is removed from the DOM, and is
+  // cleared when focus moves elsewhere on purpose.
+  const hadFocus = useRef(false);
+
+  // Roving tab stop (#156): if the focused node is no longer visible (removed from nodes, hidden
+  // by a collapsed ancestor, or never present because the tree mounted empty), hand the single
+  // tabIndex=0 to its nearest visible ancestor, else the visible selected node, else the first node.
+  const focusedVisible = visible.some((v) => v.node.id === focusedId);
+  let tabStopId = focusedId;
+  if (!focusedVisible) {
+    const parents = new Map<string, string | null>();
+    const indexParents = (branch: ReadonlyArray<TreeNode>, parentId: string | null) => {
+      for (const node of branch) {
+        parents.set(node.id, parentId);
+        if (node.children) indexParents(node.children, node.id);
+      }
+    };
+    indexParents(nodes, null);
+    let ancestor = parents.get(focusedId) ?? null;
+    while (ancestor && !visible.some((v) => v.node.id === ancestor)) ancestor = parents.get(ancestor) ?? null;
+    const selectedVisible = selectedId && visible.some((v) => v.node.id === selectedId) ? selectedId : undefined;
+    tabStopId = ancestor ?? selectedVisible ?? visible[0]?.node.id ?? '';
+  }
+
+  // Adjust during render (React restarts the render before committing).
+  if (!focusedVisible && tabStopId !== focusedId) setFocusedId(tabStopId);
+
+  // After every commit: if the treeitem that had focus was removed (focus fell to <body>), move
+  // focus to the current tab stop so keyboard users keep their place (#156).
+  useLayoutEffect(() => {
+    const active = document.activeElement;
+    if (hadFocus.current && tabStopId && (!active || active === document.body)) {
+      itemRefs.current.get(tabStopId)?.focus();
+    }
+  });
 
   const focusNode = useCallback((id: string) => {
     setFocusedId(id);
@@ -152,10 +187,19 @@ export function TreeView({
               else itemRefs.current.delete(node.id);
             }}
             role="treeitem"
-            tabIndex={focusedId === node.id ? 0 : -1}
+            tabIndex={tabStopId === node.id ? 0 : -1}
             aria-expanded={hasChildren ? isExpanded : undefined}
             aria-selected={isSelected}
             className="m-tree-row"
+            onFocus={() => {
+              hadFocus.current = true;
+              // Focus can land here without our handlers (script, assistive tech): keep the
+              // roving id in sync with the item that actually has focus.
+              if (focusedId !== node.id) setFocusedId(node.id);
+            }}
+            onBlur={(e) => {
+              if (e.relatedTarget) hadFocus.current = false;
+            }}
             onClick={() => {
               focusNode(node.id);
               selectNode(node.id);
