@@ -131,6 +131,7 @@
         "formatCompactNumber",
         "formatCurrency",
         "formatDate",
+        "formatIban",
         "formatList",
         "formatMessage",
         "formatNumber",
@@ -142,14 +143,18 @@
         "gooIntensity",
         "gooOn",
         "gooTrail",
+        "iban",
         "icons",
+        "isIban",
         "isReduced",
+        "isSpanishTaxId",
         "joinFolder",
         "maskValue",
         "maxLength",
         "minLength",
         "mirrored",
         "ms",
+        "normalizeId",
         "notchPath",
         "pageSlots",
         "parseLocaleNumber",
@@ -159,6 +164,7 @@
         "registerIcons",
         "required",
         "sec",
+        "spanishTaxId",
         "supportsScrollTimeline",
         "toast",
         "tokenVar",
@@ -505,7 +511,14 @@
       ]
     },
     "./i18n": {
-      "values": ["LocaleProvider", "builtinCatalogs", "enMessages", "esMessages", "formatMessage", "useLocale"],
+      "values": [
+        "LocaleProvider",
+        "builtinCatalogs",
+        "enMessages",
+        "esMessages",
+        "formatMessage",
+        "useLocale"
+      ],
       "types": [
         "LocaleContextValue",
         "LocaleProviderProps",
@@ -770,7 +783,12 @@
       ]
     },
     "./provider": {
-      "values": ["MaestroProvider", "PortalProvider", "useMaestro", "usePortalRoot"],
+      "values": [
+        "MaestroProvider",
+        "PortalProvider",
+        "useMaestro",
+        "usePortalRoot"
+      ],
       "types": [
         "Direction",
         "MaestroContextValue",
@@ -782,7 +800,22 @@
       ]
     },
     "./validation": {
-      "values": ["email", "fromSafeParse", "maxLength", "minLength", "pattern", "required", "useField", "useForm"],
+      "values": [
+        "email",
+        "formatIban",
+        "fromSafeParse",
+        "iban",
+        "isIban",
+        "isSpanishTaxId",
+        "maxLength",
+        "minLength",
+        "normalizeId",
+        "pattern",
+        "required",
+        "spanishTaxId",
+        "useField",
+        "useForm"
+      ],
       "types": [
         "FieldErrors",
         "FieldValidator",
