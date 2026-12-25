@@ -176,14 +176,18 @@ export function DataGrid<T>({
     return list;
   }, [mode, rows, filters, colMap, sort, locale]);
 
+  const rowCountTotal = totalRows ?? matchedRows.length;
+  const totalPages = pageSize && pageSize > 0 ? Math.max(1, Math.ceil(rowCountTotal / pageSize)) : 1;
+  // A filter can leave fewer pages than the controlled page; show the last page that exists
+  // instead of an empty slice ("Page 3 of 1") (#194). Server mode renders the rows it is given.
+  const currentPage = mode === 'server' ? Math.max(1, page) : Math.min(Math.max(1, page), totalPages);
+
   // Page slice happens after counting, so totals describe every matched row (#116).
   const processedRows = useMemo(() => {
     if (mode === 'server' || !pageSize || pageSize <= 0) return matchedRows;
-    const start = (Math.max(1, page) - 1) * pageSize;
+    const start = (currentPage - 1) * pageSize;
     return matchedRows.slice(start, start + pageSize);
-  }, [mode, matchedRows, page, pageSize]);
-
-  const rowCountTotal = totalRows ?? matchedRows.length;
+  }, [mode, matchedRows, currentPage, pageSize]);
   const virtual = useVirtualList(processedRows.length, rowHeight, viewportHeight, 4);
   const windowRows = processedRows.slice(virtual.startIndex, virtual.endIndex);
 
@@ -308,8 +312,7 @@ export function DataGrid<T>({
   // Header rows before the data: the column header, plus the filter row when present (#132).
   const headerRows = hasFilterable ? 2 : 1;
   // Paginated rows keep their position in the whole result set, matching aria-rowcount (#136).
-  const pageOffset = pageSize && pageSize > 0 ? (Math.max(1, page) - 1) * pageSize : 0;
-  const totalPages = pageSize && pageSize > 0 ? Math.max(1, Math.ceil(rowCountTotal / pageSize)) : 1;
+  const pageOffset = pageSize && pageSize > 0 ? (currentPage - 1) * pageSize : 0;
 
   return (
     <section aria-label={label} className={cx('m-datagrid', className)} {...dataApi({ density, motion })}>
@@ -532,12 +535,22 @@ export function DataGrid<T>({
 
       {pageSize && onPageChange && (
         <div className="m-datagrid-footer">
-          <span className="m-datagrid-meta">{t('dataGrid.pageOf', { page, total: totalPages })}</span>
+          <span className="m-datagrid-meta">{t('dataGrid.pageOf', { page: currentPage, total: totalPages })}</span>
           <div className="m-datagrid-pager">
-            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentPage <= 1}
+              onClick={() => onPageChange(currentPage - 1)}
+            >
               {t('dataGrid.previous')}
             </Button>
-            <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentPage >= totalPages}
+              onClick={() => onPageChange(currentPage + 1)}
+            >
               {t('dataGrid.next')}
             </Button>
           </div>

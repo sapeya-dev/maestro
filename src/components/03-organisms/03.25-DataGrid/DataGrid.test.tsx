@@ -343,4 +343,55 @@ describe('DataGrid inline edit focus (#188)', () => {
     expect(onCellEdit).toHaveBeenCalledWith('1', 'name', 'Q');
     expect(cell).toHaveFocus();
   });
+  it('shows the last page that exists when filtering leaves fewer pages (#194)', async () => {
+    const many: RecordRow[] = Array.from({ length: 7 }, (_, i) => ({
+      id: String(i + 1),
+      name: 'Item ' + (i + 1),
+      amount: i,
+    }));
+    const onPageChange = vi.fn();
+    render(
+      <DataGrid
+        label="Client grid"
+        columns={columns}
+        rows={many}
+        getRowId={(r) => r.id}
+        page={3}
+        pageSize={3}
+        onPageChange={onPageChange}
+      />,
+    );
+    expect(screen.getByText('Item 7')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Filter Name'), 'Item 1');
+    expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
+    expect(screen.queryByText('Page 3 of 1')).not.toBeInTheDocument();
+    expect(screen.getByText('Item 1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  });
+
+  it('shows the last remaining page when filtering leaves more than one page (#194)', async () => {
+    const many: RecordRow[] = Array.from({ length: 12 }, (_, i) => ({
+      id: String(i + 1),
+      name: i < 5 ? 'Keep ' + (i + 1) : 'Drop ' + (i + 1),
+      amount: i,
+    }));
+    render(
+      <DataGrid
+        label="Client grid"
+        columns={columns}
+        rows={many}
+        getRowId={(r) => r.id}
+        page={4}
+        pageSize={3}
+        onPageChange={() => {}}
+      />,
+    );
+    await userEvent.type(screen.getByLabelText('Filter Name'), 'Keep');
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
+    expect(screen.getByText('Keep 4')).toBeInTheDocument();
+    expect(screen.getByText('Keep 5')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled();
+  });
 });
