@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Badge, Button } from '../../01-atoms';
@@ -39,28 +40,31 @@ function formatUnreadCount(count: number): string {
  * - Supports bulk "Mark all read" and per-item read/custom actions.
  */
 export function NotificationCenter({
-  title = 'Notifications',
+  title: titleProp,
   items,
   unreadCount,
   onMarkRead,
   onMarkAllRead,
-  emptyMessage = 'You are all caught up.',
+  emptyMessage: emptyMessageProp,
   density,
   motion,
   className,
 }: NotificationCenterProps) {
+  const { t } = useLocale();
+  const title = titleProp ?? t('notifications.title');
+  const emptyMessage = emptyMessageProp ?? t('notifications.empty');
   const computedUnread = unreadCount ?? items.filter((item) => !item.read).length;
 
   const groups = useMemo(() => {
     const map = new Map<string, NotificationItem[]>();
     for (const item of items) {
-      const key = item.group ?? 'Recent';
+      const key = item.group ?? t('notifications.recent');
       const bucket = map.get(key) ?? [];
       bucket.push(item);
       map.set(key, bucket);
     }
     return [...map.entries()];
-  }, [items]);
+  }, [items, t]);
 
   return (
     <section aria-label={title} className={cx('m-notif-center', className)} {...dataApi({ density, motion })}>
@@ -68,14 +72,14 @@ export function NotificationCenter({
         <div className="m-notif-title-wrap">
           <h2 className="m-notif-title">{title}</h2>
           {computedUnread > 0 && (
-            <Badge tone="info" aria-label={`${computedUnread} unread notifications`}>
+            <Badge tone="info" aria-label={t('notifications.unread', { count: computedUnread })}>
               {formatUnreadCount(computedUnread)}
             </Badge>
           )}
         </div>
         {onMarkAllRead && computedUnread > 0 && (
           <Button variant="ghost" size="sm" onClick={onMarkAllRead}>
-            Mark all read
+            {t('notifications.markAllRead')}
           </Button>
         )}
       </header>
@@ -93,7 +97,7 @@ export function NotificationCenter({
                     {!item.read && <span className="m-notif-dot" aria-hidden="true" />}
                     <div>
                       <p className="m-notif-item-title">
-                        {!item.read && <span className="m-sr-only">Unread: </span>}
+                        {!item.read && <span className="m-sr-only">{t('notifications.unreadPrefix')}</span>}
                         {item.title}
                       </p>
                       {item.description && <p className="m-notif-item-desc">{item.description}</p>}
@@ -104,7 +108,7 @@ export function NotificationCenter({
                     {item.action}
                     {!item.read && onMarkRead && (
                       <Button variant="ghost" size="sm" onClick={() => onMarkRead(item.id)}>
-                        Mark read
+                        {t('notifications.markRead')}
                       </Button>
                     )}
                   </div>

@@ -13,6 +13,7 @@ import {
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { useFlipIndicator } from '../../../motion/useFlipIndicator';
 import { joinFolder } from '../../../motion/folderJoin';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
@@ -106,6 +107,7 @@ export function Sidebar({
   className,
   ref,
 }: SidebarProps) {
+  const { t } = useLocale();
   const id = useId();
   const [inner, setInner] = useState(() => read(storageKey, defaultCollapsed));
   const narrow = useMediaQuery(collapseQuery ?? 'not all');
@@ -203,7 +205,7 @@ export function Sidebar({
         {collapsible && (
           <IconButton
             icon="panel-left"
-            label={collapsed ? 'Expandir barra lateral' : 'Contraer barra lateral'}
+            label={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
             variant="ghost"
             size="sm"
             aria-expanded={!collapsed}

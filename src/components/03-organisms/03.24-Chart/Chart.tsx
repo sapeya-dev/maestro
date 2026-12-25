@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { formatNumber } from '../../../intl/formatters';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms';
@@ -93,6 +94,7 @@ export function Chart({
   motion,
   className,
 }: ChartProps) {
+  const { t } = useLocale();
   const cappedSeries = useMemo(() => series.slice(0, MAX_SERIES), [series]);
   const [activeReadout, setActiveReadout] = useState<string>('');
   const [showTable, setShowTable] = useState(defaultShowTable);
@@ -326,7 +328,7 @@ export function Chart({
           {summary && <p className="m-chart-summary">{summary}</p>}
         </div>
         <Button variant="ghost" size="sm" aria-expanded={showTable} onClick={() => setShowTable((v) => !v)}>
-          {showTable ? 'Hide data table' : 'View data table'}
+          {showTable ? t('chart.hideTable') : t('chart.viewTable')}
         </Button>
       </div>
 
@@ -338,10 +340,10 @@ export function Chart({
 
       {showTable && (
         <div className="m-chart-table-wrap">
-          <table className="m-chart-table" aria-label={`${title} data table`}>
+          <table className="m-chart-table" aria-label={t('chart.dataTable', { title: String(title) })}>
             <thead>
               <tr>
-                <th scope="col">Category</th>
+                <th scope="col">{t('chart.category')}</th>
                 {cappedSeries.map((s) => (
                   <th key={s.id} scope="col" data-numeric="true">
                     {s.name}

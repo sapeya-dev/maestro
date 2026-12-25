@@ -2,6 +2,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms';
+import { useLocale } from '../../../i18n';
 import './AppShell.css';
 
 export interface AppShellProps extends Pick<DataApi, 'density' | 'motion'> {
@@ -30,7 +31,7 @@ export interface AppShellProps extends Pick<DataApi, 'density' | 'motion'> {
 export function AppShell({
   header,
   sidebar,
-  sidebarLabel = 'Sidebar navigation',
+  sidebarLabel: sidebarLabelProp,
   defaultSidebarCollapsed = false,
   bottomNav,
   scrollMeter,
@@ -39,6 +40,8 @@ export function AppShell({
   motion,
   className,
 }: AppShellProps) {
+  const { t } = useLocale();
+  const sidebarLabel = sidebarLabelProp ?? t('appShell.sidebar');
   const [collapsed, setCollapsed] = useState(defaultSidebarCollapsed);
   const sidebarId = useId();
 
@@ -54,7 +57,7 @@ export function AppShell({
             aria-controls={sidebarId}
             onClick={() => setCollapsed((v) => !v)}
           >
-            {collapsed ? 'Show sidebar' : 'Hide sidebar'}
+            {collapsed ? t('appShell.showSidebar') : t('appShell.hideSidebar')}
           </Button>
         )}
         {header}

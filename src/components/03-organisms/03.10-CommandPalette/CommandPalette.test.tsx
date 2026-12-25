@@ -54,7 +54,7 @@ describe('CommandPalette', () => {
     render(<CommandPalette commands={commands} scope="facturas" />);
     await user.click(screen.getByRole('button', { name: 'Commands' }));
     await user.type(await screen.findByRole('combobox'), 'zzz');
-    expect(screen.getByRole('status')).toHaveTextContent('Nada coincide');
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing matches');
     expect(screen.getByRole('button', { name: 'Nueva factura' })).toBeInTheDocument();
     await user.clear(screen.getByRole('combobox'));
     expect(screen.getByRole('option', { name: 'Página' })).toBeInTheDocument();

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms';
@@ -23,12 +24,6 @@ export interface ConsentBannerProps extends Pick<DataApi, 'density' | 'motion'> 
   onSave?: (prefs: ConsentPreferences) => void;
   className?: string;
 }
-
-const DEFAULT_CATEGORIES: ReadonlyArray<ConsentCategory> = [
-  { id: 'essential', label: 'Essential', description: 'Required for core site functionality.', required: true },
-  { id: 'analytics', label: 'Analytics', description: 'Helps us understand aggregate usage.' },
-  { id: 'marketing', label: 'Marketing', description: 'Used for campaign attribution.' },
-];
 
 function readStoredConsent(key: string | null): ConsentPreferences | null {
   if (!key || typeof window === 'undefined') return null;
@@ -55,15 +50,29 @@ function buildDefaults(categories: ReadonlyArray<ConsentCategory>, acceptAll: bo
  * - Granular preferences dialog + SSR-safe localStorage persistence + reopenable trigger.
  */
 export function ConsentBanner({
-  title = 'Privacy preferences',
-  description = 'We use essential storage to run this site. Optional categories stay off unless you enable them.',
-  categories = DEFAULT_CATEGORIES,
+  title: titleProp,
+  description: descriptionProp,
+  categories: categoriesProp,
   storageKey = 'maestro-consent',
   onSave,
   density,
   motion,
   className,
 }: ConsentBannerProps) {
+  const { t } = useLocale();
+  const title = titleProp ?? t('consent.title');
+  const description = descriptionProp ?? t('consent.description');
+  const defaultCategories: ReadonlyArray<ConsentCategory> = [
+    {
+      id: 'essential',
+      label: t('consent.essential'),
+      description: t('consent.essentialDescription'),
+      required: true,
+    },
+    { id: 'analytics', label: t('consent.analytics'), description: t('consent.analyticsDescription') },
+    { id: 'marketing', label: t('consent.marketing'), description: t('consent.marketingDescription') },
+  ];
+  const categories = categoriesProp ?? defaultCategories;
   const [saved, setSaved] = useState<ConsentPreferences | null>(() => readStoredConsent(storageKey));
   const [draft, setDraft] = useState<ConsentPreferences>(() => saved ?? buildDefaults(categories, false));
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -103,7 +112,7 @@ export function ConsentBanner({
     <>
       {saved ? (
         <Button variant="ghost" size="sm" onClick={() => setDialogOpen(true)}>
-          Cookie preferences
+          {t('consent.cookiePreferences')}
         </Button>
       ) : (
         <section aria-label={title} className={cx('m-consent', className)} {...dataApi({ density, motion })}>
@@ -113,13 +122,13 @@ export function ConsentBanner({
           </div>
           <div className="m-consent-actions">
             <Button variant="outline" size="md" onClick={handleRejectAll}>
-              Reject all
+              {t('consent.rejectAll')}
             </Button>
             <Button variant="outline" size="md" onClick={handleAcceptAll}>
-              Accept all
+              {t('consent.acceptAll')}
             </Button>
             <Button variant="ghost" size="md" onClick={() => setDialogOpen(true)}>
-              Preferences
+              {t('consent.preferences')}
             </Button>
           </div>
         </section>
@@ -128,8 +137,8 @@ export function ConsentBanner({
       <Dialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        title="Manage privacy preferences"
-        description="Optional categories remain off by default until you opt in."
+        title={t('consent.manageTitle')}
+        description={t('consent.manageDescription')}
       >
         <div className="m-consent-categories">
           {categories.map((cat) => (
@@ -154,13 +163,13 @@ export function ConsentBanner({
         </div>
         <div className="m-consent-actions">
           <Button variant="outline" size="sm" onClick={handleRejectAll}>
-            Reject all
+            {t('consent.rejectAll')}
           </Button>
           <Button variant="outline" size="sm" onClick={handleAcceptAll}>
-            Accept all
+            {t('consent.acceptAll')}
           </Button>
           <Button variant="solid" size="sm" onClick={handleSaveCustom}>
-            Save preferences
+            {t('consent.save')}
           </Button>
         </div>
       </Dialog>

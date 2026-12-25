@@ -1,4 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms/01.01-Button/Button';
@@ -48,13 +49,16 @@ export function DangerZone({
   confirmInputLabel,
   holdToConfirm = false,
   holdHint,
-  dialogTriggerLabel = 'Confirm via dialog',
-  cancelLabel = 'Cancel',
+  dialogTriggerLabel: dialogTriggerLabelProp,
+  cancelLabel: cancelLabelProp,
   onConfirm,
   density,
   motion,
   className,
 }: DangerZoneProps) {
+  const { t } = useLocale();
+  const dialogTriggerLabel = dialogTriggerLabelProp ?? t('dangerZone.confirmDialog');
+  const cancelLabel = cancelLabelProp ?? t('common.cancel');
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);

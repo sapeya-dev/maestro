@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms';
@@ -79,6 +80,7 @@ export function DataGrid<T>({
   motion,
   className,
 }: DataGridProps<T>) {
+  const { t } = useLocale();
   const [colOrder, setColOrder] = useState<string[]>(() => columns.map((c) => c.id));
   const [hiddenCols, setHiddenCols] = useState<Set<string>>(() => new Set());
   const [pinnedCols, setPinnedCols] = useState<Set<string>>(
@@ -268,15 +270,19 @@ export function DataGrid<T>({
     <section aria-label={label} className={cx('m-datagrid', className)} {...dataApi({ density, motion })}>
       <div className="m-datagrid-toolbar">
         <span className="m-datagrid-meta">
-          {rowCountTotal.toLocaleString()} rows · {visibleCols.length}/{columns.length} columns
+          {t('dataGrid.rowsColumns', {
+            rows: rowCountTotal.toLocaleString(),
+            visible: visibleCols.length,
+            total: columns.length,
+          })}
         </span>
         <Button variant="outline" size="sm" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
-          Columns
+          {t('dataGrid.columns')}
         </Button>
       </div>
 
       {menuOpen && (
-        <div className="m-datagrid-col-menu" aria-label="Column configuration">
+        <div className="m-datagrid-col-menu" aria-label={t('dataGrid.columnConfig')}>
           {orderedCols.map((col, idx) => (
             <div key={col.id} className="m-datagrid-col-menu-row">
               <label>
@@ -290,14 +296,14 @@ export function DataGrid<T>({
               </label>
               <div className="m-datagrid-col-menu-actions">
                 <Button variant="ghost" size="sm" onClick={() => togglePin(col.id)}>
-                  {pinnedCols.has(col.id) ? 'Unpin' : 'Pin'}
+                  {pinnedCols.has(col.id) ? t('dataGrid.unpin') : t('dataGrid.pin')}
                 </Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   disabled={idx === 0}
                   onClick={() => moveColumn(col.id, -1)}
-                  aria-label={`Move ${col.header} left`}
+                  aria-label={t('dataGrid.moveLeft', { column: col.header })}
                 >
                   ←
                 </Button>
@@ -306,7 +312,7 @@ export function DataGrid<T>({
                   size="sm"
                   disabled={idx === orderedCols.length - 1}
                   onClick={() => moveColumn(col.id, 1)}
-                  aria-label={`Move ${col.header} right`}
+                  aria-label={t('dataGrid.moveRight', { column: col.header })}
                 >
                   →
                 </Button>
@@ -355,7 +361,7 @@ export function DataGrid<T>({
                     <button
                       type="button"
                       className="m-datagrid-resize"
-                      aria-label={`Resize ${col.header} column`}
+                      aria-label={t('dataGrid.resize', { column: col.header })}
                       onPointerDown={(e) => startPointerResize(col, e)}
                       onKeyDown={(e) => {
                         if (e.key === 'ArrowRight') {
@@ -388,8 +394,8 @@ export function DataGrid<T>({
                         <input
                           type="search"
                           className="m-datagrid-filter-input"
-                          aria-label={`Filter ${col.header}`}
-                          placeholder={`Filter ${col.header}…`}
+                          aria-label={t('dataGrid.filter', { column: col.header })}
+                          placeholder={t('dataGrid.filter', { column: col.header })}
                           value={filters[col.id] ?? ''}
                           onChange={(e) => setFilter(col.id, e.currentTarget.value)}
                         />
@@ -441,7 +447,7 @@ export function DataGrid<T>({
                             <input
                               type="text"
                               className="m-datagrid-edit-input"
-                              aria-label={`Edit ${col.header}`}
+                              aria-label={t('dataGrid.edit', { column: col.header })}
                               value={editing.draft}
                               onChange={(e) => setEditing({ ...editing, draft: e.currentTarget.value })}
                               onKeyDown={(e) => {

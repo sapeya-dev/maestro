@@ -1,4 +1,5 @@
 import { useCallback, useRef, type ReactNode } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Checkbox } from '../../01-atoms/01.05-Checkbox/Checkbox';
@@ -48,13 +49,15 @@ export function List<T>({
   renderItem,
   loading = false,
   skeletonCount = 4,
-  empty = 'No items to display',
+  empty: emptyProp,
   selectedIds,
   onSelectionChange,
   density,
   motion,
   className,
 }: ListProps<T>) {
+  const { t } = useLocale();
+  const empty = emptyProp ?? t('list.empty');
   const lastClickedRef = useRef<number | null>(null);
 
   const normalizedSections: ReadonlyArray<ListSection<T>> = sections
@@ -139,7 +142,7 @@ export function List<T>({
                 <li key={id} className="m-list-row" data-selected={selected || undefined}>
                   {selectable && (
                     <Checkbox
-                      label={`Select ${getItemLabel(item)}`}
+                      label={t('list.select', { label: getItemLabel(item) })}
                       checked={selected}
                       onChange={() => undefined}
                       onClick={(e) => toggleIndex(idx, e.shiftKey)}

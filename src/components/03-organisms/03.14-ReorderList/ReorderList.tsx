@@ -1,4 +1,5 @@
 import { useCallback, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
@@ -40,12 +41,15 @@ export function ReorderList<T extends ReorderItem>({
   items,
   onReorder,
   renderItem,
-  moveUpLabel = (item) => `Move ${item.label} up`,
-  moveDownLabel = (item) => `Move ${item.label} down`,
+  moveUpLabel: moveUpLabelProp,
+  moveDownLabel: moveDownLabelProp,
   density,
   motion,
   className,
 }: ReorderListProps<T>) {
+  const { t } = useLocale();
+  const moveUpLabel = moveUpLabelProp ?? ((item: ReorderItem) => t('reorder.moveUp', { label: item.label }));
+  const moveDownLabel = moveDownLabelProp ?? ((item: ReorderItem) => t('reorder.moveDown', { label: item.label }));
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
@@ -55,9 +59,9 @@ export function ReorderList<T extends ReorderItem>({
       const item = items[from];
       const next = moveItem(items, from, to);
       onReorder(next);
-      setAnnouncement(`${item.label} moved to position ${to + 1} of ${items.length}`);
+      setAnnouncement(t('reorder.moved', { label: item.label, position: to + 1, count: items.length }));
     },
-    [items, onReorder],
+    [items, onReorder, t],
   );
 
   const handleKeyDown = useCallback(

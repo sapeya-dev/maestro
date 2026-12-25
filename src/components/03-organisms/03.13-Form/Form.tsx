@@ -8,6 +8,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms/01.01-Button/Button';
@@ -54,7 +55,7 @@ export interface FormProps
  */
 export function Form({
   errors = [],
-  errorSummaryTitle = 'Please review the following fields',
+  errorSummaryTitle: errorSummaryTitleProp,
   submitLabel,
   actions,
   draftKey,
@@ -67,6 +68,8 @@ export function Form({
   children,
   ...rest
 }: FormProps) {
+  const { t } = useLocale();
+  const errorSummaryTitle = errorSummaryTitleProp ?? t('form.errorSummary');
   const summaryId = useId();
   const summaryRef = useRef<HTMLDivElement>(null);
   const restoredRef = useRef(false);

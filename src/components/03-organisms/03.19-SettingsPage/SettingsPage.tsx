@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms';
@@ -31,7 +32,7 @@ export interface SettingsPageProps extends Pick<DataApi, 'density' | 'motion'> {
  * - Optional `dangerZone` slot.
  */
 export function SettingsPage({
-  title = 'Settings',
+  title: titleProp,
   basics,
   advanced = [],
   savedMessage,
@@ -40,6 +41,8 @@ export function SettingsPage({
   motion,
   className,
 }: SettingsPageProps) {
+  const { t } = useLocale();
+  const title = titleProp ?? t('settings.title');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const advId = useId();
 
@@ -74,7 +77,7 @@ export function SettingsPage({
             aria-controls={advId}
             onClick={() => setShowAdvanced((v) => !v)}
           >
-            {showAdvanced ? 'Hide advanced' : `Advanced — ${advanced.length} more`}
+            {showAdvanced ? t('settings.hideAdvanced') : t('settings.advancedMore', { count: advanced.length })}
           </Button>
           {showAdvanced && (
             <div id={advId} className="m-settings-list">

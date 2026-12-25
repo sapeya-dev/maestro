@@ -217,13 +217,14 @@ function Option({
 }
 
 function Empty({ commands, onRun }: { commands: Command[]; onRun: (command: Command) => void }) {
+  const { t } = useLocale();
   const ideas = commands.slice(0, 3);
   return (
     <div className="m-cmd-empty">
-      <p role="status">Nada coincide.</p>
+      <p role="status">{t('commandPalette.noMatch')}</p>
       {ideas.length > 0 && (
         <p>
-          Prueba con{' '}
+          {t('commandPalette.tryWith')}{' '}
           {ideas.map((command) => (
             <button key={command.id} type="button" className="m-cmd-idea m-focus" onClick={() => onRun(command)}>
               {command.label}

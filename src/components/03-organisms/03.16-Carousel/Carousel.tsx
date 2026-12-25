@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms/01.01-Button/Button';
@@ -27,6 +28,7 @@ export interface CarouselProps extends Pick<DataApi, 'density' | 'motion'> {
  * - Mandatory visible Pause/Play control whenever `autoPlayMs` is enabled.
  */
 export function Carousel({ label, slides, autoPlayMs, density, motion, className }: CarouselProps) {
+  const { t } = useLocale();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -79,7 +81,7 @@ export function Carousel({ label, slides, autoPlayMs, density, motion, className
             key={slide.id}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${slide.label} (${i + 1} of ${count})`}
+            aria-label={t('carousel.slide', { label: slide.label, index: i + 1, count })}
             data-active={i === index || undefined}
             className="m-carousel-slide"
           >
@@ -94,30 +96,30 @@ export function Carousel({ label, slides, autoPlayMs, density, motion, className
             size="sm"
             variant="outline"
             icon="chevron-left"
-            label="Previous slide"
+            label={t('carousel.previous')}
             onClick={() => goTo(index - 1)}
           />
           <IconButton
             size="sm"
             variant="outline"
             icon="chevron-right"
-            label="Next slide"
+            label={t('carousel.next')}
             onClick={() => goTo(index + 1)}
           />
           {autoPlayMs !== undefined && autoPlayMs > 0 && (
             <Button size="sm" variant="ghost" onClick={() => setPaused((p) => !p)}>
-              {paused ? 'Play' : 'Pause'}
+              {paused ? t('carousel.play') : t('carousel.pause')}
             </Button>
           )}
         </div>
 
-        <div className="m-carousel-dots" role="group" aria-label="Slide pagination">
+        <div className="m-carousel-dots" role="group" aria-label={t('carousel.pagination')}>
           {slides.map((slide, i) => (
             <button
               key={slide.id}
               type="button"
               className="m-carousel-dot m-focus"
-              aria-label={`Go to ${slide.label}`}
+              aria-label={t('carousel.goTo', { label: slide.label })}
               aria-current={i === index ? 'true' : undefined}
               onClick={() => goTo(i)}
             />

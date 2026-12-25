@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms';
@@ -126,6 +127,7 @@ export function PullToRefresh({
   motion,
   className,
 }: PullToRefreshProps) {
+  const { t } = useLocale();
   const startY = useRef<number | null>(null);
   const [pull, setPull] = useState(0);
 
@@ -164,10 +166,14 @@ export function PullToRefresh({
     >
       <div className="m-pull-refresh-bar">
         <span role="status" aria-live="polite">
-          {refreshing ? 'Refreshing…' : pull >= thresholdPx ? 'Release to refresh' : 'Pull or press refresh'}
+          {refreshing
+            ? t('pullToRefresh.refreshing')
+            : pull >= thresholdPx
+              ? t('pullToRefresh.release')
+              : t('pullToRefresh.pull')}
         </span>
         <Button variant="ghost" size="sm" disabled={refreshing} onClick={() => void onRefresh()}>
-          Refresh
+          {t('pullToRefresh.refresh')}
         </Button>
       </div>
       <div>{children}</div>

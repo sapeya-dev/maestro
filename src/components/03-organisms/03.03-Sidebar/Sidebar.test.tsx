@@ -45,12 +45,12 @@ describe('Sidebar', () => {
 
   it('collapses to a rail: toggle state is exposed, remembered in localStorage, links keep their names + tooltips', async () => {
     const { unmount } = render(<Sidebar label="Secciones" sections={sections} current="home" storageKey="t.sb" />);
-    const toggle = screen.getByRole('button', { name: 'Contraer barra lateral' });
+    const toggle = screen.getByRole('button', { name: 'Collapse sidebar' });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(toggle);
     expect(screen.getByRole('navigation')).toHaveAttribute('data-collapsed');
     expect(localStorage.getItem('t.sb')).toBe('collapsed');
-    const btn = screen.getByRole('button', { name: 'Expandir barra lateral' });
+    const btn = screen.getByRole('button', { name: 'Expand sidebar' });
     expect(btn).toHaveAttribute('aria-expanded', 'false');
     // Names survive (visually hidden text), the label shows as a tooltip on focus.
     const home = screen.getByRole('link', { name: 'Inicio' });
@@ -65,7 +65,7 @@ describe('Sidebar', () => {
   it('keyboard: Tab walks toggle → links (disabled skipped) → section summary; Enter on summary folds it', async () => {
     const { container } = render(<Sidebar label="Secciones" sections={sections} current="home" storageKey={null} />);
     await userEvent.tab();
-    expect(screen.getByRole('button', { name: 'Contraer barra lateral' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole('link', { name: 'Inicio' })).toHaveFocus();
     await userEvent.tab();
@@ -93,7 +93,7 @@ describe('Sidebar', () => {
     render(<Sidebar label="Secciones" sections={sections} current="home" storageKey="t.narrow" />);
     const nav = screen.getByRole('navigation');
     expect(nav).toHaveAttribute('data-collapsed');
-    await userEvent.click(screen.getByRole('button', { name: 'Expandir barra lateral' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }));
     expect(nav).not.toHaveAttribute('data-collapsed');
     expect(localStorage.getItem('t.narrow')).toBeNull();
   });
@@ -103,7 +103,7 @@ describe('Sidebar', () => {
     const links = [...container.querySelectorAll<HTMLElement>('.m-sidebar-link')];
     expect(links.map((l) => l.style.getPropertyValue('--i'))).toEqual(['0', '1', '3', '4']);
     const home = screen.getByRole('link', { name: 'Inicio' });
-    await userEvent.click(screen.getByRole('button', { name: 'Contraer barra lateral' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
     expect(screen.getByRole('link', { name: 'Inicio' })).toBe(home);
     expect(within(screen.getByRole('navigation')).getByRole('heading', { name: 'Proyectos' })).toBeInTheDocument();
   });

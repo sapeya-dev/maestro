@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Button } from '../../01-atoms';
@@ -39,15 +40,18 @@ function readPersisted(key: string | null): { dismissed: boolean; doneIds: strin
  * - Announces completion moment in a polite live region.
  */
 export function OnboardingChecklist({
-  title = 'Getting started',
+  title: titleProp,
   tasks,
   storageKey = 'maestro-onboarding',
-  completionMessage = 'All setup tasks complete.',
+  completionMessage: completionMessageProp,
   onCompleteAll,
   density,
   motion,
   className,
 }: OnboardingChecklistProps) {
+  const { t } = useLocale();
+  const title = titleProp ?? t('onboarding.title');
+  const completionMessage = completionMessageProp ?? t('onboarding.complete');
   const persisted = useMemo(() => readPersisted(storageKey), [storageKey]);
   const [dismissed, setDismissed] = useState<boolean>(() => persisted?.dismissed ?? false);
   const [doneIds, setDoneIds] = useState<Set<string>>(
@@ -110,14 +114,14 @@ export function OnboardingChecklist({
             save(true, doneIds);
           }}
         >
-          Dismiss
+          {t('onboarding.dismiss')}
         </Button>
       </header>
 
       <div
         className="m-onboarding-progress"
         role="progressbar"
-        aria-label="Onboarding progress"
+        aria-label={t('onboarding.progress')}
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
@@ -176,6 +180,7 @@ export function OnboardingTour({
   motion,
   className,
 }: OnboardingTourProps) {
+  const { t } = useLocale();
   const [index, setIndex] = useState(0);
   if (!open || steps.length === 0) return null;
 
@@ -191,16 +196,14 @@ export function OnboardingTour({
       <h3 className="m-onboarding-title">{step.title}</h3>
       <p>{step.body}</p>
       <div className="m-tour-footer">
-        <span className="m-tour-step-count">
-          Step {index + 1} of {steps.length}
-        </span>
+        <span className="m-tour-step-count">{t('onboarding.step', { index: index + 1, count: steps.length })}</span>
         <div className="m-tour-actions">
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Skip
+            {t('onboarding.skip')}
           </Button>
           {index > 0 && (
             <Button variant="outline" size="sm" onClick={() => setIndex((i) => Math.max(0, i - 1))}>
-              Back
+              {t('onboarding.back')}
             </Button>
           )}
           <Button
@@ -215,7 +218,7 @@ export function OnboardingTour({
               }
             }}
           >
-            {isLast ? 'Done' : 'Next'}
+            {isLast ? t('common.done') : t('onboarding.next')}
           </Button>
         </div>
       </div>

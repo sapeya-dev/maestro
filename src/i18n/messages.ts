@@ -111,6 +111,80 @@ export interface MaestroMessages {
   readonly 'commandPalette.search': string;
   readonly 'commandPalette.list': string;
   readonly 'commandPalette.recent': string;
+
+  readonly 'commandPalette.noMatch': string;
+  readonly 'commandPalette.tryWith': string;
+  readonly 'sidebar.collapse': string;
+  readonly 'sidebar.expand': string;
+  readonly 'appShell.sidebar': string;
+  readonly 'appShell.showSidebar': string;
+  readonly 'appShell.hideSidebar': string;
+  readonly 'carousel.previous': string;
+  readonly 'carousel.next': string;
+  readonly 'carousel.play': string;
+  readonly 'carousel.pause': string;
+  readonly 'carousel.pagination': string;
+  readonly 'carousel.goTo': string;
+  readonly 'carousel.slide': string;
+  readonly 'dataGrid.rowsColumns': string;
+  readonly 'dataGrid.columns': string;
+  readonly 'dataGrid.columnConfig': string;
+  readonly 'dataGrid.pin': string;
+  readonly 'dataGrid.unpin': string;
+  readonly 'dataGrid.moveLeft': string;
+  readonly 'dataGrid.moveRight': string;
+  readonly 'dataGrid.resize': string;
+  readonly 'dataGrid.filter': string;
+  readonly 'dataGrid.edit': string;
+  readonly 'chart.viewTable': string;
+  readonly 'chart.hideTable': string;
+  readonly 'chart.dataTable': string;
+  readonly 'chart.category': string;
+  readonly 'reorder.moveUp': string;
+  readonly 'reorder.moveDown': string;
+  readonly 'reorder.moved': string;
+  readonly 'list.empty': string;
+  readonly 'list.select': string;
+  readonly 'notifications.title': string;
+  readonly 'notifications.empty': string;
+  readonly 'notifications.unread': string;
+  readonly 'notifications.recent': string;
+  readonly 'notifications.markAllRead': string;
+  readonly 'notifications.markRead': string;
+  readonly 'notifications.unreadPrefix': string;
+  readonly 'settings.title': string;
+  readonly 'settings.hideAdvanced': string;
+  readonly 'settings.advancedMore': string;
+  readonly 'pullToRefresh.refreshing': string;
+  readonly 'pullToRefresh.release': string;
+  readonly 'pullToRefresh.pull': string;
+  readonly 'pullToRefresh.refresh': string;
+  readonly 'form.errorSummary': string;
+  readonly 'dangerZone.confirmDialog': string;
+  readonly 'common.cancel': string;
+  readonly 'onboarding.title': string;
+  readonly 'onboarding.complete': string;
+  readonly 'onboarding.progress': string;
+  readonly 'onboarding.dismiss': string;
+  readonly 'onboarding.skip': string;
+  readonly 'onboarding.back': string;
+  readonly 'onboarding.next': string;
+  readonly 'onboarding.step': string;
+  readonly 'consent.title': string;
+  readonly 'consent.description': string;
+  readonly 'consent.manageTitle': string;
+  readonly 'consent.manageDescription': string;
+  readonly 'consent.cookiePreferences': string;
+  readonly 'consent.rejectAll': string;
+  readonly 'consent.acceptAll': string;
+  readonly 'consent.preferences': string;
+  readonly 'consent.save': string;
+  readonly 'consent.essential': string;
+  readonly 'consent.essentialDescription': string;
+  readonly 'consent.analytics': string;
+  readonly 'consent.analyticsDescription': string;
+  readonly 'consent.marketing': string;
+  readonly 'consent.marketingDescription': string;
 }
 
 /** Valid key in a Maestro message catalog. */
@@ -232,6 +306,81 @@ export const enMessages: Readonly<MaestroMessages> = {
   'commandPalette.search': 'Search commands',
   'commandPalette.list': 'Commands',
   'commandPalette.recent': 'Recent',
+
+  'commandPalette.noMatch': 'Nothing matches.',
+  'commandPalette.tryWith': 'Try',
+  'sidebar.collapse': 'Collapse sidebar',
+  'sidebar.expand': 'Expand sidebar',
+  'appShell.sidebar': 'Sidebar navigation',
+  'appShell.showSidebar': 'Show sidebar',
+  'appShell.hideSidebar': 'Hide sidebar',
+  'carousel.previous': 'Previous slide',
+  'carousel.next': 'Next slide',
+  'carousel.play': 'Play',
+  'carousel.pause': 'Pause',
+  'carousel.pagination': 'Slide pagination',
+  'carousel.goTo': 'Go to {label}',
+  'carousel.slide': '{label} ({index} of {count})',
+  'dataGrid.rowsColumns': '{rows} rows · {visible}/{total} columns',
+  'dataGrid.columns': 'Columns',
+  'dataGrid.columnConfig': 'Column configuration',
+  'dataGrid.pin': 'Pin',
+  'dataGrid.unpin': 'Unpin',
+  'dataGrid.moveLeft': 'Move {column} left',
+  'dataGrid.moveRight': 'Move {column} right',
+  'dataGrid.resize': 'Resize {column} column',
+  'dataGrid.filter': 'Filter {column}',
+  'dataGrid.edit': 'Edit {column}',
+  'chart.viewTable': 'View data table',
+  'chart.hideTable': 'Hide data table',
+  'chart.dataTable': '{title} data table',
+  'chart.category': 'Category',
+  'reorder.moveUp': 'Move {label} up',
+  'reorder.moveDown': 'Move {label} down',
+  'reorder.moved': '{label} moved to position {position} of {count}',
+  'list.empty': 'No items to display',
+  'list.select': 'Select {label}',
+  'notifications.title': 'Notifications',
+  'notifications.empty': 'You are all caught up.',
+  'notifications.unread': '{count, plural, one {# unread notification} other {# unread notifications}}',
+  'notifications.recent': 'Recent',
+  'notifications.markAllRead': 'Mark all read',
+  'notifications.markRead': 'Mark read',
+  'notifications.unreadPrefix': 'Unread: ',
+  'settings.title': 'Settings',
+  'settings.hideAdvanced': 'Hide advanced',
+  'settings.advancedMore': 'Advanced — {count} more',
+  'pullToRefresh.refreshing': 'Refreshing…',
+  'pullToRefresh.release': 'Release to refresh',
+  'pullToRefresh.pull': 'Pull or press refresh',
+  'pullToRefresh.refresh': 'Refresh',
+  'form.errorSummary': 'Please review the following fields',
+  'dangerZone.confirmDialog': 'Confirm via dialog',
+  'common.cancel': 'Cancel',
+  'onboarding.title': 'Getting started',
+  'onboarding.complete': 'All setup tasks complete.',
+  'onboarding.progress': 'Onboarding progress',
+  'onboarding.dismiss': 'Dismiss',
+  'onboarding.skip': 'Skip',
+  'onboarding.back': 'Back',
+  'onboarding.next': 'Next',
+  'onboarding.step': 'Step {index} of {count}',
+  'consent.title': 'Privacy preferences',
+  'consent.description':
+    'We use essential storage to run this site. Optional categories stay off unless you enable them.',
+  'consent.manageTitle': 'Manage privacy preferences',
+  'consent.manageDescription': 'Optional categories remain off by default until you opt in.',
+  'consent.cookiePreferences': 'Cookie preferences',
+  'consent.rejectAll': 'Reject all',
+  'consent.acceptAll': 'Accept all',
+  'consent.preferences': 'Preferences',
+  'consent.save': 'Save preferences',
+  'consent.essential': 'Essential',
+  'consent.essentialDescription': 'Required for core site functionality.',
+  'consent.analytics': 'Analytics',
+  'consent.analyticsDescription': 'Helps us understand aggregate usage.',
+  'consent.marketing': 'Marketing',
+  'consent.marketingDescription': 'Used for campaign attribution.',
 };
 
 /** Shipped Spanish catalog. */
@@ -348,6 +497,81 @@ export const esMessages: Readonly<MaestroMessages> = {
   'commandPalette.search': 'Buscar comandos',
   'commandPalette.list': 'Comandos',
   'commandPalette.recent': 'Recientes',
+
+  'commandPalette.noMatch': 'Nada coincide.',
+  'commandPalette.tryWith': 'Prueba con',
+  'sidebar.collapse': 'Contraer barra lateral',
+  'sidebar.expand': 'Expandir barra lateral',
+  'appShell.sidebar': 'Navegación lateral',
+  'appShell.showSidebar': 'Mostrar barra lateral',
+  'appShell.hideSidebar': 'Ocultar barra lateral',
+  'carousel.previous': 'Diapositiva anterior',
+  'carousel.next': 'Diapositiva siguiente',
+  'carousel.play': 'Reproducir',
+  'carousel.pause': 'Pausar',
+  'carousel.pagination': 'Paginación de diapositivas',
+  'carousel.goTo': 'Ir a {label}',
+  'carousel.slide': '{label} ({index} de {count})',
+  'dataGrid.rowsColumns': '{rows} filas · {visible}/{total} columnas',
+  'dataGrid.columns': 'Columnas',
+  'dataGrid.columnConfig': 'Configuración de columnas',
+  'dataGrid.pin': 'Fijar',
+  'dataGrid.unpin': 'Soltar',
+  'dataGrid.moveLeft': 'Mover {column} a la izquierda',
+  'dataGrid.moveRight': 'Mover {column} a la derecha',
+  'dataGrid.resize': 'Redimensionar la columna {column}',
+  'dataGrid.filter': 'Filtrar {column}',
+  'dataGrid.edit': 'Editar {column}',
+  'chart.viewTable': 'Ver tabla de datos',
+  'chart.hideTable': 'Ocultar tabla de datos',
+  'chart.dataTable': 'Tabla de datos de {title}',
+  'chart.category': 'Categoría',
+  'reorder.moveUp': 'Subir {label}',
+  'reorder.moveDown': 'Bajar {label}',
+  'reorder.moved': '{label} se movió a la posición {position} de {count}',
+  'list.empty': 'No hay elementos que mostrar',
+  'list.select': 'Seleccionar {label}',
+  'notifications.title': 'Notificaciones',
+  'notifications.empty': 'Estás al día.',
+  'notifications.unread': '{count, plural, one {# notificación sin leer} other {# notificaciones sin leer}}',
+  'notifications.recent': 'Recientes',
+  'notifications.markAllRead': 'Marcar todas como leídas',
+  'notifications.markRead': 'Marcar como leída',
+  'notifications.unreadPrefix': 'Sin leer: ',
+  'settings.title': 'Ajustes',
+  'settings.hideAdvanced': 'Ocultar avanzados',
+  'settings.advancedMore': 'Avanzado — {count} más',
+  'pullToRefresh.refreshing': 'Actualizando…',
+  'pullToRefresh.release': 'Suelta para actualizar',
+  'pullToRefresh.pull': 'Desliza o pulsa actualizar',
+  'pullToRefresh.refresh': 'Actualizar',
+  'form.errorSummary': 'Revisa los siguientes campos',
+  'dangerZone.confirmDialog': 'Confirmar en un diálogo',
+  'common.cancel': 'Cancelar',
+  'onboarding.title': 'Primeros pasos',
+  'onboarding.complete': 'Todas las tareas de configuración están completas.',
+  'onboarding.progress': 'Progreso de la configuración',
+  'onboarding.dismiss': 'Descartar',
+  'onboarding.skip': 'Saltar',
+  'onboarding.back': 'Atrás',
+  'onboarding.next': 'Siguiente',
+  'onboarding.step': 'Paso {index} de {count}',
+  'consent.title': 'Preferencias de privacidad',
+  'consent.description':
+    'Usamos almacenamiento esencial para que este sitio funcione. Las categorías opcionales permanecen desactivadas salvo que las actives.',
+  'consent.manageTitle': 'Gestionar preferencias de privacidad',
+  'consent.manageDescription': 'Las categorías opcionales permanecen desactivadas por defecto hasta que las aceptes.',
+  'consent.cookiePreferences': 'Preferencias de cookies',
+  'consent.rejectAll': 'Rechazar todo',
+  'consent.acceptAll': 'Aceptar todo',
+  'consent.preferences': 'Preferencias',
+  'consent.save': 'Guardar preferencias',
+  'consent.essential': 'Esenciales',
+  'consent.essentialDescription': 'Necesarias para el funcionamiento básico del sitio.',
+  'consent.analytics': 'Analíticas',
+  'consent.analyticsDescription': 'Nos ayudan a entender el uso agregado.',
+  'consent.marketing': 'Marketing',
+  'consent.marketingDescription': 'Se usan para atribuir campañas.',
 };
 
 /** Built-in catalogs shipped with Maestro. */
