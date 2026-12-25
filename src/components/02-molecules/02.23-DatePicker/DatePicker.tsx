@@ -13,6 +13,7 @@ import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { useFormReset } from '../../../hooks/useFormReset';
+import { useInitialFocusGuard } from '../../../hooks/useInitialFocusGuard';
 import { Input } from '../../01-atoms/01.02-Input/Input';
 import { Button } from '../../01-atoms/01.01-Button/Button';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
@@ -337,6 +338,8 @@ function PickerFrame({
     if (!next) onClose();
   };
   const asSheet = sheet || narrow;
+  // Do not let the delayed initial focus pull focus off a control that already has it (#189).
+  const focusGuard = useInitialFocusGuard<HTMLDivElement>();
   // The bottom sheet is modal like Dialog and Sheet: focus moves in, stays inside,
   // Escape closes it and focus returns to the date input (#120).
   const {
@@ -356,7 +359,7 @@ function PickerFrame({
         <FloatingOverlay lockScroll className="m-sheet-scrim">
           <FloatingFocusManager context={context} modal outsideElementsInert>
             <div
-              ref={setFloating}
+              ref={mergeRefs(setFloating, focusGuard)}
               className="m-date-sheet"
               role="dialog"
               aria-modal="true"

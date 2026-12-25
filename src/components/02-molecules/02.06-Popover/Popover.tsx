@@ -21,6 +21,7 @@ import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import { portalRootKey, usePortalRoot, type PortalContainer } from '../../../provider/portalContext';
+import { useInitialFocusGuard } from '../../../hooks/useInitialFocusGuard';
 import '../../../styles/overlay.css';
 import './Popover.css';
 
@@ -70,6 +71,8 @@ export function Popover({
     onOpenChange?.(next);
   };
   const titleId = useId();
+  // Do not let the delayed initial focus pull focus off a control that already has it (#189).
+  const focusGuard = useInitialFocusGuard<HTMLDivElement>();
   const {
     refs: { setReference, setFloating },
     floatingStyles,
@@ -110,7 +113,7 @@ export function Popover({
         <FloatingPortal key={portalRootKey(portalRoot)} root={portalRoot}>
           <FloatingFocusManager context={context} modal={false}>
             <div
-              ref={setFloating}
+              ref={mergeRefs(setFloating, focusGuard)}
               style={floatingStyles}
               className={cx('m-overlay', 'm-popover', className)}
               {...dataApi({ density, motion })}
