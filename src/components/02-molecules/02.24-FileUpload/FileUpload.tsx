@@ -82,9 +82,19 @@ export function FileUpload({
   const take = (list: FileList | File[]) => {
     if (disabled) return;
     const incoming = [...list];
-    const room = maxFiles - rows.filter((row) => row.status !== 'cancelled').length;
-    if (incoming.length > room) setNotice(t('fileUpload.maxFiles', { max: maxFiles }));
-    incoming.slice(0, Math.max(0, room)).forEach((file) => add(file));
+    let room = maxFiles - rows.filter((row) => row.status !== 'cancelled').length;
+    let overflow = false;
+    // Only files that pass the size and type checks take a slot, so a rejected file
+    // does not push a valid one out of the batch (#163).
+    for (const file of incoming) {
+      if (!rejectReason(file, t, accept, maxSize) && room <= 0) {
+        overflow = true;
+        continue;
+      }
+      if (!rejectReason(file, t, accept, maxSize)) room--;
+      add(file);
+    }
+    if (overflow) setNotice(t('fileUpload.maxFiles', { max: maxFiles }));
   };
 
   const add = (file: File) => {
