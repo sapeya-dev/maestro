@@ -111,3 +111,39 @@ describe('Tabs · variant="folder"', () => {
     expect(await axe(baseElement)).toHaveNoViolations();
   });
 });
+
+describe('Tabs tab stop when the selected tab is disabled (#149)', () => {
+  it('moves the tab stop to the first enabled tab', async () => {
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabList label="T">
+          <Tab value="a" disabled>
+            A
+          </Tab>
+          <Tab value="b" disabled>
+            B
+          </Tab>
+          <Tab value="c">C</Tab>
+        </TabList>
+        <TabPanel value="c">PC</TabPanel>
+      </Tabs>,
+    );
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['-1', '-1', '0']);
+    await userEvent.tab();
+    expect(tabs[2]).toHaveFocus();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('keeps the selected enabled tab as the tab stop', () => {
+    render(
+      <Tabs defaultValue="b">
+        <TabList label="T">
+          <Tab value="a">A</Tab>
+          <Tab value="b">B</Tab>
+        </TabList>
+      </Tabs>,
+    );
+    expect(screen.getAllByRole('tab').map((tab) => tab.getAttribute('tabindex'))).toEqual(['-1', '0']);
+  });
+});

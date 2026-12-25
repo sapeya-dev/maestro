@@ -157,6 +157,21 @@ export function TabList({ label, className, children, onKeyDown, ref, ...rest }:
     [value],
   );
 
+  // A disabled selected tab cannot take focus: hand the single tab stop to the first enabled
+  // tab so the list stays reachable with Tab (#149). Runs after every render, since React
+  // rewrites tabIndex from the selection.
+  useLayoutEffect(() => {
+    const l = list.current;
+    if (!l) return;
+    const all = [...l.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const selected = all.find((tab) => tab.getAttribute('aria-selected') === 'true');
+    if (selected && !selected.disabled) return;
+    const fallback = all.find((tab) => !tab.disabled);
+    all.forEach((tab) => {
+      tab.tabIndex = tab === fallback ? 0 : -1;
+    });
+  });
+
   useLayoutEffect(() => {
     const l = list.current;
     if (!l || typeof ResizeObserver === 'undefined') return;
