@@ -186,6 +186,17 @@ function useCalendarModel({
   const [cursor, setCursor] = useState<CalendarDay>(anchor ?? clock);
   const [hover, setHover] = useState<CalendarDay>();
   const cursorRef = useRef<HTMLButtonElement>(null);
+  // Follow a selected day that changes to another month (e.g. a date typed in DatePicker), so the
+  // selection stays visible. Month paging by the user does not change the value (#210).
+  const anchorKey = anchor ? dayNumber(anchor) : null;
+  const [seenAnchor, setSeenAnchor] = useState(anchorKey);
+  if (anchorKey !== seenAnchor) {
+    setSeenAnchor(anchorKey);
+    if (anchor && (anchor.year !== visible.year || anchor.month !== visible.month)) {
+      setVisible({ year: anchor.year, month: anchor.month, day: 1 });
+      setCursor(anchor);
+    }
+  }
   const blocked = (day: CalendarDay) => isBlocked(day, min, max, disabledDates);
   // Disabled days cannot take focus, so the roving tab stop and keyboard moves use the nearest
   // enabled day instead of a disabled cursor (e.g. today before min) (#144).

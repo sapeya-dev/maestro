@@ -204,3 +204,25 @@ describe('DateRangePicker presets respect min/max (#147)', () => {
     expect(onValueChange).toHaveBeenCalledWith({ start: today, end: today });
   });
 });
+
+describe('DatePicker calendar follows a typed date (#210)', () => {
+  it('shows the month of a date typed while the calendar is open', async () => {
+    const user = userEvent.setup();
+    render(
+      <DatePicker
+        label="Date"
+        locale="en-GB"
+        defaultValue={{ year: 2026, month: 3, day: 10 }}
+        today={{ year: 2026, month: 3, day: 1 }}
+      />,
+    );
+    const input = screen.getByRole('textbox');
+    await user.click(screen.getByRole('button', { name: 'Choose Date' }));
+    expect(document.querySelector('.m-calendar-title')).toHaveTextContent('March 2026');
+    await user.click(input);
+    await user.clear(input);
+    await user.type(input, '10/08/2026');
+    expect(document.querySelector('.m-date-echo')).toHaveTextContent('10 Aug');
+    expect(document.querySelector('.m-calendar-title')).toHaveTextContent('August 2026');
+  });
+});

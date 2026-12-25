@@ -121,3 +121,33 @@ describe('Calendar keeps a tab stop when the cursor day is disabled (#144)', () 
     expect(es.container.querySelector('[aria-current="date"]')).toHaveAttribute('aria-label', '15, hoy, Cierre');
   });
 });
+
+describe('Calendar follows a controlled value to its month (#210)', () => {
+  it('shows the month of a new controlled value and keeps user paging otherwise', async () => {
+    const user = userEvent.setup();
+    const clock = { year: 2026, month: 3, day: 1 };
+    const { rerender } = render(<Calendar value={{ year: 2026, month: 3, day: 10 }} today={clock} locale="en" />);
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    rerender(<Calendar value={{ year: 2026, month: 3, day: 10 }} today={clock} locale="en" />);
+    expect(document.querySelector('.m-calendar-title')).toHaveTextContent('April 2026');
+    rerender(<Calendar value={{ year: 2026, month: 8, day: 10 }} today={clock} locale="en" />);
+    expect(document.querySelector('.m-calendar-title')).toHaveTextContent('August 2026');
+    expect(document.querySelector('.m-calendar [aria-selected="true"]')).toHaveTextContent('10');
+  });
+
+  it('follows the start of a controlled range', () => {
+    const clock = { year: 2026, month: 3, day: 1 };
+    const { rerender } = render(
+      <Calendar mode="range" value={{ start: { year: 2026, month: 3, day: 10 } }} today={clock} locale="en" />,
+    );
+    rerender(
+      <Calendar
+        mode="range"
+        value={{ start: { year: 2026, month: 11, day: 2 }, end: { year: 2026, month: 11, day: 5 } }}
+        today={clock}
+        locale="en"
+      />,
+    );
+    expect(document.querySelector('.m-calendar-title')).toHaveTextContent('November 2026');
+  });
+});
