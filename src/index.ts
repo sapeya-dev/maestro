@@ -19,4 +19,4 @@ export * from './validation/index';
 export * from './provider/index';
 export { MAESTRO_TOKENS, tokenVar, type MaestroTokenName } from './styles/tokens.generated';
 export { detectBrowserFeatures, type BrowserFeatures } from './utils/features';
-export { useMediaQuery, usePrevious } from './hooks';
+export { useDebouncedValue, useMediaQuery, usePrevious } from './hooks';

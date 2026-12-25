@@ -164,6 +164,7 @@
         "tokenVar",
         "useCommands",
         "useControllableState",
+        "useDebouncedValue",
         "useField",
         "useFlipIndicator",
         "useForm",

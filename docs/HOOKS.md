@@ -11,5 +11,6 @@ Maestro exports a curated set of SSR-safe hooks under SemVer from `@morse/maestr
 - **`useRelativeTime`** — live auto-updating `Intl.RelativeTimeFormat` hook.
 - **`useRememberedPageSize`** — SSR-safe persisted pagination size hook.
 - **`useVirtualList`** — fixed-height windowing hook for long feeds/lists.
+- **`useDebouncedValue`** — returns a value only after it has stopped changing for a delay (#110); for search boxes and server-backed previews.
 
 Internal component helpers (such as `useFieldFeedback`, `useHold`, `useBusyGate`) remain private so their implementation can evolve without breaking consumers.
