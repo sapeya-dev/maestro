@@ -310,4 +310,13 @@ describe('built-in strings follow the locale catalogs (#124)', () => {
     expect(screen.getByLabelText('Price minimum')).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Tour step 1 of 1: Palette' })).toBeInTheDocument();
   });
+
+  it('OnboardingChecklist resume button follows the locale (#167)', async () => {
+    const user = userEvent.setup();
+    localStorage.clear();
+    es(<OnboardingChecklist storageKey={null} tasks={[{ id: 't', label: 'Crea tu empresa' }]} />);
+    await user.click(screen.getByRole('button', { name: 'Descartar' }));
+    expect(screen.getByRole('button', { name: 'Reanudar la lista (0/1)' })).toBeInTheDocument();
+    expect(screen.queryByText(/Resume checklist/)).toBeNull();
+  });
 });

@@ -173,6 +173,7 @@ export interface MaestroMessages {
   readonly 'onboarding.complete': string;
   readonly 'onboarding.progress': string;
   readonly 'onboarding.dismiss': string;
+  readonly 'onboarding.resume': string;
   readonly 'onboarding.skip': string;
   readonly 'onboarding.back': string;
   readonly 'onboarding.next': string;
@@ -403,6 +404,7 @@ export const enMessages: Readonly<MaestroMessages> = {
   'onboarding.complete': 'All setup tasks complete.',
   'onboarding.progress': 'Onboarding progress',
   'onboarding.dismiss': 'Dismiss',
+  'onboarding.resume': 'Resume checklist ({completed}/{total})',
   'onboarding.skip': 'Skip',
   'onboarding.back': 'Back',
   'onboarding.next': 'Next',
@@ -629,6 +631,7 @@ export const esMessages: Readonly<MaestroMessages> = {
   'onboarding.complete': 'Todas las tareas de configuración están completas.',
   'onboarding.progress': 'Progreso de la configuración',
   'onboarding.dismiss': 'Descartar',
+  'onboarding.resume': 'Reanudar la lista ({completed}/{total})',
   'onboarding.skip': 'Saltar',
   'onboarding.back': 'Atrás',
   'onboarding.next': 'Siguiente',

@@ -117,7 +117,7 @@ export function OnboardingChecklist({
           save(false, doneIds);
         }}
       >
-        Resume checklist ({completed}/{tasks.length})
+        {t('onboarding.resume', { completed, total: tasks.length })}
       </Button>
     );
   }
