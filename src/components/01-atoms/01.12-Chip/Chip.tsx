@@ -33,6 +33,41 @@ export interface ChipTagProps extends ChipBase, Omit<ComponentProps<'span'>, 'ch
 
 export type ChipProps = ChipToggleProps | ChipTagProps;
 
+const FOCUSABLE =
+  'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * After a chip is removed with its remove button, focus would fall to <body> because the button
+ * unmounts. Once the removal has rendered, move it to the remove button of the next chip in the
+ * same container (or the previous one), else to the nearest control after the chip's place (or
+ * before it). Does nothing if something else took focus (#207).
+ */
+function focusAfterChipRemoval(chip: HTMLElement | null) {
+  if (!chip) return;
+  const container = chip.parentElement;
+  const group = container ? [...container.children].filter((el) => el.classList.contains('m-chip')) : [];
+  const index = group.indexOf(chip);
+  const neighbours = [...group.slice(index + 1), ...group.slice(0, Math.max(index, 0)).reverse()] as HTMLElement[];
+  const anchor = chip.previousElementSibling ?? chip.nextElementSibling;
+  const scope = container?.parentElement ?? container;
+  setTimeout(() => {
+    const active = document.activeElement;
+    if (active && active !== document.body && active.isConnected) return;
+    for (const el of neighbours) {
+      const button = el.isConnected ? el.querySelector<HTMLElement>('.m-chip-remove:not(:disabled)') : null;
+      if (button) return button.focus();
+    }
+    if (!scope?.isConnected) return;
+    const all = [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !el.closest('[inert]'));
+    const from = anchor?.isConnected ? anchor : container?.isConnected ? container : null;
+    const after = from ? all.find((el) => from.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) : all[0];
+    const before = from
+      ? [...all].reverse().find((el) => from.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)
+      : undefined;
+    (after ?? before)?.focus();
+  }, 0);
+}
+
 /** Chip (D1): a filter toggle or a removable tag. Icon first, text second; never colour alone. */
 export function Chip(props: ChipProps) {
   const { t } = useLocale();
@@ -58,7 +93,11 @@ export function Chip(props: ChipProps) {
             (typeof children === 'string' && children ? t('common.removeItem', { item: children }) : t('common.remove'))
           }
           disabled={disabled}
-          onClick={onRemove}
+          onClick={(e) => {
+            const chip = e.currentTarget.closest<HTMLElement>('.m-chip');
+            onRemove();
+            focusAfterChipRemoval(chip);
+          }}
         >
           <Icon name="x" size="sm" />
         </button>
