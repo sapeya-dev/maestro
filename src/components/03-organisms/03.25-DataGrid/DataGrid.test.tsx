@@ -394,4 +394,23 @@ describe('DataGrid inline edit focus (#188)', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled();
   });
+  it.each(['ltr', 'rtl'] as const)('resizes a column with the pointer toward the inline end in %s (#195)', (dir) => {
+    render(
+      <div dir={dir}>
+        <DataGrid label="Resize grid" columns={columns} rows={smallRows} getRowId={(r) => r.id} />
+      </div>,
+    );
+    const handle = screen.getAllByRole('button', { name: /resize/i })[0];
+    const header = handle.closest('[role="columnheader"]') as HTMLElement;
+    expect(header.style.inlineSize).toBe('160px');
+    const outward = dir === 'rtl' ? -40 : 40;
+    fireEvent.pointerDown(handle, { clientX: 200, pointerId: 1 });
+    fireEvent.pointerMove(window, { clientX: 200 + outward, pointerId: 1 });
+    fireEvent.pointerUp(window, { clientX: 200 + outward, pointerId: 1 });
+    expect(header.style.inlineSize).toBe('200px');
+    fireEvent.pointerDown(handle, { clientX: 200, pointerId: 1 });
+    fireEvent.pointerMove(window, { clientX: 200 - outward, pointerId: 1 });
+    fireEvent.pointerUp(window, { clientX: 200 - outward, pointerId: 1 });
+    expect(header.style.inlineSize).toBe('160px');
+  });
 });

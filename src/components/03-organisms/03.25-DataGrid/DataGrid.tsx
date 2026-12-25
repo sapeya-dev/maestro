@@ -215,9 +215,11 @@ export function DataGrid<T>({
 
   const startPointerResize = (col: DataGridColumn<T>, e: PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    // The handle sits on the inline end, so in RTL dragging left widens the column (#195).
+    const sign = isRtl(e.currentTarget) ? -1 : 1;
     let lastX = e.clientX;
     const onMove = (ev: globalThis.PointerEvent) => {
-      const dx = ev.clientX - lastX;
+      const dx = (ev.clientX - lastX) * sign;
       lastX = ev.clientX;
       resizeColumn(col.id, dx, col.minWidth ?? 80);
     };
