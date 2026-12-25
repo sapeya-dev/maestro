@@ -272,6 +272,8 @@ export function DataGrid<T>({
   };
 
   const hasFilterable = visibleCols.some((c) => c.filterable);
+  // Header rows before the data: the column header, plus the filter row when present (#132).
+  const headerRows = hasFilterable ? 2 : 1;
   const totalPages = pageSize && pageSize > 0 ? Math.max(1, Math.ceil(rowCountTotal / pageSize)) : 1;
 
   return (
@@ -338,7 +340,7 @@ export function DataGrid<T>({
         <div
           role="grid"
           aria-label={label}
-          aria-rowcount={rowCountTotal + 1}
+          aria-rowcount={rowCountTotal + headerRows}
           aria-colcount={visibleCols.length}
           className="m-datagrid-grid"
         >
@@ -388,7 +390,7 @@ export function DataGrid<T>({
             </div>
 
             {hasFilterable && (
-              <div role="row" className="m-datagrid-row">
+              <div role="row" aria-rowindex={2} className="m-datagrid-row">
                 {visibleCols.map((col) => {
                   const w = widths[col.id] ?? col.width ?? 160;
                   return (
@@ -425,7 +427,7 @@ export function DataGrid<T>({
                   <div
                     key={rowId}
                     role="row"
-                    aria-rowindex={absIdx + 2}
+                    aria-rowindex={absIdx + headerRows + 1}
                     className="m-datagrid-row"
                     style={{ blockSize: rowHeight }}
                   >

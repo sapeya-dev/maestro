@@ -42,7 +42,7 @@ describe('DataGrid (#38)', () => {
     );
 
     const grid = screen.getByRole('grid', { name: 'Large dataset' });
-    expect(grid).toHaveAttribute('aria-rowcount', '10001');
+    expect(grid).toHaveAttribute('aria-rowcount', '10002');
     // Only a bounded window (~5 visible + overscan) should be mounted, not 10,000
     const renderedRows = container.querySelectorAll('[role="row"][aria-rowindex]');
     expect(renderedRows.length).toBeLessThan(30);
@@ -136,7 +136,7 @@ describe('DataGrid (#38)', () => {
     );
     const { rerender } = render(view(1));
     expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
-    expect(screen.getByRole('grid', { name: 'Client grid' })).toHaveAttribute('aria-rowcount', '8');
+    expect(screen.getByRole('grid', { name: 'Client grid' })).toHaveAttribute('aria-rowcount', '9');
     expect(screen.getByText('Item 1')).toBeInTheDocument();
     expect(screen.queryByText('Item 4')).not.toBeInTheDocument();
     const next = screen.getByRole('button', { name: 'Next' });
@@ -187,5 +187,50 @@ describe('DataGrid (#38)', () => {
     );
     await userEvent.click(container.querySelector('.m-datagrid-sort-btn')!);
     expect([...container.querySelectorAll('[role=gridcell]')].map((c) => c.textContent)).toEqual(['9', '10', '100']);
+  });
+
+  it('numbers the filter row and counts it in aria-rowcount (#132)', async () => {
+    const { container } = render(
+      <DataGrid label="Filtered" columns={columns} rows={smallRows} getRowId={(r) => r.id} />,
+    );
+    const grid = screen.getByRole('grid', { name: 'Filtered' });
+    // Header (1) + filter row (2) + 3 data rows.
+    expect(grid).toHaveAttribute('aria-rowcount', '5');
+    const rows = [...container.querySelectorAll('[role="row"]')];
+    expect(rows.map((row) => row.getAttribute('aria-rowindex'))).toEqual(['1', '2', '3', '4', '5']);
+    expect(rows[1].querySelector('input[type="search"]')).not.toBeNull();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('keeps the numbering when no column is filterable (#132)', () => {
+    const plain: DataGridColumn<RecordRow>[] = columns.map((c) => ({ ...c, filterable: false }));
+    const { container } = render(<DataGrid label="Plain" columns={plain} rows={smallRows} getRowId={(r) => r.id} />);
+    expect(screen.getByRole('grid', { name: 'Plain' })).toHaveAttribute('aria-rowcount', '4');
+    expect([...container.querySelectorAll('[role="row"]')].map((row) => row.getAttribute('aria-rowindex'))).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+    ]);
+  });
+
+  it('counts the filter row in aria-rowcount in server mode (#132)', () => {
+    render(
+      <DataGrid
+        label="Server"
+        mode="server"
+        columns={columns}
+        rows={smallRows}
+        getRowId={(r) => r.id}
+        totalRows={30}
+        page={3}
+        pageSize={3}
+        onPageChange={() => {}}
+      />,
+    );
+    const grid = screen.getByRole('grid', { name: 'Server' });
+    expect(grid).toHaveAttribute('aria-rowcount', '32');
+    const dataRows = [...grid.querySelectorAll('[role="rowgroup"]')][1].querySelectorAll('[role="row"]');
+    expect([...dataRows].map((row) => row.getAttribute('aria-rowindex'))).toEqual(['3', '4', '5']);
   });
 });
