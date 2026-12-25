@@ -6,6 +6,7 @@ import rawCss from './Calendar.css?raw';
 import { normalizeCss } from '../../../test/normalizeCss';
 const css = normalizeCss(rawCss);
 import { Calendar } from './Calendar';
+import { LocaleProvider } from '../../../i18n';
 import { addMonths, monthGrid, weekStart } from './day';
 
 const today = { year: 2026, month: 3, day: 15 };
@@ -15,7 +16,7 @@ describe('Calendar', () => {
     const { container } = render(<Calendar today={today} events={[{ date: today, label: 'Cierre' }]} />);
     expect(screen.getByRole('heading', { name: /March/i })).toHaveTextContent('2026');
     expect(screen.getByRole('grid', { name: 'Calendar' })).toBeInTheDocument();
-    const cierre = screen.getByRole('button', { name: /15, hoy, Cierre/ });
+    const cierre = screen.getByRole('button', { name: /15, today, Cierre/ });
     expect(cierre.closest('[role="gridcell"]')).not.toBeNull();
     expect(screen.getByText('Cierre')).toBeInTheDocument();
     expect(weekStart('es')).toBe(1);
@@ -100,11 +101,23 @@ describe('Calendar keeps a tab stop when the cursor day is disabled (#144)', () 
     );
     screen
       .getAllByRole('button')
-      .find((b) => b.getAttribute('aria-label') === '15, hoy')!
+      .find((b) => b.getAttribute('aria-label') === '15, today')!
       .focus();
     await user.keyboard('{ArrowRight}');
     expect(labelOf(document.activeElement)).toBe('18');
     await user.keyboard('{ArrowLeft}');
-    expect(labelOf(document.activeElement)).toBe('15, hoy');
+    expect(labelOf(document.activeElement)).toBe('15, today');
+  });
+
+  it('names today in the active locale (#146)', () => {
+    const en = render(<Calendar today={today} />);
+    expect(en.container.querySelector('[aria-current="date"]')).toHaveAttribute('aria-label', '15, today');
+    en.unmount();
+    const es = render(
+      <LocaleProvider locale="es">
+        <Calendar today={today} events={[{ date: today, label: 'Cierre' }]} />
+      </LocaleProvider>,
+    );
+    expect(es.container.querySelector('[aria-current="date"]')).toHaveAttribute('aria-label', '15, hoy, Cierre');
   });
 });

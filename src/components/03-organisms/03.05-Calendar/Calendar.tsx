@@ -289,11 +289,12 @@ function DayCell({
   onChoose: (day: CalendarDay) => void;
   onHover: (day?: CalendarDay) => void;
 }) {
+  const { t } = useLocale();
   const names = events.filter((item) => sameDay(item.date, day));
   const today = sameDay(day, clock);
   const on = sameDay(day, selected) || sameDay(day, range?.start) || sameDay(day, range?.end);
   const inside = between(day, range?.start, range?.end) || between(day, range?.start, previewEnd);
-  const label = [String(day.day), today ? 'hoy' : '', names.map((item) => item.label).join(', ')]
+  const label = [String(day.day), today ? t('calendar.today') : '', names.map((item) => item.label).join(', ')]
     .filter(Boolean)
     .join(', ');
   return (

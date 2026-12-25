@@ -105,6 +105,7 @@ export interface MaestroMessages {
   readonly 'calendar.label': string;
   readonly 'calendar.previousMonth': string;
   readonly 'calendar.nextMonth': string;
+  readonly 'calendar.today': string;
 
   readonly 'sheet.dragToClose': string;
 
@@ -334,6 +335,7 @@ export const enMessages: Readonly<MaestroMessages> = {
   'calendar.label': 'Calendar',
   'calendar.previousMonth': 'Previous month',
   'calendar.nextMonth': 'Next month',
+  'calendar.today': 'today',
 
   'sheet.dragToClose': 'Drag to close',
 
@@ -559,6 +561,7 @@ export const esMessages: Readonly<MaestroMessages> = {
   'calendar.label': 'Calendario',
   'calendar.previousMonth': 'Mes anterior',
   'calendar.nextMonth': 'Mes siguiente',
+  'calendar.today': 'hoy',
 
   'sheet.dragToClose': 'Arrastrar para cerrar',
 
