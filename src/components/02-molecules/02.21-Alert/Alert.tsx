@@ -1,9 +1,10 @@
-import { useState, type ComponentProps, type ReactNode, type Ref, type TransitionEvent } from 'react';
+import { useRef, useState, type ComponentProps, type ReactNode, type Ref, type TransitionEvent } from 'react';
 import type { IconName } from '../../../icons/registry';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { dataApi, type DataApi, type Motion, type Tone } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import { rememberDismissed, wasDismissed } from './dismissed';
@@ -80,7 +81,7 @@ export function Alert({
   return (
     <div
       {...rest}
-      ref={ref}
+      ref={mergeRefs(ref, dismiss.ref)}
       role={liveRole(tone)}
       className={cx('m-alert', className)}
       data-variant={variant}
@@ -121,9 +122,12 @@ function useAlertDismiss({
     onDismissedChange,
   );
   const [leaving, setLeaving] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   const close = () => {
     rememberDismissed(storageKey);
-    if (motion === 'none') setDismissed(true);
+    // Wait for the fade only if one will run: forced reduced motion removes the transition,
+    // so transitionend never fires and the alert would stay forever (#148).
+    if (motion === 'none' || !hasOpacityTransition(ref.current)) setDismissed(true);
     else setLeaving(true);
   };
   const done = (event: TransitionEvent<HTMLDivElement>) => {
@@ -131,5 +135,17 @@ function useAlertDismiss({
     setLeaving(false);
     setDismissed(true);
   };
-  return { hidden: dismissed, leaving, close, done };
+  return { hidden: dismissed, leaving, close, done, ref };
+}
+
+/** True when the element animates opacity, so a transitionend will follow. */
+function hasOpacityTransition(el: HTMLElement | null): boolean {
+  if (!el || typeof getComputedStyle !== 'function') return true;
+  const style = getComputedStyle(el);
+  const properties = style.transitionProperty.split(',').map((p) => p.trim());
+  const durations = style.transitionDuration.split(',').map((d) => parseFloat(d) || 0);
+  return properties.some(
+    (property, index) =>
+      (property === 'opacity' || property === 'all') && (durations[index % Math.max(1, durations.length)] ?? 0) > 0,
+  );
 }

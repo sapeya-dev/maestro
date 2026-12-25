@@ -87,3 +87,25 @@ describe('Alert', () => {
     expect(css).not.toMatch(/margin-left|padding-left|margin-right|padding-right/);
   });
 });
+
+describe('Alert dismissal with forced reduced motion (#148)', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.reducedMotion;
+  });
+
+  it('removes the alert right away when reduced motion removes the fade', async () => {
+    document.documentElement.dataset.reducedMotion = 'true';
+    const { container } = render(<Alert dismissible>Short note.</Alert>);
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(container.querySelector('.m-alert')).toBeNull();
+  });
+
+  it('still fades out before unmounting with normal motion', async () => {
+    const { container } = render(<Alert dismissible>Short note.</Alert>);
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    const node = container.querySelector('.m-alert');
+    expect(node).toHaveAttribute('data-leaving', 'true');
+    fireEvent.transitionEnd(node!, { propertyName: 'opacity' });
+    expect(container.querySelector('.m-alert')).toBeNull();
+  });
+});
