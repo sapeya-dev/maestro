@@ -146,7 +146,7 @@ function StepRow({
           {body}
         </button>
       ) : (
-        <div className="m-stepper-hit" aria-current={state === 'current' ? 'step' : undefined}>
+        <div className="m-stepper-hit" aria-current={state === 'current' || state === 'error' ? 'step' : undefined}>
           {body}
         </div>
       )}

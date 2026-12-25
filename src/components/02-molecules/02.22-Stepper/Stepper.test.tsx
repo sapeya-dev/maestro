@@ -62,4 +62,19 @@ describe('Stepper', () => {
     expect(css).toContain('[data-reduced-motion="true"] .m-stepper-fill');
     expect(css).not.toMatch(/margin-left|padding-left|margin-right|padding-right/);
   });
+  it('marks a non-clickable current step in the error state with aria-current (#193)', () => {
+    const errorSteps: StepItem[] = [
+      { id: 'a', label: 'Datos' },
+      { id: 'b', label: 'Pago', error: true },
+      { id: 'c', label: 'Fin' },
+    ];
+    const { container, rerender } = render(<Stepper steps={errorSteps} value="b" clickable={false} />);
+    const marked = container.querySelectorAll('[aria-current="step"]');
+    expect(marked).toHaveLength(1);
+    expect(marked[0]).toHaveTextContent('Pago');
+    rerender(<Stepper steps={errorSteps} value="b" />);
+    const clickable = container.querySelectorAll('[aria-current="step"]');
+    expect(clickable).toHaveLength(1);
+    expect(clickable[0]).toHaveTextContent('Pago');
+  });
 });
