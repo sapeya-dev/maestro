@@ -94,6 +94,19 @@ function formatDisplay(
 }
 
 /**
+ * Editable text for a value: no grouping, the locale decimal separator and Latin digits,
+ * so parseLocaleNumber(editText(v, locale), locale) returns v (#121).
+ */
+function editText(value: number | null, locale: string): string {
+  if (value === null || !Number.isFinite(value)) return '';
+  return new Intl.NumberFormat(locale, {
+    useGrouping: false,
+    maximumFractionDigits: 20,
+    numberingSystem: 'latn',
+  }).format(value);
+}
+
+/**
  * Locale-aware number, currency and percent input (C4.2, C10.5, D1).
  *
  * Uses `type="text"` with `inputMode="decimal" | "numeric"` so mouse-wheel scrolling
@@ -169,7 +182,7 @@ export function NumberInput({
     const rounded = precision !== undefined ? Number(next.toFixed(precision)) : next;
     const clamped = clampValue(rounded, min, max);
     setNumeric(clamped);
-    if (focused) setDraft(String(clamped));
+    if (focused) setDraft(editText(clamped, locale));
   };
 
   const stepBy = (delta: number) => {
@@ -180,7 +193,7 @@ export function NumberInput({
 
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
     setFocused(true);
-    setDraft(numeric !== null ? String(numeric) : '');
+    setDraft(editText(numeric, locale));
     onFocus?.(event);
   };
 

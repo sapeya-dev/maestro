@@ -78,6 +78,56 @@ describe('NumberInput', () => {
   });
 });
 
+describe('NumberInput locale decimals (#121)', () => {
+  it.each(['es', 'de'])('keeps a decimal value after focus and blur without edits in locale=%s', async (locale) => {
+    const onValueChange = vi.fn();
+    render(
+      <LocaleProvider locale={locale}>
+        <NumberInput label="Precio" defaultValue={1234.5} onValueChange={onValueChange} />
+      </LocaleProvider>,
+    );
+    const input = screen.getByRole('spinbutton', { name: 'Precio' });
+    const shown = (input as HTMLInputElement).value;
+    await userEvent.click(input);
+    expect(input).toHaveValue('1234,5');
+    await userEvent.tab();
+    expect(input).toHaveValue(shown);
+    expect(input).toHaveAttribute('aria-valuenow', '1234.5');
+    expect(onValueChange).not.toHaveBeenCalledWith(12345);
+  });
+
+  it('keeps the stepped value when blurring after keyboard and button steps in locale="es"', async () => {
+    render(
+      <LocaleProvider locale="es">
+        <NumberInput label="Importe" variant="currency" defaultValue={10.5} step={0.25} />
+      </LocaleProvider>,
+    );
+    const input = screen.getByRole('spinbutton', { name: 'Importe' });
+    await userEvent.click(input);
+    fireEvent.keyDown(input, { key: 'ArrowUp' });
+    expect(input).toHaveValue('10,75');
+    await userEvent.click(screen.getByRole('button', { name: 'Reducir valor' }));
+    await userEvent.tab();
+    expect(input).toHaveAttribute('aria-valuenow', '10.5');
+  });
+
+  it('still parses values typed with the locale decimal separator', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <LocaleProvider locale="es">
+        <NumberInput label="Descuento" variant="percent" defaultValue={15} onValueChange={onValueChange} />
+      </LocaleProvider>,
+    );
+    const input = screen.getByRole('spinbutton', { name: 'Descuento' });
+    await userEvent.click(input);
+    await userEvent.clear(input);
+    await userEvent.type(input, '12,5');
+    await userEvent.tab();
+    expect(onValueChange).toHaveBeenLastCalledWith(12.5);
+    expect(input).toHaveAttribute('aria-valuenow', '12.5');
+  });
+});
+
 describe('maskValue', () => {
   it('formats phone, postal code, and IBAN without blocking paste', () => {
     expect(maskValue('612345678', MASK_PATTERNS.phoneEs)).toBe('612 345 678');
