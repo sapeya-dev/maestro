@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -49,6 +50,34 @@ export interface AlertProps
   ref?: Ref<HTMLDivElement>;
 }
 
+const FOCUSABLE =
+  'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Dismissing an alert from its close button unmounts that button, so focus would fall to <body>.
+ * Capture where focus should go (the next focusable element after the alert, else the previous
+ * one) and, once the alert is gone, move focus there if it was lost (#208).
+ */
+function focusTargetAfterAlert(alert: HTMLElement | null): HTMLElement | null {
+  if (!alert || !alert.contains(document.activeElement)) return null;
+  const all = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (el) => !alert.contains(el) && !el.closest('[inert]'),
+  );
+  const after = all.find((el) => alert.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const before = [...all].reverse().find((el) => alert.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+  return after ?? before ?? null;
+}
+
+function restoreFocusAfterAlert(target: HTMLElement | null) {
+  if (!target) return;
+  const check = () => {
+    const active = document.activeElement;
+    if (active && active !== document.body && active.isConnected) return;
+    if (target.isConnected) target.focus();
+  };
+  setTimeout(check, 0);
+}
+
 /**
  * Alert (D2, C14, B6). Tone icon plus text, optional action, optional close.
  * Danger and warning use role="alert"; the rest use role="status". Paint is steps 2, 6 and 11.
@@ -84,6 +113,17 @@ export function Alert({
     storageKey,
     motion,
   });
+  // Focus target chosen when the close button dismisses the alert; restored once it is hidden (#208).
+  const focusTarget = useRef<HTMLElement | null>(null);
+  const wasHidden = useRef(dismiss.hidden);
+  useEffect(() => {
+    if (dismiss.hidden && !wasHidden.current) {
+      const target = focusTarget.current;
+      focusTarget.current = null;
+      restoreFocusAfterAlert(target);
+    }
+    wasHidden.current = dismiss.hidden;
+  }, [dismiss.hidden]);
   if (dismiss.hidden) return null;
   const canClose = dismissible || storageKey != null || onDismissedChange != null;
   return (
@@ -105,7 +145,17 @@ export function Alert({
       </div>
       {action}
       {canClose && (
-        <IconButton icon="x" label={closeLabel} tooltip={false} variant="ghost" size="sm" onClick={dismiss.close} />
+        <IconButton
+          icon="x"
+          label={closeLabel}
+          tooltip={false}
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            focusTarget.current = focusTargetAfterAlert(dismiss.ref.current);
+            dismiss.close();
+          }}
+        />
       )}
     </div>
   );

@@ -109,3 +109,60 @@ describe('Alert dismissal with forced reduced motion (#148)', () => {
     expect(container.querySelector('.m-alert')).toBeNull();
   });
 });
+
+describe('Alert dismiss keeps focus (#208)', () => {
+  it('moves focus to the next focusable element after the alert', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Before</button>
+        <Alert dismissible motion="none" title="Heads up">
+          Body
+        </Alert>
+        <button type="button">After</button>
+      </>,
+    );
+    screen.getByRole('button', { name: 'Close' }).focus();
+    await user.keyboard('{Enter}');
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByText('Body')).toBeNull();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+  });
+
+  it('moves focus to the previous focusable element when nothing follows', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Before</button>
+        <Alert dismissible motion="none" title="Heads up">
+          Body
+        </Alert>
+      </>,
+    );
+    screen.getByRole('button', { name: 'Close' }).focus();
+    await user.keyboard('{Enter}');
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+  });
+
+  it('moves focus after the exit transition ends', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Alert dismissible title="Heads up">
+          Body
+        </Alert>
+        <button type="button">After</button>
+      </>,
+    );
+    screen.getByRole('button', { name: 'Close' }).focus();
+    await user.keyboard('{Enter}');
+    const alert = document.querySelector('.m-alert');
+    if (alert?.getAttribute('data-leaving')) {
+      alert.dispatchEvent(Object.assign(new Event('transitionend', { bubbles: true }), { propertyName: 'opacity' }));
+    }
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByText('Body')).toBeNull();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+  });
+});
