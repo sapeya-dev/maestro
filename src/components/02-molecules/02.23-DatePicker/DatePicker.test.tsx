@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
 import css from './DatePicker.css?raw';
 import { DatePicker, DateRangePicker } from './DatePicker';
+import { parseDate } from './parse';
 import type { CalendarDay } from '../../../components/03-organisms/03.05-Calendar/Calendar';
 
 const today = { year: 2026, month: 3, day: 15 };
@@ -131,5 +132,24 @@ describe('DatePicker controlled value (#123)', () => {
     expect(field).toHaveValue('1/2/20');
     await userEvent.type(field, '26');
     expect(field).toHaveValue('1/2/2026');
+  });
+});
+
+describe('parseDate month names (#134)', () => {
+  it('accepts English and Spanish month names and abbreviations', () => {
+    expect(parseDate('15 Jan 2026')).toEqual({ year: 2026, month: 1, day: 15 });
+    expect(parseDate('15 January 2026')).toEqual({ year: 2026, month: 1, day: 15 });
+    expect(parseDate('3 March 2026')).toEqual({ year: 2026, month: 3, day: 3 });
+    expect(parseDate('15 December 2026')).toEqual({ year: 2026, month: 12, day: 15 });
+    expect(parseDate('2 Aug. 2026')).toEqual({ year: 2026, month: 8, day: 2 });
+    expect(parseDate('15 ene 2026')).toEqual({ year: 2026, month: 1, day: 15 });
+    expect(parseDate('15 enero 2026')).toEqual({ year: 2026, month: 1, day: 15 });
+    expect(parseDate('9 diciembre 2026')).toEqual({ year: 2026, month: 12, day: 9 });
+    expect(parseDate('9 sept 2026')).toEqual({ year: 2026, month: 9, day: 9 });
+  });
+
+  it('still rejects unknown month names and impossible days', () => {
+    expect(parseDate('15 foo 2026')).toBeUndefined();
+    expect(parseDate('31 April 2026')).toBeUndefined();
   });
 });

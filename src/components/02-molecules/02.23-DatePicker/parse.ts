@@ -1,6 +1,16 @@
 import { addDays, dayNumber, type CalendarDay } from '../../03-organisms/03.05-Calendar/day';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+// English names and abbreviations (#134). Spanish "sep"/"sept" also match September.
+const MONTHS_EN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+function monthFromName(name: string): number {
+  const word = name.replace(/\.+$/, '');
+  if (word.length < 3) return 0;
+  const spanish = MONTHS.findIndex((month) => month.startsWith(word) || word.startsWith(month)) + 1;
+  if (spanish > 0) return spanish;
+  return MONTHS_EN.findIndex((month) => word.startsWith(month)) + 1;
+}
 
 function checked(year: number, month: number, day: number): CalendarDay | undefined {
   if (month < 1 || month > 12 || day < 1) return undefined;
@@ -18,7 +28,7 @@ export function parseDate(text: string): CalendarDay | undefined {
   if (numeric) return checked(+numeric[3], +numeric[2], +numeric[1]);
   const named = /^(\d{1,2})\s+([a-záéíóúñ.]+)\s+(\d{4})$/.exec(raw);
   if (!named) return undefined;
-  const month = MONTHS.findIndex((name) => named[2].startsWith(name)) + 1;
+  const month = monthFromName(named[2]);
   return month > 0 ? checked(+named[3], month, +named[1]) : undefined;
 }
 
