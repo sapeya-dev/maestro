@@ -55,20 +55,27 @@ export function OtpInput({
 }: OtpInputProps) {
   const { t } = useLocale();
   const resendLabel = resendLabelProp ?? t('otp.resend');
-  const [code, setCode] = useControllableState(value, defaultValue, onValueChange);
+  const [stored, setCode] = useControllableState(value, defaultValue, onValueChange);
+  // Boxes may be left empty before the focused one; those gaps are kept as spaces internally and
+  // never exposed through onValueChange or the hidden input (#204).
+  const [gaps, setGaps] = useState<string | null>(null);
+  const code = gaps !== null && compact(gaps) === stored ? gaps : stored;
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
   const root = useRef<HTMLDivElement>(null);
   // Native form reset returns to defaultValue when uncontrolled (#131).
   useFormReset(root, () => {
     if (value === undefined) setCode(defaultValue);
+    setGaps(null);
   });
   const left = useCooldown(cooldown);
   const chars = Array.from({ length }, (_, i) => code[i] ?? '');
   const write = (next: string) => {
-    const clean = sanitize(next, length, alphanumeric);
+    const slots = sanitizeSlots(next, length, alphanumeric);
+    const clean = compact(slots);
+    setGaps(slots.includes(' ') ? slots : null);
     setCode(clean);
-    if (clean.length === length) onComplete?.(clean);
-    return clean;
+    if (clean.length === length && !slots.includes(' ')) onComplete?.(clean);
+    return slots;
   };
   // A full code (paste, SMS autofill) replaces everything; a fragment lands at the focused box (#137).
   const fill = (raw: string, index: number) => {
@@ -76,7 +83,7 @@ export function OtpInput({
     if (!incoming) return { clean: code, focus: index };
     const from = incoming.length >= length ? 0 : index;
     const merged = code.padEnd(from, ' ').slice(0, from) + incoming + code.slice(from + incoming.length);
-    const clean = write(merged.replace(/ /g, ''));
+    const clean = write(merged);
     return { clean, focus: Math.min(from + incoming.length, length - 1) };
   };
   return (
@@ -111,8 +118,12 @@ export function OtpInput({
             onChange={(event) => {
               const typed = sanitize(event.target.value, length, alphanumeric);
               if (!event.target.value) {
-                // Cleared box: drop its character (previous behaviour).
-                write(code.slice(0, index) + code.slice(index + 1));
+                // Cleared box: drop its character (previous behaviour). With a gap after it, only
+                // this box is cleared so the following characters keep their boxes (#204).
+                const slots = code.padEnd(length, ' ');
+                if (slots.slice(index + 1).includes(' ') || slots[index] === ' ')
+                  write(slots.slice(0, index) + ' ' + slots.slice(index + 1));
+                else write(code.slice(0, index) + code.slice(index + 1));
                 return;
               }
               if (!typed) return;
@@ -127,7 +138,7 @@ export function OtpInput({
               }
               if (entry.length === 1 && typed.length < length) {
                 const next = code.padEnd(index, ' ').slice(0, index) + entry + code.slice(index + 1);
-                write(next.replace(/ /g, ''));
+                write(next);
                 boxes.current[Math.min(index + 1, length - 1)]?.focus();
                 return;
               }
@@ -147,7 +158,7 @@ export function OtpInput({
       <p className="m-otp-error" role={error ? 'alert' : undefined}>
         {error}
       </p>
-      {name && <input type="hidden" name={name} value={code} />}
+      {name && <input type="hidden" name={name} value={compact(code)} />}
       {onResend && (
         <button type="button" className="m-otp-resend m-focus" disabled={left > 0} onClick={onResend}>
           {left > 0 ? t('otp.resendIn', { label: resendLabel, seconds: left }) : resendLabel}
@@ -158,6 +169,17 @@ export function OtpInput({
       </p>
     </div>
   );
+}
+
+/** Drops placeholder spaces: the public value is always the compact code. */
+function compact(slots: string) {
+  return slots.replace(/ /g, '');
+}
+
+/** Like sanitize, but keeps interior spaces that stand for empty boxes; trailing ones are dropped. */
+function sanitizeSlots(value: string, length: number, alphanumeric: boolean) {
+  const clean = alphanumeric ? value.replace(/[^a-z0-9 ]/gi, '') : value.replace(/[^\d ]/g, '');
+  return clean.slice(0, length).replace(/ +$/, '');
 }
 
 function sanitize(value: string, length: number, alphanumeric: boolean) {

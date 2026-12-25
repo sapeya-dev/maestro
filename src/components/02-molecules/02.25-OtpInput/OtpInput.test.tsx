@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
@@ -114,5 +115,71 @@ describe('OtpInput', () => {
     await user.paste('654321');
     expect(code()).toBe('654321');
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('OtpInput gaps before the focused box (#204)', () => {
+  it('puts a typed character in the later empty box instead of shifting it left', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const onComplete = vi.fn();
+    const { container } = render(
+      <OtpInput label="Código" name="otp" onValueChange={onValueChange} onComplete={onComplete} />,
+    );
+    const all = () => [...container.querySelectorAll<HTMLInputElement>('.m-otp-box')];
+    const code = () =>
+      all()
+        .map((b) => b.value || '_')
+        .join('');
+    await user.click(all()[0]);
+    await user.keyboard('12');
+    await user.click(all()[4]);
+    await user.keyboard('9');
+    expect(code()).toBe('12  9_');
+    expect(onValueChange).toHaveBeenLastCalledWith('129');
+    expect(document.querySelector('input[name="otp"]')).toHaveValue('129');
+    expect(onComplete).not.toHaveBeenCalled();
+    await user.keyboard('8');
+    expect(code()).toBe('12  98');
+    await user.click(all()[2]);
+    await user.keyboard('3');
+    await user.click(all()[3]);
+    await user.keyboard('4');
+    expect(code()).toBe('123498');
+    expect(onComplete).toHaveBeenCalledWith('123498');
+  });
+
+  it('pastes a fragment at the later focused box when earlier boxes are empty', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<OtpInput label="Código" />);
+    const all = () => [...container.querySelectorAll<HTMLInputElement>('.m-otp-box')];
+    const code = () =>
+      all()
+        .map((b) => b.value || '_')
+        .join('');
+    await user.click(all()[0]);
+    await user.keyboard('12');
+    await user.click(all()[4]);
+    await user.paste('98');
+    expect(code()).toBe('12  98');
+  });
+
+  it('keeps gaps in controlled mode when the parent echoes the compact value', async () => {
+    const user = userEvent.setup();
+    function Controlled() {
+      const [v, setV] = useState('');
+      return <OtpInput label="Código" value={v} onValueChange={setV} />;
+    }
+    const { container } = render(<Controlled />);
+    const all = () => [...container.querySelectorAll<HTMLInputElement>('.m-otp-box')];
+    await user.click(all()[0]);
+    await user.keyboard('12');
+    await user.click(all()[4]);
+    await user.keyboard('9');
+    expect(
+      all()
+        .map((b) => b.value || '_')
+        .join(''),
+    ).toBe('12  9_');
   });
 });
