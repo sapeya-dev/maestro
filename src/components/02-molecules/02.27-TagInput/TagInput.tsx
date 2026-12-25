@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useFormReset } from '../../../hooks/useFormReset';
 import { dataApi, type DataApi } from '../../../styles/types';
@@ -67,6 +67,18 @@ export function TagInput({
     setDuplicate('');
   });
   const input = useRef<HTMLInputElement>(null);
+  // Index of the tag removed with its remove button; focus moves on after the render (#158).
+  const removedAt = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const index = removedAt.current;
+    if (index == null) return;
+    removedAt.current = null;
+    // Refs of removed chips may linger as null or detached nodes: keep only connected ones.
+    const live = chips.current.filter((chip) => chip?.isConnected);
+    // The following tag now sits at the same index; otherwise take the preceding one, else the input.
+    const target = live.length === 0 ? input.current : (live[Math.min(index, live.length - 1)] ?? input.current);
+    target?.focus();
+  });
   const matches = filterOptions(suggestions, text).slice(0, 6);
   const commit = (parts: string[]) => {
     if (disabled) return false;
@@ -101,7 +113,10 @@ export function TagInput({
             key={tag}
             data-duplicate={duplicate.toLowerCase() === tag.toLowerCase() || undefined}
             disabled={disabled}
-            onRemove={() => setTags(tags.filter((item) => item !== tag))}
+            onRemove={() => {
+              removedAt.current = index;
+              setTags(tags.filter((item) => item !== tag));
+            }}
             removeLabel={t('common.removeItem', { item: tag })}
           >
             <button
