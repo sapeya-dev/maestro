@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -23,14 +23,32 @@ export interface OnboardingChecklistProps extends Pick<DataApi, 'density' | 'mot
   className?: string;
 }
 
-function readPersisted(key: string | null): { dismissed: boolean; doneIds: string[] } | null {
+type Persisted = { dismissed: boolean; doneIds: string[] };
+
+// The stored checklist is an external store. The server snapshot is null, so hydration renders
+// the defaults and React then re-renders with the stored state, without a mismatch (#165).
+const noSubscription = () => () => {};
+const serverSnapshot = () => null;
+const snapshotCache = new Map<string, { raw: string | null; value: Persisted | null }>();
+
+function readPersisted(key: string | null): Persisted | null {
   if (!key || typeof window === 'undefined') return null;
+  let raw: string | null;
   try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as { dismissed: boolean; doneIds: string[] }) : null;
+    raw = window.localStorage.getItem(key);
   } catch {
     return null;
   }
+  const cached = snapshotCache.get(key);
+  if (cached && cached.raw === raw) return cached.value;
+  let value: Persisted | null;
+  try {
+    value = raw ? (JSON.parse(raw) as Persisted) : null;
+  } catch {
+    value = null;
+  }
+  snapshotCache.set(key, { raw, value });
+  return value;
 }
 
 /**
@@ -52,11 +70,15 @@ export function OnboardingChecklist({
   const { t } = useLocale();
   const title = titleProp ?? t('onboarding.title');
   const completionMessage = completionMessageProp ?? t('onboarding.complete');
-  const persisted = useMemo(() => readPersisted(storageKey), [storageKey]);
-  const [dismissed, setDismissed] = useState<boolean>(() => persisted?.dismissed ?? false);
-  const [doneIds, setDoneIds] = useState<Set<string>>(
-    () => new Set(persisted?.doneIds ?? tasks.filter((t) => t.done).map((t) => t.id)),
-  );
+  const persisted = useSyncExternalStore(noSubscription, () => readPersisted(storageKey), serverSnapshot);
+  const [dismissedState, setDismissed] = useState<boolean | null>(null);
+  const [doneIdsState, setDoneIds] = useState<Set<string> | null>(null);
+  const dismissed = dismissedState ?? persisted?.dismissed ?? false;
+  const doneIds =
+    doneIdsState ??
+    (Array.isArray(persisted?.doneIds)
+      ? new Set(persisted.doneIds)
+      : new Set(tasks.filter((t) => t.done).map((t) => t.id)));
 
   const save = useCallback(
     (nextDismissed: boolean, nextDone: Set<string>) => {
@@ -71,8 +93,8 @@ export function OnboardingChecklist({
   );
 
   const toggleTask = (id: string) => {
-    setDoneIds((prev) => {
-      const next = new Set(prev);
+    setDoneIds(() => {
+      const next = new Set(doneIds);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       save(dismissed, next);

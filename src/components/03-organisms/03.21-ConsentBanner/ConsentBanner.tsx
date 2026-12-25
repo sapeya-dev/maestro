@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -25,14 +25,30 @@ export interface ConsentBannerProps extends Pick<DataApi, 'density' | 'motion'> 
   className?: string;
 }
 
+// The stored consent is an external store. The server snapshot is null, so hydration renders
+// the banner and React then re-renders with the stored preferences, without a mismatch (#165).
+const noSubscription = () => () => {};
+const serverSnapshot = () => null;
+const snapshotCache = new Map<string, { raw: string | null; value: ConsentPreferences | null }>();
+
 function readStoredConsent(key: string | null): ConsentPreferences | null {
   if (!key || typeof window === 'undefined') return null;
+  let raw: string | null;
   try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as ConsentPreferences) : null;
+    raw = window.localStorage.getItem(key);
   } catch {
     return null;
   }
+  const cached = snapshotCache.get(key);
+  if (cached && cached.raw === raw) return cached.value;
+  let value: ConsentPreferences | null;
+  try {
+    value = raw ? (JSON.parse(raw) as ConsentPreferences) : null;
+  } catch {
+    value = null;
+  }
+  snapshotCache.set(key, { raw, value });
+  return value;
 }
 
 function buildDefaults(categories: ReadonlyArray<ConsentCategory>, acceptAll: boolean): ConsentPreferences {
@@ -73,8 +89,11 @@ export function ConsentBanner({
     { id: 'marketing', label: t('consent.marketing'), description: t('consent.marketingDescription') },
   ];
   const categories = categoriesProp ?? defaultCategories;
-  const [saved, setSaved] = useState<ConsentPreferences | null>(() => readStoredConsent(storageKey));
-  const [draft, setDraft] = useState<ConsentPreferences>(() => saved ?? buildDefaults(categories, false));
+  const stored = useSyncExternalStore(noSubscription, () => readStoredConsent(storageKey), serverSnapshot);
+  const [savedState, setSaved] = useState<ConsentPreferences | null>(null);
+  const saved = savedState ?? stored;
+  const [draftState, setDraft] = useState<ConsentPreferences | null>(null);
+  const draft = draftState ?? saved ?? buildDefaults(categories, false);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const persist = useCallback(
@@ -151,7 +170,7 @@ export function ConsentBanner({
                     disabled={cat.required}
                     onChange={(e) => {
                       const checked = e.currentTarget.checked;
-                      setDraft((prev) => ({ ...prev, [cat.id]: checked }));
+                      setDraft({ ...draft, [cat.id]: checked });
                     }}
                   />
                   <span>{cat.label}</span>
