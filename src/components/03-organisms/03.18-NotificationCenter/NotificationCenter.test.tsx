@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
+import { LocaleProvider } from '../../../i18n';
 import { NotificationCenter, type NotificationItem } from './NotificationCenter';
 
 const sample: NotificationItem[] = [
@@ -24,7 +25,7 @@ describe('NotificationCenter (#46)', () => {
     expect(screen.getByText('99+')).toBeInTheDocument();
     expect(screen.getByText(/Unread:/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Mark read' }));
+    await user.click(screen.getByRole('button', { name: /^Mark read/ }));
     expect(onMarkRead).toHaveBeenCalledWith('1');
 
     await user.click(screen.getByRole('button', { name: 'Mark all read' }));
@@ -53,21 +54,21 @@ describe('NotificationCenter (#46)', () => {
       );
     }
     render(<App />);
-    const buttons = screen.getAllByRole('button', { name: 'Mark read' });
+    const buttons = screen.getAllByRole('button', { name: /^Mark read/ });
     buttons[1].focus();
     await user.keyboard('{Enter}');
-    expect(screen.getAllByRole('button', { name: 'Mark read' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /^Mark read/ })).toHaveLength(2);
     expect(document.activeElement).not.toBe(document.body);
-    expect(screen.getAllByRole('button', { name: 'Mark read' })[1]).toHaveFocus();
+    expect(screen.getAllByRole('button', { name: /^Mark read/ })[1]).toHaveFocus();
 
     // Marking the last unread one moves focus to the previous remaining button.
     await user.keyboard('{Enter}');
-    expect(screen.getAllByRole('button', { name: 'Mark read' })).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Mark read' })).toHaveFocus();
+    expect(screen.getAllByRole('button', { name: /^Mark read/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /^Mark read/ })).toHaveFocus();
 
     // Marking the only remaining unread one leaves focus inside the notification center.
     await user.keyboard('{Enter}');
-    expect(screen.queryByRole('button', { name: 'Mark read' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Mark read/ })).toBeNull();
     expect(document.activeElement).not.toBe(document.body);
     expect(screen.getByRole('region', { name: 'Notifications' })).toHaveFocus();
   });
@@ -96,5 +97,30 @@ describe('NotificationCenter (#46)', () => {
     expect(onMarkAllRead).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Mark all read' })).toBeNull();
     expect(screen.getByRole('region', { name: 'Notifications' })).toHaveFocus();
+  });
+
+  it('names each "Mark read" button with its notification title (#198)', () => {
+    render(
+      <NotificationCenter
+        items={[
+          { id: '1', title: 'Invoice paid', read: false },
+          { id: '2', title: 'New comment', read: false },
+        ]}
+        onMarkRead={() => {}}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Mark read: Invoice paid' })).toHaveTextContent('Mark read');
+    expect(screen.getByRole('button', { name: 'Mark read: New comment' })).toBeInTheDocument();
+  });
+
+  it('names each "Mark read" button with its notification title in Spanish (#198)', () => {
+    render(
+      <LocaleProvider locale="es">
+        <NotificationCenter items={[{ id: '1', title: 'Factura pagada', read: false }]} onMarkRead={() => {}} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'Marcar como leída: Factura pagada' })).toHaveTextContent(
+      'Marcar como leída',
+    );
   });
 });

@@ -155,7 +155,13 @@ export function NotificationCenter({
                   <div className="m-notif-actions">
                     {item.action}
                     {!item.read && onMarkRead && (
-                      <Button variant="ghost" size="sm" data-mark-read={item.id} onClick={() => onMarkRead(item.id)}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        data-mark-read={item.id}
+                        aria-label={t('notifications.markReadItem', { title: item.title })}
+                        onClick={() => onMarkRead(item.id)}
+                      >
                         {t('notifications.markRead')}
                       </Button>
                     )}

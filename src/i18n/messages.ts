@@ -167,6 +167,7 @@ export interface MaestroMessages {
   readonly 'notifications.recent': string;
   readonly 'notifications.markAllRead': string;
   readonly 'notifications.markRead': string;
+  readonly 'notifications.markReadItem': string;
   readonly 'notifications.unreadPrefix': string;
   readonly 'settings.title': string;
   readonly 'settings.hideAdvanced': string;
@@ -407,6 +408,7 @@ export const enMessages: Readonly<MaestroMessages> = {
   'notifications.recent': 'Recent',
   'notifications.markAllRead': 'Mark all read',
   'notifications.markRead': 'Mark read',
+  'notifications.markReadItem': 'Mark read: {title}',
   'notifications.unreadPrefix': 'Unread: ',
   'settings.title': 'Settings',
   'settings.hideAdvanced': 'Hide advanced',
@@ -643,6 +645,7 @@ export const esMessages: Readonly<MaestroMessages> = {
   'notifications.recent': 'Recientes',
   'notifications.markAllRead': 'Marcar todas como leídas',
   'notifications.markRead': 'Marcar como leída',
+  'notifications.markReadItem': 'Marcar como leída: {title}',
   'notifications.unreadPrefix': 'Sin leer: ',
   'settings.title': 'Ajustes',
   'settings.hideAdvanced': 'Ocultar avanzados',
