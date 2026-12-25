@@ -46,3 +46,38 @@ describe('TreeView (#44)', () => {
     expect(html).toContain('atoms');
   });
 });
+
+describe('TreeView initial tab stop follows the selection (#215)', () => {
+  it('makes a visible selected node the tab stop', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">before</button>
+        <TreeView label="Files" nodes={nodes} defaultExpandedIds={['src']} selectedId="tokens" />
+      </>,
+    );
+    expect(screen.getByRole('treeitem', { name: 'tokens' })).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('treeitem', { name: 'src' })).toHaveAttribute('tabindex', '-1');
+    screen.getByRole('button', { name: 'before' }).focus();
+    await user.tab();
+    expect(screen.getByRole('treeitem', { name: 'tokens' })).toHaveFocus();
+  });
+
+  it('uses the nearest visible ancestor when the selected node is collapsed', () => {
+    render(<TreeView label="Files" nodes={nodes} selectedId="atoms" />);
+    expect(screen.getByRole('treeitem', { name: 'src' })).toHaveAttribute('tabindex', '0');
+  });
+
+  it('keeps the first node as the tab stop without a selection', () => {
+    render(<TreeView label="Files" nodes={nodes} />);
+    expect(screen.getByRole('treeitem', { name: 'src' })).toHaveAttribute('tabindex', '0');
+  });
+
+  it('still moves focus with the arrows after entering on the selected node', async () => {
+    const user = userEvent.setup();
+    render(<TreeView label="Files" nodes={nodes} defaultExpandedIds={['src']} selectedId="atoms" />);
+    screen.getByRole('treeitem', { name: 'atoms' }).focus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('treeitem', { name: 'tokens' })).toHaveFocus();
+  });
+});

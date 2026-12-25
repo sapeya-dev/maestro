@@ -61,7 +61,8 @@ export function TreeView({
 }: TreeViewProps) {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(defaultExpandedIds));
   const [uncontrolledSelected, setUncontrolledSelected] = useState<string | undefined>(undefined);
-  const [focusedId, setFocusedId] = useState<string>(() => nodes[0]?.id ?? '');
+  // The selected node is the tab stop until focus moves inside the tree (#215).
+  const [focusedId, setFocusedId] = useState<string>(() => controlledSelected ?? nodes[0]?.id ?? '');
   const itemRefs = useRef(new Map<string, HTMLDivElement>());
 
   const selectedId = controlledSelected ?? uncontrolledSelected;
