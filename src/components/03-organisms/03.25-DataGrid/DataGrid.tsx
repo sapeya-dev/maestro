@@ -274,6 +274,8 @@ export function DataGrid<T>({
   const hasFilterable = visibleCols.some((c) => c.filterable);
   // Header rows before the data: the column header, plus the filter row when present (#132).
   const headerRows = hasFilterable ? 2 : 1;
+  // Paginated rows keep their position in the whole result set, matching aria-rowcount (#136).
+  const pageOffset = pageSize && pageSize > 0 ? (Math.max(1, page) - 1) * pageSize : 0;
   const totalPages = pageSize && pageSize > 0 ? Math.max(1, Math.ceil(rowCountTotal / pageSize)) : 1;
 
   return (
@@ -427,7 +429,7 @@ export function DataGrid<T>({
                   <div
                     key={rowId}
                     role="row"
-                    aria-rowindex={absIdx + headerRows + 1}
+                    aria-rowindex={pageOffset + absIdx + headerRows + 1}
                     className="m-datagrid-row"
                     style={{ blockSize: rowHeight }}
                   >

@@ -231,6 +231,65 @@ describe('DataGrid (#38)', () => {
     const grid = screen.getByRole('grid', { name: 'Server' });
     expect(grid).toHaveAttribute('aria-rowcount', '32');
     const dataRows = [...grid.querySelectorAll('[role="rowgroup"]')][1].querySelectorAll('[role="row"]');
-    expect([...dataRows].map((row) => row.getAttribute('aria-rowindex'))).toEqual(['3', '4', '5']);
+    // Page 3 of 3 starts at result row 7: header (1) + filter row (2) + 6 rows before it (#136).
+    expect([...dataRows].map((row) => row.getAttribute('aria-rowindex'))).toEqual(['9', '10', '11']);
+  });
+
+  it('gives paginated rows their index in the full result set (#136)', async () => {
+    const many: RecordRow[] = Array.from({ length: 25 }, (_, i) => ({
+      id: String(i + 1),
+      name: 'Row ' + (i + 1),
+      amount: i,
+    }));
+    const dataIdx = (c: HTMLElement) =>
+      [...c.querySelectorAll('[role="rowgroup"]')][1]!.querySelectorAll('[role="row"]');
+    const { container, rerender } = render(
+      <DataGrid
+        label="Paged"
+        columns={columns}
+        rows={many}
+        getRowId={(r) => r.id}
+        page={2}
+        pageSize={10}
+        onPageChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole('grid', { name: 'Paged' })).toHaveAttribute('aria-rowcount', '27');
+    // Header (1) + filter row (2) + 10 rows on page 1.
+    expect([...dataIdx(container)].map((row) => row.getAttribute('aria-rowindex'))).toEqual(
+      Array.from({ length: 10 }, (_, i) => String(13 + i)),
+    );
+    const plain = columns.map((c) => ({ ...c, filterable: false }));
+    rerender(
+      <DataGrid
+        label="Paged"
+        columns={plain}
+        rows={many}
+        getRowId={(r) => r.id}
+        page={3}
+        pageSize={10}
+        onPageChange={() => {}}
+      />,
+    );
+    expect([...dataIdx(container)].map((row) => row.getAttribute('aria-rowindex'))).toEqual([
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
+    ]);
+    rerender(
+      <DataGrid
+        label="Paged"
+        columns={plain}
+        rows={many}
+        getRowId={(r) => r.id}
+        page={1}
+        pageSize={10}
+        onPageChange={() => {}}
+      />,
+    );
+    expect(dataIdx(container)[0]).toHaveAttribute('aria-rowindex', '2');
+    expect(await axe(container)).toHaveNoViolations();
   });
 });
