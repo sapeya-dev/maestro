@@ -40,3 +40,11 @@ describe('AnimatedNumber', () => {
     expect(container.querySelector('.m-sr-only')).toHaveTextContent('1,234,567.5');
   });
 });
+
+describe('AnimatedNumber non-finite values (#190)', () => {
+  it.each([NaN, Infinity, -Infinity])('renders nothing for %s instead of NaN or infinity', (value) => {
+    const { container } = render(<AnimatedNumber value={value} locale="en" />);
+    expect(container.textContent).toBe('');
+    expect(container.querySelector('.m-num-track')?.children).toHaveLength(0);
+  });
+});

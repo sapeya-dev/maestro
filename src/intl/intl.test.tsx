@@ -120,3 +120,18 @@ describe('intl helpers', () => {
     expect(html).toContain('title="98,765"');
   });
 });
+
+describe('CompactNumber non-finite values (#190)', () => {
+  it.each([NaN, Infinity, -Infinity])('renders nothing for %s instead of NaN or infinity', (value) => {
+    expect(formatCompactNumber(value, 'en')).toEqual({ compact: '', exact: '' });
+    const { container } = render(<CompactNumber value={value} locale="en" />);
+    const abbr = container.querySelector('abbr')!;
+    expect(abbr.textContent).toBe('');
+    expect(abbr.getAttribute('title')).toBe('');
+    expect(abbr.getAttribute('aria-label')).toBe('');
+  });
+
+  it('still abbreviates finite values', () => {
+    expect(formatCompactNumber(12450, 'en-US')).toEqual({ compact: '12.5K', exact: '12,450' });
+  });
+});

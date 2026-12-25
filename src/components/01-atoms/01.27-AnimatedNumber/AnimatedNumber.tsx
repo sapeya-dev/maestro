@@ -32,7 +32,11 @@ export function AnimatedNumber({
   const { locale: contextLocale } = useLocale();
   // Without a locale prop, follow the LocaleProvider instead of the runtime default (#182).
   const locale = localeProp ?? contextLocale;
-  const text = useMemo(() => new Intl.NumberFormat(locale, format).format(value), [value, format, locale]);
+  // Non-finite values render nothing, like Amount and formatNumber, instead of "NaN" or "∞" (#190).
+  const text = useMemo(
+    () => (Number.isFinite(value) ? new Intl.NumberFormat(locale, format).format(value) : ''),
+    [value, format, locale],
+  );
   const chars = [...text];
   return (
     <span {...rest} ref={ref} className={cx('m-num', className)} {...dataApi({ size, density, motion })}>

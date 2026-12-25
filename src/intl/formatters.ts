@@ -89,6 +89,8 @@ export function formatCompactNumber(
   locale = 'en',
   options?: Omit<Intl.NumberFormatOptions, 'notation'>,
 ): CompactNumberParts {
+  // Non-finite values render nothing, like formatNumber, instead of "NaN" or "∞" (#190).
+  if (!Number.isFinite(value)) return { compact: '', exact: '' };
   const compact = new Intl.NumberFormat(locale, {
     notation: 'compact',
     maximumFractionDigits: 1,
