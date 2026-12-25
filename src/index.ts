@@ -19,5 +19,6 @@ export * from './validation/index';
 export * from './provider/index';
 export { MAESTRO_TOKENS, tokenVar, type MaestroTokenName } from './styles/tokens.generated';
 export { detectBrowserFeatures, type BrowserFeatures } from './utils/features';
-export { useClipboard, useDebouncedValue, useMediaQuery, usePrevious } from './hooks';
+export { useClipboard, useDebouncedValue, useMediaQuery, usePrevious, useUnsavedChanges } from './hooks';
 export type { UseClipboardOptions, UseClipboardReturn } from './hooks';
+export type { UseUnsavedChangesOptions } from './hooks';

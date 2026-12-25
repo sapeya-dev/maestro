@@ -187,6 +187,7 @@
         "useRelativeTime",
         "useRememberedPageSize",
         "useSelection",
+        "useUnsavedChanges",
         "useVirtualList",
         "wasDismissed"
       ],
@@ -413,6 +414,7 @@
         "UseFormReturn",
         "UseRelativeTimeOptions",
         "UseSelectionOptions",
+        "UseUnsavedChangesOptions",
         "ValidationMode",
         "ValidationResult",
         "ViewProps",
@@ -518,14 +520,7 @@
       ]
     },
     "./i18n": {
-      "values": [
-        "LocaleProvider",
-        "builtinCatalogs",
-        "enMessages",
-        "esMessages",
-        "formatMessage",
-        "useLocale"
-      ],
+      "values": ["LocaleProvider", "builtinCatalogs", "enMessages", "esMessages", "formatMessage", "useLocale"],
       "types": [
         "LocaleContextValue",
         "LocaleProviderProps",
@@ -790,12 +785,7 @@
       ]
     },
     "./provider": {
-      "values": [
-        "MaestroProvider",
-        "PortalProvider",
-        "useMaestro",
-        "usePortalRoot"
-      ],
+      "values": ["MaestroProvider", "PortalProvider", "useMaestro", "usePortalRoot"],
       "types": [
         "Direction",
         "MaestroContextValue",

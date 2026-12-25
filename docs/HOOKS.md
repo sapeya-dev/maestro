@@ -16,3 +16,4 @@ Maestro exports a curated set of SSR-safe hooks under SemVer from `@morse/maestr
 Internal component helpers (such as `useFieldFeedback`, `useHold`, `useBusyGate`) remain private so their implementation can evolve without breaking consumers.
 
 - **`useClipboard`** — copies text to the clipboard and exposes `copied` / `error` for a short time (#113); used by `CopyButton`.
+- **`useUnsavedChanges`** — registers `beforeunload` while `when` is true so the browser asks before reloading or closing with unsaved edits (#115).
