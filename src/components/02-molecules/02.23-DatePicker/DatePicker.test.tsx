@@ -1,9 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
 import css from './DatePicker.css?raw';
 import { DatePicker, DateRangePicker } from './DatePicker';
+import type { CalendarDay } from '../../../components/03-organisms/03.05-Calendar/Calendar';
 
 const today = { year: 2026, month: 3, day: 15 };
 
@@ -89,5 +91,45 @@ describe('DatePicker', () => {
     await user.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Periodo' })).toHaveFocus());
+  });
+});
+
+describe('DatePicker controlled value (#123)', () => {
+  function Host() {
+    const [day, setDay] = useState<CalendarDay | undefined>(undefined);
+    return (
+      <>
+        <DatePicker label="Fecha" value={day} onValueChange={(next) => setDay(next as CalendarDay | undefined)} />
+        <button type="button" onClick={() => setDay({ year: 2026, month: 3, day: 5 })}>
+          Prefill
+        </button>
+        <button type="button" onClick={() => setDay(undefined)}>
+          Reset
+        </button>
+      </>
+    );
+  }
+
+  it('reflects external value changes and clearing', async () => {
+    render(<Host />);
+    const field = screen.getByRole('textbox', { name: 'Fecha' });
+    await userEvent.click(screen.getByRole('button', { name: 'Prefill' }));
+    expect(field).toHaveValue('5/3/2026');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(field).toHaveValue('');
+
+    await userEvent.type(field, '1/2/2026');
+    expect(field).toHaveValue('1/2/2026');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(field).toHaveValue('');
+  });
+
+  it('keeps partial text while the user types in a controlled field', async () => {
+    render(<Host />);
+    const field = screen.getByRole('textbox', { name: 'Fecha' });
+    await userEvent.type(field, '1/2/20');
+    expect(field).toHaveValue('1/2/20');
+    await userEvent.type(field, '26');
+    expect(field).toHaveValue('1/2/2026');
   });
 });

@@ -76,6 +76,16 @@ function SinglePicker({
   const locale = localeProp ?? ctxLocale;
   const day = (value ?? defaultValue) as CalendarDay | undefined;
   const [text, setText] = useState(day ? formatInput(day) : '');
+  // Controlled: follow later changes of the value (reset, prefill, presets) unless the typed
+  // text already means that day, so partial input is kept while editing (#123).
+  const valueKey = value === undefined ? '' : isoDate(value as CalendarDay);
+  const [seenKey, setSeenKey] = useState(valueKey);
+  if (valueKey !== seenKey) {
+    setSeenKey(valueKey);
+    const typed = parseDate(text);
+    const typedKey = typed ? isoDate(typed) : '';
+    if (typedKey !== valueKey) setText(value ? formatInput(value as CalendarDay) : '');
+  }
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const parsed = parseDate(text);
