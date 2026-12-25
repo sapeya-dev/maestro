@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
 import { createToaster } from './store';
 import { Toaster } from './Toast';
+import { LocaleProvider } from '../../../i18n';
 import toastCss from './Toast.css?raw';
 
 describe('Toaster', () => {
@@ -201,5 +202,38 @@ describe('Toaster queue API (#24)', () => {
     act(() => void store.resume());
     act(() => void vi.advanceTimersByTime(2100));
     expect(store.getSnapshot()[0].leaving).toBe(true);
+  });
+});
+
+describe('Toaster close button names (#205)', () => {
+  it('names each close button with its toast title, in English and Spanish', () => {
+    const store = createToaster();
+    const { unmount } = render(<Toaster toaster={store} />);
+    act(() => {
+      store.show({ title: 'Saved draft', duration: Infinity });
+      store.show({ title: 'Invoice sent', duration: Infinity });
+    });
+    expect(screen.getByRole('button', { name: 'Close notification: Saved draft' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Close notification: Invoice sent' })).toBeInTheDocument();
+    unmount();
+    const es = createToaster();
+    render(
+      <LocaleProvider locale="es">
+        <Toaster toaster={es} />
+      </LocaleProvider>,
+    );
+    act(() => {
+      es.show({ title: 'Borrador guardado', duration: Infinity });
+    });
+    expect(screen.getByRole('button', { name: 'Cerrar notificación: Borrador guardado' })).toBeInTheDocument();
+  });
+
+  it('keeps a custom closeLabel as the accessible name', () => {
+    const store = createToaster();
+    render(<Toaster toaster={store} closeLabel="Dismiss" />);
+    act(() => {
+      store.show({ title: 'Saved draft', duration: Infinity });
+    });
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
   });
 });

@@ -50,6 +50,7 @@ export interface MaestroMessages {
 
   readonly 'toast.region': string;
   readonly 'toast.close': string;
+  readonly 'toast.closeItem': string;
 
   readonly 'pagination.label': string;
   readonly 'pagination.previous': string;
@@ -291,6 +292,7 @@ export const enMessages: Readonly<MaestroMessages> = {
 
   'toast.region': 'Notifications',
   'toast.close': 'Close notification',
+  'toast.closeItem': 'Close notification: {title}',
 
   'pagination.label': 'Pagination',
   'pagination.previous': 'Previous page',
@@ -527,6 +529,7 @@ export const esMessages: Readonly<MaestroMessages> = {
 
   'toast.region': 'Notificaciones',
   'toast.close': 'Cerrar notificación',
+  'toast.closeItem': 'Cerrar notificación: {title}',
 
   'pagination.label': 'Paginación',
   'pagination.previous': 'Página anterior',

@@ -11,7 +11,7 @@ import {
 import type { IconName } from '../../../icons/registry';
 import { ms, px } from '../../../motion/register';
 import { dataApi, type DataApi } from '../../../styles/types';
-import { useLocale } from '../../../i18n';
+import { useLocale, type LocaleContextValue } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import { Button } from '../../01-atoms/01.01-Button/Button';
@@ -66,6 +66,7 @@ export function Toaster({
   ...rest
 }: ToasterProps) {
   const { t } = useLocale();
+  const translate = t;
   const label = labelProp ?? t('toast.region');
   const closeLabel = closeLabelProp ?? t('toast.close');
   const items = useSyncExternalStore(toaster.subscribe, toaster.getSnapshot, toaster.getSnapshot);
@@ -134,6 +135,8 @@ export function Toaster({
               offset={sumBefore(live, heights, order, gapPx)}
               paused={paused}
               closeLabel={closeLabel}
+              closeLabelProp={closeLabelProp}
+              translate={translate}
               toaster={toaster}
               onHeight={(h) => setHeights((prev) => (prev[t.id] === h ? prev : { ...prev, [t.id]: h }))}
             />
@@ -150,6 +153,17 @@ function sumBefore(live: ToastRecord[], heights: Record<string, number>, order: 
   return s;
 }
 
+/** Close buttons include the toast title so repeated toasts are told apart (#205). */
+function closeLabelFor(
+  title: unknown,
+  closeLabel: string,
+  custom: string | undefined,
+  translate: LocaleContextValue['t'],
+) {
+  if (custom || typeof title !== 'string' || !title) return closeLabel;
+  return translate('toast.closeItem', { title });
+}
+
 interface ItemProps {
   toast: ToastRecord;
   index: number;
@@ -157,11 +171,24 @@ interface ItemProps {
   offset: number;
   paused: boolean;
   closeLabel: string;
+  closeLabelProp?: string;
+  translate: LocaleContextValue['t'];
   toaster: ToasterStore;
   onHeight: (h: number) => void;
 }
 
-function ToastItem({ toast: t, index, hidden, offset, paused, closeLabel, toaster, onHeight }: ItemProps) {
+function ToastItem({
+  toast: t,
+  index,
+  hidden,
+  offset,
+  paused,
+  closeLabel,
+  closeLabelProp,
+  translate,
+  toaster,
+  onHeight,
+}: ItemProps) {
   const el = useRef<HTMLLIElement>(null);
   const remaining = useRef<number | null>(null);
   const onHeightRef = useRef(onHeight);
@@ -240,7 +267,7 @@ function ToastItem({ toast: t, index, hidden, offset, paused, closeLabel, toaste
         )}
         <IconButton
           icon="x"
-          label={closeLabel}
+          label={closeLabelFor(t.title, closeLabel, closeLabelProp, translate)}
           size="sm"
           variant="ghost"
           tooltip={false}
