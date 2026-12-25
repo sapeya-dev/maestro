@@ -26,31 +26,58 @@ function toTimestamp(input: Date | number | string): number {
   return new Date(input).getTime();
 }
 
+/**
+ * A number or an exact decimal string (e.g. a money amount sent by an API as "1234.50").
+ * Decimal strings are formatted by Intl directly, never converted through a float.
+ */
+export type NumericValue = number | string;
+
+/** Plain decimal notation, optional sign and exponent. Rejects "", "abc", "0x10", "Infinity". */
+const DECIMAL_STRING = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+
+/** Returns a value Intl can format exactly, or null when the input is not a finite decimal. */
+function toFormattable(value: NumericValue): number | Intl.StringNumericLiteral | null {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  const trimmed = value.trim();
+  return DECIMAL_STRING.test(trimmed) ? (trimmed as Intl.StringNumericLiteral) : null;
+}
+
 /** Formats a number using `Intl.NumberFormat`. */
-export function formatNumber(value: number, locale = 'en', options?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(locale, options).format(value);
+export function formatNumber(value: NumericValue, locale = 'en', options?: Intl.NumberFormatOptions): string {
+  const v = toFormattable(value);
+  // Invalid input is shown as typed instead of "NaN" or a thrown RangeError.
+  if (v === null) return typeof value === 'string' ? value : '';
+  return new Intl.NumberFormat(locale, options).format(v);
 }
 
 /** Formats a currency amount using `Intl.NumberFormat`. */
 export function formatCurrency(
-  value: number,
+  value: NumericValue,
   currency: string,
   locale = 'en',
   options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>,
 ): string {
+  const v = toFormattable(value);
+  if (v === null) return typeof value === 'string' ? value : '';
   return new Intl.NumberFormat(locale, {
     ...options,
     style: 'currency',
     currency,
-  }).format(value);
+  }).format(v);
 }
 
 /** Formats a ratio (0..1) as a percentage using `Intl.NumberFormat`. */
-export function formatPercent(value: number, locale = 'en', options?: Omit<Intl.NumberFormatOptions, 'style'>): string {
+export function formatPercent(
+  value: NumericValue,
+  locale = 'en',
+  options?: Omit<Intl.NumberFormatOptions, 'style'>,
+): string {
+  const v = toFormattable(value);
+  if (v === null) return typeof value === 'string' ? value : '';
   return new Intl.NumberFormat(locale, {
     ...options,
     style: 'percent',
-  }).format(value);
+  }).format(v);
 }
 
 /**
@@ -71,8 +98,17 @@ export function formatCompactNumber(
   return { compact, exact };
 }
 
-/** Formats a date or timestamp using `Intl.DateTimeFormat`. Pass `timeZone` for SSR determinism. */
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Formats a date or timestamp using `Intl.DateTimeFormat`. Pass `timeZone` for SSR determinism.
+ * A date-only string ("2026-11-29") is a calendar day: it is formatted in UTC unless `timeZone` is
+ * given, so it never moves to the previous day in time zones west of UTC.
+ */
 export function formatDate(value: Date | number | string, locale = 'en', options?: Intl.DateTimeFormatOptions): string {
+  if (typeof value === 'string' && DATE_ONLY.test(value) && options?.timeZone === undefined) {
+    return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
+  }
   const date = value instanceof Date ? value : new Date(value);
   return new Intl.DateTimeFormat(locale, options).format(date);
 }

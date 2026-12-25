@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Input, Switch, Text } from '../components/01-atoms';
 import { DescriptionList, SegmentedControl } from '../components/02-molecules';
+import { Amount } from '../intl';
 import {
   AppShell,
   Carousel,
@@ -176,6 +177,7 @@ export function NewOrganisms() {
       <ConsentBannerSection />
       <OnboardingSection />
       <DescriptionListSection />
+      <AmountSection />
       <TimelineSection />
     </>
   );
@@ -209,6 +211,32 @@ function DescriptionListSection() {
           ]}
         />
       </div>
+    </Section>
+  );
+}
+
+function AmountSection() {
+  return (
+    <Section id="intl-amount" title="Amount · importes exactos con cifras tabulares">
+      <DescriptionList
+        aria-label="Totales de la factura"
+        dividers
+        items={[
+          { id: 'base', term: 'Base imponible', description: <Amount value="1000.00" currency="EUR" locale="es-ES" /> },
+          { id: 'vat', term: 'IVA (21 %)', description: <Amount value="210.00" currency="EUR" locale="es-ES" /> },
+          { id: 'total', term: 'Total', description: <Amount value="1210.00" currency="EUR" locale="es-ES" /> },
+          {
+            id: 'rect',
+            term: 'Rectificativa',
+            description: <Amount value="-1210.00" currency="EUR" locale="es-ES" />,
+          },
+          {
+            id: 'big',
+            term: 'Importe exacto grande',
+            description: <Amount value="12345678901234567.89" currency="EUR" locale="es-ES" />,
+          },
+        ]}
+      />
     </Section>
   );
 }

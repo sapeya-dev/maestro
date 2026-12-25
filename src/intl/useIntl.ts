@@ -12,19 +12,20 @@ import {
   formatRelativeTime,
   parseLocaleNumber,
   type CompactNumberParts,
+  type NumericValue,
   type RelativeTimeOptions,
 } from './formatters';
 
 /** Locale-bound Intl formatting helpers returned by `useIntl`. */
 export interface IntlHelpers {
   readonly locale: string;
-  readonly number: (value: number, options?: Intl.NumberFormatOptions) => string;
+  readonly number: (value: NumericValue, options?: Intl.NumberFormatOptions) => string;
   readonly currency: (
-    value: number,
+    value: NumericValue,
     currency: string,
     options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>,
   ) => string;
-  readonly percent: (value: number, options?: Omit<Intl.NumberFormatOptions, 'style'>) => string;
+  readonly percent: (value: NumericValue, options?: Omit<Intl.NumberFormatOptions, 'style'>) => string;
   readonly compactNumber: (value: number, options?: Omit<Intl.NumberFormatOptions, 'notation'>) => CompactNumberParts;
   readonly date: (value: Date | number | string, options?: Intl.DateTimeFormatOptions) => string;
   readonly list: (items: readonly string[], options?: Intl.ListFormatOptions) => string;

@@ -1,0 +1,5 @@
+/* Amount · money with tabular figures (C10.5, C7). Tokens only. */
+.m-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

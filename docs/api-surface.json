@@ -6,6 +6,7 @@
         "Accordion",
         "AccountMenu",
         "Alert",
+        "Amount",
         "AnimatedNumber",
         "AppShell",
         "AutoHeight",
@@ -185,6 +186,7 @@
         "AccountMenuProps",
         "AlertProps",
         "AlertVariant",
+        "AmountProps",
         "AnimatedNumberProps",
         "AppShellProps",
         "AutoHeightProps",
@@ -297,6 +299,7 @@
         "NotificationItem",
         "NumberInputProps",
         "NumberInputVariant",
+        "NumericValue",
         "OnboardingChecklistProps",
         "OnboardingTask",
         "OnboardingTourProps",
@@ -510,6 +513,7 @@
     },
     "./intl": {
       "values": [
+        "Amount",
         "CompactNumber",
         "compareText",
         "createCollator",
@@ -525,9 +529,11 @@
         "useRelativeTime"
       ],
       "types": [
+        "AmountProps",
         "CompactNumberParts",
         "CompactNumberProps",
         "IntlHelpers",
+        "NumericValue",
         "RelativeTimeOptions",
         "UseRelativeTimeOptions"
       ]
