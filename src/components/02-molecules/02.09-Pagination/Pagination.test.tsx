@@ -101,3 +101,44 @@ describe('Pagination extras & LoadMore (#23)', () => {
     expect(html).toContain('Showing 40 of 140');
   });
 });
+
+describe('Pagination keeps focus when a step button becomes disabled (#213)', () => {
+  it('moves focus to the last page when Next becomes disabled', async () => {
+    const user = userEvent.setup();
+    render(<Pagination count={3} defaultPage={2} />);
+    screen.getByRole('button', { name: 'Next page' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Page 3' })).toHaveFocus();
+  });
+
+  it('moves focus to the first page when Previous becomes disabled', async () => {
+    const user = userEvent.setup();
+    render(<Pagination count={3} defaultPage={2} />);
+    screen.getByRole('button', { name: 'Previous page' }).focus();
+    await user.keyboard(' ');
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Page 1' })).toHaveFocus();
+  });
+
+  it('keeps focus on Next while it stays enabled', async () => {
+    const user = userEvent.setup();
+    render(<Pagination count={5} defaultPage={2} />);
+    screen.getByRole('button', { name: 'Next page' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Next page' })).toHaveFocus();
+  });
+
+  it('does not move focus when the page changes from a page button', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Pagination count={3} defaultPage={2} />
+        <button type="button">outside</button>
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Page 3' }));
+    screen.getByRole('button', { name: 'outside' }).focus();
+    expect(screen.getByRole('button', { name: 'outside' })).toHaveFocus();
+  });
+});

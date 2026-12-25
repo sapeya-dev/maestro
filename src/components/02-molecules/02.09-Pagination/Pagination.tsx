@@ -1,9 +1,19 @@
-import { useEffect, useId, useState, type ComponentProps, type FormEvent, type Ref } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type FormEvent,
+  type Ref,
+} from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useLocale } from '../../../i18n';
 import { formatNumber } from '../../../intl';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import { pageSlots } from './pageSlots';
 import { useRememberedPageSize, type PageSizeStorage } from './useRememberedPageSize';
@@ -90,6 +100,9 @@ export function Pagination({
   const [rememberedSize, setRememberedSize] = useRememberedPageSize(storageKey, defaultPageSize, storage);
   const activePageSize = pageSizeProp ?? rememberedSize;
   const [jumpText, setJumpText] = useState('');
+  const navRef = useRef<HTMLElement>(null);
+  // Which step button holds focus, so it can be handed on when that button becomes disabled (#213).
+  const focusedStep = useRef<'previous' | 'next' | null>(null);
 
   // When the page count shrinks (filtering, bigger page size) the current page can fall past
   // the end: show the last page instead of an impossible range, and tell the parent (#155).
@@ -98,6 +111,23 @@ export function Pagination({
   useEffect(() => {
     if (active !== current) setCurrent(active);
   }, [active, current, setCurrent]);
+
+  // A disabled button cannot keep focus: when previous/next becomes disabled at an end while it
+  // had focus, move focus to the current page button instead of letting it fall to <body> (#213).
+  const atStart = active <= 1;
+  const atEnd = active >= count;
+  useLayoutEffect(() => {
+    const step = focusedStep.current;
+    if (!step) return;
+    if ((step === 'previous' && !atStart) || (step === 'next' && !atEnd)) return;
+    focusedStep.current = null;
+    const current = document.activeElement;
+    // Browsers blur a button when it becomes disabled (focus goes to <body>); jsdom keeps it focused.
+    const onDisabledStep =
+      current instanceof HTMLButtonElement && current.disabled && navRef.current?.contains(current);
+    if (current && current !== document.body && !onDisabledStep) return;
+    navRef.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
+  }, [atStart, atEnd]);
 
   const go = (p: number) => {
     const clamped = Math.min(count, Math.max(1, p));
@@ -126,7 +156,7 @@ export function Pagination({
   return (
     <nav
       {...rest}
-      ref={ref}
+      ref={mergeRefs(ref, navRef)}
       aria-label={label}
       className={cx('m-pagination', className)}
       {...dataApi({ size, density, motion })}
@@ -147,7 +177,13 @@ export function Pagination({
               type="button"
               className="m-pagination-item m-pagination-step m-focus"
               aria-label={previousLabel}
-              disabled={active <= 1}
+              disabled={atStart}
+              onFocus={() => {
+                focusedStep.current = 'previous';
+              }}
+              onBlur={() => {
+                if (focusedStep.current === 'previous' && !atStart) focusedStep.current = null;
+              }}
               onClick={() => go(active - 1)}
             >
               <Icon name="chevron-left" size="sm" className="m-pagination-chevron" />
@@ -177,7 +213,13 @@ export function Pagination({
               type="button"
               className="m-pagination-item m-pagination-step m-focus"
               aria-label={nextLabel}
-              disabled={active >= count}
+              disabled={atEnd}
+              onFocus={() => {
+                focusedStep.current = 'next';
+              }}
+              onBlur={() => {
+                if (focusedStep.current === 'next' && !atEnd) focusedStep.current = null;
+              }}
               onClick={() => go(active + 1)}
             >
               <Icon name="chevron-right" size="sm" className="m-pagination-chevron" />
