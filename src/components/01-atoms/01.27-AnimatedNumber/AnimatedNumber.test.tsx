@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
 import { AnimatedNumber } from './AnimatedNumber';
+import { LocaleProvider } from '../../../i18n';
 
 describe('AnimatedNumber', () => {
   it('announces the formatted value once, hides the drums and passes axe', async () => {
@@ -19,5 +20,23 @@ describe('AnimatedNumber', () => {
     expect(digits).toHaveLength(2);
     expect(digits[1]).toBe(units);
     expect(digits[1]).toHaveAttribute('data-digit', '0');
+  });
+  it('uses the LocaleProvider locale unless a locale prop is given (#182)', () => {
+    const { container, rerender } = render(
+      <LocaleProvider locale="es">
+        <AnimatedNumber value={1234567.5} />
+      </LocaleProvider>,
+    );
+    expect(container.querySelector('.m-sr-only')).toHaveTextContent('1.234.567,5');
+    rerender(
+      <LocaleProvider locale="es">
+        <AnimatedNumber value={1234567.5} locale="en-US" />
+      </LocaleProvider>,
+    );
+    expect(container.querySelector('.m-sr-only')).toHaveTextContent('1,234,567.5');
+  });
+  it('defaults to en without a LocaleProvider (#182)', () => {
+    const { container } = render(<AnimatedNumber value={1234567.5} />);
+    expect(container.querySelector('.m-sr-only')).toHaveTextContent('1,234,567.5');
   });
 });

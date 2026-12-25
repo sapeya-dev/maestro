@@ -1,12 +1,14 @@
 import { useMemo, type ComponentProps, type CSSProperties, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { useLocale } from '../../../i18n';
 import './AnimatedNumber.css';
 
 export interface AnimatedNumberProps extends Omit<ComponentProps<'span'>, 'ref' | 'children'>, Omit<DataApi, 'tone'> {
   value: number;
   /** Intl options (currency, percent, grouping…). */
   format?: Intl.NumberFormatOptions;
+  /** Formatting locale. Defaults to the `LocaleProvider` locale. */
   locale?: string;
   ref?: Ref<HTMLSpanElement>;
 }
@@ -19,7 +21,7 @@ export interface AnimatedNumberProps extends Omit<ComponentProps<'span'>, 'ref' 
 export function AnimatedNumber({
   value,
   format,
-  locale,
+  locale: localeProp,
   size,
   density,
   motion,
@@ -27,6 +29,9 @@ export function AnimatedNumber({
   ref,
   ...rest
 }: AnimatedNumberProps) {
+  const { locale: contextLocale } = useLocale();
+  // Without a locale prop, follow the LocaleProvider instead of the runtime default (#182).
+  const locale = localeProp ?? contextLocale;
   const text = useMemo(() => new Intl.NumberFormat(locale, format).format(value), [value, format, locale]);
   const chars = [...text];
   return (
