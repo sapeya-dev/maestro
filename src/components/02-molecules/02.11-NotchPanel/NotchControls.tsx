@@ -3,6 +3,13 @@ import { useControllableState } from '../../../hooks/useControllableState';
 import { isRtl } from '../../../utils/direction';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
 
+function decimalsOf(n: number): number {
+  const text = String(n);
+  const exp = text.indexOf('e-');
+  if (exp >= 0) return Number(text.slice(exp + 2)) + (text.slice(0, exp).split('.')[1] ?? '').length;
+  return (text.split('.')[1] ?? '').length;
+}
+
 export interface NotchSliderProps {
   /** Accessible name ("Volumen"). */
   label: string;
@@ -39,7 +46,12 @@ export function NotchSlider({
 }: NotchSliderProps) {
   const [v, setV] = useControllableState(value, defaultValue, onValueChange);
   const el = useRef<HTMLDivElement>(null);
-  const clamp = (n: number) => Math.min(max, Math.max(min, Math.round(n / step) * step));
+  const clamp = (n: number) => {
+    // Snap to the step grid that starts at min, not at 0 (#179).
+    const snapped = Math.min(max, Math.max(min, Math.round((n - min) / step) * step + min));
+    // Drop binary floating-point noise from decimal steps (0.30000000000000004 -> 0.3) (#179).
+    return Number(snapped.toFixed(Math.min(100, Math.max(decimalsOf(step), decimalsOf(min)))));
+  };
   const pct = ((v - min) / (max - min)) * 100;
 
   const fromPointer = (e: PointerEvent<HTMLDivElement>) => {

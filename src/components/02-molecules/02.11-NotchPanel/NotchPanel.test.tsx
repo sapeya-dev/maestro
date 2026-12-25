@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
@@ -99,5 +99,29 @@ describe('NotchPanel', () => {
     await userEvent.keyboard('{End}');
     expect(screen.getByRole('radio', { name: 'Trabajo' })).toHaveAttribute('aria-checked', 'true');
     expect(await axe(baseElement)).toHaveNoViolations();
+  });
+});
+
+describe('NotchSlider steps (#179)', () => {
+  it('snaps to the step grid that starts at min', () => {
+    const seen: number[] = [];
+    render(<NotchSlider label="v" min={0.5} max={5} step={1} defaultValue={0.5} onValueChange={(n) => seen.push(n)} />);
+    const slider = screen.getByRole('slider', { name: 'v' });
+    fireEvent.keyDown(slider, { key: 'ArrowUp' });
+    expect(seen).toEqual([1.5]);
+    expect(slider).toHaveAttribute('aria-valuenow', '1.5');
+    fireEvent.keyDown(slider, { key: 'End' });
+    expect(seen.at(-1)).toBe(5);
+    fireEvent.keyDown(slider, { key: 'Home' });
+    expect(seen.at(-1)).toBe(0.5);
+  });
+
+  it('rounds decimal steps without floating-point noise', () => {
+    const seen: number[] = [];
+    render(<NotchSlider label="d" min={0} max={1} step={0.1} defaultValue={0} onValueChange={(n) => seen.push(n)} />);
+    const slider = screen.getByRole('slider', { name: 'd' });
+    for (let i = 0; i < 3; i += 1) fireEvent.keyDown(slider, { key: 'ArrowUp' });
+    expect(seen).toEqual([0.1, 0.2, 0.3]);
+    expect(slider).toHaveAttribute('aria-valuenow', '0.3');
   });
 });
