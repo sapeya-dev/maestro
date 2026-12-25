@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Button } from '../../01-atoms/01.01-Button/Button';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import { Select } from '../../01-atoms/01.04-Select/Select';
@@ -107,4 +107,72 @@ describe('Toolbar', () => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe('Toolbar focus when tools move to the overflow menu (#203)', () => {
+  let width = 1000;
+  let notify: () => void = () => {};
+  beforeEach(() => {
+    width = 1000;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          notify = cb;
+        }
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.getAttribute('role') === 'toolbar' ? width : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.hasAttribute('data-toolbar-slot') ? 80 : 0;
+    });
+  });
+  const resize = (w: number) => {
+    width = w;
+    act(() => notify());
+  };
+  const tools = (
+    <Toolbar label="Formato">
+      <Button>Uno</Button>
+      <Button>Dos</Button>
+      <Button>Tres</Button>
+    </Toolbar>
+  );
+
+  it('moves focus to More when the focused tool is collapsed', () => {
+    render(tools);
+    const tres = screen.getByRole('button', { name: 'Tres' });
+    tres.focus();
+    resize(200);
+    expect(screen.queryByRole('button', { name: 'Tres' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'More' })).toHaveFocus();
+  });
+
+  it('moves focus to a visible tool when the focused More button disappears', () => {
+    render(tools);
+    resize(200);
+    screen.getByRole('button', { name: 'More' }).focus();
+    resize(1000);
+    expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Uno' })).toHaveFocus();
+  });
+
+  it('does not move focus that is outside the toolbar', () => {
+    render(
+      <>
+        <button type="button">Fuera</button>
+        {tools}
+      </>,
+    );
+    screen.getByRole('button', { name: 'Tres' }).focus();
+    const outside = screen.getByRole('button', { name: 'Fuera' });
+    outside.focus();
+    resize(200);
+    expect(outside).toHaveFocus();
+  });
 });

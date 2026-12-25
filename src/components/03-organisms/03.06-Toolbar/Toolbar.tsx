@@ -40,8 +40,37 @@ export function Toolbar({ label, children, size, density, motion = 'subtle', cla
   const items = slots.filter((slot): slot is Item => slot.kind === 'item');
   const fit = useFit(local, items.length);
   const hidden = new Set(items.slice(fit ?? items.length).map((item) => item.key));
+  // Last control focused inside the toolbar, to recover focus when a resize hides it (#203).
+  const lastFocused = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    if (local.current) assignTab(local.current);
+    const bar = local.current;
+    if (!bar) return;
+    assignTab(bar);
+    const prev = lastFocused.current;
+    if (!prev) return;
+    const active = document.activeElement;
+    // Only recover focus that was lost to the body; never steal it from somewhere else.
+    if (active && active !== document.body && active !== prev) return;
+    if (active === prev && prev.isConnected && !prev.closest('[hidden]')) return;
+    const more = bar.querySelector<HTMLElement>('.m-toolbar-more');
+    let target: HTMLElement | null | undefined;
+    if (prev.classList.contains('m-toolbar-more')) {
+      // The More button went away because every tool fits again.
+      if (more) return;
+      target = controls(bar)[0];
+    } else if (prev.closest('[hidden]')) {
+      // The focused tool moved into the overflow menu.
+      target = more;
+    } else {
+      return;
+    }
+    if (!target) return;
+    const list = controls(bar);
+    list.forEach((node) => {
+      node.tabIndex = node === target ? 0 : -1;
+    });
+    target.focus();
+    lastFocused.current = target;
   }, [fit]);
   return (
     <div
@@ -53,6 +82,14 @@ export function Toolbar({ label, children, size, density, motion = 'subtle', cla
       className={cx('m-toolbar', className)}
       {...dataApi({ size, density, motion })}
       onKeyDown={onKey}
+      onFocus={(e) => {
+        lastFocused.current = e.target as HTMLElement;
+      }}
+      onBlur={(e) => {
+        const next = e.relatedTarget as Node | null;
+        // Focus moved somewhere else on purpose: forget the toolbar control.
+        if (next && !e.currentTarget.contains(next)) lastFocused.current = null;
+      }}
     >
       {slots.map((slot) =>
         slot.kind === 'rule' ? (
