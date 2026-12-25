@@ -45,17 +45,22 @@ export function Progress({
   const { t } = useLocale();
   const [highest, setHighest] = useState(0);
   const determinate = value !== undefined;
-  let shown = determinate ? Math.min(max, Math.max(0, value)) : 0;
+  // Non-finite values or max count as 0; otherwise NaN !== highest re-renders forever (#174).
+  const safeMax = Number.isFinite(max) ? max : 0;
+  let shown = determinate
+    ? Math.min(safeMax, Math.max(0, Number.isFinite(value) ? value : value === Infinity ? safeMax : 0))
+    : 0;
+  if (!Number.isFinite(shown)) shown = 0;
   if (determinate && monotonic) {
     shown = Math.max(shown, highest);
     if (shown !== highest) setHighest(shown);
   }
-  const ratio = max ? shown / max : 0;
-  const complete = determinate && shown >= max;
+  const ratio = safeMax ? shown / safeMax : 0;
+  const complete = determinate && safeMax > 0 && shown >= safeMax;
   const text = !determinate
     ? undefined
     : format === 'steps'
-      ? t('common.of', { value: shown, max })
+      ? t('common.of', { value: shown, max: safeMax })
       : `${Math.round(ratio * 100)} %`;
   const vars: CSSVars = { ...style, '--p': ratio };
 
@@ -81,7 +86,7 @@ export function Progress({
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}
-        aria-valuemax={max}
+        aria-valuemax={safeMax}
         aria-valuenow={determinate ? shown : undefined}
         aria-valuetext={determinate ? text : undefined}
       >
