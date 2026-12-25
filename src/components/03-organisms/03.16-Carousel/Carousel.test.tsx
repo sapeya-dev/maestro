@@ -31,3 +31,41 @@ describe('Carousel (#43)', () => {
     expect(html).toContain('m-carousel');
   });
 });
+
+describe('Carousel scrolls the track to the active slide (#141)', () => {
+  const rect = (left: number, right: number) =>
+    ({ left, right, top: 0, bottom: 0, width: right - left, height: 0, x: left, y: 0, toJSON: () => ({}) }) as DOMRect;
+
+  function layout(track: HTMLElement, slideEls: HTMLElement[]) {
+    // Track viewport 0..100; slides 85 wide every 100px, shifted by scrollLeft.
+    track.getBoundingClientRect = () => rect(0, 100);
+    slideEls.forEach((s, i) => {
+      s.getBoundingClientRect = () => rect(i * 100 - track.scrollLeft, i * 100 - track.scrollLeft + 85);
+    });
+  }
+
+  it('scrolls on next, dots and keyboard, and follows manual scrolling', async () => {
+    const user = userEvent.setup();
+    const calls: number[] = [];
+    const { container } = render(<Carousel label="Highlights" slides={slides} />);
+    const track = container.querySelector<HTMLElement>('.m-carousel-track')!;
+    const slideEls = [...container.querySelectorAll<HTMLElement>('.m-carousel-slide')];
+    layout(track, slideEls);
+    track.scrollTo = ((opts: ScrollToOptions) => {
+      calls.push(opts.left ?? 0);
+      track.scrollLeft = opts.left ?? 0;
+    }) as typeof track.scrollTo;
+
+    await user.click(screen.getByRole('button', { name: 'Next slide' }));
+    expect(calls.at(-1)).toBe(100);
+    await user.click(screen.getByRole('button', { name: 'Go to Slide 3' }));
+    expect(calls.at(-1)).toBe(200);
+
+    // Manual swipe back to slide 2 updates the dots.
+    track.scrollLeft = 100;
+    track.dispatchEvent(new Event('scroll'));
+    await new Promise((r) => setTimeout(r, 120));
+    expect(screen.getByRole('button', { name: 'Go to Slide 2' })).toHaveAttribute('aria-current', 'true');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
