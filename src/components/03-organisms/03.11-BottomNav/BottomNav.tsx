@@ -1,6 +1,7 @@
-import { useEffect, useState, type Ref } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
+import { mergeRefs } from '../../../utils/mergeRefs';
 import { Icon, type IconSource } from '../../01-atoms/01.22-Icon/Icon';
 import './BottomNav.css';
 
@@ -48,7 +49,13 @@ export function BottomNav({
   const shown = items.slice(0, MAX_ITEMS);
   const [inner, setInner] = useState(defaultValue ?? shown[0]?.id);
   const current = value ?? inner;
-  const hidden = useHideOnScroll(hideOnScroll);
+  const nav = useRef<HTMLElement>(null);
+  const [hidden, setHidden] = useHideOnScroll(hideOnScroll, nav);
+  // A hidden bar is translated off-screen but its links stay tabbable: bring it back when
+  // focus lands inside, so keyboard focus is never left off-screen (#176).
+  const revealOnFocus = (event: FocusEvent<HTMLElement>) => {
+    if (hidden && event.currentTarget.contains(event.target)) setHidden(false);
+  };
   useEffect(() => {
     if (items.length > MAX_ITEMS) console.warn(`BottomNav: ${items.length} items. Only ${MAX_ITEMS} are shown.`);
   }, [items.length]);
@@ -58,10 +65,11 @@ export function BottomNav({
   };
   return (
     <nav
-      ref={ref}
+      ref={mergeRefs(ref, nav)}
       aria-label={label}
       className={cx('m-bottom-nav', className)}
       data-hidden={hidden || undefined}
+      onFocus={revealOnFocus}
       {...dataApi({ tone, density, motion })}
     >
       {shown.map((item) => (
@@ -81,18 +89,21 @@ export function BottomNav({
   );
 }
 
-function useHideOnScroll(enabled: boolean) {
+function useHideOnScroll(enabled: boolean, nav: { current: HTMLElement | null }) {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     if (!enabled) return;
     let last = window.scrollY;
     const onScroll = () => {
       const next = window.scrollY;
-      setHidden(next > last && next > 8);
+      const down = next > last && next > 8;
+      // Keep the bar visible while it holds keyboard focus (#176).
+      const holdsFocus = nav.current?.contains(document.activeElement) ?? false;
+      setHidden(down && !holdsFocus);
       last = next;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [enabled]);
-  return hidden;
+  }, [enabled, nav]);
+  return [hidden, setHidden] as const;
 }

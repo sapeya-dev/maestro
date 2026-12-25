@@ -50,6 +50,43 @@ describe('BottomNav', () => {
     expect(screen.getByRole('navigation')).toHaveAttribute('data-hidden', 'true');
   });
 
+  it('comes back into view when a link of the hidden bar receives focus (#176)', () => {
+    render(
+      <>
+        <button type="button">Before</button>
+        <BottomNav label="Principal" items={items} hideOnScroll />
+      </>,
+    );
+    const nav = screen.getByRole('navigation');
+    const hide = () => {
+      act(() => {
+        setScroll(0);
+        window.dispatchEvent(new Event('scroll'));
+      });
+      act(() => {
+        setScroll(80);
+        window.dispatchEvent(new Event('scroll'));
+      });
+    };
+    hide();
+    expect(nav).toHaveAttribute('data-hidden', 'true');
+    act(() => screen.getByRole('link', { name: 'Inicio' }).focus());
+    expect(nav).not.toHaveAttribute('data-hidden');
+    // Scrolling down while focus stays inside keeps the bar visible.
+    act(() => {
+      setScroll(160);
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(nav).not.toHaveAttribute('data-hidden');
+    // Once focus leaves, scrolling down hides it again.
+    act(() => screen.getByRole('button', { name: 'Before' }).focus());
+    act(() => {
+      setScroll(240);
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(nav).toHaveAttribute('data-hidden', 'true');
+  });
+
   it('pads for the safe area with logical insets and no motion when reduced', () => {
     expect(css).toMatch(/safe-area-inset-bottom/);
     expect(css).toMatch(/padding-inline/);
