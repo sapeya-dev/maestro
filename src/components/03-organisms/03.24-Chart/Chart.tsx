@@ -35,10 +35,10 @@ export interface ChartProps extends Pick<DataApi, 'density' | 'motion'> {
   className?: string;
 }
 
-/** Data-table cell: the series value for this category label, or a dash when the series has none (#171). */
+/** Data-table cell: the series value for this category label, or a dash when the series has none or the value is not finite (#171, #172). */
 function cellText(s: ChartSeries, cat: string, fmt: (n: number) => string): string {
   const datum = s.data.find((d) => d.label === cat);
-  return datum ? fmt(datum.value) : '—';
+  return datum && Number.isFinite(datum.value) ? fmt(datum.value) : '—';
 }
 
 const MAX_SERIES = 8;
@@ -120,7 +120,8 @@ export function Chart({
   }, [cappedSeries]);
 
   const { minVal, maxVal, ticks } = useMemo(() => {
-    const all = cappedSeries.flatMap((s) => s.data.map((d) => d.value));
+    // Non-finite values are missing data and never drive the axis (#172).
+    const all = cappedSeries.flatMap((s) => s.data.map((d) => d.value)).filter((v) => Number.isFinite(v));
     const rawMax = all.length ? Math.max(...all) : 100;
     const rawMin = all.length ? Math.min(...all) : 0;
     // Bars always start at zero (C10.3)
@@ -190,7 +191,7 @@ export function Chart({
               <g key={s.id} className={`m-chart-series-${sIdx}`}>
                 {categories.map((cat, dIdx) => {
                   const d = s.data.find((item) => item.label === cat);
-                  if (!d) return null;
+                  if (!d || !Number.isFinite(d.value)) return null;
                   const x = PAD_L + groupW * dIdx + groupStartOffset + sIdx * barW;
                   const yVal = yFor(d.value);
                   const y = Math.min(yVal, zeroY);
@@ -232,7 +233,7 @@ export function Chart({
           cappedSeries.map((s, sIdx) => {
             const pts = categories.flatMap((cat, dIdx) => {
               const d = s.data.find((item) => item.label === cat);
-              if (!d) return [];
+              if (!d || !Number.isFinite(d.value)) return [];
               return [{ x: PAD_L + groupW * dIdx + groupW / 2, y: yFor(d.value), datum: d }];
             });
             const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
@@ -281,7 +282,9 @@ export function Chart({
 
   const renderDonut = () => {
     const items = (cappedSeries[0]?.data ?? []).slice(0, MAX_SERIES);
-    const sum = items.reduce((acc, d) => acc + Math.max(0, d.value), 0);
+    // Non-finite or negative values count as zero, so one bad value cannot turn every slice into NaN (#172).
+    const sliceValue = (d: ChartDatum) => (Number.isFinite(d.value) ? Math.max(0, d.value) : 0);
+    const sum = items.reduce((acc, d) => acc + sliceValue(d), 0);
     const total = sum || 1;
     const cxPos = VIEW_W / 2;
     const cyPos = VIEW_H / 2;
@@ -300,7 +303,7 @@ export function Chart({
         {summary && <desc id={descId}>{summary}</desc>}
 
         {items.map((d, idx) => {
-          const val = Math.max(0, d.value);
+          const val = sliceValue(d);
           const sweep = (val / total) * 360;
           const start = cursor;
           const end = cursor + sweep;
