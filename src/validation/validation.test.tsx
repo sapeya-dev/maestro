@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { email, fromSafeParse, minLength, required, useField, useForm, type SafeParseLike } from './index';
+import { email, fromSafeParse, minLength, pattern, required, useField, useForm, type SafeParseLike } from './index';
 
 function FieldHarness({
   asyncCheck,
@@ -187,5 +187,18 @@ describe('required() treats false as missing (#151)', () => {
     expect(await check(0, ctx)).toBeUndefined();
     expect(await check('', ctx)).toBe('Accept');
     expect(await check([], ctx)).toBe('Accept');
+  });
+});
+
+describe('pattern() is stable with global or sticky regexes (#152)', () => {
+  const ctx = { signal: new AbortController().signal };
+  it.each([/^[a-z]+$/g, /^[a-z]+$/y])('gives the same result on every call for %s', async (regex) => {
+    const check = pattern(regex, 'Letters only');
+    const results = [];
+    for (let i = 0; i < 4; i++) results.push(await check('abc', ctx));
+    expect(results).toEqual([undefined, undefined, undefined, undefined]);
+    expect(await check('a1', ctx)).toBe('Letters only');
+    expect(await check('abc', ctx)).toBeUndefined();
+    expect(regex.lastIndex).toBe(0);
   });
 });

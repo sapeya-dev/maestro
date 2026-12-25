@@ -24,7 +24,10 @@ export function maxLength(max: number, message = `Must be at most ${max} charact
 
 /** Creates a regular-expression validator for non-empty strings. */
 export function pattern(regex: RegExp, message = 'Invalid format'): FieldValidator<string> {
-  return (value) => (value.length > 0 && !regex.test(value) ? message : undefined);
+  // g / y regexes advance lastIndex on a match, so reusing them would alternate results.
+  // Test a flag-free copy instead, leaving the caller's regex untouched (#152).
+  const stable = regex.global || regex.sticky ? new RegExp(regex.source, regex.flags.replace(/[gy]/g, '')) : regex;
+  return (value) => (value.length > 0 && !stable.test(value) ? message : undefined);
 }
 
 const SIMPLE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
