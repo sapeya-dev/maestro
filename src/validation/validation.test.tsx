@@ -137,3 +137,43 @@ describe('validation engine', () => {
     await waitFor(() => expect(onValid).toHaveBeenCalledWith({ name: 'Ada', email: 'ada@example.com' }));
   });
 });
+
+describe('useForm ignores stale async validation results (#143)', () => {
+  function Demo({ mode = 'change' as const }: { mode?: 'change' }) {
+    const form = useForm({
+      initialValues: { user: '' },
+      mode,
+      schema: async (v: { user: string }) => {
+        await new Promise((r) => setTimeout(r, v.user.length === 1 ? 80 : 5));
+        return v.user === 'taken' ? { user: 'Taken' } : {};
+      },
+    });
+    return (
+      <div>
+        <input aria-label="u" value={form.values.user} onChange={(e) => form.setFieldValue('user', e.target.value)} />
+        <button type="button" onClick={() => form.reset()}>
+          reset
+        </button>
+        <output>{form.errors.user ?? 'none'}</output>
+      </div>
+    );
+  }
+
+  it('keeps the error of the latest value when an earlier check resolves last', async () => {
+    const user = userEvent.setup();
+    render(<Demo />);
+    await user.type(screen.getByLabelText('u'), 'taken');
+    await new Promise((r) => setTimeout(r, 200));
+    expect(screen.getByLabelText('u')).toHaveValue('taken');
+    expect(document.querySelector('output')).toHaveTextContent('Taken');
+  });
+
+  it('does not restore errors from a check that resolves after reset', async () => {
+    const user = userEvent.setup();
+    render(<Demo />);
+    await user.type(screen.getByLabelText('u'), 't');
+    await user.click(screen.getByRole('button', { name: 'reset' }));
+    await new Promise((r) => setTimeout(r, 200));
+    expect(document.querySelector('output')).toHaveTextContent('none');
+  });
+});

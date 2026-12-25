@@ -53,6 +53,8 @@ export function useForm<TValues extends Record<string, unknown>>({
 
   const valuesRef = useRef(values);
   const schemaRef = useRef(schema);
+  // Live validations can resolve out of order; only the latest run may write errors (#143).
+  const liveRunRef = useRef(0);
 
   useEffect(() => {
     valuesRef.current = values;
@@ -64,6 +66,8 @@ export function useForm<TValues extends Record<string, unknown>>({
 
   const validate = useCallback(async (candidate?: TValues): Promise<FieldErrors<TValues>> => {
     const adapter = schemaRef.current;
+    // A submit validation supersedes any live validation still in flight (#143).
+    liveRunRef.current += 1;
     if (!adapter) {
       setErrors({});
       return {};
@@ -73,6 +77,19 @@ export function useForm<TValues extends Record<string, unknown>>({
     return nextErrors;
   }, []);
 
+  const runLive = useCallback(<K extends keyof TValues>(name: K, candidate: TValues) => {
+    const adapter = schemaRef.current;
+    if (!adapter) return;
+    const runId = ++liveRunRef.current;
+    void Promise.resolve(adapter(candidate)).then(
+      (allErrors) => {
+        if (runId !== liveRunRef.current) return;
+        setErrors((prev) => ({ ...prev, [name]: allErrors[name] }));
+      },
+      () => undefined,
+    );
+  }, []);
+
   const setFieldValue = useCallback(
     <K extends keyof TValues>(name: K, value: TValues[K]) => {
       const next = { ...valuesRef.current, [name]: value };
@@ -80,25 +97,19 @@ export function useForm<TValues extends Record<string, unknown>>({
       setValues(next);
       const shouldValidateLive =
         mode === 'change' || (mode === 'blur-then-live' && (touched[name] || Boolean(errors[name])));
-      if (shouldValidateLive && schemaRef.current) {
-        void Promise.resolve(schemaRef.current(next)).then((allErrors) => {
-          setErrors((prev) => ({ ...prev, [name]: allErrors[name] }));
-        });
-      }
+      if (shouldValidateLive) runLive(name, next);
+      // The value changed: a live validation of the previous value is stale (#143).
+      else liveRunRef.current += 1;
     },
-    [mode, touched, errors],
+    [mode, touched, errors, runLive],
   );
 
   const setFieldBlur = useCallback(
     <K extends keyof TValues>(name: K) => {
       setTouched((prev) => ({ ...prev, [name]: true }));
-      if (mode !== 'submit' && schemaRef.current) {
-        void Promise.resolve(schemaRef.current(valuesRef.current)).then((allErrors) => {
-          setErrors((prev) => ({ ...prev, [name]: allErrors[name] }));
-        });
-      }
+      if (mode !== 'submit') runLive(name, valuesRef.current);
     },
-    [mode],
+    [mode, runLive],
   );
 
   const setFieldError = useCallback(<K extends keyof TValues>(name: K, message: string | undefined) => {
@@ -135,6 +146,7 @@ export function useForm<TValues extends Record<string, unknown>>({
 
   const reset = useCallback(
     (nextInitial?: TValues) => {
+      liveRunRef.current += 1;
       const target = nextInitial ?? baseline;
       setBaseline(target);
       valuesRef.current = target;
