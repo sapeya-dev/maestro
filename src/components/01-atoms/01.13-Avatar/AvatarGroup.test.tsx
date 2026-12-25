@@ -33,7 +33,7 @@ describe('AvatarGroup', () => {
     const group = screen.getByRole('group', { name: 'Revisores' });
     expect(group).toHaveAttribute('data-size', 'sm');
     expect(group).toHaveAttribute('data-density', 'compact');
-    expect(screen.getByRole('img', { name: 'Jane Cooper, Disponible' })).toHaveAttribute('data-size', 'sm');
+    expect(screen.getByRole('img', { name: 'Jane Cooper, Available' })).toHaveAttribute('data-size', 'sm');
     expect(screen.queryByRole('img', { name: 'Luis Pardo' })).toBeNull();
     await user.tab();
     expect(screen.getByRole('button', { name: '+2 more' })).toHaveFocus();

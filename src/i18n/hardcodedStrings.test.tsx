@@ -25,6 +25,7 @@ import { Progress } from '../components/01-atoms/01.16-Progress/Progress';
 import { RangeSlider } from '../components/01-atoms/01.08-Slider/RangeSlider';
 import { OnboardingTour } from '../components/03-organisms/03.22-Onboarding/Onboarding';
 import { ConsentBanner } from '../components/03-organisms/03.21-ConsentBanner/ConsentBanner';
+import { Avatar } from '../components/01-atoms/01.13-Avatar/Avatar';
 import { OnboardingChecklist } from '../components/03-organisms/03.22-Onboarding/Onboarding';
 
 const es = (ui: ReactNode) => render(<LocaleProvider locale="es">{ui}</LocaleProvider>);
@@ -318,5 +319,20 @@ describe('built-in strings follow the locale catalogs (#124)', () => {
     await user.click(screen.getByRole('button', { name: 'Descartar' }));
     expect(screen.getByRole('button', { name: 'Reanudar la lista (0/1)' })).toBeInTheDocument();
     expect(screen.queryByText(/Resume checklist/)).toBeNull();
+  });
+
+  it('Avatar status labels follow the locale and statusLabels still wins (#168)', () => {
+    render(
+      <>
+        <Avatar name="Ana" status="busy" />
+        <LocaleProvider locale="es">
+          <Avatar name="Luis" status="online" />
+        </LocaleProvider>
+        <Avatar name="Eva" status="away" statusLabels={{ away: 'Idle' }} />
+      </>,
+    );
+    expect(screen.getByRole('img', { name: 'Ana, Busy' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Luis, Disponible' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Eva, Idle' })).toBeInTheDocument();
   });
 });

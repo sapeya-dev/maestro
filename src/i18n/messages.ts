@@ -30,6 +30,10 @@ export interface MaestroMessages {
   readonly 'kbd.enter': string;
 
   readonly 'avatarGroup.more': string;
+  readonly 'avatar.status.online': string;
+  readonly 'avatar.status.away': string;
+  readonly 'avatar.status.busy': string;
+  readonly 'avatar.status.offline': string;
   readonly 'avatarGroup.moreTrigger': string;
 
   readonly 'password.show': string;
@@ -261,6 +265,10 @@ export const enMessages: Readonly<MaestroMessages> = {
   'kbd.enter': 'Enter',
 
   'avatarGroup.more': '{count} more',
+  'avatar.status.online': 'Available',
+  'avatar.status.away': 'Away',
+  'avatar.status.busy': 'Busy',
+  'avatar.status.offline': 'Offline',
   'avatarGroup.moreTrigger': '+{count} more',
 
   'password.show': 'Show password',
@@ -487,6 +495,10 @@ export const esMessages: Readonly<MaestroMessages> = {
   'kbd.enter': 'Intro',
 
   'avatarGroup.more': '{count} más',
+  'avatar.status.online': 'Disponible',
+  'avatar.status.away': 'Ausente',
+  'avatar.status.busy': 'Ocupado',
+  'avatar.status.offline': 'Desconectado',
   'avatarGroup.moreTrigger': '+{count} más',
 
   'password.show': 'Mostrar contraseña',

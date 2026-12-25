@@ -1,5 +1,6 @@
 import { useState, type ComponentProps, type Ref } from 'react';
 import type { IconName } from '../../../icons/registry';
+import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { Icon } from '../01.22-Icon/Icon';
@@ -20,12 +21,13 @@ export interface AvatarProps extends Omit<ComponentProps<'span'>, 'ref'>, Pick<D
 }
 
 const statusIcon: Record<AvatarStatus, IconName> = { online: 'check', away: 'tilde', busy: 'minus', offline: 'moon' };
-const defaultLabels: Record<AvatarStatus, string> = {
-  online: 'Disponible',
-  away: 'Ausente',
-  busy: 'Ocupado',
-  offline: 'Desconectado',
-};
+
+const STATUS_KEY = {
+  online: 'avatar.status.online',
+  away: 'avatar.status.away',
+  busy: 'avatar.status.busy',
+  offline: 'avatar.status.offline',
+} as const;
 
 const initials = (name: string) =>
   name
@@ -51,8 +53,9 @@ export function Avatar({
   ref,
   ...rest
 }: AvatarProps) {
+  const { t } = useLocale();
   const [failed, setFailed] = useState(false);
-  const label = status ? (statusLabels?.[status] ?? defaultLabels[status]) : undefined;
+  const label = status ? (statusLabels?.[status] ?? t(STATUS_KEY[status])) : undefined;
   const letters = initials(name);
   const face =
     src && !failed ? (

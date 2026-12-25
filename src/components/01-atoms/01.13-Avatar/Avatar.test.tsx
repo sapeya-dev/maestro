@@ -7,7 +7,7 @@ import { Avatar } from './Avatar';
 describe('Avatar', () => {
   it('falls back to initials and names the status', async () => {
     const { container } = render(<Avatar name="Ada Lovelace" status="away" />);
-    expect(screen.getByRole('img', { name: 'Ada Lovelace, Ausente' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Ada Lovelace, Away' })).toBeInTheDocument();
     expect(container.querySelector('.m-avatar-initials')).toHaveTextContent('AL');
     expect(container.querySelector('.m-avatar-status svg')).not.toBeNull();
     expect(await axe(container)).toHaveNoViolations();
