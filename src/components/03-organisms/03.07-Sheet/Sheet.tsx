@@ -25,6 +25,7 @@ import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
+import { useInitialFocusGuard } from '../../../hooks/useInitialFocusGuard';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import { Surface } from '../../01-atoms/01.23-Surface/Surface';
 import { releaseVelocity, resisted, settle } from './release';
@@ -83,6 +84,8 @@ export function Sheet({
   };
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  // Do not let the delayed initial focus pull focus off a control that already has it (#181).
+  const focusGuard = useInitialFocusGuard<HTMLDivElement>();
   const {
     refs: { setReference, setFloating },
     context,
@@ -112,7 +115,7 @@ export function Sheet({
           <FloatingOverlay lockScroll className="m-sheet-scrim" data-status={status} {...dataApi({ motion })}>
             <FloatingFocusManager context={context} modal outsideElementsInert>
               <Surface
-                ref={mergeRefs(setFloating, panel)}
+                ref={mergeRefs(setFloating, panel, focusGuard)}
                 variant="raised"
                 padding="lg"
                 className={cx('m-sheet', className)}

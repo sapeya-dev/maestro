@@ -25,6 +25,7 @@ import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
+import { useInitialFocusGuard } from '../../../hooks/useInitialFocusGuard';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
 import { Surface } from '../../01-atoms/01.23-Surface/Surface';
@@ -90,6 +91,8 @@ export function Dialog({
   const titleId = useId();
   const descId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  // Do not let the delayed initial focus pull focus off a control that already has it (#181).
+  const focusGuard = useInitialFocusGuard<HTMLDivElement>();
   const {
     refs: { setReference, setFloating },
     elements,
@@ -135,7 +138,7 @@ export function Dialog({
           <FloatingOverlay lockScroll className="m-dialog-scrim" data-status={status} {...dataApi({ motion })}>
             <FloatingFocusManager context={context} modal outsideElementsInert>
               <Surface
-                ref={mergeRefs(setFloating, panel)}
+                ref={mergeRefs(setFloating, panel, focusGuard)}
                 variant="raised"
                 padding="lg"
                 danger={tone === 'danger' ? 'band' : undefined}
