@@ -432,7 +432,7 @@ export function Select({
         </span>
       </div>
       <Icon name="chevron-down" className="m-field-icon m-select-chevron" />
-      {name && <input type="hidden" name={name} value={value ?? ''} />}
+      {name && <input type="hidden" name={name} value={value ?? ''} disabled={disabled} />}
       <FloatingPortal key={portalRootKey(portalRoot)} root={portalRoot}>
         <div
           ref={setFloating}

@@ -106,7 +106,7 @@ export function Switch({
           {label}
         </label>
       )}
-      {name && <input type="hidden" name={name} value={checked ? 'on' : ''} />}
+      {name && <input type="hidden" name={name} value={checked ? 'on' : ''} disabled={disabled} />}
     </span>
   );
 }

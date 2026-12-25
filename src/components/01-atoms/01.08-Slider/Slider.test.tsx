@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
 import { Slider } from './Slider';
+import { Switch } from '../01.07-Switch/Switch';
+import { Select } from '../01.04-Select/Select';
 
 describe('Slider', () => {
   it('is a named slider with value text and passes axe', async () => {
@@ -78,5 +80,19 @@ describe('Slider', () => {
     expect(container.querySelector('input[name="opacity"]')).toHaveValue('0.3');
     await user.keyboard('{End}{ArrowLeft}');
     expect(seen.at(-1)).toBe(0.9);
+  });
+  it('does not submit disabled Slider, Switch or Select hidden values (#140)', () => {
+    const { container } = render(
+      <form>
+        <Slider label="Off" name="sliderOff" defaultValue={40} disabled />
+        <Slider label="On" name="sliderOn" defaultValue={40} />
+        <Switch label="Off" name="switchOff" defaultChecked disabled />
+        <Switch label="On" name="switchOn" defaultChecked />
+        <Select label="Off" name="selectOff" defaultValue="a" disabled options={[{ value: 'a', label: 'A' }]} />
+        <Select label="On" name="selectOn" defaultValue="a" options={[{ value: 'a', label: 'A' }]} />
+      </form>,
+    );
+    const data = new FormData(container.querySelector('form')!);
+    expect([...data.keys()].sort()).toEqual(['selectOn', 'sliderOn', 'switchOn']);
   });
 });

@@ -203,7 +203,7 @@ export function Slider({
           </span>
         </div>
       </div>
-      {name && <input type="hidden" name={name} value={value} />}
+      {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
     </div>
   );
 }
