@@ -116,6 +116,11 @@ export function TagInput({
           disabled={disabled}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKey}
+          onBlur={() => {
+            // Text typed but not confirmed with Enter is still a tag: keep it on blur,
+            // which also runs before a submit button click (#127).
+            if (text.trim() && commit([text])) setText('');
+          }}
           onPaste={(event) => {
             event.preventDefault();
             commit(event.clipboardData.getData('text').split(/[,;\n]/));

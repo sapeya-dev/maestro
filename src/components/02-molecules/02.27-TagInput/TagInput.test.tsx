@@ -56,4 +56,33 @@ describe('TagInput', () => {
     expect(css).toMatch(/padding-inline/);
     expect(css).not.toMatch(/margin-left|padding-left/);
   });
+
+  it('commits pending text on blur and before a native form submit (#127)', async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form>
+        <TagInput label="Etiquetas" name="tags" onValueChange={onValueChange} />
+        <button type="submit">Guardar</button>
+      </form>,
+    );
+    const field = screen.getByRole('textbox', { name: 'Etiquetas' });
+    await userEvent.type(field, 'urgente');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(onValueChange).toHaveBeenCalledWith(['urgente']);
+    const form = container.querySelector('form')!;
+    expect(new FormData(form).getAll('tags')).toEqual(['urgente']);
+    expect(field).toHaveValue('');
+  });
+
+  it('keeps rejected pending text rules on blur and ignores blur when disabled (#127)', async () => {
+    const onValueChange = vi.fn();
+    const { rerender } = render(<TagInput label="Etiquetas" defaultValue={['uno']} onValueChange={onValueChange} />);
+    const field = screen.getByRole('textbox', { name: 'Etiquetas' });
+    await userEvent.type(field, 'UNO');
+    await userEvent.tab();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('is already added');
+    rerender(<TagInput label="Etiquetas" defaultValue={['uno']} onValueChange={onValueChange} disabled />);
+    expect(screen.getByRole('textbox', { name: 'Etiquetas' })).toBeDisabled();
+  });
 });
