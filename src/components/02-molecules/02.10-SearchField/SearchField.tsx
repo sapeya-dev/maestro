@@ -99,6 +99,8 @@ export function SearchField({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    // Submit bubbles through React: do not submit a surrounding form (#154).
+    e.stopPropagation();
     onSearch?.(text);
   };
 

@@ -103,6 +103,8 @@ export function Pagination({
 
   const handleJump = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Submit bubbles through React: do not submit a surrounding form (#154).
+    event.stopPropagation();
     const parsed = Number.parseInt(jumpText.trim(), 10);
     if (!Number.isFinite(parsed)) return;
     go(parsed);
