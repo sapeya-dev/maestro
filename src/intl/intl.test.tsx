@@ -69,6 +69,24 @@ describe('intl helpers', () => {
     expect(parseLocaleNumber('abc', 'en-US')).toBeNull();
   });
 
+  it('rejects misplaced group separators instead of returning a different number (#177)', () => {
+    expect(parseLocaleNumber('1.2.3', 'es')).toBeNull();
+    expect(parseLocaleNumber('1,2,3', 'en')).toBeNull();
+    expect(parseLocaleNumber('1.23.456', 'es')).toBeNull();
+    expect(parseLocaleNumber('1,2345', 'en')).toBeNull();
+    expect(parseLocaleNumber('1.234,5.6', 'es')).toBeNull();
+  });
+
+  it('keeps correctly grouped and ungrouped values, including Indian grouping (#177)', () => {
+    expect(parseLocaleNumber('1.234.567', 'es')).toBe(1234567);
+    expect(parseLocaleNumber('1,234,567.5', 'en')).toBe(1234567.5);
+    expect(parseLocaleNumber('1,23,45,678.5', 'en-IN')).toBe(12345678.5);
+    expect(parseLocaleNumber('12,34,567', 'en-IN')).toBe(1234567);
+    expect(parseLocaleNumber('1234,5', 'es')).toBe(1234.5);
+    expect(parseLocaleNumber('1 234 567,5', 'fr')).toBe(1234567.5);
+    expect(parseLocaleNumber('-1.234', 'es')).toBe(-1234);
+  });
+
   it('reads locale from LocaleProvider via useIntl and updates relative time live', () => {
     render(
       <LocaleProvider locale="en-US">

@@ -158,21 +158,81 @@ export function parseLocaleNumber(raw: string, locale = 'en'): number | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
 
-  const parts = new Intl.NumberFormat(locale).formatToParts(12345.6);
+  const parts = new Intl.NumberFormat(locale).formatToParts(123456789012.5);
   const group = parts.find((p) => p.type === 'group')?.value ?? '';
   const decimal = parts.find((p) => p.type === 'decimal')?.value ?? '.';
 
-  let normalized = trimmed.replace(/[\u00A0\u202F\s]/g, '').replace(/[\u2212]/g, '-');
-  if (group) {
-    const cleanGroup = group.replace(/[\u00A0\u202F\s]/g, '');
-    if (cleanGroup) normalized = normalized.split(cleanGroup).join('');
+  let normalized = trimmed.replace(/[\u2212]/g, '-');
+  const cleanGroup = group.replace(/[\u00A0\u202F\s]/g, '');
+  // Space-like group separators (fr): accept any space character and compare them as one.
+  const groupIsSpace = group !== '' && cleanGroup === '';
+  if (groupIsSpace) normalized = normalized.replace(/[\u00A0\u202F\s]/g, '\u0000');
+  else normalized = normalized.replace(/[\u00A0\u202F\s]/g, '');
+  const groupChar = groupIsSpace ? '\u0000' : cleanGroup;
+
+  // Drop currency symbols, letters and other decoration, as before, but keep the separators.
+  const kept = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'e', 'E', '.', '+', '-']);
+  if (groupChar) kept.add(groupChar);
+  if (decimal) kept.add(decimal);
+  normalized = [...normalized].filter((ch) => kept.has(ch)).join('');
+
+  let exponent = '';
+  const expAt = normalized.search(/[eE]/);
+  if (expAt >= 0) {
+    exponent = normalized.slice(expAt);
+    normalized = normalized.slice(0, expAt);
   }
-  if (decimal && decimal !== '.') {
-    normalized = normalized.split(decimal).join('.');
+
+  let integer = normalized;
+  let fraction: string | null = null;
+  if (decimal) {
+    const at = normalized.indexOf(decimal);
+    if (at >= 0) {
+      if (normalized.indexOf(decimal, at + decimal.length) >= 0) return null;
+      integer = normalized.slice(0, at);
+      fraction = normalized.slice(at + decimal.length);
+    }
   }
+  // A group separator never appears in the fractional part.
+  if (fraction !== null && groupChar && fraction.includes(groupChar)) return null;
+
+  if (groupChar && integer.includes(groupChar)) {
+    if (!validGrouping(integer, groupChar, parts)) return null;
+    integer = integer.split(groupChar).join('');
+  }
+
+  normalized = integer + (fraction !== null ? '.' + fraction : '') + exponent;
   normalized = normalized.replace(/[^0-9eE.+-]/g, '');
-  if (!normalized || normalized === '-' || normalized === '.' || normalized === '-.') return null;
+  if (!normalized || normalized === '-' || normalized === '.' || normalized === '-.' || normalized === '+') return null;
 
   const parsed = Number(normalized);
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+/**
+ * Checks locale grouping sizes: the last group has the locale's primary size (3), earlier groups
+ * the secondary size (3, or 2 in Indian grouping), and the leading group at most that size.
+ */
+function validGrouping(integer: string, groupChar: string, parts: Intl.NumberFormatPart[]): boolean {
+  const sign = /^[+-]/.test(integer) ? 1 : 0;
+  const groups = integer.slice(sign).split(groupChar);
+  if (groups.length < 2) return true;
+  if (groups.some((g) => !/^\d+$/.test(g))) return false;
+  const sizes: number[] = [];
+  let run = 0;
+  for (const part of parts) {
+    if (part.type === 'integer') run += [...part.value].length;
+    else if (part.type === 'group') {
+      sizes.push(run);
+      run = 0;
+    }
+  }
+  sizes.push(run);
+  const primary = sizes[sizes.length - 1] ?? 3;
+  const secondary = sizes.length >= 2 ? sizes[sizes.length - 2] : primary;
+  if (groups[groups.length - 1].length !== primary) return false;
+  for (let i = 1; i < groups.length - 1; i += 1) {
+    if (groups[i].length !== secondary) return false;
+  }
+  return groups[0].length >= 1 && groups[0].length <= secondary;
 }
