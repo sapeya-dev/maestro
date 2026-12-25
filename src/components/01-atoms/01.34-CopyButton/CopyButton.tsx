@@ -47,12 +47,16 @@ export function CopyButton({
   const copiedLabel = copiedLabelProp ?? t('copyButton.copied');
   const errorLabel = errorLabelProp ?? t('copyButton.failed');
   const { copy, copied, error } = useClipboard({ timeout });
-  const [announce, setAnnounce] = useState('');
+  const [announce, setAnnounce] = useState({ message: '', count: 0 });
+
+  // A new key remounts the message text on every copy, so copying the same value again
+  // changes the live region and is announced again (#199).
+  const announceResult = (message: string) => setAnnounce((prev) => ({ message, count: prev.count + 1 }));
 
   const onClick = async () => {
     const text = typeof value === 'function' ? value() : value;
     const ok = await copy(text);
-    setAnnounce(ok ? copiedLabel : errorLabel);
+    announceResult(ok ? copiedLabel : errorLabel);
     if (ok) onCopy?.(text);
     else onError?.(text);
   };
@@ -70,7 +74,7 @@ export function CopyButton({
         onClick={onClick}
       />
       <span className="m-sr-only" aria-live="polite">
-        {announce}
+        <span key={announce.count}>{announce.message}</span>
       </span>
     </span>
   );

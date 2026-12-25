@@ -103,4 +103,31 @@ describe('useClipboard and CopyButton (#113)', () => {
   it('renders on the server', () => {
     expect(renderToString(<CopyButton value="x" />)).toContain('m-copy-button');
   });
+
+  it('announces repeated copies by changing the live region each time (#199)', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    stubClipboard(async () => undefined);
+    const { container } = render(<CopyButton value="abc" />);
+    const live = container.querySelector('.m-copy > [aria-live="polite"]')!;
+    const changes: string[] = [];
+    const observer = new MutationObserver(() => changes.push(live.textContent ?? ''));
+    observer.observe(live, { childList: true, characterData: true, subtree: true });
+    const settle = () => act(async () => void (await vi.advanceTimersByTimeAsync(50)));
+
+    await user.click(screen.getByRole('button'));
+    await settle();
+    expect(live).toHaveTextContent('Copied');
+
+    // Second copy while the feedback is still visible.
+    await user.click(screen.getByRole('button'));
+    await settle();
+    expect(live).toHaveTextContent('Copied');
+
+    // Third copy after the feedback timeout.
+    act(() => vi.advanceTimersByTime(2500));
+    await user.click(screen.getByRole('button'));
+    await settle();
+    observer.disconnect();
+    expect(changes.filter((text) => text === 'Copied')).toHaveLength(3);
+  });
 });
