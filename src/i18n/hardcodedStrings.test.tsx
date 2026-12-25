@@ -28,6 +28,7 @@ import { ConsentBanner } from '../components/03-organisms/03.21-ConsentBanner/Co
 import { Avatar } from '../components/01-atoms/01.13-Avatar/Avatar';
 import { OnboardingChecklist } from '../components/03-organisms/03.22-Onboarding/Onboarding';
 import { StateBoundary } from '../components/03-organisms/03.08-StateBoundary/StateBoundary';
+import { DangerZone } from '../components/03-organisms/03.12-DangerZone/DangerZone';
 
 const es = (ui: ReactNode) => render(<LocaleProvider locale="es">{ui}</LocaleProvider>);
 
@@ -347,5 +348,51 @@ describe('built-in strings follow the locale catalogs (#124)', () => {
     unmount();
     es(<StateBoundary status="partial">data</StateBoundary>);
     expect(screen.getByText('Algunos datos no se pudieron cargar.')).toBeInTheDocument();
+  });
+});
+
+describe('DangerZone built-in strings follow the locale catalogs (#211)', () => {
+  it('uses Spanish defaults under locale="es"', async () => {
+    const user = userEvent.setup();
+    es(
+      <DangerZone
+        title="Borrar"
+        description="Se perderá todo"
+        actionLabel="Borrar proyecto"
+        confirmText="ACME"
+        onConfirm={() => undefined}
+      />,
+    );
+    expect(screen.getByLabelText('Escribe "ACME" para desbloquear')).toBeInTheDocument();
+    expect(screen.queryByText(/Type "ACME"/)).toBeNull();
+    await user.type(screen.getByLabelText('Escribe "ACME" para desbloquear'), 'ACME');
+    await user.click(screen.getByRole('button', { name: 'Borrar proyecto' }));
+    expect(document.querySelector('.m-danger-zone-sr')).toHaveTextContent(
+      'Borrar proyecto: diálogo de confirmación abierto',
+    );
+  });
+
+  it('keeps English defaults and the confirmInputLabel override', () => {
+    render(
+      <DangerZone
+        title="Delete"
+        description="Everything will be lost"
+        actionLabel="Delete project"
+        confirmText="ACME"
+        onConfirm={() => undefined}
+      />,
+    );
+    expect(screen.getByLabelText('Type "ACME" to unlock')).toBeInTheDocument();
+    render(
+      <DangerZone
+        title="Delete"
+        description="Everything will be lost"
+        actionLabel="Delete project"
+        confirmText="ACME"
+        confirmInputLabel="Custom label"
+        onConfirm={() => undefined}
+      />,
+    );
+    expect(screen.getByLabelText('Custom label')).toBeInTheDocument();
   });
 });

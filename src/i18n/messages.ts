@@ -179,6 +179,9 @@ export interface MaestroMessages {
   readonly 'pullToRefresh.refresh': string;
   readonly 'form.errorSummary': string;
   readonly 'dangerZone.confirmDialog': string;
+  readonly 'dangerZone.typeToUnlock': string;
+  readonly 'dangerZone.confirmed': string;
+  readonly 'dangerZone.dialogOpened': string;
   readonly 'common.cancel': string;
   readonly 'onboarding.title': string;
   readonly 'onboarding.complete': string;
@@ -421,6 +424,9 @@ export const enMessages: Readonly<MaestroMessages> = {
   'pullToRefresh.refresh': 'Refresh',
   'form.errorSummary': 'Please review the following fields',
   'dangerZone.confirmDialog': 'Confirm via dialog',
+  'dangerZone.typeToUnlock': 'Type "{text}" to unlock',
+  'dangerZone.confirmed': '{action} confirmed',
+  'dangerZone.dialogOpened': '{action} confirmation dialog opened',
   'common.cancel': 'Cancel',
   'onboarding.title': 'Getting started',
   'onboarding.complete': 'All setup tasks complete.',
@@ -659,6 +665,9 @@ export const esMessages: Readonly<MaestroMessages> = {
   'pullToRefresh.refresh': 'Actualizar',
   'form.errorSummary': 'Revisa los siguientes campos',
   'dangerZone.confirmDialog': 'Confirmar en un diálogo',
+  'dangerZone.typeToUnlock': 'Escribe "{text}" para desbloquear',
+  'dangerZone.confirmed': '{action}: confirmado',
+  'dangerZone.dialogOpened': '{action}: diálogo de confirmación abierto',
   'common.cancel': 'Cancelar',
   'onboarding.title': 'Primeros pasos',
   'onboarding.complete': 'Todas las tareas de configuración están completas.',

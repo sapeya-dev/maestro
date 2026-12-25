@@ -68,7 +68,7 @@ export function DangerZone({
 
   const executeConfirm = useCallback(async () => {
     setBusy(true);
-    setAnnouncement(`${actionLabel} confirmed`);
+    setAnnouncement(t('dangerZone.confirmed', { action: actionLabel }));
     try {
       await onConfirm();
       setDialogOpen(false);
@@ -76,12 +76,12 @@ export function DangerZone({
     } finally {
       setBusy(false);
     }
-  }, [actionLabel, onConfirm]);
+  }, [actionLabel, onConfirm, t]);
 
   const openFallbackDialog = useCallback(() => {
-    setAnnouncement(`${actionLabel} confirmation dialog opened`);
+    setAnnouncement(t('dangerZone.dialogOpened', { action: actionLabel }));
     setDialogOpen(true);
-  }, [actionLabel]);
+  }, [actionLabel, t]);
 
   return (
     <Surface tone="danger" className={cx('m-danger-zone', className)} {...dataApi({ density, motion })}>
@@ -97,7 +97,7 @@ export function DangerZone({
       {confirmText !== undefined && (
         <div className="m-danger-zone-confirm">
           <Input
-            label={confirmInputLabel ?? `Type "${confirmText}" to unlock`}
+            label={confirmInputLabel ?? t('dangerZone.typeToUnlock', { text: confirmText })}
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
             valid={typed.length > 0 && unlocked}
