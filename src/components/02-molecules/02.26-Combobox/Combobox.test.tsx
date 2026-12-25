@@ -155,3 +155,47 @@ describe('Combobox selection display and dismissal (#122)', () => {
     expect(onValueChange).toHaveBeenCalledWith('o2');
   });
 });
+
+describe('Combobox arrow keys on a closed list (#209)', () => {
+  const options = [
+    { value: 'a', label: 'Alpha' },
+    { value: 'b', label: 'Beta' },
+    { value: 'c', label: 'Gamma' },
+  ];
+  const activeLabel = (input: HTMLElement) => {
+    const id = input.getAttribute('aria-activedescendant');
+    return id ? document.getElementById(id)?.textContent : null;
+  };
+
+  it('ArrowDown reopens on the first option and then moves one at a time', async () => {
+    const user = userEvent.setup();
+    render(<Combobox label="Pick" options={options} />);
+    const input = screen.getByRole('combobox');
+    await user.click(input);
+    await user.keyboard('{Escape}');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    await user.keyboard('{ArrowDown}');
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(activeLabel(input)).toBe('Alpha');
+    await user.keyboard('{ArrowDown}');
+    expect(activeLabel(input)).toBe('Beta');
+  });
+
+  it('ArrowUp reopens on the last option when nothing is selected', async () => {
+    const user = userEvent.setup();
+    render(<Combobox label="Pick" options={options} />);
+    const input = screen.getByRole('combobox');
+    await user.click(input);
+    await user.keyboard('{Escape}{ArrowUp}');
+    expect(activeLabel(input)).toBe('Gamma');
+  });
+
+  it('reopens on the selected option', async () => {
+    const user = userEvent.setup();
+    render(<Combobox label="Pick" options={options} defaultValue="b" />);
+    const input = screen.getByRole('combobox');
+    await user.click(input);
+    await user.keyboard('{Escape}{ArrowDown}');
+    expect(activeLabel(input)).toBe('Beta');
+  });
+});

@@ -166,9 +166,18 @@ export function Combobox({
   const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
+      const down = event.key === 'ArrowDown';
+      let next: number;
+      if (!open) {
+        // Opening with an arrow key highlights the selected option, else the first (Down) or last (Up),
+        // instead of stepping away from a stale active index (#209).
+        const chosen = withCreate.findIndex((option) => picked.includes(option.value));
+        next = chosen >= 0 ? chosen : down ? 0 : withCreate.length - 1;
+      } else {
+        next = Math.max(0, Math.min(withCreate.length - 1, down ? active + 1 : active - 1));
+      }
+      next = Math.max(0, next);
       setOpen(true);
-      const current = active;
-      const next = Math.max(0, Math.min(withCreate.length - 1, event.key === 'ArrowDown' ? current + 1 : current - 1));
       setActive(next);
       // Keep the active option inside the rendered window (#139).
       let nextStart = start;
