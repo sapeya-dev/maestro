@@ -1,4 +1,4 @@
-import { useCallback, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -52,10 +52,27 @@ export function ReorderList<T extends ReorderItem>({
   const moveDownLabel = moveDownLabelProp ?? ((item: ReorderItem) => t('reorder.moveDown', { label: item.label }));
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const listRef = useRef<HTMLOListElement>(null);
+  // Button activated for a move; after the reorder its focus is restored (#157).
+  const pendingFocus = useRef<{ id: string; dir: 'up' | 'down' } | null>(null);
+
+  useLayoutEffect(() => {
+    const pending = pendingFocus.current;
+    if (!pending) return;
+    pendingFocus.current = null;
+    const index = items.findIndex((item) => item.id === pending.id);
+    const row = listRef.current?.children[index];
+    if (index < 0 || !row) return;
+    const [up, down] = [...row.querySelectorAll<HTMLButtonElement>('.m-reorder-controls button')];
+    // Keep focus on the activated button, unless reaching an edge disabled it: then use the other one.
+    const target = pending.dir === 'up' ? (up && !up.disabled ? up : down) : down && !down.disabled ? down : up;
+    if (target && document.activeElement !== target) target.focus();
+  });
 
   const commitMove = useCallback(
-    (from: number, to: number) => {
+    (from: number, to: number, focusDir?: 'up' | 'down') => {
       if (from === to || to < 0 || to >= items.length) return;
+      if (focusDir) pendingFocus.current = { id: items[from]!.id, dir: focusDir };
       const item = items[from];
       const next = moveItem(items, from, to);
       onReorder(next);
@@ -69,10 +86,10 @@ export function ReorderList<T extends ReorderItem>({
       if (!event.altKey) return;
       if (event.key === 'ArrowUp') {
         event.preventDefault();
-        commitMove(index, index - 1);
+        commitMove(index, index - 1, 'up');
       } else if (event.key === 'ArrowDown') {
         event.preventDefault();
-        commitMove(index, index + 1);
+        commitMove(index, index + 1, 'down');
       }
     },
     [commitMove],
@@ -80,7 +97,7 @@ export function ReorderList<T extends ReorderItem>({
 
   return (
     <div {...dataApi({ density, motion })}>
-      <ol aria-label={label} className={cx('m-reorder', className)}>
+      <ol ref={listRef} aria-label={label} className={cx('m-reorder', className)}>
         {items.map((item, index) => (
           // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- drag-and-drop paired with Move up/down buttons
           <li
@@ -109,7 +126,7 @@ export function ReorderList<T extends ReorderItem>({
                 icon="chevron-up"
                 label={moveUpLabel(item)}
                 disabled={index === 0}
-                onClick={() => commitMove(index, index - 1)}
+                onClick={() => commitMove(index, index - 1, 'up')}
               />
               <IconButton
                 size="sm"
@@ -117,7 +134,7 @@ export function ReorderList<T extends ReorderItem>({
                 icon="chevron-down"
                 label={moveDownLabel(item)}
                 disabled={index === items.length - 1}
-                onClick={() => commitMove(index, index + 1)}
+                onClick={() => commitMove(index, index + 1, 'down')}
               />
             </div>
           </li>
