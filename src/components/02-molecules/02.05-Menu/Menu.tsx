@@ -358,8 +358,12 @@ function Item({ item, selection }: { item: MenuAction; selection?: MenuGroup['se
     'data-active': highlighted || undefined,
     className: 'm-menu-item',
     ...menu.getItemProps({
-      onClick() {
-        if (item.disabled) return;
+      onClick(event) {
+        // aria-disabled links still follow their href unless the activation is cancelled (#162).
+        if (item.disabled) {
+          event.preventDefault();
+          return;
+        }
         item.onSelect?.();
         tree?.events.emit('click');
       },
