@@ -149,6 +149,7 @@ export function NumberInput({
   onFocus,
   onBlur,
   onKeyDown,
+  name,
   ref,
   ...rest
 }: NumberInputProps) {
@@ -294,6 +295,15 @@ export function NumberInput({
           {optional && !required && <span className="m-field-optional"> ({optionalText})</span>}
         </label>
       </div>
+      {/* A native form submits the raw number (dot decimal), not the locale-formatted text (#130). */}
+      {name && (
+        <input
+          type="hidden"
+          name={name}
+          value={numeric === null || !Number.isFinite(numeric) ? '' : String(numeric)}
+          disabled={disabled}
+        />
+      )}
       {unit && (
         <span className="m-num-unit" aria-hidden="true">
           {unit}

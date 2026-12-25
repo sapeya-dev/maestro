@@ -128,6 +128,29 @@ describe('NumberInput locale decimals (#121)', () => {
   });
 });
 
+describe('NumberInput native form value (#130)', () => {
+  it('submits the raw number instead of the locale-formatted text', () => {
+    const { container } = render(
+      <LocaleProvider locale="es">
+        <form>
+          <NumberInput label="Importe" name="amount" defaultValue={1234.5} variant="currency" />
+          <NumberInput label="IVA" name="vat" defaultValue={21} variant="percent" />
+          <NumberInput label="Vac�o" name="empty" />
+          <NumberInput label="Bloqueado" name="off" defaultValue={3} disabled />
+          <NumberInput label="Lectura" name="ro" defaultValue={7.25} readOnly />
+        </form>
+      </LocaleProvider>,
+    );
+    const data = new FormData(container.querySelector('form')!);
+    expect(data.getAll('amount')).toEqual(['1234.5']);
+    expect(data.getAll('vat')).toEqual(['21']);
+    expect(data.getAll('empty')).toEqual(['']);
+    expect(data.has('off')).toBe(false);
+    expect(data.getAll('ro')).toEqual(['7.25']);
+    expect((screen.getByRole('spinbutton', { name: 'Importe' }) as HTMLInputElement).value).toMatch(/^1234,50/);
+  });
+});
+
 describe('maskValue', () => {
   it('formats phone, postal code, and IBAN without blocking paste', () => {
     expect(maskValue('612345678', MASK_PATTERNS.phoneEs)).toBe('612 345 678');
