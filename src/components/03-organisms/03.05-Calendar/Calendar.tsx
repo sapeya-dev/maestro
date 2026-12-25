@@ -81,8 +81,8 @@ export function Calendar({
   const prevLabel = prevLabelProp ?? t('calendar.previousMonth');
   const nextLabel = nextLabelProp ?? t('calendar.nextMonth');
   const clock = today ?? localToday();
-  const model = useCalendarModel({ mode, value, defaultValue, onValueChange, clock, locale });
   const start = weekStart(locale);
+  const model = useCalendarModel({ mode, value, defaultValue, onValueChange, clock, min, max, disabledDates, start });
   const cells = monthGrid(model.visible, start);
   const weeks = [0, 1, 2, 3, 4, 5].map((week) => cells.slice(week * 7, week * 7 + 7));
   const range = isRangeValue(model.value) ? model.value : undefined;
@@ -130,7 +130,7 @@ export function Calendar({
                 key={dayNumber(day)}
                 day={day}
                 visible={model.visible}
-                cursor={model.cursor}
+                cursor={model.tabStop}
                 clock={clock}
                 selected={selected}
                 range={range}
@@ -160,14 +160,20 @@ function useCalendarModel({
   defaultValue,
   onValueChange,
   clock,
-  locale,
+  min,
+  max,
+  disabledDates,
+  start,
 }: {
   mode: 'single' | 'range';
   value?: CalendarDay | CalendarRange;
   defaultValue?: CalendarDay | CalendarRange;
   onValueChange?: (value: CalendarDay | CalendarRange) => void;
   clock: CalendarDay;
-  locale: string;
+  min?: CalendarDay;
+  max?: CalendarDay;
+  disabledDates?: CalendarDay[];
+  start: number;
 }) {
   const [inner, setInner] = useState(defaultValue);
   const value = valueProp !== undefined ? valueProp : inner;
@@ -180,8 +186,22 @@ function useCalendarModel({
   const [cursor, setCursor] = useState<CalendarDay>(anchor ?? clock);
   const [hover, setHover] = useState<CalendarDay>();
   const cursorRef = useRef<HTMLButtonElement>(null);
+  const blocked = (day: CalendarDay) => isBlocked(day, min, max, disabledDates);
+  // Disabled days cannot take focus, so the roving tab stop and keyboard moves use the nearest
+  // enabled day instead of a disabled cursor (e.g. today before min) (#144).
+  const enabledNear = (day: CalendarDay, visibleMonth: CalendarDay) => {
+    if (!blocked(day)) return day;
+    const candidates = monthGrid(visibleMonth, start).filter((d) => !blocked(d));
+    if (candidates.length === 0) return day;
+    const target = dayNumber(day);
+    return candidates.reduce((best, d) =>
+      Math.abs(dayNumber(d) - target) < Math.abs(dayNumber(best) - target) ? d : best,
+    );
+  };
+  const visibleOf = (day: CalendarDay) => ({ year: day.year, month: day.month, day: 1 });
+  const tabStop = enabledNear(cursor, visible);
   const go = (next: CalendarDay) => {
-    setCursor(next);
+    setCursor(enabledNear(next, visibleOf(next)));
     setVisible({ year: next.year, month: next.month, day: 1 });
     queueMicrotask(() => cursorRef.current?.focus());
   };
@@ -200,34 +220,45 @@ function useCalendarModel({
   const onKey = (event: KeyboardEvent) => {
     const rtl = isRtl(event.currentTarget);
     const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 7, ArrowUp: -7 }[event.key];
+    const from = tabStop;
     if (step) {
       event.preventDefault();
-      go(addDays(cursor, step));
+      let next = addDays(from, step);
+      for (let i = 0; i < 366 && blocked(next); i += 1) next = addDays(next, step);
+      if (!blocked(next)) go(next);
       return;
     }
     if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
-      const weekday = new Date(Date.UTC(cursor.year, cursor.month - 1, cursor.day)).getUTCDay();
-      const start = weekStart(locale);
+      const weekday = new Date(Date.UTC(from.year, from.month - 1, from.day)).getUTCDay();
       const delta = (weekday - start + 7) % 7;
-      go(addDays(cursor, event.key === 'Home' ? -delta : 6 - delta));
+      const dir = event.key === 'Home' ? 1 : -1;
+      let next = addDays(from, event.key === 'Home' ? -delta : 6 - delta);
+      for (let i = 0; i < 6 && blocked(next); i += 1) next = addDays(next, dir);
+      if (!blocked(next)) go(next);
       return;
     }
     if (event.key === 'PageUp' || event.key === 'PageDown') {
       event.preventDefault();
-      go(addMonths(cursor, event.key === 'PageUp' ? -1 : 1));
+      const target = addMonths(from, event.key === 'PageUp' ? -1 : 1);
+      const next = enabledNear(target, visibleOf(target));
+      if (!blocked(next)) go(next);
     }
   };
   return {
     value,
     visible,
     cursor,
+    tabStop,
     hover,
     cursorRef,
     setHover,
     choose,
     onKey,
-    page: (count: number) => go(addMonths(cursor, count)),
+    page: (count: number) => {
+      const target = addMonths(tabStop, count);
+      go(enabledNear(target, visibleOf(target)));
+    },
   };
 }
 
@@ -275,6 +306,7 @@ function DayCell({
         aria-current={today ? 'date' : undefined}
         aria-label={label}
         disabled={blocked}
+        aria-disabled={blocked || undefined}
         data-outside={day.month !== visible.month || undefined}
         data-in-range={(inside && !on) || undefined}
         data-preview={(previewEnd && between(day, range?.start, previewEnd) && !on) || undefined}

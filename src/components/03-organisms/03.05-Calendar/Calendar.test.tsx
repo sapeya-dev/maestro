@@ -68,3 +68,43 @@ describe('Calendar', () => {
     });
   });
 });
+
+describe('Calendar keeps a tab stop when the cursor day is disabled (#144)', () => {
+  const labelOf = (el: Element | null) => el?.getAttribute('aria-label') ?? el?.tagName;
+
+  it('puts the tab stop on the nearest enabled day when today is before min', async () => {
+    const user = userEvent.setup();
+    render(<Calendar today={{ year: 2026, month: 3, day: 15 }} min={{ year: 2026, month: 3, day: 16 }} />);
+    const seq: unknown[] = [];
+    for (let i = 0; i < 3; i++) {
+      await user.tab();
+      seq.push(labelOf(document.activeElement));
+    }
+    expect(seq).toEqual(['Previous month', 'Next month', '16']);
+    await user.keyboard('{ArrowRight}');
+    expect(labelOf(document.activeElement)).toBe('17');
+    await user.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(labelOf(document.activeElement)).toBe('16');
+  });
+
+  it('skips disabled dates when moving with the arrow keys', async () => {
+    const user = userEvent.setup();
+    render(
+      <Calendar
+        today={{ year: 2026, month: 3, day: 15 }}
+        disabledDates={[
+          { year: 2026, month: 3, day: 16 },
+          { year: 2026, month: 3, day: 17 },
+        ]}
+      />,
+    );
+    screen
+      .getAllByRole('button')
+      .find((b) => b.getAttribute('aria-label') === '15, hoy')!
+      .focus();
+    await user.keyboard('{ArrowRight}');
+    expect(labelOf(document.activeElement)).toBe('18');
+    await user.keyboard('{ArrowLeft}');
+    expect(labelOf(document.activeElement)).toBe('15, hoy');
+  });
+});
