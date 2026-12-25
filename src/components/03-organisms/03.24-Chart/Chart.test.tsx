@@ -114,4 +114,50 @@ describe('Chart number locale (#150)', () => {
     const plain = render(<Chart kind="bar" title="Sales" series={series} />);
     expect(direct(plain.container)).toContain('1,234.5');
   });
+
+  it('shows the real total and no slivers when every donut value is zero or there is no data (#169)', () => {
+    const zero = render(
+      <Chart
+        kind="donut"
+        title="Empty"
+        series={[
+          {
+            id: 'a',
+            name: 'A',
+            data: [
+              { label: 'x', value: 0 },
+              { label: 'y', value: 0 },
+            ],
+          },
+        ]}
+      />,
+    );
+    const centre = (c: HTMLElement) => [...c.querySelectorAll('svg text')].at(-1)?.textContent;
+    expect(centre(zero.container)).toBe('0');
+    expect(zero.container.querySelectorAll('.m-chart-slice')).toHaveLength(0);
+    zero.unmount();
+
+    const none = render(<Chart kind="donut" title="None" series={[]} />);
+    expect(centre(none.container)).toBe('0');
+    none.unmount();
+
+    const mixed = render(
+      <Chart
+        kind="donut"
+        title="Mixed"
+        series={[
+          {
+            id: 'a',
+            name: 'A',
+            data: [
+              { label: 'x', value: 0 },
+              { label: 'y', value: 3 },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(centre(mixed.container)).toBe('3');
+    expect(mixed.container.querySelectorAll('.m-chart-slice')).toHaveLength(1);
+  });
 });

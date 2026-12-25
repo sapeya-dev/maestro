@@ -265,7 +265,8 @@ export function Chart({
 
   const renderDonut = () => {
     const items = (cappedSeries[0]?.data ?? []).slice(0, MAX_SERIES);
-    const total = items.reduce((acc, d) => acc + Math.max(0, d.value), 0) || 1;
+    const sum = items.reduce((acc, d) => acc + Math.max(0, d.value), 0);
+    const total = sum || 1;
     const cxPos = VIEW_W / 2;
     const cyPos = VIEW_H / 2;
     const rOuter = 92;
@@ -294,15 +295,18 @@ export function Chart({
           const labelText = `${d.label}: ${fmt(val)} (${pct}%)`;
           return (
             <g key={d.label} className={`m-chart-series-${idx % MAX_SERIES}`}>
-              <path
-                d={donutArcPath(cxPos, cyPos, rOuter, rInner, start, end)}
-                tabIndex={0}
-                role="button"
-                aria-label={labelText}
-                className="m-chart-slice"
-                onFocus={() => setActiveReadout(labelText)}
-                onMouseEnter={() => setActiveReadout(labelText)}
-              />
+              {/* A zero slice has no arc: skip the minimum sweep sliver and its tab stop (#169). */}
+              {val > 0 && (
+                <path
+                  d={donutArcPath(cxPos, cyPos, rOuter, rInner, start, end)}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={labelText}
+                  className="m-chart-slice"
+                  onFocus={() => setActiveReadout(labelText)}
+                  onMouseEnter={() => setActiveReadout(labelText)}
+                />
+              )}
               <text
                 x={labelPos.x}
                 y={labelPos.y}
@@ -316,7 +320,7 @@ export function Chart({
         })}
 
         <text x={cxPos} y={cyPos + 4} textAnchor="middle" className="m-chart-direct-label">
-          {fmt(total)}
+          {fmt(sum)}
         </text>
       </svg>
     );
