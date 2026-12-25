@@ -37,6 +37,15 @@ describe('exact decimal strings and calendar dates (#108)', () => {
     expect(formatDate('2026-11-29T00:00:00Z', 'es-ES', { ...opts, timeZone: 'UTC' })).toContain('29');
   });
 
+  it('rejects ISO dates whose day does not exist in the month instead of rolling over (#178)', () => {
+    expect(() => formatDate('2026-02-30')).toThrow(RangeError);
+    expect(() => formatDate('2026-04-31')).toThrow(RangeError);
+    expect(() => formatDate('2025-02-29')).toThrow(RangeError);
+    expect(() => formatDate('2026-02-30T10:00:00Z', 'en', { timeZone: 'UTC' })).toThrow(RangeError);
+    expect(formatDate('2024-02-29', 'en-US', { timeZone: 'UTC' })).toContain('29');
+    expect(formatDate('2026-11-29', 'en-US', { timeZone: 'UTC' })).toContain('29');
+  });
+
   it('Amount renders tabular money, forwards ref, passes axe and renders on the server', async () => {
     const ref = createRef<HTMLSpanElement>();
     const { container } = render(

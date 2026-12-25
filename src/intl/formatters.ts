@@ -100,12 +100,32 @@ export function formatCompactNumber(
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** ISO 8601 calendar date, optionally followed by a time ("2026-02-30", "2026-02-30T10:00:00Z"). */
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/;
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/** Throws for an ISO date whose day does not exist in its month, which Date would roll over (#178). */
+function assertCalendarDay(value: string): void {
+  const match = ISO_DATE.exec(value);
+  if (!match) return;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
+    throw new RangeError('Invalid time value');
+  }
+}
+
 /**
  * Formats a date or timestamp using `Intl.DateTimeFormat`. Pass `timeZone` for SSR determinism.
  * A date-only string ("2026-11-29") is a calendar day: it is formatted in UTC unless `timeZone` is
  * given, so it never moves to the previous day in time zones west of UTC.
  */
 export function formatDate(value: Date | number | string, locale = 'en', options?: Intl.DateTimeFormatOptions): string {
+  if (typeof value === 'string') assertCalendarDay(value);
   if (typeof value === 'string' && DATE_ONLY.test(value) && options?.timeZone === undefined) {
     return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
   }
