@@ -84,6 +84,7 @@ export function FileUpload({
     const incoming = [...list];
     let room = maxFiles - rows.filter((row) => row.status !== 'cancelled').length;
     let overflow = false;
+    const problems: string[] = [];
     // Only files that pass the size and type checks take a slot, so a rejected file
     // does not push a valid one out of the batch (#163).
     for (const file of incoming) {
@@ -92,24 +93,26 @@ export function FileUpload({
         continue;
       }
       if (!rejectReason(file, t, accept, maxSize)) room--;
-      add(file);
+      const problem = add(file);
+      if (problem) problems.push(problem);
     }
-    if (overflow) setNotice(t('fileUpload.maxFiles', { max: maxFiles }));
+    // Report every file rejected from this batch, whatever its position, instead of letting
+    // a later accepted file clear the notice (#164).
+    const messages = [...problems, ...(overflow ? [t('fileUpload.maxFiles', { max: maxFiles })] : [])];
+    setNotice(messages.join(' '));
   };
 
-  const add = (file: File) => {
+  /** Adds the file, or returns the reason it was rejected. */
+  const add = (file: File): string => {
     const problem = rejectReason(file, t, accept, maxSize);
-    if (problem) {
-      setNotice(problem);
-      return;
-    }
+    if (problem) return problem;
     const id = `f${++seq.current}`;
     const controller = new AbortController();
     const preview = file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined;
     const row: Row = { id, file, progress: 0, status: 'uploading', preview, controller };
     setRows((current) => [row, ...current]);
-    setNotice('');
     void run(row, onUpload, setRows, setLive, t);
+    return '';
   };
 
   const retry = (row: Row) => {
