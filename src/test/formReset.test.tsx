@@ -155,7 +155,7 @@ describe('native form reset restores stateful controls (#131)', () => {
       ['fecha', '2026-02-15'],
       ['per', '2026-01-20'],
       ['per-end', '2026-01-22'],
-      ['otp', '192876'],
+      ['otp', '987654'],
       ['clave', 'abcXYZ'],
     ]);
     expect(screen.getByRole('radio', { name: '4 of 5' })).toHaveAttribute('aria-checked', 'true');

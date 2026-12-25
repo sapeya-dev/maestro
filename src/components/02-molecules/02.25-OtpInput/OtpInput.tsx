@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useFormReset } from '../../../hooks/useFormReset';
 import { dataApi, type DataApi } from '../../../styles/types';
@@ -70,6 +70,15 @@ export function OtpInput({
     if (clean.length === length) onComplete?.(clean);
     return clean;
   };
+  // A full code (paste, SMS autofill) replaces everything; a fragment lands at the focused box (#137).
+  const fill = (raw: string, index: number) => {
+    const incoming = sanitize(raw, length, alphanumeric);
+    if (!incoming) return { clean: code, focus: index };
+    const from = incoming.length >= length ? 0 : index;
+    const merged = code.padEnd(from, ' ').slice(0, from) + incoming + code.slice(from + incoming.length);
+    const clean = write(merged.replace(/ /g, ''));
+    return { clean, focus: Math.min(from + incoming.length, length - 1) };
+  };
   return (
     <div
       ref={mergeRefs(ref, root)}
@@ -98,12 +107,40 @@ export function OtpInput({
             aria-label={t('otp.digit', { label, index: index + 1, length })}
             maxLength={length}
             value={char}
+            onFocus={(event) => event.currentTarget.select()}
             onChange={(event) => {
-              const clean = write(code.slice(0, index) + event.target.value + code.slice(index + 1));
-              boxes.current[Math.min(clean.length, length - 1)]?.focus();
+              const typed = sanitize(event.target.value, length, alphanumeric);
+              if (!event.target.value) {
+                // Cleared box: drop its character (previous behaviour).
+                write(code.slice(0, index) + code.slice(index + 1));
+                return;
+              }
+              if (!typed) return;
+              let entry = typed;
+              // Typing into a filled box keeps the old character next to the new one: drop the old one (#137).
+              if (char && typed.length > 1 && typed.length < length) {
+                entry = typed.startsWith(char)
+                  ? typed.slice(char.length)
+                  : typed.endsWith(char)
+                    ? typed.slice(0, -char.length)
+                    : typed.slice(-1);
+              }
+              if (entry.length === 1 && typed.length < length) {
+                const next = code.padEnd(index, ' ').slice(0, index) + entry + code.slice(index + 1);
+                write(next.replace(/ /g, ''));
+                boxes.current[Math.min(index + 1, length - 1)]?.focus();
+                return;
+              }
+              // A full code (autofill) replaces everything; a fragment lands at this box.
+              const { focus } = fill(entry, index);
+              boxes.current[focus]?.focus();
             }}
             onKeyDown={(event) => onBoxKey(event, index, boxes.current, length)}
-            onPaste={(event) => paste(event, index, write, boxes.current, length)}
+            onPaste={(event) => {
+              event.preventDefault();
+              const { focus } = fill(event.clipboardData.getData('text'), index);
+              boxes.current[focus]?.focus();
+            }}
           />
         ))}
       </div>
@@ -156,18 +193,6 @@ function backspace(event: KeyboardEvent<HTMLInputElement>, index: number, boxes:
   if (event.key !== 'Backspace' || event.currentTarget.value) return;
   event.preventDefault();
   boxes[Math.max(0, index - 1)]?.focus();
-}
-
-function paste(
-  event: ClipboardEvent<HTMLInputElement>,
-  index: number,
-  write: (value: string) => string,
-  boxes: Array<HTMLInputElement | null>,
-  length: number,
-) {
-  event.preventDefault();
-  const clean = write(event.clipboardData.getData('text'));
-  boxes[Math.min(index + clean.length, length - 1)]?.focus();
 }
 
 function useCooldown(seconds: number) {

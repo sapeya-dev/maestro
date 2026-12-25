@@ -82,4 +82,37 @@ describe('OtpInput', () => {
     await user.keyboard('{ArrowLeft}');
     expect(focused()).toBe(2);
   });
+  it('replaces the digit of a filled box instead of shifting the following ones (#137)', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<OtpInput label="Código" defaultValue="123456" />);
+    const all = () => [...container.querySelectorAll<HTMLInputElement>('.m-otp-box')];
+    const code = () =>
+      all()
+        .map((b) => b.value)
+        .join('');
+    await user.click(all()[2]);
+    await user.keyboard('9');
+    expect(code()).toBe('129456');
+    expect(all()[3]).toHaveFocus();
+    await user.click(all()[5]);
+    await user.keyboard('8');
+    expect(code()).toBe('129458');
+  });
+
+  it('pastes a fragment at the focused box and a full code everywhere (#137)', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<OtpInput label="Código" defaultValue="123456" />);
+    const all = () => [...container.querySelectorAll<HTMLInputElement>('.m-otp-box')];
+    const code = () =>
+      all()
+        .map((b) => b.value)
+        .join('');
+    all()[3].focus();
+    await user.paste('99');
+    expect(code()).toBe('123996');
+    all()[4].focus();
+    await user.paste('654321');
+    expect(code()).toBe('654321');
+    expect(await axe(container)).toHaveNoViolations();
+  });
 });
