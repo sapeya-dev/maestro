@@ -15,6 +15,13 @@ import { cx } from '../../../utils/cx';
 import { mergeRefs } from '../../../utils/mergeRefs';
 import './Slider.css';
 
+function decimalsOf(n: number): number {
+  const text = String(n);
+  const exp = text.indexOf('e-');
+  if (exp >= 0) return Number(text.slice(exp + 2)) + (text.slice(0, exp).split('.')[1] ?? '').length;
+  return (text.split('.')[1] ?? '').length;
+}
+
 export interface SliderProps extends Omit<ComponentProps<'div'>, 'ref' | 'defaultValue' | 'onChange'>, DataApi {
   /** Visible label; also the slider's accessible name. */
   label: string;
@@ -74,7 +81,11 @@ export function Slider({
   useFormReset(root, () => {
     if (valueProp === undefined) setValue(defaultValue ?? min);
   });
-  const clamp = (v: number) => Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
+  const clamp = (v: number) => {
+    const snapped = Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
+    // Drop binary floating-point noise from decimal steps (0.30000000000000004 → 0.3) (#138).
+    return Number(snapped.toFixed(Math.max(decimalsOf(step), decimalsOf(min))));
+  };
   const sorted = stops && stops.length ? [...stops].sort((a, b) => a - b) : undefined;
   const nearest = (v: number) =>
     sorted ? sorted.reduce((best, s) => (Math.abs(s - v) < Math.abs(best - v) ? s : best), sorted[0]) : v;

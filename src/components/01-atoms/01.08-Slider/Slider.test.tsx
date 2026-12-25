@@ -55,4 +55,28 @@ describe('Slider', () => {
     expect(onCommit).toHaveBeenLastCalledWith(0);
     expect(container.firstElementChild).toHaveAttribute('data-magnetic');
   });
+  it('keeps decimal steps free of floating-point noise (#138)', async () => {
+    const user = userEvent.setup();
+    const seen: number[] = [];
+    const { container } = render(
+      <Slider
+        label="Opacidad"
+        min={0}
+        max={1}
+        step={0.1}
+        defaultValue={0}
+        name="opacity"
+        onValueChange={(v) => seen.push(v)}
+      />,
+    );
+    const thumb = screen.getByRole('slider', { name: 'Opacidad' });
+    thumb.focus();
+    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+    expect(seen).toEqual([0.1, 0.2, 0.3]);
+    expect(thumb).toHaveAttribute('aria-valuenow', '0.3');
+    expect(thumb).toHaveAttribute('aria-valuetext', '0.3');
+    expect(container.querySelector('input[name="opacity"]')).toHaveValue('0.3');
+    await user.keyboard('{End}{ArrowLeft}');
+    expect(seen.at(-1)).toBe(0.9);
+  });
 });
