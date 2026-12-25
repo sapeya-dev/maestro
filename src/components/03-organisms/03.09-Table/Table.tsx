@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
+import { createCollator } from '../../../intl';
 import { cx } from '../../../utils/cx';
 import { Checkbox } from '../../01-atoms/01.05-Checkbox/Checkbox';
 import { Icon } from '../../01-atoms/01.22-Icon/Icon';
@@ -69,7 +70,7 @@ export function Table<T>({
   motion = 'subtle',
   className,
 }: TableProps<T>) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [sort, setSort] = useState(defaultSort);
   const current = sortProp !== undefined ? sortProp : sort;
   const ids = rows.map(getRowId);
@@ -77,7 +78,7 @@ export function Table<T>({
   if (status !== 'ready' && status !== 'partial') {
     return <StateBoundary status={status} preset="table-row" title={title} />;
   }
-  const ordered = applySort(rows, columns, current);
+  const ordered = applySort(rows, columns, current, locale);
   const allOn = ids.length > 0 && ids.every((id) => selection.isSelected(id));
   const some = ids.some((id) => selection.isSelected(id));
   const pick = (id: string) => {
@@ -175,16 +176,18 @@ function nextSort(current: TableSort | null, id: string): TableSort {
   return { id, direction: 'descending' };
 }
 
-function applySort<T>(rows: T[], columns: Array<TableColumn<T>>, sort: TableSort | null) {
+function applySort<T>(rows: T[], columns: Array<TableColumn<T>>, sort: TableSort | null, locale: string) {
   if (!sort) return rows;
   const column = columns.find((item) => item.id === sort.id);
   if (!column?.sortValue) return rows;
   const dir = sort.direction === 'ascending' ? 1 : -1;
   const value = column.sortValue;
-  return [...rows].sort((a, b) => compare(value(a), value(b)) * dir);
+  // Numeric collation in the active locale: "9" < "10", accents and case ignored (#128).
+  const collator = createCollator(locale);
+  return [...rows].sort((a, b) => compare(value(a), value(b), collator) * dir);
 }
 
-function compare(a: string | number, b: string | number) {
+function compare(a: string | number, b: string | number, collator: Intl.Collator) {
   if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return String(a).localeCompare(String(b), 'es');
+  return collator.compare(String(a ?? ''), String(b ?? ''));
 }

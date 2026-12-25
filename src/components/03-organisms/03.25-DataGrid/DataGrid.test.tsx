@@ -170,4 +170,22 @@ describe('DataGrid (#38)', () => {
     );
     expect(screen.getByText('Page 1 of 10')).toBeInTheDocument();
   });
+
+  it('sorts numeric text naturally (#128)', async () => {
+    const rows = [
+      { id: '1', n: '10' },
+      { id: '2', n: '9' },
+      { id: '3', n: '100' },
+    ];
+    const { container } = render(
+      <DataGrid
+        label="Grid"
+        rows={rows}
+        getRowId={(r) => r.id}
+        columns={[{ id: 'n', header: 'N', sortable: true, accessor: (r) => r.n }]}
+      />,
+    );
+    await userEvent.click(container.querySelector('.m-datagrid-sort-btn')!);
+    expect([...container.querySelectorAll('[role=gridcell]')].map((c) => c.textContent)).toEqual(['9', '10', '100']);
+  });
 });

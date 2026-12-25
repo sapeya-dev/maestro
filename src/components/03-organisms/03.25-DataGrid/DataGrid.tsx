@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useLocale } from '../../../i18n';
+import { createCollator } from '../../../intl';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
 import { isRtl } from '../../../utils/direction';
@@ -81,7 +82,7 @@ export function DataGrid<T>({
   motion,
   className,
 }: DataGridProps<T>) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [colOrder, setColOrder] = useState<string[]>(() => columns.map((c) => c.id));
   const [hiddenCols, setHiddenCols] = useState<Set<string>>(() => new Set());
   const [pinnedCols, setPinnedCols] = useState<Set<string>>(
@@ -129,16 +130,18 @@ export function DataGrid<T>({
       const col = colMap.get(sort.columnId);
       if (col) {
         const dir = sort.direction === 'ascending' ? 1 : -1;
+        // Numeric collation in the active locale: "9" < "10", accents and case ignored (#128).
+        const collator = createCollator(locale);
         list.sort((a, b) => {
           const av = col.accessor(a);
           const bv = col.accessor(b);
           if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
-          return String(av).localeCompare(String(bv)) * dir;
+          return collator.compare(String(av ?? ''), String(bv ?? '')) * dir;
         });
       }
     }
     return list;
-  }, [mode, rows, filters, colMap, sort]);
+  }, [mode, rows, filters, colMap, sort, locale]);
 
   // Page slice happens after counting, so totals describe every matched row (#116).
   const processedRows = useMemo(() => {

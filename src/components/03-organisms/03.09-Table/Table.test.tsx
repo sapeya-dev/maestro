@@ -102,4 +102,30 @@ describe('Table', () => {
     expect(css).toMatch(/\[data-reduced-motion="true"\]/);
     expect(css).not.toMatch(/margin-left|padding-left|text-align:\s*right/);
   });
+
+  it('sorts numeric text naturally and ignores accents (#128)', async () => {
+    const rows = [
+      { id: '1', n: '10', s: 'beta' },
+      { id: '2', n: '9', s: 'Ávila' },
+      { id: '3', n: '100', s: 'Alba' },
+    ];
+    const { container } = render(
+      <Table
+        label="Facturas"
+        rows={rows}
+        getRowId={(r) => r.id}
+        columns={[
+          { id: 'n', header: 'Número', sortable: true, sortValue: (r) => r.n, cell: (r) => r.n },
+          { id: 's', header: 'Cliente', sortable: true, sortValue: (r) => r.s, cell: (r) => r.s },
+        ]}
+      />,
+    );
+    const order = () => [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('td')?.textContent);
+    const buttons = container.querySelectorAll('.m-table-sort');
+    await userEvent.click(buttons[0]!);
+    expect(order()).toEqual(['9', '10', '100']);
+    await userEvent.click(buttons[1]!);
+    const names = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[1]?.textContent);
+    expect(names).toEqual(['Alba', 'Ávila', 'beta']);
+  });
 });
