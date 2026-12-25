@@ -177,3 +177,15 @@ describe('useForm ignores stale async validation results (#143)', () => {
     expect(document.querySelector('output')).toHaveTextContent('none');
   });
 });
+
+describe('required() treats false as missing (#151)', () => {
+  const ctx = { signal: new AbortController().signal };
+  it('rejects an unchecked boolean and accepts a checked one', async () => {
+    const check = required<unknown>('Accept');
+    expect(await check(false, ctx)).toBe('Accept');
+    expect(await check(true, ctx)).toBeUndefined();
+    expect(await check(0, ctx)).toBeUndefined();
+    expect(await check('', ctx)).toBe('Accept');
+    expect(await check([], ctx)).toBe('Accept');
+  });
+});

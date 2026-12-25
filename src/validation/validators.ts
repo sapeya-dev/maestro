@@ -6,6 +6,8 @@ export function required<T>(message = 'This field is required'): FieldValidator<
     if (value === null || value === undefined) return message;
     if (typeof value === 'string' && value.trim().length === 0) return message;
     if (Array.isArray(value) && value.length === 0) return message;
+    // An unchecked acceptance box is a missing answer (#151).
+    if (value === false) return message;
     return undefined;
   };
 }
