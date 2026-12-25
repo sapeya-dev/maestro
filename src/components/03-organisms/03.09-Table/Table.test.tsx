@@ -128,4 +128,30 @@ describe('Table', () => {
     const names = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[1]?.textContent);
     expect(names).toEqual(['Alba', 'Ávila', 'beta']);
   });
+
+  it('shift-click selects the displayed range after sorting (#129)', async () => {
+    const rows = [
+      { id: 'a', n: 3 },
+      { id: 'b', n: 1 },
+      { id: 'c', n: 2 },
+    ];
+    let sel: string[] = [];
+    const { container } = render(
+      <Table
+        label="Filas"
+        rows={rows}
+        getRowId={(r) => r.id}
+        onSelectedChange={(next) => {
+          sel = next;
+        }}
+        columns={[{ id: 'n', header: 'N', sortable: true, sortValue: (r) => r.n, cell: (r) => r.n }]}
+      />,
+    );
+    await userEvent.click(container.querySelector('.m-table-sort')!);
+    expect([...container.querySelectorAll('tbody tr td')].map((td) => td.textContent)).toEqual(['1', '2', '3']);
+    const boxes = container.querySelectorAll('tbody input[type="checkbox"]');
+    await userEvent.click(boxes[0]!);
+    fireEvent.click(boxes[2]!, { shiftKey: true });
+    expect(sel).toEqual(['b', 'c', 'a']);
+  });
 });

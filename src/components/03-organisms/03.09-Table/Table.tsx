@@ -73,12 +73,13 @@ export function Table<T>({
   const { t, locale } = useLocale();
   const [sort, setSort] = useState(defaultSort);
   const current = sortProp !== undefined ? sortProp : sort;
-  const ids = rows.map(getRowId);
+  const ordered = applySort(rows, columns, current, locale);
+  // Shift-click ranges follow the rows as displayed, after sorting (#129).
+  const ids = ordered.map(getRowId);
   const selection = useSelection({ ids, value: selected, onValueChange: onSelectedChange });
   if (status !== 'ready' && status !== 'partial') {
     return <StateBoundary status={status} preset="table-row" title={title} />;
   }
-  const ordered = applySort(rows, columns, current, locale);
   const allOn = ids.length > 0 && ids.every((id) => selection.isSelected(id));
   const some = ids.some((id) => selection.isSelected(id));
   const pick = (id: string) => {
