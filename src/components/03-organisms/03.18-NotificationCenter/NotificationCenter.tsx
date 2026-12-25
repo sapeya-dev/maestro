@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useLocale } from '../../../i18n';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { cx } from '../../../utils/cx';
@@ -55,6 +55,32 @@ export function NotificationCenter({
   const emptyMessage = emptyMessageProp ?? t('notifications.empty');
   const computedUnread = unreadCount ?? items.filter((item) => !item.read).length;
 
+  const section = useRef<HTMLElement>(null);
+  // Set when a "Mark read" / "Mark all read" button is activated, because that button is
+  // removed once the item is read and focus would otherwise fall to the body (#196).
+  const pendingFocus = useRef<{ kind: 'one'; id: string; next?: string; prev?: string } | { kind: 'all' } | null>(null);
+
+  useLayoutEffect(() => {
+    const pending = pendingFocus.current;
+    const root = section.current;
+    if (!pending || !root) return;
+    const active = document.activeElement;
+    // Focus already moved somewhere meaningful: leave it there.
+    if (active && active !== document.body && root.contains(active)) {
+      pendingFocus.current = null;
+      return;
+    }
+    if (active && active !== document.body && !root.contains(active)) return;
+    pendingFocus.current = null;
+    let target: HTMLElement | null = null;
+    if (pending.kind === 'one') {
+      const buttons = [...root.querySelectorAll<HTMLElement>('[data-mark-read]')];
+      const byId = (id: string | undefined) => buttons.find((b) => b.dataset.markRead === id) ?? null;
+      target = byId(pending.next) ?? byId(pending.prev);
+    }
+    (target ?? root).focus();
+  });
+
   const groups = useMemo(() => {
     const map = new Map<string, NotificationItem[]>();
     for (const item of items) {
@@ -67,7 +93,29 @@ export function NotificationCenter({
   }, [items, t]);
 
   return (
-    <section aria-label={title} className={cx('m-notif-center', className)} {...dataApi({ density, motion })}>
+    <section
+      ref={section}
+      tabIndex={-1}
+      aria-label={title}
+      className={cx('m-notif-center', className)}
+      {...dataApi({ density, motion })}
+      onClickCapture={(event) => {
+        // Remember which read button was activated; it disappears once the item is read (#196).
+        const button = (event.target as HTMLElement).closest<HTMLElement>('button');
+        if (!button) return;
+        if (button.dataset.markRead) {
+          // Neighbours in rendered order, which can differ from the items order when grouped (#196).
+          const buttons = [...(section.current?.querySelectorAll<HTMLElement>('[data-mark-read]') ?? [])];
+          const at = buttons.indexOf(button);
+          pendingFocus.current = {
+            kind: 'one',
+            id: button.dataset.markRead,
+            next: buttons[at + 1]?.dataset.markRead,
+            prev: buttons[at - 1]?.dataset.markRead,
+          };
+        } else if (button.hasAttribute('data-mark-all')) pendingFocus.current = { kind: 'all' };
+      }}
+    >
       <header className="m-notif-head">
         <div className="m-notif-title-wrap">
           <h2 className="m-notif-title">{title}</h2>
@@ -78,7 +126,7 @@ export function NotificationCenter({
           )}
         </div>
         {onMarkAllRead && computedUnread > 0 && (
-          <Button variant="ghost" size="sm" onClick={onMarkAllRead}>
+          <Button variant="ghost" size="sm" data-mark-all="" onClick={onMarkAllRead}>
             {t('notifications.markAllRead')}
           </Button>
         )}
@@ -107,7 +155,7 @@ export function NotificationCenter({
                   <div className="m-notif-actions">
                     {item.action}
                     {!item.read && onMarkRead && (
-                      <Button variant="ghost" size="sm" onClick={() => onMarkRead(item.id)}>
+                      <Button variant="ghost" size="sm" data-mark-read={item.id} onClick={() => onMarkRead(item.id)}>
                         {t('notifications.markRead')}
                       </Button>
                     )}
