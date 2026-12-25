@@ -84,3 +84,4 @@ export {
   type DescriptionItemData,
   type DescriptionListLayout,
 } from './02.30-DescriptionList/DescriptionList';
+export { PageHeader, type PageHeaderProps, type PageHeaderHeadingLevel } from './02.31-PageHeader/PageHeader';

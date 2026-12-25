@@ -1,0 +1,61 @@
+/* ============================================================
+   PageHeader · screen title, purpose and actions (#109). Tokens only.
+   ============================================================ */
+.m-page-header {
+  container: m-page-header / inline-size;
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.m-page-header-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.m-page-header-text {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.m-page-header-title {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.m-page-header-description {
+  text-wrap: pretty;
+}
+
+.m-page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.m-page-header-below {
+  min-inline-size: 0;
+}
+
+@container m-page-header (min-width: 40rem) {
+  .m-page-header-row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .m-page-header-actions {
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+}
+
+.m-page-header[data-density='compact'] {
+  gap: var(--space-2);
+}
+.m-page-header[data-density='spacious'] {
+  gap: var(--space-5);
+}

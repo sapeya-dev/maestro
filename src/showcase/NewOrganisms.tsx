@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Input, Switch, Text } from '../components/01-atoms';
-import { DescriptionList, SegmentedControl } from '../components/02-molecules';
+import { DescriptionList, PageHeader, SegmentedControl } from '../components/02-molecules';
 import { Amount } from '../intl';
 import {
   AppShell,
@@ -177,6 +177,7 @@ export function NewOrganisms() {
       <ConsentBannerSection />
       <OnboardingSection />
       <DescriptionListSection />
+      <PageHeaderSection />
       <AmountSection />
       <TimelineSection />
     </>
@@ -211,6 +212,34 @@ function DescriptionListSection() {
           ]}
         />
       </div>
+    </Section>
+  );
+}
+
+function PageHeaderSection() {
+  return (
+    <Section id="mol-page-header" title="PageHeader · título, propósito y acciones de pantalla">
+      <PageHeader
+        eyebrow={<Text variant="caption">Ventas / Facturas</Text>}
+        title="Facturas"
+        description="Emite, envía y consulta las facturas de la empresa."
+        actions={
+          <>
+            <Button variant="outline">Exportar</Button>
+            <Button>Nueva factura</Button>
+          </>
+        }
+      >
+        <SegmentedControl
+          label="Estado de las facturas"
+          options={[
+            { value: 'all', label: 'Todas' },
+            { value: 'draft', label: 'Borradores' },
+            { value: 'issued', label: 'Emitidas' },
+          ]}
+          defaultValue="all"
+        />
+      </PageHeader>
     </Section>
   );
 }
