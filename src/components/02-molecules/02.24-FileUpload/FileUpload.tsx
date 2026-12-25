@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent, type Ref } from 'react';
+import { useEffect, useRef, useState, type DragEvent, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
@@ -64,6 +64,20 @@ export function FileUpload({
   const [notice, setNotice] = useState('');
   const [live, setLive] = useState('');
   const seq = useRef(0);
+  const rowsRef = useRef<Row[]>([]);
+  useEffect(() => {
+    rowsRef.current = rows;
+  }, [rows]);
+
+  // Preview object URLs keep the image data in memory until revoked (#126).
+  useEffect(
+    () => () => {
+      for (const row of rowsRef.current) {
+        if (row.preview) URL.revokeObjectURL?.(row.preview);
+      }
+    },
+    [],
+  );
 
   const take = (list: FileList | File[]) => {
     if (disabled) return;

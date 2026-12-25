@@ -77,4 +77,32 @@ describe('FileUpload', () => {
     expect(css).toContain('[data-reduced-motion="true"] .m-upload-fill');
     expect(css).not.toMatch(/margin-left|padding-left/);
   });
+
+  it('revokes image preview object URLs on unmount (#126)', async () => {
+    const created: string[] = [];
+    const revoked: string[] = [];
+    const originalCreate = URL.createObjectURL;
+    const originalRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => {
+      const url = 'blob:preview-' + created.length;
+      created.push(url);
+      return url;
+    });
+    URL.revokeObjectURL = vi.fn((url: string) => {
+      revoked.push(url);
+    });
+    try {
+      const { container, unmount } = render(<FileUpload label="Subir" onUpload={async () => {}} />);
+      const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+      await userEvent.upload(input, [file('a.png', 'image/png'), file('b.png', 'image/png')]);
+      expect(created).toHaveLength(2);
+      expect(container.querySelectorAll('img')).toHaveLength(2);
+      expect(revoked).toHaveLength(0);
+      unmount();
+      expect(revoked.sort()).toEqual([...created].sort());
+    } finally {
+      URL.createObjectURL = originalCreate;
+      URL.revokeObjectURL = originalRevoke;
+    }
+  });
 });
