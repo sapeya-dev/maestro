@@ -99,7 +99,7 @@ export function Table<T>({
                   aria-label={t('table.selectAll')}
                   checked={allOn}
                   indeterminate={some && !allOn}
-                  onChange={() => (allOn ? selection.clear() : selection.selectAll())}
+                  onChange={() => (allOn ? selection.deselectAll() : selection.selectAll())}
                 />
               </th>
               {columns.map((column) => (

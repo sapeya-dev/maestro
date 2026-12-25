@@ -31,11 +31,13 @@ export function useSelection({ ids, mode = 'multiple', value, defaultValue = [],
     setSelected(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
   };
   const selectAll = () => setSelected([...new Set([...selected, ...ids])]);
+  /** Deselects the current ids only; ids selected elsewhere (other pages) stay (#133). */
+  const deselectAll = () => setSelected(selected.filter((id) => !ids.includes(id)));
   const clear = () => {
     anchor.current = null;
     setSelected([]);
   };
-  return { selected, isSelected: (id: string) => selected.includes(id), toggle, selectAll, clear };
+  return { selected, isSelected: (id: string) => selected.includes(id), toggle, selectAll, deselectAll, clear };
 }
 
 function range(ids: string[], selected: string[], from: string, to: string) {

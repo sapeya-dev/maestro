@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
 import { IconButton } from '../../01-atoms/01.25-IconButton/IconButton';
@@ -153,5 +154,50 @@ describe('Table', () => {
     await userEvent.click(boxes[0]!);
     fireEvent.click(boxes[2]!, { shiftKey: true });
     expect(sel).toEqual(['b', 'c', 'a']);
+  });
+
+  it('unchecking "select all" keeps rows selected on other pages (#133)', async () => {
+    const user = userEvent.setup();
+    const cols = [{ id: 'name', header: 'Name', cell: (r: { id: string; name: string }) => r.name }];
+    function Demo() {
+      const [sel, setSel] = useState<string[]>(['p1-a']);
+      const [page, setPage] = useState(1);
+      const rows =
+        page === 1
+          ? [
+              { id: 'p1-a', name: 'A' },
+              { id: 'p1-b', name: 'B' },
+            ]
+          : [
+              { id: 'p2-a', name: 'C' },
+              { id: 'p2-b', name: 'D' },
+            ];
+      return (
+        <>
+          <button onClick={() => setPage(2)}>page 2</button>
+          <output data-testid="sel">{sel.join(',')}</output>
+          <Table
+            label="Paged"
+            columns={cols}
+            rows={rows}
+            getRowId={(r) => r.id}
+            selected={sel}
+            onSelectedChange={setSel}
+          />
+        </>
+      );
+    }
+    render(<Demo />);
+    const sel = () => screen.getByTestId('sel').textContent;
+    await user.click(screen.getByRole('button', { name: 'page 2' }));
+    const all = screen.getByRole('checkbox', { name: /select all/i });
+    await user.click(all);
+    expect(sel()).toBe('p1-a,p2-a,p2-b');
+    await user.click(all);
+    expect(sel()).toBe('p1-a');
+    // Single page: unchecking still clears every visible row.
+    await user.click(all);
+    await user.click(all);
+    expect(sel()).toBe('p1-a');
   });
 });
