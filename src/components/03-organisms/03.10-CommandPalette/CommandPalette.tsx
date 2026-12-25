@@ -91,8 +91,9 @@ function Palette({ commands, recent, onRun }: { commands: Command[]; recent: str
   const recentIds = new Set(recent);
   const recentRows = matched.filter((row) => recentIds.has(row.command.id));
   const rest = matched.filter((row) => !recentIds.has(row.command.id));
-  const flat = [...recentRows, ...rest];
   const groups = groupRows(rest, t('commandPalette.actions'));
+  // Keyboard order follows the rendered order: recents, then groups in the order they appear (#173).
+  const flat = [...recentRows, ...[...groups.values()].flat()];
   const run = (command: Command) => {
     setPending(command.id);
     void Promise.resolve(command.perform()).finally(() => {
