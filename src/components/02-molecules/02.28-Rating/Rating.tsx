@@ -1,5 +1,5 @@
 import type { KeyboardEvent, Ref } from 'react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { useFormReset } from '../../../hooks/useFormReset';
 import { mergeRefs } from '../../../utils/mergeRefs';
@@ -48,11 +48,25 @@ export function Rating({
   const { t } = useLocale();
   const [current, setCurrent] = useControllableState(value, defaultValue, onValueChange);
   const root = useRef<HTMLDivElement>(null);
+  const radios = useRef(new Map<number, HTMLButtonElement>());
+  // Set by keyboard selection, so focus follows the checked radio after the render (#192).
+  const followFocus = useRef(false);
   // Native form reset returns to defaultValue when uncontrolled (#131).
   useFormReset(root, () => {
     if (value === undefined) setCurrent(defaultValue);
   });
   const text = t('common.of', { value: current, max });
+  const step = half ? 0.5 : 1;
+  const options: number[] = [];
+  for (let v = step; v <= max + 1e-9; v += step) options.push(Number(v.toFixed(1)));
+  // One tab stop: the checked radio, or the first one when nothing is selected (#192).
+  const tabStop = options.includes(current) ? current : options[0];
+  useEffect(() => {
+    if (!followFocus.current) return;
+    followFocus.current = false;
+    const target = radios.current.get(options.includes(current) ? current : options[0]);
+    target?.focus();
+  });
   if (readOnly) {
     return (
       <div
@@ -73,18 +87,37 @@ export function Rating({
     );
   }
   const pick = (next: number) => setCurrent(next);
+  const selectWithFocus = (next: number) => {
+    followFocus.current = true;
+    if (next !== current) setCurrent(next);
+    else radios.current.get(options.includes(next) ? next : options[0])?.focus();
+  };
   const onKey = (event: KeyboardEvent) => {
-    const step = half ? 0.5 : 1;
     const rtl = isRtl(event.currentTarget);
     if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight') || event.key === 'ArrowUp') {
       event.preventDefault();
-      pick(Math.min(max, current + step));
+      selectWithFocus(Math.min(max, current + step));
     }
     if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft') || event.key === 'ArrowDown') {
       event.preventDefault();
-      pick(Math.max(0, current - step));
+      selectWithFocus(Math.max(0, current - step));
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      selectWithFocus(options[0]);
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      selectWithFocus(options[options.length - 1]);
     }
   };
+  const radioProps = (v: number) => ({
+    ref: (node: HTMLButtonElement | null) => {
+      if (node) radios.current.set(v, node);
+      else radios.current.delete(v);
+    },
+    tabIndex: v === tabStop ? 0 : -1,
+  });
   return (
     <div
       ref={mergeRefs(ref, root)}
@@ -107,6 +140,7 @@ export function Rating({
               <button
                 type="button"
                 role="radio"
+                {...radioProps(whole - 0.5)}
                 className="m-rating-hit m-focus"
                 aria-label={t('common.of', { value: whole - 0.5, max })}
                 aria-checked={current === whole - 0.5}
@@ -116,6 +150,7 @@ export function Rating({
             <button
               type="button"
               role="radio"
+              {...radioProps(whole)}
               className="m-rating-hit m-focus"
               aria-label={t('common.of', { value: whole, max })}
               aria-checked={current === whole}

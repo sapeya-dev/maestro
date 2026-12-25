@@ -30,6 +30,48 @@ describe('Rating', () => {
     expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 
+  it('has one tab stop, moves focus with the arrows and supports Home/End (#192)', async () => {
+    render(
+      <>
+        <button type="button">before</button>
+        <Rating label="Nota" defaultValue={3} />
+        <button type="button">after</button>
+      </>,
+    );
+    const radios = screen.getAllByRole('radio');
+    expect(radios.filter((r) => r.tabIndex === 0)).toHaveLength(1);
+    expect(screen.getByRole('radio', { name: '3 of 5' })).toHaveAttribute('tabindex', '0');
+    screen.getByText('before').focus();
+    await userEvent.tab();
+    expect(screen.getByRole('radio', { name: '3 of 5' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByText('after')).toHaveFocus();
+    screen.getByRole('radio', { name: '3 of 5' }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('radio', { name: '4 of 5' })).toHaveFocus();
+    expect(screen.getByRole('radio', { name: '4 of 5' })).toBeChecked();
+    await userEvent.keyboard('{Home}');
+    expect(screen.getByRole('radio', { name: '1 of 5' })).toHaveFocus();
+    expect(screen.getByRole('radio', { name: '1 of 5' })).toBeChecked();
+    await userEvent.keyboard('{End}');
+    expect(screen.getByRole('radio', { name: '5 of 5' })).toHaveFocus();
+    expect(screen.getByRole('radio', { name: '5 of 5' })).toBeChecked();
+  });
+
+  it('makes the first radio the tab stop when nothing is selected, also with halves (#192)', async () => {
+    render(<Rating label="Nota" half />);
+    const radios = screen.getAllByRole('radio');
+    expect(radios).toHaveLength(10);
+    expect(radios.filter((r) => r.tabIndex === 0)).toEqual([screen.getByRole('radio', { name: '0.5 of 5' })]);
+    radios[0].focus();
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+    expect(screen.getByRole('radio', { name: '1 of 5' })).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    expect(screen.getByRole('radio', { name: '5 of 5' })).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    expect(screen.getByRole('radio', { name: '0.5 of 5' })).toHaveFocus();
+  });
+
   it('fills with a shape, plays once, and stays still when motion is reduced', () => {
     expect(css).toMatch(/fill:\s*currentColor/);
     expect(css).toMatch(/fill:\s*none/);
