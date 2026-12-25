@@ -438,3 +438,58 @@ describe('DataGrid inline edit focus (#188)', () => {
     expect(order()).toEqual(['5', '3', '1', 'NaN', 'NaN']);
   });
 });
+
+describe('DataGrid virtualized scroll after filtering (#219)', () => {
+  interface Device {
+    id: string;
+    name: string;
+  }
+  const devices: Device[] = Array.from({ length: 1000 }, (_, i) => ({
+    id: String(i),
+    name: 'Row ' + String(i).padStart(4, '0'),
+  }));
+  const deviceColumns: DataGridColumn<Device>[] = [
+    { id: 'name', header: 'Name', filterable: true, accessor: (r) => r.name },
+  ];
+  const dataRows = (container: HTMLElement) =>
+    [...container.querySelectorAll('.m-datagrid-row')]
+      .map((row) => row.textContent)
+      .filter((text) => text?.startsWith('Row'));
+
+  it('shows the first matches and resets the scroll when filtering after scrolling down', () => {
+    const { container } = render(
+      <DataGrid label="Grid" rows={devices} columns={deviceColumns} getRowId={(r) => r.id} />,
+    );
+    const vp = container.querySelector('.m-datagrid-viewport') as HTMLDivElement;
+    vp.scrollTop = 20000;
+    fireEvent.scroll(vp);
+    expect(dataRows(container)[0]).toBe('Row 0450');
+
+    fireEvent.change(screen.getByRole('searchbox', { name: /Name/ }), { target: { value: 'row 0' } });
+    expect(vp.scrollTop).toBe(0);
+    expect(dataRows(container)[0]).toBe('Row 0000');
+    expect(container.querySelectorAll('.m-datagrid-cell[tabindex="0"]')).toHaveLength(1);
+  });
+
+  it('does not leave an empty body when the filter leaves fewer rows than the scroll offset', () => {
+    const { container } = render(
+      <DataGrid label="Grid" rows={devices} columns={deviceColumns} getRowId={(r) => r.id} />,
+    );
+    const vp = container.querySelector('.m-datagrid-viewport') as HTMLDivElement;
+    vp.scrollTop = 20000;
+    fireEvent.scroll(vp);
+    fireEvent.change(screen.getByRole('searchbox', { name: /Name/ }), { target: { value: 'row 099' } });
+    expect(dataRows(container)).toEqual([
+      'Row 0990',
+      'Row 0991',
+      'Row 0992',
+      'Row 0993',
+      'Row 0994',
+      'Row 0995',
+      'Row 0996',
+      'Row 0997',
+      'Row 0998',
+      'Row 0999',
+    ]);
+  });
+});

@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -195,6 +196,20 @@ export function DataGrid<T>({
     return matchedRows.slice(start, start + pageSize);
   }, [mode, matchedRows, currentPage, pageSize]);
   const virtual = useVirtualList(processedRows.length, rowHeight, viewportHeight, 4);
+  const viewport = useRef<HTMLDivElement>(null);
+
+  // A new filter shows a new result set: go back to its first rows instead of keeping the window
+  // for the old scroll offset, which showed later matches or an empty body (#219).
+  const filterKey = JSON.stringify(Object.entries(filters).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  const seenFilterKey = useRef(filterKey);
+  useLayoutEffect(() => {
+    if (seenFilterKey.current === filterKey) return;
+    seenFilterKey.current = filterKey;
+    if (viewport.current) viewport.current.scrollTop = 0;
+    virtual.onScroll(0);
+    // The tabbable cell goes back to the first row, which is rendered again after the reset.
+    setFocusCell((cell) => (cell.row === 0 ? cell : { ...cell, row: 0 }));
+  }, [filterKey, virtual]);
   const windowRows = processedRows.slice(virtual.startIndex, virtual.endIndex);
 
   const setSort = (colId: string) => {
@@ -379,6 +394,7 @@ export function DataGrid<T>({
       )}
 
       <div
+        ref={viewport}
         className="m-datagrid-viewport"
         style={{ blockSize: viewportHeight }}
         onScroll={(e) => virtual.onScroll(e.currentTarget.scrollTop)}
