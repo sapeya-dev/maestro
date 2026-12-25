@@ -77,3 +77,62 @@ describe('Combobox', () => {
     await userEvent.keyboard('{Enter}');
   });
 });
+
+describe('Combobox selection display and dismissal (#122)', () => {
+  const clients: ComboOption[] = [
+    { value: 'c1', label: 'Acme SL' },
+    { value: 'c2', label: 'Beta SA' },
+  ];
+
+  it('shows the label of a default or controlled selection while closed', () => {
+    const view = render(<Combobox label="Cliente" options={clients} defaultValue="c2" />);
+    expect(screen.getByRole('combobox', { name: 'Cliente' })).toHaveValue('Beta SA');
+    view.rerender(<Combobox label="Cliente" options={clients} value="c1" />);
+    expect(screen.getByRole('combobox', { name: 'Cliente' })).toHaveValue('Acme SL');
+  });
+
+  it('shows the picked label, and restores it when closed without choosing', async () => {
+    render(
+      <>
+        <Combobox label="Cliente" options={clients} />
+        <button type="button">Fuera</button>
+      </>,
+    );
+    const box = screen.getByRole('combobox', { name: 'Cliente' });
+    await userEvent.click(box);
+    await userEvent.click(screen.getByRole('option', { name: 'Acme SL' }));
+    expect(box).toHaveValue('Acme SL');
+    expect(box).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(box);
+    expect(box).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('zz');
+    await userEvent.keyboard('{Escape}');
+    expect(box).toHaveValue('Acme SL');
+  });
+
+  it('closes the list on outside pointer down and on Tab', async () => {
+    render(
+      <>
+        <Combobox label="Cliente" options={clients} />
+        <button type="button">Fuera</button>
+      </>,
+    );
+    const box = screen.getByRole('combobox', { name: 'Cliente' });
+    await userEvent.click(box);
+    expect(box).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Fuera' }));
+    expect(box).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(box);
+    expect(box).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.tab();
+    expect(box).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('shows option labels, not values, in multiple-mode chips', () => {
+    render(<Combobox label="Clientes" options={clients} multiple defaultValue={['c1']} />);
+    expect(screen.getByRole('button', { name: 'Remove Acme SL' })).toBeInTheDocument();
+    expect(screen.queryByText('c1')).toBeNull();
+  });
+});

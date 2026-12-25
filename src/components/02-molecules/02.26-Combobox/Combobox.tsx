@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from 'react';
 import { dataApi, type DataApi } from '../../../styles/types';
 import { useLocale } from '../../../i18n';
 import { cx } from '../../../utils/cx';
@@ -75,6 +75,33 @@ export function Combobox({
   const selected = value !== undefined ? value : inner;
   const picked = Array.isArray(selected) ? selected : selected ? [selected] : [];
   const abort = useRef<AbortController | undefined>(undefined);
+  const root = useRef<HTMLDivElement>(null);
+  // Single mode shows the selected label while the user is not typing a filter (#122).
+  const [editing, setEditing] = useState(false);
+  const labelOf = (v: string) => options.find((option) => option.value === v)?.label ?? v;
+  const selectedLabel = !multiple && picked[0] ? labelOf(picked[0]) : '';
+  const inputValue = !multiple && !editing ? selectedLabel : query;
+
+  // Close the list on an outside pointer down, like Select (#122).
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      if (root.current?.contains(event.target as Node)) return;
+      setOpen(false);
+      setEditing(false);
+      setQuery('');
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [open]);
+
+  const onBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && root.current?.contains(next)) return;
+    setOpen(false);
+    setEditing(false);
+    setQuery('');
+  };
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const filtered = useMemo(() => filterOptions(options, query), [options, query]);
   const withCreate =
@@ -93,10 +120,12 @@ export function Combobox({
     onValueChange?.(next);
     if (!multiple) {
       setOpen(false);
+      setEditing(false);
       setQuery('');
     }
   };
   const search = (text: string) => {
+    setEditing(true);
     setQuery(text);
     setOpen(true);
     setStart(0);
@@ -122,7 +151,11 @@ export function Combobox({
       event.preventDefault();
       choose(withCreate[active]);
     }
-    if (event.key === 'Escape') setOpen(false);
+    if (event.key === 'Escape') {
+      setOpen(false);
+      setEditing(false);
+      setQuery('');
+    }
   };
   if (native) {
     return (
@@ -157,7 +190,12 @@ export function Combobox({
   }
   return (
     <div
-      ref={ref}
+      ref={(node) => {
+        root.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+      }}
+      onBlur={onBlur}
       className={cx('m-combo', className)}
       data-disabled={disabled || undefined}
       {...dataApi({ size, density, motion })}
@@ -176,9 +214,9 @@ export function Combobox({
               key={item}
               disabled={disabled}
               onRemove={() => choose({ value: item, label: item })}
-              removeLabel={t('common.removeItem', { item })}
+              removeLabel={t('common.removeItem', { item: labelOf(item) })}
             >
-              {item}
+              {labelOf(item)}
             </Chip>
           ))}
           <button
@@ -216,12 +254,19 @@ export function Combobox({
           open && visible[active - start] ? `${listId}-${visible[active - start].value}` : undefined
         }
         aria-label={label}
-        placeholder={placeholder}
-        value={query}
+        placeholder={!multiple && selectedLabel ? selectedLabel : placeholder}
+        value={inputValue}
         disabled={disabled}
         onChange={(event) => search(event.target.value)}
         onKeyDown={onKey}
-        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true);
+          if (!multiple) {
+            setEditing(true);
+            setQuery('');
+          }
+        }}
       />
 
       {open && !disabled && (
