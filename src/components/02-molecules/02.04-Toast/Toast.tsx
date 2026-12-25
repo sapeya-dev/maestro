@@ -76,6 +76,49 @@ export function Toaster({
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [heights, setHeights] = useState<Record<string, number>>({});
+  // Focus recovery when the focused toast is dismissed (#206).
+  const insideFocus = useRef<HTMLElement | null>(null);
+  const beforeFocus = useRef<HTMLElement | null>(null);
+  const toastOrder = useRef<string[]>([]);
+  const liveIds = items.filter((t) => !t.leaving).map((t) => t.id);
+  useLayoutEffect(() => {
+    const regionEl = region.current;
+    const last = insideFocus.current;
+    const previousOrder = toastOrder.current;
+    toastOrder.current = liveIds;
+    if (!regionEl || !last) return;
+    const active = document.activeElement;
+    const lost = !active || active === document.body || active === last;
+    const gone = !last.isConnected || Boolean(last.closest('[data-leaving]')) || Boolean(last.closest('[inert]'));
+    if (!lost || !gone) return;
+    insideFocus.current = null;
+    const closes = [...regionEl.querySelectorAll<HTMLElement>('.m-toast:not([data-leaving]) .m-toast-close')].filter(
+      (btn) => !btn.closest('[data-hidden]'),
+    );
+    let target: HTMLElement | null = null;
+    if (closes.length > 0) {
+      const goneId = last.closest<HTMLElement>('.m-toast')?.dataset.toastId;
+      const at = goneId ? previousOrder.indexOf(goneId) : -1;
+      const after =
+        at < 0 ? undefined : previousOrder.slice(at + 1).find((id) => closes.some((c) => toastIdOf(c) === id));
+      const before =
+        at < 0
+          ? undefined
+          : previousOrder
+              .slice(0, at)
+              .reverse()
+              .find((id) => closes.some((c) => toastIdOf(c) === id));
+      const pick = after ?? before;
+      target = (pick && closes.find((c) => toastIdOf(c) === pick)) || closes[0];
+    } else {
+      const back = beforeFocus.current;
+      if (back && back.isConnected && !back.closest('[inert]')) target = back;
+    }
+    if (target) {
+      target.focus();
+      if (regionEl.contains(target)) insideFocus.current = target;
+    }
+  });
   const expanded = hovered || focused;
   const paused = expanded || hidden || storePaused;
 
@@ -119,8 +162,18 @@ export function Toaster({
       style={{ ...style, '--toaster-front': `${front}px`, '--toaster-total': `${total}px` } as CSSProperties}
       onPointerEnter={(e) => e.pointerType !== 'touch' && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFocused(false)}
+      onFocus={(e) => {
+        setFocused(true);
+        const from = e.relatedTarget as HTMLElement | null;
+        if (!from || !e.currentTarget.contains(from)) beforeFocus.current = from;
+        insideFocus.current = e.target as HTMLElement;
+      }}
+      onBlur={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+        setFocused(false);
+        // Focus left on purpose (not because the focused toast disappeared).
+        if (e.relatedTarget) insideFocus.current = null;
+      }}
     >
       <ol className="m-toaster-list" aria-live="polite" aria-relevant="additions text">
         {items.map((t) => {
@@ -145,6 +198,10 @@ export function Toaster({
       </ol>
     </section>
   );
+}
+
+function toastIdOf(el: HTMLElement) {
+  return el.closest<HTMLElement>('.m-toast')?.dataset.toastId;
 }
 
 function sumBefore(live: ToastRecord[], heights: Record<string, number>, order: number, gap: number) {
@@ -233,6 +290,7 @@ function ToastItem({
   return (
     <li
       ref={el}
+      data-toast-id={t.id}
       className="m-toast"
       data-tone={tone}
       data-front={index === 0 || undefined}

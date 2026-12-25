@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/axe';
 import { createToaster } from './store';
@@ -235,5 +236,63 @@ describe('Toaster close button names (#205)', () => {
       store.show({ title: 'Saved draft', duration: Infinity });
     });
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
+  });
+});
+
+describe('Toaster focus after closing a focused toast (#206)', () => {
+  const closes = () => screen.queryAllByRole('button', { name: /^Close notification/ });
+  const visible = () => closes().filter((b) => !b.closest('[data-leaving]'));
+
+  it('moves focus to another toast close button when one remains', async () => {
+    const user = userEvent.setup();
+    const store = createToaster();
+    render(<Toaster toaster={store} />);
+    act(() => {
+      store.show({ title: 'One', duration: Infinity });
+      store.show({ title: 'Two', duration: Infinity });
+    });
+    visible()[0].focus();
+    await user.keyboard('{Enter}');
+    expect(visible()).toHaveLength(1);
+    expect(visible()[0]).toHaveFocus();
+  });
+
+  it('returns focus to the element focused before entering the toaster when the last toast closes', async () => {
+    const user = userEvent.setup();
+    const store = createToaster();
+    render(
+      <>
+        <button type="button">Trigger</button>
+        <Toaster toaster={store} />
+      </>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Trigger' });
+    act(() => {
+      store.show({ title: 'Only', duration: Infinity });
+    });
+    trigger.focus();
+    visible()[0].focus();
+    await user.keyboard('{Enter}');
+    expect(visible()).toHaveLength(0);
+    expect(trigger).toHaveFocus();
+  });
+
+  it('does not move focus that is outside the toaster', async () => {
+    const store = createToaster();
+    render(
+      <>
+        <button type="button">Outside</button>
+        <Toaster toaster={store} />
+      </>,
+    );
+    let id = '';
+    act(() => {
+      id = store.show({ title: 'One', duration: Infinity });
+      store.show({ title: 'Two', duration: Infinity });
+    });
+    const outside = screen.getByRole('button', { name: 'Outside' });
+    outside.focus();
+    act(() => store.dismiss(id));
+    expect(outside).toHaveFocus();
   });
 });
