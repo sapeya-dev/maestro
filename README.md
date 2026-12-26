@@ -1,10 +1,12 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg" />
-  <img src="docs/assets/logo-light.svg" alt="Maestro" width="278" height="64" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/maestro-mark-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/maestro-mark-light.svg" />
+  <img src="docs/assets/maestro-mark-light.svg" alt="Maestro" width="96" height="96" />
 </picture>
+
+# Maestro
 
 ### Animated, accessible React UI library by Morse Technologies.
 
