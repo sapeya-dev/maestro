@@ -19,7 +19,8 @@
   inline-size: var(--measure-search);
   max-inline-size: 100%;
   block-size: var(--search-h);
-  padding-inline: calc(var(--search-h) / 2 * var(--pi-quarter) - var(--border-width)) calc(var(--space-1) - var(--border-width));
+  padding-inline: calc(var(--search-h) / 2 * var(--pi-quarter) - var(--border-width))
+    calc(var(--space-1) - var(--border-width));
   border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-full);
   background: var(--bg-control);
