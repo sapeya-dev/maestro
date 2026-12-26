@@ -72,7 +72,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding-inline-end: var(--control-sm);
+  padding-inline-end: calc(var(--control-sm) + var(--space-1));
 }
 .m-dialog-title {
   display: flex;
@@ -91,11 +91,11 @@
 }
 .m-dialog-close {
   position: absolute;
-  inset-block-start: calc(var(--surface-pad) - var(--space-1));
-  inset-inline-end: calc(var(--surface-pad) - var(--space-2));
+  inset-block-start: calc(var(--surface-pad) - (var(--control-sm) - var(--lh-lg)) / 2);
+  inset-inline-end: calc(var(--surface-pad) - (var(--control-sm) - var(--lh-lg)) / 2);
 }
 .m-dialog[data-danger='band'] .m-dialog-close {
-  inset-block-start: calc(var(--surface-pad) + var(--stripe-band-height) - var(--space-1));
+  inset-block-start: calc(var(--surface-pad) + var(--stripe-band-height) - (var(--control-sm) - var(--lh-lg)) / 2);
 }
 .m-dialog-description {
   margin: 0;

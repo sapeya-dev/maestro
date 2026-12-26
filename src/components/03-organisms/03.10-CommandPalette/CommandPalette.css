@@ -33,6 +33,7 @@
   gap: var(--space-3);
   min-block-size: var(--hit-target);
   padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 .m-cmd-option[data-active] {

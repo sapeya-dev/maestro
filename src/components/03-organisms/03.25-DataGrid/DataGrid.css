@@ -30,7 +30,7 @@
   gap: var(--space-2);
   padding: var(--space-3);
   border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-md);
+  border-radius: max(calc(var(--radius-lg) - var(--space-3) - var(--border-width)), var(--radius-min));
   background: var(--bg-control);
 }
 .m-datagrid-col-menu-row {
@@ -55,7 +55,7 @@
   position: relative;
   overflow: auto;
   border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: max(calc(var(--radius-lg) - var(--space-3) - var(--border-width)), var(--radius-min));
   background: var(--bg-surface);
 }
 .m-datagrid-grid {

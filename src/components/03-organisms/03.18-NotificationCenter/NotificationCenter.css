@@ -50,7 +50,7 @@
   gap: var(--space-3);
   padding: var(--space-3);
   border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: max(calc(var(--radius-lg) - var(--space-4) - var(--border-width)), var(--radius-min));
   background: var(--bg-control);
 }
 .m-notif-item[data-unread='true'] {

@@ -82,6 +82,7 @@
 }
 .m-sheet-title {
   margin: 0;
+  padding-inline-end: calc(var(--control-sm) + var(--space-2));
   font-size: var(--text-lg);
 }
 .m-sheet-close {
