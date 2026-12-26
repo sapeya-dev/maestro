@@ -32,6 +32,8 @@ export default defineConfig(({ mode }) => ({
     mode === 'lib'
       ? {
           outDir: 'dist',
+          // Preserve native :dir(rtl) selectors (all browsers in browserslist support :dir()).
+          cssTarget: ['chrome120', 'edge120', 'firefox120', 'safari17'],
           cssCodeSplit: false,
           sourcemap: true,
           lib: {
@@ -51,7 +53,7 @@ export default defineConfig(({ mode }) => ({
           },
           rolldownOptions: { external },
         }
-      : { outDir: 'showcase-dist' },
+      : { outDir: 'showcase-dist', cssTarget: ['chrome120', 'edge120', 'firefox120', 'safari17'] },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

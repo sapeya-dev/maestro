@@ -5,7 +5,7 @@ export function HoldTrash() {
   const clip = useId();
   return (
     <svg
-      className="m-icon m-btn-trash"
+      className="m-icon m-btn-icon m-btn-trash"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
