@@ -17,6 +17,7 @@
 }
 .m-check[data-size='sm'] {
   --box: var(--icon-sm);
+  --box-radius: var(--radius-xs);
   font-size: var(--text-sm);
   line-height: var(--lh-sm);
   padding-block: calc((var(--hit-target) - var(--lh-sm)) / 2);

@@ -94,7 +94,7 @@
 /* Nested radius (E7): inner = max(outer − frame − border, --radius-min). Never a hand-picked number. */
 .m-surface-panel {
   padding: var(--space-4);
-  border-radius: max(calc(var(--surface-radius) - var(--surface-pad) - var(--border-w, 0px)), var(--radius-min));
+  border-radius: max(calc(var(--surface-radius) - var(--surface-pad) - var(--surface-bw, 0px)), var(--radius-min));
   background: var(--bg-surface);
 }
 .m-surface[data-danger='band'] {
