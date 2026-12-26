@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  border: var(--border-1) solid var(--border-default);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -29,9 +29,9 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: var(--border-1) solid var(--border-default);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-md);
-  background: var(--bg-subtle);
+  background: var(--bg-control);
 }
 .m-datagrid-col-menu-row {
   display: flex;
@@ -54,7 +54,7 @@
 .m-datagrid-viewport {
   position: relative;
   overflow: auto;
-  border: var(--border-1) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
 }
@@ -67,13 +67,13 @@
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-sticky);
-  background: var(--bg-subtle);
-  border-block-end: var(--border-1) solid var(--border-default);
+  background: var(--bg-control);
+  border-block-end: var(--border-width) solid var(--border-default);
 }
 .m-datagrid-row {
   display: flex;
   align-items: stretch;
-  border-block-end: var(--border-1) solid var(--border-subtle);
+  border-block-end: var(--border-width) solid var(--border-subtle);
 }
 .m-datagrid-cell,
 .m-datagrid-th {
@@ -88,11 +88,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-sm);
-  border-inline-end: var(--border-1) solid var(--border-subtle);
+  border-inline-end: var(--border-width) solid var(--border-subtle);
 }
 .m-datagrid-th {
   font-weight: var(--weight-semibold);
-  background: var(--bg-subtle);
+  background: var(--bg-control);
   justify-content: space-between;
 }
 .m-datagrid-cell[data-numeric='true'],
@@ -106,10 +106,10 @@
   inset-inline-start: 0;
   z-index: var(--z-sticky);
   background: var(--bg-surface);
-  border-inline-end: var(--border-1) solid var(--border-strong);
+  border-inline-end: var(--border-width) solid var(--border-strong);
 }
 .m-datagrid-th[data-pinned='true'] {
-  background: var(--bg-subtle);
+  background: var(--bg-control);
 }
 .m-datagrid-cell:focus-visible,
 .m-datagrid-th:focus-visible {
@@ -146,7 +146,7 @@
   inline-size: 100%;
   min-inline-size: 0;
   padding: var(--space-1) var(--space-2);
-  border: var(--border-1) solid var(--border-default);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
   color: var(--text-primary);

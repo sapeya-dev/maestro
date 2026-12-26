@@ -6,7 +6,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: var(--border-1) solid var(--border-default);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -26,13 +26,13 @@
   inline-size: 100%;
   block-size: var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--bg-subtle);
+  background: var(--bg-control);
   overflow: hidden;
 }
 .m-onboarding-progress-bar {
   block-size: 100%;
   background: var(--primary-9);
-  transition: inline-size var(--dur-normal) var(--ease-out);
+  transition: inline-size var(--dur-base) var(--ease-out);
 }
 .m-onboarding-list {
   list-style: none;
@@ -48,11 +48,11 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
-  border: var(--border-1) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
 .m-onboarding-item[data-done='true'] {
-  background: var(--bg-subtle);
+  background: var(--bg-control);
   color: var(--text-muted);
 }
 .m-onboarding-item label {
@@ -63,10 +63,10 @@
 }
 .m-onboarding-complete {
   padding: var(--space-3);
-  border: var(--border-1) solid var(--success-border);
+  border: var(--border-width) solid var(--success-6);
   border-radius: var(--radius-md);
-  background: var(--success-bg);
-  color: var(--success-text);
+  background: var(--success-2);
+  color: var(--success-11);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
 }
@@ -75,7 +75,7 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
-  border: var(--border-1) solid var(--border-strong);
+  border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   max-inline-size: 24rem;

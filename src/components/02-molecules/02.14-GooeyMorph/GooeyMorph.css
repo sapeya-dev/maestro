@@ -18,7 +18,7 @@
 }
 .m-gooey-morph[data-tone] {
   --gooey-fill: var(--tone-solid);
-  --gooey-ink: var(--tone-contrast, var(--primary-contrast));
+  --gooey-ink: var(--tone-on, var(--primary-contrast));
 }
 .m-gooey-morph-layer {
   z-index: 0;

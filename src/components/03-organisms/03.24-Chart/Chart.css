@@ -7,7 +7,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: var(--border-1) solid var(--border-default);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -90,7 +90,7 @@
   cursor: pointer;
   transform-origin: bottom;
   transition: opacity var(--dur-fast) var(--ease-out);
-  animation: m-chart-enter var(--dur-normal) var(--ease-out) 1;
+  animation: m-chart-enter var(--dur-base) var(--ease-out) 1;
 }
 .m-chart-line {
   fill: none;
@@ -135,7 +135,7 @@
 .m-chart-table th,
 .m-chart-table td {
   padding: var(--space-1) var(--space-2);
-  border-block-end: var(--border-1) solid var(--border-subtle);
+  border-block-end: var(--border-width) solid var(--border-subtle);
   text-align: start;
 }
 .m-chart-table td[data-numeric='true'],
