@@ -3,12 +3,13 @@
   will-change: transform; /* own compositor layer: press scale never re-rasterizes the label */
   --chip-h: var(--control-sm);
   --chip-pad: var(--space-3);
+  --chip-pad-floor: calc(var(--chip-h) / 2 * var(--pi-quarter));
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--icon-gap);
   min-block-size: var(--chip-h);
-  padding-inline: var(--chip-pad);
+  padding-inline: max(var(--chip-pad), var(--chip-pad-floor));
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-full);
   background: var(--bg-surface);
@@ -26,7 +27,7 @@
 }
 /* B4.5: icon side (leading icon or the visible check) gets .125em less padding; logical, so RTL follows. */
 .m-chip:is(:has(> .m-chip-icon), [data-selected]) {
-  padding-inline-start: calc(var(--chip-pad) - var(--icon-side-trim));
+  padding-inline-start: max(calc(var(--chip-pad) - var(--icon-side-trim)), var(--chip-pad-floor));
 }
 .m-chip-icon {
   display: block;
@@ -110,7 +111,7 @@
 
 .m-chip[data-kind='tag'] {
   gap: var(--space-1);
-  padding-inline-end: var(--space-1);
+  padding-inline-end: calc(var(--space-1) - var(--border-width));
   background: var(--tone-soft);
   border-color: transparent;
   color: var(--tone-text);

@@ -2,10 +2,12 @@
 .m-badge {
   display: inline-flex;
   align-items: center;
+  --badge-h: var(--control-xs);
   --badge-pad: var(--space-2);
+  --badge-pad-floor: calc(var(--badge-h) / 2 * var(--pi-quarter));
   gap: var(--icon-gap);
-  min-block-size: var(--control-xs);
-  padding-inline: var(--badge-pad);
+  min-block-size: var(--badge-h);
+  padding-inline: max(var(--badge-pad), var(--badge-pad-floor));
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-full);
   background: var(--tone-soft);
@@ -22,7 +24,7 @@
 /* B4.5: the icon side gets .125em less padding so icon + text look centred. Logical property,
    so it follows the icon in RTL. Every size sets --badge-pad, so the trim holds at all sizes. */
 .m-badge:has(> .m-badge-icon):not([data-icon-only]) {
-  padding-inline-start: calc(var(--badge-pad) - var(--icon-side-trim));
+  padding-inline-start: max(calc(var(--badge-pad) - var(--icon-side-trim)), var(--badge-pad-floor));
 }
 .m-badge[data-icon-only] {
   aspect-ratio: 1;
@@ -31,19 +33,26 @@
 }
 .m-badge[data-shape='rounded'] {
   border-radius: var(--radius-sm);
+  --badge-pad-floor: calc(var(--radius-sm) * var(--pi-quarter));
 }
 .m-badge[data-shape='square'] {
   border-radius: var(--radius-xs);
+  --badge-pad-floor: calc(var(--radius-xs) * var(--pi-quarter));
 }
 .m-badge[data-size='sm'] {
+  --badge-h: var(--lh-xs);
   --badge-pad: var(--space-1);
-  min-block-size: var(--lh-xs);
+  min-block-size: var(--badge-h);
   font-size: var(--text-2xs);
   line-height: var(--lh-2xs);
 }
+.m-badge[data-size='sm']:has(> .m-badge-icon) {
+  --badge-h: calc(var(--lh-xs) + 2 * var(--border-width));
+}
 .m-badge[data-size='lg'] {
+  --badge-h: var(--control-sm);
   --badge-pad: var(--space-3);
-  min-block-size: var(--control-sm);
+  min-block-size: var(--badge-h);
   font-size: var(--text-sm);
   line-height: var(--lh-sm);
 }

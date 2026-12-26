@@ -42,7 +42,7 @@
 }
 .m-field[data-shape='pill'] {
   --field-radius: var(--radius-full);
-  --field-pad: var(--space-5);
+  --field-pad: max(var(--space-5), calc(var(--field) / 2 * var(--pi-quarter)));
 }
 .m-field[data-shape='square'] {
   --field-radius: var(--radius-sm);
