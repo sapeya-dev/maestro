@@ -1,0 +1,9 @@
+<svg width="278" height="64" viewBox="0 0 278 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maestro">
+  <title>Maestro</title>
+  <g transform="translate(8, 8)">
+    <path d="M2 2H10.5L25 19.5L39.5 2H48Q50 2 50 4V44Q50 46 48 46H42.5Q40.5 46 40.5 44V12.8L25 31.5L9.5 12.8V44Q9.5 46 7.5 46H2Q0 46 0 44V4Q0 2 2 2Z" fill="#f0f0f0"/>
+    <rect x="20.25" y="36.5" width="9.5" height="9.5" rx="2" fill="#8b949e"/>
+  </g>
+  <text x="76" y="43.5" fill="#f0f0f0" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="33" font-weight="600" letter-spacing="0.16em">MAESTRO</text>
+</svg>
+
