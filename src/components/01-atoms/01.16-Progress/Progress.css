@@ -1,4 +1,4 @@
-/* Progress · scaleX fill (B8). Real-time values may run linear (E6 exception). */
+/* Progress · clip-path fill preserves true pill caps at every value. Real-time values may run linear (E6 exception). */
 .m-progress {
   --p: 0;
   --track: var(--track-thin);
@@ -54,18 +54,17 @@
   inset: 0;
   border-radius: inherit;
   background: var(--tone-solid);
-  transform: scaleX(var(--p));
-  transform-origin: left center;
+  clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0 round var(--radius-full));
   transition:
-    transform var(--dur-slow) var(--ease-out),
+    clip-path var(--dur-slow) var(--ease-out),
     background-color var(--dur-base) var(--ease-out);
 }
 .m-progress-fill:dir(rtl) {
-  transform-origin: right center;
+  clip-path: inset(0 0 0 calc((1 - var(--p)) * 100%) round var(--radius-full));
 }
 .m-progress[data-indeterminate] .m-progress-fill {
   inline-size: 40%;
-  transform: none;
+  clip-path: none;
   animation: m-progress-slide var(--dur-ambient) var(--ease-in-out) infinite;
 }
 .m-progress[data-indeterminate] .m-progress-fill:dir(rtl) {

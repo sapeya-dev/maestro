@@ -58,14 +58,14 @@
 }
 .m-slider-fill {
   background: var(--tone-solid);
-  transform: scaleX(var(--p));
-  transform-origin: left center;
+  /* Lock fill end to thumb centre: p*(W - T) + T/2, leaving circular pill caps undistorted. */
+  clip-path: inset(0 calc((1 - var(--p)) * (100% - var(--thumb)) + var(--thumb) / 2) 0 0 round var(--radius-full));
   transition:
-    transform var(--dur-fast) var(--ease-out),
+    clip-path var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out);
 }
 .m-slider-fill:dir(rtl) {
-  transform-origin: right center;
+  clip-path: inset(0 0 0 calc((1 - var(--p)) * (100% - var(--thumb)) + var(--thumb) / 2) round var(--radius-full));
 }
 
 .m-slider-thumb {
@@ -162,7 +162,7 @@
 }
 .m-slider[data-magnetic]:not([data-dragging]) .m-slider-fill {
   transition:
-    transform var(--dur-expand) var(--ease-spring),
+    clip-path var(--dur-expand) var(--ease-spring),
     background-color var(--dur-fast) var(--ease-out);
 }
 .m-slider[data-magnetic][data-motion='expressive']:not([data-dragging]) .m-slider-thumb {
