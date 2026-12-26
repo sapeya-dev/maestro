@@ -93,6 +93,9 @@
   --switch-w-lg: 3.25rem;
   --switch-h-lg: 2rem;
   --switch-pad: 0.1875rem;
+  --switch-glyph-sm: 0.625rem; /* 10px: whole-px SVG box inside 16px thumb */
+  --switch-glyph-md: 0.75rem; /* 12px: whole-px SVG box inside 20px thumb */
+  --switch-glyph-lg: 1rem; /* 16px: whole-px SVG box inside 26px thumb */
   --measure-tooltip: 18rem;
   --measure-toast: 22.25rem; /* 356px, U19 (Sonner) */
   --measure-menu: 12rem; /* menu min width */
@@ -197,6 +200,11 @@
   /* Danger stripes (E2) */
   --stripe-width: 0.5rem;
   --sqrt-2: 1.41421356;
+  /* Circular-arc corner clearance (pi geometry) for pills & rounded containers */
+  --pi: 3.14159265;
+  --pi-quarter: 0.78539816; /* pi / 4: mean cap clearance ratio against R_eff = min(R, H / 2) */
+  --arc-inset: 0.21460184; /* 1 - pi / 4: mean horizontal intrusion of a circular quadrant */
+  --arc-diag-inset: 0.29289322; /* 1 - 1 / sqrt(2): 45deg corner arc intrusion */
   /* Stripe frame around the solid panel (variant 1). */
   --stripe-frame: var(--space-5);
   /* Outer radius of the full variant: frame + a real inner radius, so E7 leaves the panel rounded. */

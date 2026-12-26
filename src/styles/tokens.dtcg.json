@@ -52,6 +52,14 @@
     "$type": "color",
     "$value": "#ffffff"
   },
+  "arc-diag-inset": {
+    "$type": "other",
+    "$value": "0.29289322"
+  },
+  "arc-inset": {
+    "$type": "other",
+    "$value": "0.21460184"
+  },
   "avatar-lg": {
     "$type": "other",
     "$value": "3.5rem"
@@ -1016,6 +1024,14 @@
     "$type": "other",
     "$value": "var(--space-3)"
   },
+  "pi": {
+    "$type": "other",
+    "$value": "3.14159265"
+  },
+  "pi-quarter": {
+    "$type": "other",
+    "$value": "0.78539816"
+  },
   "pink-1": {
     "$type": "color",
     "$value": "light-dark(#fefcfd, #1c0613)"
@@ -1387,6 +1403,18 @@
   "surface-shadow": {
     "$type": "other",
     "$value": "none"
+  },
+  "switch-glyph-lg": {
+    "$type": "other",
+    "$value": "1rem"
+  },
+  "switch-glyph-md": {
+    "$type": "other",
+    "$value": "0.75rem"
+  },
+  "switch-glyph-sm": {
+    "$type": "other",
+    "$value": "0.625rem"
   },
   "switch-h-lg": {
     "$type": "other",
