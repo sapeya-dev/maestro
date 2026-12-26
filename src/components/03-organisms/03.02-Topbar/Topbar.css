@@ -215,6 +215,12 @@
 .m-topbar-track:not([data-hovering]) .m-topbar-hover {
   transition: opacity var(--dur-instant) var(--ease-in);
 }
+.m-topbar[data-variant='pill'] .m-topbar-link {
+  padding-inline: max(var(--space-3), calc(var(--hit-target) / 2 * var(--pi-quarter)));
+}
+.m-topbar[data-variant='pill'] .m-topbar-link:has(> .m-icon) {
+  padding-inline-start: max(var(--space-3), calc(var(--hit-target) / 2 * var(--pi-quarter)));
+}
 .m-topbar[data-variant='pill'] .m-topbar-link:hover,
 .m-topbar[data-variant='pill'] .m-topbar-link[data-hovered] {
   color: var(--pill-fg);
@@ -225,7 +231,7 @@
   align-items: center;
   gap: var(--icon-gap);
   min-block-size: var(--hit-target);
-  padding-inline: var(--space-4);
+  padding-inline: max(var(--space-4), calc(var(--hit-target) / 2 * var(--pi-quarter)));
   border-radius: var(--radius-full);
   background: var(--pill-fg, var(--text-strong));
   color: var(--pill-bg, var(--bg-page));
@@ -239,7 +245,7 @@
     opacity var(--dur-fast) var(--ease-out);
 }
 .m-topbar-cta:has(> .m-icon) {
-  padding-inline-start: calc(var(--space-4) - var(--icon-side-trim));
+  padding-inline-start: max(var(--space-4), calc(var(--hit-target) / 2 * var(--pi-quarter)));
 }
 @media (hover: hover) {
   .m-topbar-cta:hover {
