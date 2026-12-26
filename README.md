@@ -79,4 +79,4 @@ In CI, install browsers with `pnpm exec playwright install --with-deps` before r
 
 ## License
 
-Proprietary — Copyright (c) 2026 Morse Technologies. All rights reserved. See [LICENSE](./LICENSE) and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+MIT — Copyright (c) 2026 Morse Technologies. See [LICENSE](./LICENSE) and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
