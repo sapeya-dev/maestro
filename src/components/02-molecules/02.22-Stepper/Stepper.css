@@ -22,6 +22,9 @@
   flex: 1;
   min-inline-size: 0;
 }
+.m-stepper:not([data-orientation='vertical']) .m-stepper-step:last-child {
+  flex: 0 0 auto;
+}
 .m-stepper[data-orientation='vertical'] .m-stepper-step {
   flex: none;
   flex-direction: column;
@@ -117,6 +120,7 @@ button.m-stepper-hit[aria-disabled='true'] {
 .m-stepper-track {
   position: relative;
   flex: 1;
+  min-inline-size: var(--space-5);
   align-self: flex-start;
   block-size: var(--border-width);
   margin-block-start: calc((var(--hit-target) - var(--border-width)) / 2);
@@ -125,6 +129,7 @@ button.m-stepper-hit[aria-disabled='true'] {
 }
 .m-stepper[data-orientation='vertical'] .m-stepper-track {
   flex: none;
+  min-inline-size: 0;
   inline-size: var(--border-width);
   block-size: var(--space-4);
   margin-block: var(--space-1);
