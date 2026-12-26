@@ -100,8 +100,11 @@
   block-size: 100%;
   background: var(--tone-solid, var(--primary-9));
   transform: scaleX(0);
-  transform-origin: inline-start center;
+  transform-origin: left center;
   transition: transform var(--dur-fast) var(--ease-out);
+}
+.m-upload-fill:dir(rtl) {
+  transform-origin: right center;
 }
 [data-reduced-motion='true'] .m-upload-fill,
 .m-upload[data-motion='none'] .m-upload-fill {
