@@ -170,7 +170,7 @@ export const opticalShift: Partial<Record<IconName, 'x' | 'y'>> = { play: 'x', s
 
 /** Single-path drawings shared by Checkbox, Switch and the Spinner morph (24×24 grid). */
 export const paths = {
-  check: 'M4.5 12.5l5 5L19.5 7',
+  check: 'M5 12.25l4.5 4.5L19 7.25',
   dash: 'M5.5 12h13',
   x: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
   arc: 'M12 3a9 9 0 1 1-9 9',

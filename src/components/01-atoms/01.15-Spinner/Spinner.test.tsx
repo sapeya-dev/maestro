@@ -1,3 +1,4 @@
+import { paths } from '../../../icons/registry';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../../../test/axe';
@@ -15,7 +16,7 @@ describe('Spinner', () => {
     rerender(<Spinner status="success" />);
     window.__motionDone?.();
     expect(screen.getByRole('status')).toHaveTextContent('Done');
-    expect(container.querySelector('.m-spinner-arc')?.getAttribute('d')).toMatch(/^M4\.5/);
+    expect(container.querySelector('.m-spinner-arc')?.getAttribute('d')).toBe(paths.check);
   });
 
   it('decorative spinners are hidden from assistive tech', () => {

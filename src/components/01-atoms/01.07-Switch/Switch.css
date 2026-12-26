@@ -3,8 +3,7 @@
   --track-w: var(--switch-w-md);
   --track-h: var(--switch-h-md);
   --track-pad: var(--switch-pad);
-  --thumb: calc(var(--track-h) - 2 * var(--track-pad));
-  --travel: calc(var(--track-w) - var(--thumb) - 2 * var(--track-pad));
+  --switch-glyph: var(--switch-glyph-md);
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
@@ -15,12 +14,14 @@
 .m-switch-wrap[data-size='sm'] {
   --track-w: var(--switch-w-sm);
   --track-h: var(--switch-h-sm);
+  --switch-glyph: var(--switch-glyph-sm);
   font-size: var(--text-sm);
   line-height: var(--lh-sm);
 }
 .m-switch-wrap[data-size='lg'] {
   --track-w: var(--switch-w-lg);
   --track-h: var(--switch-h-lg);
+  --switch-glyph: var(--switch-glyph-lg);
 }
 .m-switch-wrap[data-density='compact'] {
   gap: var(--space-2);
@@ -35,12 +36,15 @@
 }
 
 .m-switch {
+  --border-w: 0px;
+  --thumb: calc(var(--track-h) - 2 * var(--track-pad) - 2 * var(--border-w));
+  --travel: calc(var(--track-w) - var(--thumb) - 2 * var(--track-pad) - 2 * var(--border-w));
   position: relative;
   flex: none;
   inline-size: var(--track-w);
   block-size: var(--track-h);
   padding: var(--track-pad);
-  border: 0;
+  border: var(--border-w) solid transparent;
   border-radius: var(--radius-full);
   background: var(--base-7);
   cursor: pointer;
@@ -94,8 +98,9 @@
 }
 
 .m-switch-thumb svg {
-  inline-size: 60%;
-  block-size: 60%;
+  display: block;
+  inline-size: var(--switch-glyph);
+  block-size: var(--switch-glyph);
   overflow: visible;
 }
 .m-switch-glyph {
@@ -117,6 +122,7 @@
 }
 @media (forced-colors: active) {
   .m-switch {
-    border: var(--border-width) solid CanvasText;
+    --border-w: var(--border-width);
+    border-color: CanvasText;
   }
 }

@@ -1,3 +1,4 @@
+import { paths } from '../../../icons/registry';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -23,7 +24,7 @@ describe('Switch', () => {
     await userEvent.keyboard('{Enter}');
     expect(onCheckedChange.mock.calls.map((c) => c[0])).toEqual([true, false, true]);
     window.__motionDone?.();
-    expect(container.querySelector('.m-switch-glyph')?.getAttribute('d')).toMatch(/^M4\.5/);
+    expect(container.querySelector('.m-switch-glyph')?.getAttribute('d')).toBe(paths.check);
   });
 
   it('clicking the label toggles it; controlled works', async () => {
