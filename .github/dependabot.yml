@@ -13,3 +13,6 @@ updates:
       # typescript-eslint and unplugin-dts do not support TypeScript 7 yet
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
+      # vitest@5.1.2 fails with jsdom@31.3.0 (vitest-dev/vitest#12288); drop once a fixed vitest is released
+      - dependency-name: 'jsdom'
+        versions: ['31.3.x']
