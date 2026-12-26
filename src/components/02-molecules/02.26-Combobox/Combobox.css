@@ -63,6 +63,9 @@
 .m-combo-option[aria-selected='true'] {
   box-shadow: inset var(--border-width) 0 0 var(--tone-text, var(--border-strong));
 }
+.m-combo-option[aria-selected='true']:dir(rtl) {
+  box-shadow: inset calc(-1 * var(--border-width)) 0 0 var(--tone-text, var(--border-strong));
+}
 .m-combo-group {
   display: block;
   padding-inline: var(--space-3);

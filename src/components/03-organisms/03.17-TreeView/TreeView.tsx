@@ -210,7 +210,7 @@ export function TreeView({
             }}
             onKeyDown={(e) => handleKeyDown(entry, e)}
           >
-            <span className="m-tree-chevron" aria-hidden="true">
+            <span className="m-tree-chevron" data-expanded={hasChildren && isExpanded ? 'true' : undefined} aria-hidden="true">
               {hasChildren && <Icon name={isExpanded ? 'chevron-down' : 'chevron-right'} size="sm" />}
             </span>
             <span>{node.label}</span>

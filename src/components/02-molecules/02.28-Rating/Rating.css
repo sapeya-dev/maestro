@@ -23,7 +23,7 @@
 .m-rating-item[data-half] svg {
   clip-path: inset(0 50% 0 0);
 }
-[dir='rtl'] .m-rating-item[data-half] svg {
+.m-rating-item[data-half]:dir(rtl) svg {
   clip-path: inset(0 0 0 50%);
 }
 .m-rating-hit {

@@ -38,3 +38,6 @@
   justify-content: center;
   color: var(--text-muted);
 }
+.m-tree-chevron:not([data-expanded]):dir(rtl) {
+  scale: -1 1;
+}

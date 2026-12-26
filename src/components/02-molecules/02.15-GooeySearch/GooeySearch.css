@@ -65,8 +65,7 @@
       var(--radius-full)
   );
 }
-.m-gooey-search-bud:dir(rtl),
-[dir='rtl'] .m-gooey-search-bud {
+.m-gooey-search-bud:dir(rtl) {
   clip-path: inset(
     calc(var(--bud-sq) * 1px) calc(var(--bud-l) * 1px) calc(var(--bud-sq) * 1px) calc(100% - var(--bud-r) * 1px) round
       var(--radius-full)

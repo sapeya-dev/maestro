@@ -56,10 +56,10 @@
 .m-sheet[data-dragging='true'] {
   transition: none;
 }
-[dir='rtl'] .m-sheet[data-side='end'] {
+.m-sheet[data-side='end']:dir(rtl) {
   --sheet-from: -100%;
 }
-[dir='rtl'] .m-sheet[data-side='start'] {
+.m-sheet[data-side='start']:dir(rtl) {
   --sheet-from: 100%;
 }
 

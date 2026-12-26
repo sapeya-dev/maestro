@@ -65,7 +65,7 @@ describe('Sheet', () => {
   it('slides on the logical edge and stays still when motion is reduced', () => {
     expect(css).toMatch(/inset-inline-end/);
     expect(css).toMatch(/inset-block-end/);
-    expect(css).toMatch(/\[dir=['"]rtl['"]\]/);
+    expect(css).toMatch(/:dir\(rtl\)/);
     expect(css).toMatch(/\[data-reduced-motion="true"\]/);
     expect(css).not.toMatch(/margin-left|padding-left/);
   });

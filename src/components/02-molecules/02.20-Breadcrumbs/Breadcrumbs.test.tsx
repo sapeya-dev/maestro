@@ -66,7 +66,7 @@ describe('Breadcrumbs', () => {
       </div>,
     );
     expect(screen.getByText('Facturas')).toHaveAttribute('aria-current', 'page');
-    const sep = rules.find((r) => r.sel === '[dir="rtl"] .m-breadcrumbs-sep');
+    const sep = rules.find((r) => r.sel === '.m-breadcrumbs-sep:dir(rtl)');
     expect(sep?.body).toMatch(/scale:\s*-1 1/);
   });
 
